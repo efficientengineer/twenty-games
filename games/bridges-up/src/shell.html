@@ -8,7 +8,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff3d6;overscroll-beh
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ui{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);text-align:center}
-#sc{font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+#sc{margin-top:52px;font-size:88px;line-height:1;font-variant-numeric:tabular-nums}
 #sc.pop{animation:pop .25s}@keyframes pop{30%{transform:scale(1.25)}}
 #ch{height:40px;color:#17325c;line-height:40px}
 #wr{position:absolute;left:14px;top:4px;display:flex;gap:6px}
@@ -29,7 +29,8 @@ button:active{transform:translateY(2px)}button:focus-visible{outline:4px solid #
 #go{margin-top:10px;font-size:18px}
 #end:not(.on) button{pointer-events:none}
 #pz{position:absolute;inset:0;background:#fff3d6cc;display:none;align-items:center;justify-content:center;font-size:40px}#pz.on{display:flex}
-@media(max-height:480px){#sc{font-size:38px}#end{left:auto;right:10px;transform:translate(0,130%);width:300px;padding:8px}#end.on{transform:none}#fs{font-size:34px}}
+@media(min-width:700px){#sc{margin-top:0}}
+@media(max-height:480px){#sc{font-size:38px;margin-top:0}#end{left:auto;right:10px;transform:translate(0,130%);width:300px;padding:8px}#end.on{transform:none}#fs{font-size:34px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="ui"><div id="pz">Paused</div>

@@ -72,7 +72,7 @@ const take = k => { const p = pools[k] || (pools[k] = []); for (const o of p) if
 // ---------- world
 const water = new T.Mesh(new T.PlaneGeometry(400, 260), new T.MeshLambertMaterial({ color: C.water })); water.rotation.x = -PI / 2; water.position.set(0, SEA, -60); water.receiveShadow = true; scene.add(water)
 const trees = []
-for (const [x, z] of [[-9, -9], [-13, -16], [-16, -6], [16, -8], [21, -9.5], [27, -7], [33, -9], [-20, -12], [-12, 9], [-17, 6], [15, 10], [23, 9], [30, 7], [-25, -4]]) trees.push([cyl(0.25, 1.4, 6), C.navy, x, 0.7, z], [new T.ConeGeometry(1.4, 3.2, 7), x * z % 2 ? C.water : C.white, x, 2.8, z])
+for (const [x, z] of [[-9, -9], [-13, -16], [-16, -6], [16, -8], [21, -9.5], [27, -7], [33, -9], [-20, -12], [-12, 9], [-17, 6], [17, 15], [24, 12], [31, 10], [-25, -4]]) trees.push([cyl(0.25, 1.4, 6), C.navy, x, 0.7, z], [new T.ConeGeometry(1.4, 3.2, 7), x * z % 2 ? C.water : C.white, x, 2.8, z])
 const land = build([
   [box(60, 8, 140), C.land, -30, -4, 24], [box(7, 8, 130), C.land, -3.5, -4, -105], [box(60, 8, 80), C.land, 40, -4, 28],
   [box(60, 0.1, 4.6), C.navy, 40, 0.05, 0], [box(6, 0.1, 4.6), C.navy, -3, 0.05, 0], [box(3.6, 0.1, 170), C.navy, -3.2, 0.06, -84],
@@ -97,7 +97,7 @@ const gauge = new T.Mesh(new T.PlaneGeometry(28, 28), new T.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: { lo: { value: 0 }, hi: { value: 0 }, al: { value: 0 }, cl: { value: 2 }, ca: { value: 0 }, t: { value: 0 }, bad: { value: 0 } },
   vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec2 p;uniform float hi,al,cl,ca,t,bad;
-  float slice(float a,float r,float lo,float h,float k){float e=min((a-lo)*r,(h-a)*r);if(e<0.||r>13.)return 0.;float st=step(.5,fract((p.x+p.y)*.55-t*.4));float edge=max(step(e,.22),step(12.75,r));return max(edge,mix(.16,.5,st))*k;}
+  float slice(float a,float r,float lo,float h,float k){float e=min((a-lo)*r,(h-a)*r);if(e<0.||r>13.)return 0.;float st=step(.5,fract((p.x+p.y)*.55-t*.4));float edge=max(step(e,.22),step(12.75,r));return max(edge,mix(.24,.78,st))*k;}
   void main(){float r=length(p),a=atan(p.y,p.x);if(r<1.||p.x<0.||p.y<-.0)discard;float v=max(slice(a,r,0.,hi,al),slice(a,r,cl,1.45,ca));if(v<.02)discard;
   gl_FragColor=vec4(mix(vec3(1.,.185,.306),vec3(1.),bad*.35),v);}` }))
 gauge.position.z = -2.6; gauge.renderOrder = 2; scene.add(gauge); const U = gauge.material.uniforms
@@ -261,7 +261,8 @@ function frame(now) {
   if (sh && vis(sh)) U.hi.value = sh.need; U.al.value = lerp(U.al.value, vis(sh) * (sim.a > (sh ? sh.need - 0.035 : 0) ? 0.45 : 1), 0.25)
   U.cl.value = CEIL; U.ca.value = lerp(U.ca.value, vis(bl), 0.25); U.t.value = clock; U.bad.value = sh && sh.T - sim.t < 0.9 && sim.a < sh.need ? 0.5 + 0.5 * Math.sin(clock * 26) : 0
   // flight arc of the next vehicle
-  let c = null; for (const q of sim.cars) if (q.mode < 2) { c = q; break }
+  let c = null, air = false; for (const q of sim.cars) { if (q.mode === 2) air = true; if (q.mode < 2) { c = q; break } }
+  if (air && c.mode === 0 && c.T - sim.t > 0.5) c = null
   const show = c && !sim.over && c.T - sim.t < 1.7; let n = 0; cross.visible = pad.visible = false
   if (show && sim.a > 0.03) {
     const p = c.mode ? predict(c.u, sim.a, sim.w, c.s) : predict(c.v, sim.a); let x = p.x, y = p.h, vy = p.vy
@@ -280,11 +281,11 @@ function frame(now) {
   cam.position.set(cx + zx + Math.sin(clock * 71) * sk, cy + Math.cos(clock * 83) * sk, cz * (1 - 0.14 * zoom)); cam.lookAt(cx + zx, ly, 0)
   if (overT) { const o = sim.cause.o; endX = Math.max(3, Math.min(17, o.dx ?? 7)) }
   R.render(scene, cam)
-  for (const f of floats) if (f.t < 1.2) { f.t += dt; v3.set(f.x, f.y + f.t * 2.5, 0).project(cam); const x = (v3.x * 0.5 + 0.5) * W, y = (0.5 - v3.y * 0.5) * H, s = f.t < 0.12 ? 0.4 + f.t * 6.5 : 1.18 - Math.min(0.18, f.t * 0.4); f.d.style.transform = `translate(${Math.max(60, Math.min(W - 60, x))}px,${y}px) translate(-50%,-50%) scale(${s})`; f.d.style.opacity = f.t > 0.9 ? Math.max(0, (1.2 - f.t) / 0.3) : 1 }
+  for (const f of floats) if (f.t < 1.2) { f.t += dt; v3.set(f.x, f.y + f.t * 2.5, 0).project(cam); const x = (v3.x * 0.5 + 0.5) * W, y = (0.5 - v3.y * 0.5) * H, s = f.t < 0.12 ? 0.4 + f.t * 6.5 : 1.18 - Math.min(0.18, f.t * 0.4); f.d.style.transform = `translate(${Math.max(60, Math.min(W - 60, x))}px,${y}px) translate(-50%,-50%) scale(${s * fs})`; f.d.style.opacity = f.t > 0.9 ? Math.max(0, (1.2 - f.t) / 0.3) : 1 }
 }
-let cx = 9, cy = 15, cz = 42, ly = 2, endX = 7
+let fs = 1, cx = 9, cy = 15, cz = 42, ly = 2, endX = 7
 function resize() {
-  W = innerWidth; H = innerHeight; R.setSize(W, H, false); const as = W / H
+  W = innerWidth; H = innerHeight; fs = Math.min(1.7, Math.max(1, Math.min(W, H) / 560)); R.setSize(W, H, false); const as = W / H
   const halfW = 13.2, halfH = 11.5, dist = 44; cx = 9.2
   let hh = halfH; if (hh * as < halfW) hh = halfW / as
   cam.fov = 2 * Math.atan(hh / dist) * D; cam.aspect = as; const pitch = as < 1 ? 0.36 : 0.27
@@ -298,7 +299,7 @@ function down(e) {
   if (sim.over) { if (overT < 0.95) return; $('end').classList.remove('on'); start() }
   sim.hold = true
 }
-const up = () => { sim.hold = false }
+const up = () => { sim.hold = false; if (AC && AC.state === 'suspended' && !paused) AC.resume() }
 function pause(p) { paused = p; up(); $('pz').classList.toggle('on', p); if (AC) p ? AC.suspend() : AC.resume(); $('pa').textContent = p ? '▶' : 'II' }
 addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); down() }, { passive: false })
 addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up); addEventListener('contextmenu', e => e.preventDefault())
