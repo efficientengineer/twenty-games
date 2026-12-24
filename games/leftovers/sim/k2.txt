@@ -1,3 +1,0 @@
-greedytray  score    131 med    41 trays 5.8 moves 13.7 capped 0
-bigfit      score    428 med   385 trays 8.9 moves 24.5 capped 0
-planner     score    690 med   715 trays 12.6 moves 39.7 capped 0
