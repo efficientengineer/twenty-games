@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0;overflow:hidden;background:#ddd;touch-action:none"><canvas id=c></canvas><script src=src/sim.js></script><script>
+const g=c.getContext('2d');let s=new Sim(Date.now()),l=0;onpointerdown=onkeydown=e=>{if(e.repeat)return;if(s.over&&s.done>.5)s=new Sim(Date.now());s.hold=true};onpointerup=onkeyup=()=>s.hold=false
+requestAnimationFrame(function f(t){requestAnimationFrame(f);const d=Math.min(.05,(t-l)/1e3);l=t;for(let i=0;i<4;i++)s.step(d/4);s.ev.length=0;if(s.over)s.done=(s.done||0)+d
+const W=c.width=innerWidth,H=c.height=innerHeight,k=W/33,X=x=>(x+8)*k,Y=y=>H*.62-y*k;g.lineWidth=4;const ln=(a,b,c,d,q)=>{g.strokeStyle=q||'#444';g.beginPath();g.moveTo(X(a),Y(b));g.lineTo(X(c),Y(d));g.stroke()}
+ln(-8,0,0,0);ln(10,0,22,0);ln(0,0,L*Math.cos(s.a),L*Math.sin(s.a));for(const h of s.ships){const z=(h.T-s.t);if(z>5)continue;const dy=z*3;g.globalAlpha=z<.3?1:.4;ln(SHIPX,dy-3,SHIPX,dy+h.h,h.done==2?'#e22':'#26c');g.globalAlpha=1;if(!h.done)ln(0,0,12*Math.cos(h.need),12*Math.sin(h.need),'#e226')}
+for(const q of s.cars){const w=VEH[q.k].w;let x=q.x,y=q.y;if(!q.mode){x=(s.t-q.T)*q.v*.4;y=0}if(q.mode==1){x=q.s*Math.cos(s.a);y=q.s*Math.sin(s.a)}g.fillStyle={car:'#777',bus:'#999',truck:'#555',bike:'#222'}[q.k];g.fillRect(X(x-w/2),Y(y+1.2),w*k,1.2*k)}
+const q=s.cars.find(q=>q.mode<2);if(q){const p=predict(q.v,s.a);let x=p.x,y=p.h,v=p.vy;g.fillStyle=p.ok?'#282':'#e22';for(;y>0;y+=v*.06,v-=G*.06,x+=p.vx*.06)g.fillRect(X(x),Y(y),4,4)}
+g.fillStyle='#222';g.font='24px sans-serif';g.fillText(s.score+'  x'+Math.min(5,s.chain)+'  '+'X'.repeat(s.wrecks)+(s.over?' '+s.cause.type:''),12,34)})
+</script>
