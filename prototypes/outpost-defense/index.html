@@ -470,7 +470,7 @@ function createSim(RAPIER,opt={}){
         if(v.hitCool>0){v.hitCool-=h;continue}
         const thr=v.d.heli?4.5:v.type==='truck'?5:5.5;
         if(v.hitAcc>thr){const x=Math.min(v.hitAcc,len(v.lastV)*1.15+2);v.hitCool=.35;v.hitAcc=0;ev('crash',{dv:x,p:{...v.body.translation()},id:v.id,type:v.type});v.lastCrash=x;
-          if(v.d.lean&&v.driver&&x>8.5&&P.vehicle===v){hurtVehicle(v,x*1.2,'crash');if(v.alive)throwRider(v,x)}else hurtVehicle(v,(x-thr+1)**1.35*(v.d.heli?4.2:v.type==='truck'?2:2.6),'crash')}}
+          if(v.d.lean&&v.driver&&x>8.5&&P.vehicle===v){hurtVehicle(v,x*1.2,'crash');if(v.alive)throwRider(v,x)}else hurtVehicle(v,(x-thr+1)**1.35*(v.d.heli?4.2:v.type==='truck'?2:1.6),'crash')}}
     }
     S.input.mx=S.input.my=0;
     for(const v of [...S.vehicles]){
@@ -889,13 +889,13 @@ function tunePanel(){const t=$('tune');if(t.style.display==='block'){t.style.dis
 const gunG=new Group();{B(.07,.1,.5,0x3a4148,0,0,-.1,gunG);C(.018,.018,.42,0x24282c,0,.015,-.5,gunG).rotation.x=Math.PI/2;B(.05,.16,.08,0x24282c,0,-.11,.05,gunG);B(.05,.14,.12,0x57616a,0,-.1,-.16,gunG);B(.03,.04,.12,0xffc33d,0,.07,-.12,gunG);gunG.traverse(o=>{o.castShadow=false});gunG.scale.set(.42,.42,.62);cam.add(gunG)}const flash=new THREE.PointLight(0xffd27a,0,14);cam.add(flash);flash.position.set(.2,-.1,-1);
 const q1=new Quaternion(),q2=new Quaternion(),v3=new Vector3(),lk=new Vector3();
 const li=(a,b,t)=>V(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t));
-let bob=0,camPos=V(),wasVeh=null,fpsN=0,fpsT=0;window.FPS=0;
+let slow=0,q=0,bob=0,camPos=V(),wasVeh=null,fpsN=0,fpsT=0;window.FPS=0;
 function readInput(){const I=S.input,P=S.player,on=locked||dragMode||$('tune').style.display==='block',k=c=>on&&K[c]?1:0,v=P.vehicle,h=v?.d.heli;
   I.f=k('KeyW');I.b=k('KeyS');I.l=k('KeyA');I.r=k('KeyD');I.up=k('ArrowUp');I.down=k('ArrowDown');if(!h){I.l=I.l||k('ArrowLeft');I.r=I.r||k('ArrowRight')}if(!v){I.f=I.f||k('ArrowUp');I.b=I.b||k('ArrowDown')}
   I.q=k('KeyQ');I.e=k('KeyE');I.jump=k('Space');I.shift=k('ShiftLeft')||k('ShiftRight');I.fire=on&&mouse.l&&!placing?1:0;I.aim=on&&mouse.r?1:0}
 function frame(now){requestAnimationFrame(frame);if(!window.HOLD)tick(now)}
 window.CAM=cam;window.INFO=()=>JSON.stringify(renderer.info.render);window.TICK=tick;function tick(now){const dt=clamp(last?(now-last)/1000:.016,0,.1);last=now;
-  fpsN++;fpsT+=(now-(frame.l??now))/1000;frame.l=now;if(fpsT>1){window.FPS=fpsN/fpsT;fpsN=fpsT=0}
+  fpsN++;fpsT+=(now-(frame.l??now))/1000;frame.l=now;if(fpsT>1){window.FPS=fpsN/fpsT;if(running&&!LOW&&!window.HOLD&&document.hasFocus()&&FPS<40&&++slow>2){slow=0;q++;if(q===1)renderer.setPixelRatio(1);if(q===2)sun.castShadow=false;if(q===3)renderer.setPixelRatio(.7);if(q<4)size()}else if(FPS>=40)slow=0;fpsN=fpsT=0}
   if(!S){idle(now);return}
   const paused=running&&!ended&&!(locked||dragMode)&&$('tune').style.display!=='block';let a=1;
   if(!paused){acc+=dt;let n=0;while(acc>=S.DT&&n<6){readInput();S.step();acc-=S.DT;n++;while(S.events.length)handle(S.events.shift());if(!S)return}if(acc>S.DT)acc=0;a=acc/S.DT}
