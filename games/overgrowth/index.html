@@ -1,0 +1,74 @@
+<!DOCTYPE html><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><title>Overgrowth grey box</title>
+<style>body{margin:0;background:#ddd;overflow:hidden}canvas{position:fixed;inset:0;touch-action:none}</style><canvas id=c></canvas>
+<script id="sim">
+// S = pure simulation. No drawing in here so the bots can run it.
+const W=360,H=600,LX=180,LY=34,LINE=92,GY=582,DT=1/120,GAP=28;
+const T={lin:1,bite:3,kick:460,tip:1,life:6,first:4,seed0:.5,seed1:.04,buds:.2,ramp:12,branch:.3,grav:900,v0:430,rest:.55,ball:7,grow:.9,rmin:5,rmax:10};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function newGame(seed){
+  const g={R:rng(seed),nodes:[],buds:[],turn:0,score:0,cut:0,best:0,mums:0,over:null,ball:null,seedIn:0,ev:[],id:0,shot:null};
+  for(let i=0;i<T.first;i++)addMum(g,findSpot(g));
+  for(let i=0;i<4;i++){plan(g);growBuds(g)}g.seedIn=0;
+  g.turn=0;plan(g);return g;
+}
+function mk(g,x,y,p,m){const n={x,y,p,m:null,mum:!!m,age:0,r:m?13:T.rmin,id:g.id++,depth:p?p.depth+1:0,dead:false};n.m=m?n:p.m;g.nodes.push(n);return n}
+function near(g,x,y,d,skip){for(const n of g.nodes)if(n!==skip&&(n.x-x)**2+(n.y-y)**2<d*d)return true;for(const b of g.buds)if((b.x-x)**2+(b.y-y)**2<d*d)return true;return false}
+function findSpot(g){let b=null,bd=-1;for(let i=0;i<24;i++){const x=30+g.R()*300,y=430+g.R()*130;let d=1e9;for(const n of g.nodes)d=Math.min(d,Math.sqrt((n.x-x)**2+(n.y-y)**2)*(n.mum?.5:1));if(d>bd){bd=d;b={x,y}}if(!g.nodes.length)break}return b}
+function addMum(g,s){g.mums++;return mk(g,s.x,s.y,null,true)}
+function kids(g,n){for(const k of g.nodes)if(k.p===n)return true;return false}
+function plan(g){
+  g.buds.length=0;const nb=T.buds+g.turn/T.ramp;
+  for(const m of g.nodes)if(m.mum){
+    const own=g.nodes.filter(n=>n.m===m),tips=own.filter(n=>!kids(g,n));
+    const k=Math.floor(nb)+(g.R()<nb%1?1:0)+tips.length*T.tip;
+    for(let i=0;i<k;i++){
+      for(let tr=0;tr<10;tr++){
+        const src=(g.R()<T.branch||tr>5)?own[g.R()*own.length|0]:tips[i%tips.length];
+        const a=(g.R()-.5)*(tr>4?2.6:1.5),x=src.x+Math.sin(a)*GAP,y=src.y-Math.cos(a)*GAP*(src.mum?1.15:1);
+        if(x<12||x>W-12||near(g,x,y,20,src))continue;
+        g.buds.push({x,y,p:src});break}
+    }}
+  g.nextMum=[];g.seedIn+=T.seed0+g.turn*T.seed1;while(g.seedIn>=1){g.seedIn--;g.nextMum.push(findSpot(g))}
+}
+function growBuds(g){
+  for(const n of g.nodes){n.age++;if(!n.mum)n.r=Math.min(T.rmax,T.rmin+n.age*T.grow)}
+  for(const b of g.buds)if(!b.p.dead)mk(g,b.x,b.y,b.p);
+  g.buds.length=0;
+}
+function endTurn(g){
+  g.turn++;growBuds(g);
+  for(const s of g.nextMum)addMum(g,s);
+  let t=null;for(const n of g.nodes)if(!n.mum&&n.y-n.r<LINE&&(!t||n.y<t.y))t=n;
+  if(t){g.over=t;return}
+  plan(g);
+}
+function cutAt(g,n){ // n and all it carries
+  let c=0;n.dead=true;c=1;let more=true;
+  while(more){more=false;for(const k of g.nodes)if(!k.dead&&k.p&&k.p.dead){k.dead=true;c++;more=true}}
+  g.nodes=g.nodes.filter(k=>!k.dead);
+  const pts=n.mum?(T.lin?c:c*(c+1)/2)*g.ball.mums:0;g.score+=pts;g.cut+=c;g.best=Math.max(g.best,c);g.shot.cut+=c;g.shot.hits++;g.shot.pts+=pts;return c;
+}
+function fire(g,a){g.ball={x:LX,y:LY,vx:Math.sin(a)*T.v0,vy:Math.cos(a)*T.v0,t:0,bite:T.bite,mums:0};g.shot={cut:0,hits:0,pts:0}}
+function hitTest(g,b,r){let h=null,hd=0;for(const n of g.nodes){const R=n.r+r,dy=n.y-b.y;if(dy>R||dy<-R)continue;const dx=n.x-b.x,q=dx*dx+dy*dy;if(q>=R*R)continue;const d=R-Math.sqrt(q);if(d>hd){hd=d;h=n}}return h}
+function stepBall(g){
+  const b=g.ball;b.t+=DT;b.vy+=T.grav*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;
+  if(b.x<T.ball){b.x=T.ball;b.vx=Math.abs(b.vx)*.85}if(b.x>W-T.ball){b.x=W-T.ball;b.vx=-Math.abs(b.vx)*.85}
+  const n=b.bite>0?hitTest(g,b,T.ball):null;
+  if(n){let nx=b.x-n.x,ny=b.y-n.y,l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const v=b.vx*nx+b.vy*ny;
+    if(v<0){b.vx-=(1+T.rest)*v*nx;b.vy-=(1+T.rest)*v*ny}
+    b.x=n.x+nx*(n.r+T.ball);b.y=n.y+ny*(n.r+T.ball);b.bite--;if(n.mum){b.bite=T.bite;b.mums++;b.vx=nx*T.kick*.8;b.vy=-T.kick*(.75-.25*ny)}cutAt(g,n)}
+  if(b.y>GY-T.ball||b.t>T.life){g.ball=null;return true}return false;
+}
+function preview(g,a,out){const b={x:LX,y:LY,vx:Math.sin(a)*T.v0,vy:Math.cos(a)*T.v0};let i=0;
+  for(;i<450;i++){b.vy+=T.grav*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;if(b.x<T.ball||b.x>W-T.ball)b.vx*=-.85,b.x=Math.max(T.ball,Math.min(W-T.ball,b.x));
+    if(out&&i%3==0)out.push(b.x,b.y);const n=hitTest(g,b,T.ball);if(n)return{n,x:b.x,y:b.y};if(b.y>GY)break}return{n:null,x:b.x,y:b.y}}
+</script><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let g=newGame(Date.now()),a=0,down=0,s,ox;
+function P(e){s=Math.min(innerWidth/W,innerHeight/H);ox=(innerWidth-W*s)/2;const X=(e.clientX-ox)/s-LX,Y=Math.max(8,e.clientY/s-LY);a=Math.max(-1.35,Math.min(1.35,Math.atan2(X,Y)))}
+onpointermove=P;onpointerdown=e=>{down=1;P(e)};onpointerup=e=>{P(e);if(g.over)g=newGame(Date.now());else if(!g.ball)fire(g,a)};
+(function f(){requestAnimationFrame(f);c.width=innerWidth;c.height=innerHeight;s=Math.min(innerWidth/W,innerHeight/H);ox=(innerWidth-W*s)/2;x.setTransform(s,0,0,s,ox,0);
+if(g.ball)for(let i=0;i<2;i++)if(stepBall(g)){endTurn(g);break}
+x.fillStyle='#eee';x.fillRect(0,0,W,H);x.fillStyle='#c33';x.fillRect(0,LINE,W,1);const C=(n,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(n.x,n.y,r,0,7);x.fill()};
+for(const n of g.nodes){if(n.p){x.beginPath();x.moveTo(n.x,n.y);x.lineTo(n.p.x,n.p.y);x.stroke()}}for(const n of g.nodes)C(n,n.r,n.mum?'#111':n===g.over?'#f00':'#888');for(const b of g.buds)C(b,4,'#bbb');for(const b of g.nextMum)C(b,8,'#aaa');
+if(!g.ball&&!g.over){const o=[];preview(g,a,o);for(let i=0;i<o.length;i+=2)C({x:o[i],y:o[i+1]},1.5,'#000')}if(g.ball)C(g.ball,7,'#36f');x.fillStyle='#000';x.font='20px sans-serif';x.fillText(g.score+'  day '+g.turn,8,24)})()
+</script>
