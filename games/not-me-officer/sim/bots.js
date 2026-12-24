@@ -10,7 +10,7 @@ function danger(g){if(g.pool<=0||E.pick(g)!==0)return null;const me=E.count(g,0)
 const newest=tp=>(g,n)=>{if(g.pool<=0)return null;for(let c=g.k-1;c>=g.k-n;c--)if(isM(g,0,c)){let a=[],b=-1;for(let i=1;i<g.f.length;i++)if(!isM(g,i,c)){const x=tp?E.count(g,i):0;if(x>b){a=[i];b=x}else if(x===b)a.push(i)}if(a.length)return[c,a[R(a.length)]]}return null}
 const greedy=g=>{let b=null,bv=-1e9;for(const a of acts(g)){const t=clone(g);if(a)E.trade(t,...a);const me=E.count(t,0),v=(E.pick(t)?me:-5+top(t)-me)-(a?.1:0);if(v>bv){bv=v;b=a}}return b}
 function planner(g){let best=null,bv=-1;const last=E.lastBeat(g),S=last?1:24;for(const a of acts(g)){let v=0;for(let r=0;r<S;r++){const t=clone(g);if(!last)for(let c=g.k+(g.trick==='mirror'?1:0);c<5;c++)t.tr=(t.tr===g.tr?g.tr.slice():t.tr),t.tr[c]=g.f[R(g.f.length)].v[c]
-  if(a)E.trade(t,...a);while(!E.lastBeat(t)){E.talk(t);const h=danger(t);if(h)E.trade(t,...h)}
+  if(a)E.trade(t,...a);while(!E.lastBeat(t)){E.talk(t);const h=E.lastBeat(t)?greedy(t):danger(t);if(h)E.trade(t,...h)}
   const x=E.verdict(t),left=E.NW-g.w-1;v+=x.p?x.pay+(left?left*4+Math.min(g.cap,t.pool+x.back):0):0}
   v=v/S-(a?1e-3:0);if(v>bv){bv=v;best=a}}return best}
 const B={random:g=>{const a=acts(g);return a[R(a.length)]},always:g=>{const a=acts(g);if(a.length>1)a.shift();return a[R(a.length)]},never:()=>null,newest:newest(0),newestTop:newest(1),danger,lastOnly:g=>E.lastBeat(g)?danger(g):null,greedy,dangerThenGreedy:g=>E.lastBeat(g)?greedy(g):danger(g),planner}
