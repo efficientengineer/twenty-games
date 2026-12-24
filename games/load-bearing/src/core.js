@@ -1,8 +1,8 @@
 // Simulation. No drawing, no DOM. y grows downward. Units are metres.
 const W = 9, GAP = 3.2, U = W / 6, PT = 0.22, G = 30, DT = 1 / 60;
 const TUNE = {
-  S: [0, 4.2, 7.5, 11.5], tau: 0.4, step0: 0.2, stepMax: 0.8, stepRamp: 0.004, lead: 6.4, line: 1.5,
-  tiers: d => d < 2 ? [1, 1, 1, 2] : d < 6 ? [1, 1, 2, 2, 2, 3] : [1, 2, 2, 3, 3],
+  S: [0, 3, 6, 10.5], tau: 0.4, step0: 0.2, stepMax: 0.8, stepRamp: 0.004, lead: 6.4, line: 1.5,
+  tiers: d => d < 1 ? [1, 1, 2] : [1, 2, 3], // thin, medium and thick equally common: that spread is what makes the choice
   bag: ['clock', 'clock', 'tv', 'tv', 'globe', 'globe', 'safe', 'dresser', 'dresser'],
   on: {}, // unlocked extras
 };
@@ -55,6 +55,7 @@ function makeSim(seed, opt = {}) {
     const a = c.getFixtureA().getBody().getUserData(), b = c.getFixtureB().getBody().getUserData();
     if (!a || !b) return;
     for (const k of [a, b]) if (!k.plank) {
+      const o = k === a ? b : a; if (k.fell && (o.plank && !o.gone || o.hit || !o.fell && o.landed)) k.hit = true;
       if (!k.landed) { k.landed = true; s.ev.push({ e: 'land', k, v: Math.abs(k.body.getLinearVelocity().y) }); }
       else if (k.fell && Math.abs(k.body.getLinearVelocity().y) > 6) s.ev.push({ e: 'thud', k, v: Math.abs(k.body.getLinearVelocity().y) });
     }
@@ -85,12 +86,12 @@ function makeSim(seed, opt = {}) {
       s.floors.push(g);
     }
     s.q = src.q.slice(); for (const n of ['crane', 'craneTo', 'drops', 'snaps']) s[n] = src[n];
-    for (const k of src.items) { const a = k.body.getPosition(), n = spawn(k.kind, a.x, a.y, k.body.getAngle()); n.landed = k.landed; n.fell = k.fell; n.die = k.die; n.at = k.at; n.used = k.used; n.body.setLinearVelocity(k.body.getLinearVelocity()); }
+    for (const k of src.items) { const a = k.body.getPosition(), n = spawn(k.kind, a.x, a.y, k.body.getAngle()); n.landed = k.landed; n.fell = k.fell; n.die = k.die; n.at = k.at; n.used = k.used; n.hit = k.hit; n.body.setLinearVelocity(k.body.getLinearVelocity()); }
   };
   s.drop = x => {
     const kind = s.q.shift(), h = s.half(kind); s.q.push(pull());
     x = Math.max(h + 0.02, Math.min(W - h - 0.02, x));
-    const k = spawn(kind, x, s.crane + 0.3); k.body.setLinearVelocity(V(0, 4)); s.drops++; s.chain = 0;
+    const k = spawn(kind, x, s.crane + 0.3); k.body.setLinearVelocity(V(0, 4)); s.lastK = k; s.drops++; s.chain = 0;
     s.craneTo += s.stepSize();
     for (let i = s.items.length - 1; i >= 0; i--) { const o = s.items[i], M = KIND[o.kind].melt; if (M && s.drops - o.at > M) kill(i, 'melt'); }
     return k;
@@ -103,7 +104,7 @@ function makeSim(seed, opt = {}) {
       b.createFixture(new pl.Box(L / 2, PT / 2), { friction: 0.05 }); s.ramps.push({ body: b, p, t: s.t + 1 });
     } s.snaps++; s.chain++; s.bestChain = Math.max(s.bestChain, s.chain);
     s.lastSnap = s.t;
-    for (const k of s.items) { const q = k.body.getPosition(); k.body.setAwake(true); if (q.x > p.x0 && q.x < p.x1 && q.y < p.y && q.y > p.y - GAP * 1.5 && k.landed) { k.fell++; k.die = 0; } }
+    for (const k of s.items) { const q = k.body.getPosition(); k.body.setAwake(true); if (q.x > p.x0 && q.x < p.x1 && q.y < p.y && q.y > p.y - GAP * 1.5 && k.landed) { k.fell++; k.die = 0; k.hit = false; } }
     s.ev.push({ e: 'snap', p, chain: s.chain });
   };
   s.step = () => {
@@ -126,7 +127,7 @@ function makeSim(seed, opt = {}) {
     for (let i = s.items.length - 1; i >= 0; i--) {
       const k = s.items[i];
       if (k.fell) {
-        if (k.on && !k.on.gone && s.t - k.onT < 0.05 || k.body.getLinearVelocity().length() < 0.6) { k.die += DT; } else k.die = Math.max(0, k.die - DT);
+        if (k.hit || k.body.getLinearVelocity().length() < 0.6) k.die += DT; // once it has landed, nothing keeps it alive
         if (k.die > 0.5 && KIND[k.kind].keep && !k.used) { k.used = true; k.fell = k.die = 0; s.ev.push({ e: 'clang', k }); } // the anvil survives one crash
         else if (k.die > 0.5) { if (KIND[k.kind].boom && k.on && !k.on.gone) k.on.load += KIND[k.kind].boom; kill(i, 'smash'); }
       }
@@ -152,6 +153,7 @@ function makeSim(seed, opt = {}) {
     const v = Math.min(19, Math.sqrt(16 + 2 * G * Math.max(0, y - h - s.crane - 0.3)));
     const hit = K.m * v / (G * T.tau); return { p, x, y: y - (K.r || K.h / 2), load: (p.type === 'glass' ? 0 : p.load) + (p.type === 'glass' ? hit : Math.max(K.m, hit)) };
   };
+  s.ready = () => !s.lastK || s.t - s.lastK.born > 0.65 && (s.lastK.landed || s.t - s.lastK.born > 1.5); // hammering must not stack blows
   s.busy = () => Math.abs(s.craneTo - s.crane) > 0.05 || s.items.some(k => !k.landed || k.fell || k.body.getLinearVelocity().length() > 0.4);
   return s;
 }

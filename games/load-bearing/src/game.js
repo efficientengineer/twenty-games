@@ -1,20 +1,20 @@
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d', { alpha: false });
 const CREAM = '#fff0d4', INK = '#2a1f45', TEAL = '#17b3a6', YEL = '#ffc42e', VIO = '#7b5bf2', RED = '#ff3b2f';
 const UNLOCK = [
-  ['wide', 2, 'Long floors', 'one break, everything'], ['anvil', 4, 'Anvil', 'survives one crash'], ['ice', 6, 'Ice', 'melts in four'],
-  ['keg', 9, 'Powder keg', 'falls, then explodes'], ['glass', 12, 'Glass floors', 'only blows count'], ['hinge', 16, 'Hinged floors', 'tips sideways'],
+  ['wide', 2, 'Long floors', 'one break, everything'], ['anvil', 5, 'Anvil', 'survives one crash'], ['ice', 8, 'Ice', 'melts in four'],
+  ['keg', 12, 'Powder keg', 'falls, then explodes'], ['glass', 16, 'Glass floors', 'only blows count'], ['hinge', 20, 'Hinged floors', 'tips sideways'],
 ];
 let save = { best: 0, mute: false, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, days: [], day: '', dayBest: 0 };
 try { Object.assign(save, JSON.parse(localStorage.getItem('load-bearing') || '{}')); } catch (e) {}
 const keep = () => { try { localStorage.setItem('load-bearing', JSON.stringify(save)); } catch (e) {} };
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
-let s, aim = W / 2, cab = W / 2, gate = 0, want = false, paused = false, daily = false, crashes = [], diedAt = 0, ended = false, runDay = '';
+let s, aim = W / 2, cab = W / 2, want = false, paused = false, daily = false, crashes = [], diedAt = 0, ended = false, runDay = '';
 let hold = 0, shake = 0, punch = 0, face = 0, swing = 0, clock = 0, danger = 0, pop = { n: 0, t: 0, x: 0, y: 0 }, warned = 0;
 function start(d) {
   daily = d; runDay = today(); const on = {}; for (const u of UNLOCK) if (daily || save.best >= u[1]) on[u[0]] = 1;
   let seed = Math.random() * 1e9 | 0; if (daily) { seed = 7; for (const c of runDay) seed = Math.imul(seed, 31) + c.charCodeAt(0) | 0; }
-  s = makeSim(seed, { on }); crashes = []; ended = false; gate = 0; want = false; pop.t = 0; danger = 0; hold = 0; $('end').classList.remove('on');
+  s = makeSim(seed, { on }); crashes = []; ended = false; want = false; pop.t = 0; danger = 0; hold = 0; $('end').classList.remove('on');
 }
 
 // ---------- sound
@@ -91,12 +91,12 @@ function shareText() {
 }
 
 // ---------- input
-let S = 40, ox = 0, vw = 0, vh = 0, OFF = 2.6;
+let S = 40, ox = 0, vw = 0, vh = 0, OFF = 3.45;
 const toX = e => (e.clientX * cv.width / innerWidth - ox) / S;
 const drop = () => {
   wake(); if (paused) return; if (s.over) { if (ended) start(daily); return; }
-  if (s.t < gate) { want = true; return; }
-  want = false; s.drop(aim); crashes.push(0); gate = s.t + 0.32; swing = 0; tone(300, 0.07, 0.07, 'triangle', 200); warned = 0;
+  if (!s.ready()) { want = true; return; }
+  want = false; s.drop(aim); crashes.push(0); swing = 0; tone(300, 0.07, 0.07, 'triangle', 200); warned = 0;
 };
 const clamp = () => { const h = s.half(s.q[0]); aim = Math.max(h, Math.min(W - h, aim)); };
 let down = false;
@@ -127,7 +127,7 @@ document.onvisibilitychange = () => { if (document.hidden && !s.over) pause(true
 const rooms = [];
 function size() {
   const d = Math.min(2, devicePixelRatio || 1); vw = cv.width = Math.round(innerWidth * d); vh = cv.height = Math.round(innerHeight * d);
-  S = Math.min(vw / 9.5, vh / 16.5); ox = (vw - W * S) / 2;
+  S = Math.min(vw / 9.5, vh / 17); ox = (vw - W * S) / 2;
   for (let i = 0; i < 4; i++) { const c = rooms[i] = rooms[i] || document.createElement('canvas'); c.width = Math.ceil(W * S); c.height = Math.ceil(GAP * S) + 1; const x = c.getContext('2d'); x.scale(S, S); room(x, i); }
 }
 const box = (x, X, Y, w, h, c) => { x.fillStyle = c; x.fillRect(X, Y, w, h); };
@@ -231,8 +231,8 @@ function draw(dt) {
   g.strokeStyle = RED; g.globalAlpha = 0.45 + danger * 0.55; g.lineWidth = 0.07 + danger * 0.12 + (danger > 0.6 ? Math.sin(clock * 14) * 0.03 : 0); g.setLineDash([0.42, 0.26]); g.beginPath(); g.moveTo(0.05, L); g.lineTo(W, L); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
   if (danger > 0.02) { g.globalAlpha = danger * 0.22; box(g, 0, crane - 0.2, W, L - crane + 0.2, RED); g.globalAlpha = 1; }
   // crane
-  const gy = crane - 0.62; box(g, -0.42, gy - 0.02, W + 0.84, 0.3, INK); for (let i = 0; i < 12; i++) { g.fillStyle = YEL; g.beginPath(); g.moveTo(i * 0.8 - 0.3, gy + 0.05); g.lineTo(i * 0.8 + 0.1, gy + 0.05); g.lineTo(i * 0.8 - 0.05, gy + 0.21); g.lineTo(i * 0.8 - 0.45, gy + 0.21); g.fill(); }
-  const dead = !!s.over, busy = s.t < gate, tilt = Math.max(-0.35, Math.min(0.35, (aim - cab) * 0.5)) + (dead ? Math.sin(clock * 40) * 0.05 * shake : 0);
+  const gy = crane - 0.62; box(g, -0.42, camY - 1, W + 0.84, gy - camY + 1.05, INK); box(g, -0.42, gy - 0.02, W + 0.84, 0.3, INK); for (let i = 0; i < 12; i++) { g.fillStyle = YEL; g.beginPath(); g.moveTo(i * 0.8 - 0.3, gy + 0.05); g.lineTo(i * 0.8 + 0.1, gy + 0.05); g.lineTo(i * 0.8 - 0.05, gy + 0.21); g.lineTo(i * 0.8 - 0.45, gy + 0.21); g.fill(); }
+  const dead = !!s.over, busy = !s.ready(), tilt = Math.max(-0.35, Math.min(0.35, (aim - cab) * 0.5)) + (dead ? Math.sin(clock * 40) * 0.05 * shake : 0);
   g.save(); g.translate(cab, gy); g.strokeStyle = INK; g.lineWidth = 0.09;
   if (!dead) { const h = KIND[s.q[0]], top = 0.92 - (h.r || h.h / 2); if (!busy) { g.beginPath(); g.moveTo(0, 0.2); g.lineTo(0, top); g.stroke(); } }
   // driver
@@ -244,14 +244,14 @@ function draw(dt) {
   if (pop.t > 0) { pop.t -= dt; const q = 1.1 - pop.t, z2 = (q < 0.12 ? 0.6 + q * 6 : 1.32 - Math.min(0.32, (q - 0.12) * 2)) * Math.min(1.7, 0.8 + pop.n * 0.13); g.globalAlpha = Math.min(1, pop.t * 4); g.save(); g.translate(pop.x, Math.min(camY + u - 1.5, pop.y - 0.9)); g.scale(z2, z2); g.font = '900 1.5px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 0.34; g.strokeText('×' + pop.n, 0, 0); g.fillStyle = CREAM; g.fillText('×' + pop.n, 0, 0); g.restore(); g.globalAlpha = 1; }
   // hud
   g.setTransform(S, 0, 0, S, ox, 0); g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = '900 1.15px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.strokeStyle = INK; g.lineWidth = 0.26; const d = 'B' + s.depth(); g.strokeText(d, 0.2, 0.85); g.fillStyle = CREAM; g.fillText(d, 0.2, 0.85);
-  if (!dead) { g.fillStyle = CREAM; g.strokeStyle = INK; g.lineWidth = LW; rr(5.2, 0.18, 2.35, 1.25, 0.3); g.fill(); g.stroke(); g.fillStyle = INK; g.font = '800 0.42px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.fillText('next', 5.38, 0.82); const h = s.q[1], K = KIND[h], q = 0.92 / (K.r ? K.r * 2 : Math.max(K.w, K.h)) * Math.min(1, 0.65 + (K.r || K.w / 2) * 0.5); g.save(); g.translate(6.9, 0.82); g.scale(q, q); thing(h, 0, 0, 0); g.restore(); }
+  if (!dead) { g.fillStyle = CREAM; g.strokeStyle = INK; g.lineWidth = LW; rr(5.1, 0.2, 2.4, 1.2, 0.3); g.fill(); g.stroke(); g.fillStyle = INK; g.font = '800 0.42px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.fillText('next', 5.3, 0.82); const h = s.q[1], K = KIND[h], q = 0.92 / (K.r ? K.r * 2 : Math.max(K.w, K.h)) * Math.min(1, 0.65 + (K.r || K.w / 2) * 0.5); g.save(); g.translate(6.85, 0.8); g.scale(q, q); thing(h, 0, 0, 0); g.restore(); }
 }
 let last = 0, acc = 0;
 function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; requestAnimationFrame(frame); if (paused) return;
   const mv = (keys.r | 0) - (keys.l | 0); if (mv) aim += mv * 9 * dt; clamp();
   if (hold > 0) hold -= dt; else { acc += dt; while (acc >= DT) { acc -= DT; if (!s.over) { s.step(); events(); if (hold > 0) { acc = 0; break; } } } }
-  if (want && s.t >= gate) drop();
+  if (want && s.ready()) drop();
   music(); draw(dt);
 }
 onresize = size; size(); start(false); requestAnimationFrame(frame);

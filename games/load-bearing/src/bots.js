@@ -38,6 +38,7 @@ function thinkWith(w) {
   };
 }
 BOT.think = thinkWith(WT);
+const FAST = +(process.env.FAST || 999); // frames between drops, for the masher
 function run(seed, bot, opt) {
   const s = makeSim(seed, opt), r = rng(seed * 7 + 1); let right = 0, pred = 0, tb = 0;
   while (!s.over && s.drops < 400) {
@@ -45,7 +46,7 @@ function run(seed, bot, opt) {
     const x = cl(bot(s, r) + (r() - 0.5) * 0.6); const n0 = s.snaps;
     if (x > bend.x0 && x <= bend.x1) tb++;
     s.drop(x); let i = 0, first = null;
-    while (!s.over && i++ < 240) { s.step(); for (const e of s.ev) if (e.e === 'snap' && !first) first = e.p; s.ev.length = 0; if (i > 25 && !s.busy()) break; }
+    while (!s.over && i++ < 240) { s.step(); for (const e of s.ev) if (e.e === 'snap' && !first) first = e.p; s.ev.length = 0; if (i > 25 && !s.busy() || i >= FAST && s.ready()) break; }
     if (first && had) { pred++; if (first === bend) right++; }
   }
   return { d: s.depth(), drops: s.drops, snaps: s.snaps, chain: s.bestChain, right, pred, why: s.over ? s.over.why : 'cap', tb, t: s.t, items: s.items.length };
@@ -54,7 +55,7 @@ module.exports = { run, BOT, WT, thinkWith };
 if (require.main === module) {
   const N = +process.argv[2] || 50, names = process.argv[3] && process.argv[3] !== '-' ? process.argv[3].split(',') : Object.keys(BOT), opt = process.argv[4] ? eval('(' + process.argv[4] + ')') : {};
   for (const n of names) {
-    const R = []; const t0 = Date.now(); for (let i = 1; i <= N; i++) R.push(run(i, BOT[n], opt));
+    const R = []; const t0 = Date.now(); for (let i = 1; i <= N; i++) R.push(run(i + (+process.env.SEED || 0), BOT[n], opt));
     const m = k => R.reduce((a, r) => a + r[k], 0) / N, d = R.map(r => r.d).sort((a, b) => a - b);
     console.log(n.padEnd(8), 'depth', m('d').toFixed(2), 'med', d[N >> 1], 'p90', d[N * 0.9 | 0], '| drops', m('drops').toFixed(1), 'snaps/drop', (m('snaps') / m('drops')).toFixed(2), 'chain', m('chain').toFixed(1), 'bentNext', (m('right') / m('pred')).toFixed(2), 'onBent', (m('tb') / m('drops')).toFixed(2), 'pile%', (100 * R.filter(r => r.why === 'pile').length / N | 0), 'cap', R.filter(r => r.why === 'cap').length, 'secs', m('t').toFixed(0), (Date.now() - t0) / N | 0, 'ms/run');
   }
