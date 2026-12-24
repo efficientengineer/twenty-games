@@ -1,23 +1,21 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Last Chair</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Last Chair</title><meta name="claude:search" content="Last Chair, a grey-box prototype game. You run the music at musical chairs: tap to stop it so the pink dot gets a seat. Grey circles and squares on a ring.">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#ccc;touch-action:none}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas><script>
 /*SIM*/
 const TAU=Math.PI*2
-const RULE={behind:1.6,dash:3.4,nan:.62,song:11,accel:.07,tempo:.1,reach:.9}
+const RULE={behind:1.6,dash:3.4,nan:.62,song:11,accel:.07,tempo:.04,songMin:5,shrink:.15,n0:4,grow:5,nmax:8,reach:.9,mad:.8,hunt:2}
 // kinds: walk speed, dash multiplier, direction
 const KIND={nan:{v:.8,d:1},plain:{v:1,d:1},slow:{v:.55,d:.8},fast:{v:1.25,d:1.5},back:{v:.9,d:1,r:-1},lurk:{v:1.1,d:1.1,l:1}}
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const wrap=a=>{a%=TAU;return a>Math.PI?a-TAU:a<=-Math.PI?a+TAU:a}
-function party(g){
-  const n=Math.min(4+g.party,8),pool=['plain','slow','plain','fast','back','lurk'].slice(0,3+g.party)
-  g.chairs=[];g.ds=[{k:'nan',a:0,s:1}]
-  for(let i=0;i<n;i++)g.chairs.push(i*TAU/n+(g.r()-.5)*.35*TAU/n)
-  for(let i=0;i<n;i++)g.ds.push({k:pool[g.r()*pool.length|0],a:(i+1)*TAU/(n+1),s:.92+g.r()*.16})
-  g.t=0
-}
-function game(seed){const g={r:rng(seed),party:0,score:0,t:0,stops:0,over:false};party(g);return g}
+const wrap=a=>{if(a>9||a<-9)a%=TAU;return a>Math.PI?a-TAU:a<=-Math.PI?a+TAU:a}
+const POOL=['plain','slow','plain','fast','back','lurk']
+function guest(g,a){g.ds.push({k:POOL[g.r()*Math.min(POOL.length,2+g.stops/3|0)|0],a,s:.92+g.r()*.16,m:0})}
+function chair(g){let b=0,m=-1;for(let i=0;i<4;i++){const c=(g.r()*2-1)*Math.PI;let d=9;for(const e of g.chairs)d=Math.min(d,Math.abs(wrap(c-e)));if(d>m){m=d;b=c}}g.chairs.push(b)}
+function game(seed){const g={r:rng(seed),score:0,t:0,stops:0,over:false,chairs:[],ds:[{k:'nan',a:0,s:1,m:0}]}
+  for(let i=0;i<RULE.n0;i++){chair(g);guest(g,wrap((i+1)*TAU/(RULE.n0+1)))}return g}
+const songLen=g=>Math.max(RULE.songMin,RULE.song-RULE.shrink*g.stops)
 function step(g,dt){
-  g.t+=dt;const v=(1+RULE.accel*g.t)*(1+RULE.tempo*g.party)
-  for(const d of g.ds){const k=KIND[d.k];let w=k.v*d.s*(k.r||1)*v
+  g.t+=dt;const v=(1+RULE.accel*g.t)*(1+RULE.tempo*g.stops)
+  for(const d of g.ds){const k=KIND[d.k];let w=k.v*d.s*(k.r||1)*v*(1+RULE.mad*.3*d.m)
     if(k.l){let m=9;for(const c of g.chairs)m=Math.min(m,Math.abs(wrap(c-d.a)));w*=m<.22?.35:1.6}
     d.a=wrap(d.a+w*dt)}
 }
@@ -25,18 +23,17 @@ const cost=(a,r,dash,c)=>{let x=wrap(c-a)*r;return(x>=0?x:-x*RULE.behind)/(RULE.
 // who sits where if the music stops now. event driven, exact
 function resolve(g){
   const n=g.ds.length,a=g.ds.map(d=>d.a),seat=Array(n).fill(-1),at=Array(n).fill(9),taken=g.chairs.map(()=>-1),legs=g.ds.map(()=>[])
-  const dash=g.ds.map(d=>KIND[d.k].d*(d.k=='nan'?RULE.nan:1)),dir=g.ds.map(d=>KIND[d.k].r||1)
-  const first=Array(n).fill(-1),fc=Array(n).fill(9);let T=0
+  const dash=g.ds.map(d=>KIND[d.k].d*(d.k=='nan'?RULE.nan:1+RULE.mad*d.m)),dir=g.ds.map(d=>KIND[d.k].r||1)
+  const first=Array(n).fill(-1),fc=Array(n).fill(9),tg=Array(n).fill(-1),due=Array(n).fill(0),from=Array(n).fill(0);let T=0
+  const aimAt=i=>{let b=-1,bc=99;for(let j=0;j<g.chairs.length;j++)if(taken[j]<0){const c=cost(a[i],dir[i],dash[i],g.chairs[j]),p=j==tg[0]?c/(1+RULE.hunt*g.ds[i].m):c;if(p<bc){bc=p;b=j}}tg[i]=b;due[i]=T+cost(a[i],dir[i],dash[i],g.chairs[b]);from[i]=T}
+  for(let i=0;i<n;i++){aimAt(i);first[i]=tg[i];fc[i]=due[i]}
   for(let q=0;q<g.chairs.length;q++){
-    const tg=[],co=[];let bi=-1
-    for(let i=0;i<n;i++){if(seat[i]>=0)continue
-      let b=-1,bc=99;for(let j=0;j<g.chairs.length;j++)if(taken[j]<0){const c=cost(a[i],dir[i],dash[i],g.chairs[j]);if(c<bc){bc=c;b=j}}
-      tg[i]=b;co[i]=bc;if(q==0){first[i]=b;fc[i]=bc}
-      if(bi<0||bc<co[bi]||(bc==co[bi]&&i==0))bi=i}
-    const t=co[bi]
-    for(let i=0;i<n;i++)if(seat[i]<0){const to=i==bi?g.chairs[tg[i]]:wrap(a[i]+wrap(g.chairs[tg[i]]-a[i])*(co[i]?t/co[i]:1));legs[i].push([T,T+t,a[i],to]);a[i]=to}
-    T+=t;seat[bi]=tg[bi];at[bi]=T;taken[tg[bi]]=bi
+    let b=-1;for(let i=0;i<n;i++)if(seat[i]<0&&(b<0||due[i]<due[b]))b=i
+    const c=tg[b];T=due[b];seat[b]=c;at[b]=T;taken[c]=b;legs[b].push([from[b],T,a[b],g.chairs[c]])
+    if(q<g.chairs.length-1)for(let i=0;i<n;i++)if(seat[i]<0&&tg[i]==c){
+      const p=wrap(a[i]+wrap(g.chairs[c]-a[i])*(T-from[i])/(due[i]-from[i]||1));legs[i].push([from[i],T,a[i],p]);a[i]=p;aimAt(i)}
   }
+  for(let i=0;i<n;i++)if(seat[i]<0)legs[i].push([from[i],T,a[i],wrap(a[i]+wrap(g.chairs[tg[i]]-a[i])*Math.min(1,(T-from[i])/(due[i]-from[i]||1)))])
   const out=seat.indexOf(-1);let k=0;const foes=[]
   if(out!=0)for(let i=1;i<n;i++)if(first[i]==seat[0]&&fc[i]*RULE.dash<RULE.reach){k++;foes.push(i)}
   return{seat,at,out,k,foes,legs,T,first,taken,pts:out==0?0:1+k*(k+1)/2}
@@ -45,9 +42,11 @@ function settle(g,z){ // apply a stop
   g.stops++
   if(z.out==0){g.over=true;return}
   g.score+=z.pts
+  for(const i of z.foes)g.ds[i].m++ // robbed guests come back angrier
   g.ds.forEach((d,i)=>{if(z.seat[i]>=0)d.a=wrap(g.chairs[z.seat[i]])})
   g.chairs.splice(z.seat[0],1);g.ds.splice(z.out,1);g.t=0
-  if(g.ds.length==1){g.party++;party(g)}
+  // Nan's chair breaks, a new one lands; the loser goes home, a calm stranger walks in
+  chair(g);guest(g,(g.r()*2-1)*Math.PI);if(g.stops%RULE.grow==0&&g.ds.length<=RULE.nmax){chair(g);guest(g,(g.r()*2-1)*Math.PI)}
 }
 /*END*/
 const cv=document.getElementById('c'),x=cv.getContext('2d');let g=game(1),z=null,zt=0,last=0
@@ -55,13 +54,13 @@ const C={nan:'#e3a',plain:'#777',slow:'#aaa',fast:'#222',back:'#666',lurk:'#444'
 function frame(n){const dt=Math.min(.033,(n-last)/1e3);last=n
   const w=cv.width=innerWidth,h=cv.height=innerHeight,R=Math.min(w,h)*.38,X=w/2,Y=h/2
   x.fillStyle='#ccc';x.fillRect(0,0,w,h)
-  if(z){zt+=dt;if(zt>z.T+.5&&!g.over){settle(g,z);if(!g.over){z=null}}}else if(!g.over){step(g,dt);if(g.t>RULE.song)stop()}
+  if(z){zt+=dt;if(zt>z.T+.5&&!g.over){settle(g,z);if(!g.over){z=null}}}else if(!g.over){step(g,dt);if(g.t>songLen(g))stop()}
   const p=z||resolve(g),at=(a,r)=>[X+Math.sin(a)*r,Y-Math.cos(a)*r]
   g.chairs.forEach((c,i)=>{const[q,s]=at(c,R*.75);x.fillStyle=p.seat[0]==i?'#fff':'#999';x.fillRect(q-12,s-12,24,24)})
   g.ds.forEach((d,i)=>{let a=d.a,r=R;if(z){for(const l of z.legs[i])if(zt>=l[0])a=l[2]+wrap(l[3]-l[2])*Math.min(1,(zt-l[0])/(l[1]-l[0]||1));if(zt>z.at[i])r=R*.75}
-    const[q,s]=at(a,r);x.fillStyle=C[d.k];x.beginPath();x.arc(q,s,13,0,7);x.fill();if(p.out==i){x.strokeStyle='#f20';x.lineWidth=5;x.stroke()}
+    const[q,s]=at(a,r);x.fillStyle=d.m?'rgb('+(140+d.m*40)+',90,60)':C[d.k];x.beginPath();x.arc(q,s,13,0,7);x.fill();if(p.out==i){x.strokeStyle='#f20';x.lineWidth=5;x.stroke()}
     if(p.foes.includes(i)){const[u,v]=at(g.chairs[p.seat[0]],R*.75);x.strokeStyle='#333';x.lineWidth=1;x.beginPath();x.moveTo(q,s);x.lineTo(u,v);x.stroke()}})
-  x.fillStyle='#000';x.font='24px sans-serif';x.fillText(g.score+'  +'+p.pts+'  '+(RULE.song-g.t).toFixed(1)+(g.over?' OUT':''),16,34)
+  x.fillStyle='#000';x.font='24px sans-serif';x.fillText(g.score+'  +'+p.pts+'  '+(songLen(g)-g.t).toFixed(1)+(g.over?' OUT':''),16,34)
   requestAnimationFrame(frame)}
 function stop(){z=resolve(g);zt=0}
 function press(){if(g.over){g=game(Date.now());z=null}else if(!z)stop()}
