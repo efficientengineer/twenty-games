@@ -4,7 +4,7 @@
 
 **Experience:** you feel like a dancer turning a mob into choreography, always one hop from the right spot.
 
-**Play:** PLAYLINK
+**Play:** https://claude.ai/artifact/6f9N3zqLuM5UqQSYt2iH6q (private)
 
 **5-second clip:** three hecklers line up, one hop, one beam, "x3", dead tiles light up again. For the loss: a stage hook drags the dancer off.
 
@@ -61,7 +61,7 @@ Morphblade is nearer than Imbroglio: hexes are weapons and the board is built be
 
 ## Checks
 - Headless Chromium with real mouse, keyboard and touch events: no console errors, no network requests. 390x844, 360x640, 844x390, 820x1180 and 1440x900 looked at.
-- Median frame 16.7 ms, 95th percentile 18 ms. With 4x CPU throttle: 16.8 and 21 ms. Not measured on a real phone.
+- Median frame 16.7 ms, 95th percentile 18 ms. With 4x CPU throttle: 17 and 23 ms. Not measured on a real phone.
 - 200x112 still: the dancer on a tile floor and the red faces closing in are readable. The individual weapon icons are only just readable.
 
 ## Known weaknesses
