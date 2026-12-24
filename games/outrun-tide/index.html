@@ -62,7 +62,7 @@ function has(S){return S.phase=='pull'?.1+CREST+(S.W-lineOf(S.W))/waveSpeed(S.s,
 // S.ev bits: 1 sea wakes, 2 banked, 4 grabbed, 8 caught, 16 reached the line, 32 rides the wave, 64 wave went under
 function step(S,hold,tx){
   const dt=DT;S.ev=0;let v=legs(S);
-  if(S.phase=='done'){S.x+=Math.max(-v,Math.min(v,(tx-S.x)*7))*dt;S.y+=(-6-S.y)*.06;S.F=Math.min(5,S.F+34*dt);if((S.delay-=dt)<=0){if(S.wave>=WAVES-1){S.over=1;S.won=1}else nextWave(S)}return}
+  if(S.phase=='done'){S.x+=Math.max(-v,Math.min(v,(tx-S.x)*7))*dt;S.y+=((S.wave<WAVES-1?-6:lineOf(S.W)-3)-S.y)*.06;S.F=Math.min(5,S.F+34*dt);if((S.delay-=dt)<=0){if(S.wave>=WAVES-1){S.over=1;S.won=1}else nextWave(S)}return}
   if(S.wave==0&&!S.t&&!hold)return;   // the first swell waits for you
   if(S.phase=='wave'&&!S.under)hold=0;  // awake: everyone runs home, touch only steers
   S.t+=dt;v*=ground(S,S.x,S.y);
@@ -103,9 +103,9 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t;
 let sv={best:{},daily:{},days:[],kits:[],kit:'none',mute:0,calm:matchMedia('(prefers-reduced-motion:reduce)').matches?1:0,seen:0,caught:0};
 try{Object.assign(sv,JSON.parse(localStorage.outrunTide||'{}'))}catch(e){}
 const save=()=>{try{localStorage.outrunTide=JSON.stringify(sv)}catch(e){}};
-const KITS=[['none','Bare hands','',''],['bucket','Bucket','Six, weightless','Reach 40 m'],['net','Net','Grabs everything','25 in one'],['board','Board','Ride from 40 m','Caught 5 times'],['stilts','Stilts','Small waves pass','Five waves'],['flippers','Flippers','Swim past edge','Save a crown'],['moon','Moon','Turning is safe','Ten waves']];
+const KITS=[['none','Bare hands','',''],['bucket','Bucket','Six, weightless','Reach 40 m'],['net','Net','Grabs everything','25 in one'],['board','Board','Deep waves carry','Caught 5 times'],['stilts','Stilts','Small waves pass','Five waves'],['flippers','Flippers','Swim past edge','Save a crown'],['moon','Moon','Turning is safe','Ten waves']];
 const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
-let daily=0,S,hold=0,tx=0,paused=0,ready=0,fresh=0,overT=0,shown=0;
+let daily=0,S,hold=0,tx=0,paused=0,overT=0,shown=0;
 // ---------- view
 let w,h,dpr,k,sprites=[];
 function mk(px,fn){const c=document.createElement('canvas');c.width=c.height=px;const q=c.getContext('2d');q.translate(px/2,px/2);q.scale(px/2.5,px/2.5);q.lineJoin=q.lineCap='round';q.lineWidth=.17;q.strokeStyle=INK;fn(q);return c}
@@ -145,12 +145,12 @@ function sea(){if(!ac)return;const t=ac.currentTime,p=S.phase,on=!paused&&!S.ove
   const pull=on&&p=='pull'&&(S.wave||S.t);bed.setTargetAtTime(pull?.10+.12*S.s:p=='wave'&&on?.1:.02,t,.08);bedF.setTargetAtTime(pull?400+S.W*14*S.s:700,t,.1);
   rum.setTargetAtTime(on&&p=='wave'?.25+.9*clamp(1-(S.F-S.y)/60,0,1):0,t,.06)}
 // ---------- run state for drawing
-let cy=0,cs=.7,zoom=1,shake=0,freeze=0,pop=0,popV=0,popT=9,closeT=9,eye=0,rise=0,T=0,lean=0,py=0,pF=5,px=0,dots=0,best0=0,newBest=0,newKits=[],dead=0,flow=0;
+let cy=0,cs=.7,zoom=1,shake=0,freeze=0,pop=0,popV=0,popT=9,closeT=9,eye=0,rise=0,T=0,lean=0,py=0,pF=5,px=0,best0=0,newBest=0,newKits=[],flow=0;
 const N=400,fx=new Float32Array(N),fy=new Float32Array(N);let fn=0,lastFoot=0;
 const PN=160,P=Array.from({length:PN},()=>({t:0,x:0,y:0,vx:0,vy:0,r:0,c:0}));let pi=0;
 function puff(x,y,n,sp,c,r){for(let i=0;i<n;i++){const p=P[pi++%PN],a=Math.random()*TAU,v=sp*(.3+Math.random());p.t=.5+Math.random()*.35;p.x=x;p.y=y;p.vx=Math.cos(a)*v;p.vy=-Math.abs(Math.sin(a))*v*1.3;p.r=r*(.5+Math.random());p.c=c}}
 let cur;
-function begin(){const seed=daily?today():Math.random()*1e9|0;S=newRun(seed,sv.kit);cur=S.wave;fn=0;lastFoot=-6;shown=0;overT=0;dead=0;newKits=[];newBest=0;$('panel').classList.remove('on');paused=0;zoom=1;py=S.y;pF=S.F;eye=0;rise=0;
+function begin(){const seed=daily?today():Math.random()*1e9|0;S=newRun(seed,sv.kit);cur=S.wave;fn=0;lastFoot=-6;shown=0;overT=0;newKits=[];newBest=0;$('panel').classList.remove('on');paused=0;zoom=1;py=S.y;pF=S.F;eye=0;rise=0;
   if(!sv.days.includes(today())){sv.days.push(today());save()}}
 const bestKey=()=>daily?'d'+today():sv.kit;
 function unlock(id){if(!sv.kits.includes(id)){sv.kits.push(id);newKits.push(id)}}
@@ -193,14 +193,14 @@ function react(){const e=S.ev,t=ac?ac.currentTime:0;
   if(e&16&&S.haul){const m=S.margin;if(m<.35){closeT=0;freeze=.09;tone(note(12),t,.3,.2,'square')}}
   if(e&2){hiss(t,.6,.35+S.W/300,900);shake=Math.max(shake,.2+S.W/200);for(let i=0;i<14;i++)puff((i/13*2-1)*HALF,S.F,1,8,0,.9);if(S.bag.includes(3))S.crown=1;popV=S.haul;popT=0;const n=Math.min(9,Math.ceil(Math.sqrt(S.haul)));for(let i=0;i<n;i++)tone(note(5+i),t+i*.055,.2,.15,'triangle')}
   if(e&32||e&64){tone(note(8),t,.5,.2,'square',note(13));puff(S.x,S.y,20,12,0,.9)}
-  if(e&8){dead=1;freeze=.16;shake=1.2;hiss(t,.9,.8,700);tone(200,t,.6,.35,'sawtooth',40);tone(320,t+.25,.35,.16,'square',90);puff(S.x,S.y,26,14,0,1)}
+  if(e&8){freeze=.16;shake=1.2;hiss(t,.9,.8,700);tone(200,t,.6,.35,'sawtooth',40);tone(320,t+.25,.35,.16,'square',90);puff(S.x,S.y,26,14,0,1)}
 }
 // ---------- drawing
 const Y=y=>h*cs-(y-cy)*k*.8*zoom,X=x=>w/2+x*k*zoom;
 function txt(s,x,y,px,f,o){g.font='900 '+px+'px ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif';if(o!==0){g.lineWidth=px*.22;g.strokeStyle=INK;g.strokeText(s,x,y)}g.fillStyle=f;g.fillText(s,x,y)}
 function spr(i,x,y,m){const s=m*k*zoom;g.drawImage(sprites[i],x-s/2,y-s/2,s,s)}
 function scallop(y,amp,step,ph,down){g.beginPath();g.moveTo(-9,down?-9:h+9);g.lineTo(-9,y);const n=Math.ceil(w/step)+2,off=((ph%step)+step)%step-step;for(let i=0;i<n;i++){const a=off+i*step;g.quadraticCurveTo(a+step/2,y+amp*2,a+step,y)}g.lineTo(w+step,down?-9:h+9);g.closePath()}
-function runner(x,y,face,run,sc){const u=k*zoom*sc;g.save();g.translate(x,y);g.lineCap=g.lineJoin='round';
+function runner(x,y,face,run){const u=k*zoom;g.save();g.translate(x,y);g.lineCap=g.lineJoin='round';
   g.fillStyle=INK;g.globalAlpha=.22;g.beginPath();g.ellipse(0,0,u*1.5,u*.5,0,0,TAU);g.fill();g.globalAlpha=1;
   const st=S.kit=='stilts'?u*2.2:0,a=Math.sin(run)*u*.9,b=Math.abs(Math.cos(run))*u*.35;g.translate(0,-b-st);
   if(st){g.strokeStyle=INK;g.lineWidth=u*.35;g.beginPath();g.moveTo(-u*.6,-u);g.lineTo(-u*.6+a*.4,st+b);g.moveTo(u*.6,-u);g.lineTo(u*.6-a*.4,st+b);g.stroke()}
@@ -210,7 +210,7 @@ function runner(x,y,face,run,sc){const u=k*zoom*sc;g.save();g.translate(x,y);g.l
   if(face){g.fillStyle=INK;g.beginPath();g.arc(-u*.38,-u*3.9,u*.17,0,TAU);g.arc(u*.38,-u*3.9,u*.17,0,TAU);g.fill();g.beginPath();g.ellipse(0,-u*3.45,u*.24,u*(face>1?.34:.15),0,0,TAU);g.fill()}else{g.beginPath();g.arc(0,-u*4,u*1.02,Math.PI*.95,TAU*1.025);g.fillStyle=INK;g.fill()}
   g.strokeStyle=INK;g.lineWidth=u*.55;g.beginPath();if(S.bag.length||face>1){g.moveTo(-u*.9,-u*2.7);g.lineTo(-u*1.35,-u*4.7);g.moveTo(u*.9,-u*2.7);g.lineTo(u*1.35,-u*4.7)}else{g.moveTo(-u*.9,-u*2.7);g.lineTo(-u*1.5,-u*1.9-a*.6);g.moveTo(u*.9,-u*2.7);g.lineTo(u*1.5,-u*1.9+a*.6)}g.stroke();
   const n=S.bag.length;let hy=-u*5.2;for(let i=0;i<n;i++){const f=i/6,s=u*(2.1+(S.bag[i]>2?.7:0)),z=1+(i==n-1?pop*.5:0);g.drawImage(sprites[S.bag[i]],Math.sin(run*.5+i*.45)*f*u*.35+lean*f*f*u*.5+(i%2?.3:-.3)*u-s*z/2,hy-s*z/2,s*z,s*z);hy-=u*(n>14?.75:1)}
-  g.restore();return hy*1-b-st}
+  g.restore();}
 function seaFace(yb,up,aw){ // yb: water's edge on screen. up 0 asleep, 1 reared up
   const U=Math.min(w,h*.62)/2,cx=clamp(X(S.x)*.35+w/2*.65,0,w),ang=clamp((S.s-.5)/1.2,0,1);
   const H0=(4.5+S.W*.17)*k*.8*zoom,H=up*Math.max(H0*.55,Math.min(H0,yb-U*.62)),top=yb-H,step=Math.max(38,U*.24);
@@ -261,10 +261,10 @@ function draw(al){
   const yb=Math.max(Y(F),S.phase=='pull'?h*.13:-1e4);if(yb>-h)seaFace(yb,S.phase=='done'?0:rise,eye);
   if(S.kit=='flippers'&&S.phase=='pull'){g.globalAlpha=.55;for(const i of S.items)if(!i.got&&i.y>F&&i.y<lim)spr(i.k,X(i.x),Y(i.y),2.8);g.globalAlpha=1}
   // player
-  const back=S.over&&!S.won?2:!hold&&S.out&&S.phase!='done'?1:0,run=S.over||(S.y<=L-2.4&&!hold)?0:T*(20-S.load*.06);let hy=0;
+  const back=S.over&&!S.won?2:!hold&&S.out&&S.phase!='done'?1:0,run=S.over||(S.y<=L-2.4&&!hold)?0:T*(20-S.load*.06);
   g.save();if(S.over&&!S.won){g.translate(X(sx),Y(sy)-k*2);g.rotate(Math.sin(T*3)*.12+.5);g.translate(-X(sx),-Y(sy)+k*2)}
   if(S.ride){g.fillStyle=FOAM;g.strokeStyle=INK;g.lineWidth=k*.3;g.beginPath();g.ellipse(X(sx),Y(sy),k*3.4,k*.9,0,0,TAU);g.fill();g.stroke()}
-  hy=runner(X(sx),Y(sy),back,run,1);g.restore();
+  runner(X(sx),Y(sy),back,run);g.restore();
   // the last spot from which you'd have made it
   if(S.over&&!S.won&&S.lastOk>1&&S.turnY>S.lastOk+.7){const u=k*zoom,x=X(S.okX),y=Y(S.lastOk);g.strokeStyle=INK;g.lineWidth=u*.4;g.setLineDash([6,6]);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();g.setLineDash([]);const s=Math.max(13,k*1.5);g.font='900 '+s+'px system-ui';g.textAlign='center';const bx=clamp(x,70,w-70);g.fillStyle=FOAM;g.beginPath();g.roundRect(bx-s*3.6,y-s*.95,s*7.2,s*1.8,s*.6);g.fill();g.lineWidth=2.5;g.stroke();g.textBaseline='middle';txt('turn here',bx,y+1,s,INK,0)}
   for(const p of P)if(p.t>0){g.globalAlpha=Math.min(1,p.t*3);g.fillStyle=p.c?SAND:FOAM;g.beginPath();g.arc(X(p.x),Y(p.y),p.r*k*zoom,0,TAU);g.fill()}g.globalAlpha=1;
@@ -290,7 +290,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/1e3
       if(Math.abs(S.y-lastFoot)>1.6&&S.y>lineOf(S.W)){fx[fn%N]=S.x;fy[fn%N]=S.y;fn++;lastFoot=S.y}
       if(S.over)finish()}}}
   const f=1-Math.exp(-dt*7),L=lineOf(S.W);let ty=S.y,ts=S.phase=='pull'&&S.y>-4?.7:S.phase=='wave'?.52:.62,tz=1;
-  if(S.over&&!S.won){const ph=$('panel').offsetHeight||330,room=Math.max(120,h-ph-150);tz=Math.min(1,room/((Math.max(S.turnY,S.y)-L)*k*.8));ty=L;ts=(h-ph-28)/h}else if(S.over){ty=-6;ts=.5}
+  if(S.over&&!S.won){const ph=$('panel').offsetHeight||330,room=Math.max(120,h-ph-150);tz=Math.min(1,room/((Math.max(S.turnY,S.y)-L)*k*.8));ty=L;ts=(h-ph-28)/h}else if(S.over){ty=L;ts=.4}
   cy+=(ty-cy)*(S.over?f:1-Math.exp(-dt*16));cs+=(ts-cs)*(1-Math.exp(-dt*3.5));zoom+=(tz-zoom)*f;
   const wake=S.phase=='wave'?1:S.phase=='pull'?clamp((S.W/S.max-.72)*1.6,0,.45):0;eye+=(wake-eye)*(1-Math.exp(-dt*14));if(S.phase=='wave')rise+=(1-rise)*(1-Math.exp(-dt*6));else rise=0;
   lean+=(clamp((S.x-px)/DT/10,-1.6,1.6)*-1-lean)*f;pop=Math.max(0,pop-dt*6);popT+=dt;closeT+=dt;shake=Math.max(0,shake-dt*2);
