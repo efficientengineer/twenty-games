@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Burnt Pocket</title>
+<style>html,body{margin:0;height:100%;background:#999;overflow:hidden;touch-action:none}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script id="sim">
+const W=10,H=15,R=.42,MAXN=24,DT=1/240,VMAX=29,DEC=12.5;
+const MODES=[
+ {id:'plain',m:1,hr:.98,cap:12},
+ {id:'heavy',m:3,hr:.98,cap:12},
+ {id:'stick',m:1,hr:.98,cap:12,stick:1},
+ {id:'wide',m:1,hr:1.4,cap:9},
+ {id:'wrap',m:1,hr:.98,cap:12,wrap:1},
+ {id:'pull',m:1,hr:.98,cap:12,pull:1},
+ {id:'tilt',m:1,hr:.98,cap:12,tilt:6}];
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mk(){return{n:1,x:new Float64Array(MAXN),y:new Float64Array(MAXN),vx:new Float64Array(MAXN),vy:new Float64Array(MAXN),on:new Uint8Array(MAXN),hx:0,hy:0,sx:0,sy:0,pots:0,scr:0,hits:0,cueHits:0,t:0,shot:0,mx:new Float64Array(3),my:new Float64Array(3),mn:0,seed:0,mode:MODES[0],ev:null}}
+function cp(a,b){b.n=a.n;b.x.set(a.x);b.y.set(a.y);b.vx.set(a.vx);b.vy.set(a.vy);b.on.set(a.on);b.hx=a.hx;b.hy=a.hy;b.sx=a.sx;b.sy=a.sy;b.pots=a.pots;b.scr=a.scr;b.hits=a.hits;b.cueHits=a.cueHits;b.t=a.t;b.shot=a.shot;b.mx.set(a.mx);b.my.set(a.my);b.mn=a.mn;b.seed=a.seed;b.mode=a.mode;b.ev=null;return b}
+function count(s){let c=0;for(let i=1;i<s.n;i++)c+=s.on[i];return c}
+function free(s,x,y,d){for(let i=0;i<s.n;i++)if(s.on[i]&&(s.x[i]-x)**2+(s.y[i]-y)**2<d*d)return false;return true}
+function inc(k){return k<8?1:k<20?(k%3==0?2:1):k<36?(k%2==0?2:1):k<60?2:3}
+function mark(s){const r=rng(s.seed*7919+s.shot*104729|0);s.mn=inc(s.shot);
+ for(let j=0;j<s.mn;j++){let x=0,y=0;for(let k=0;k<60;k++){x=1+r()*(W-2);y=1+r()*(H-2);
+  let ok=free(s,x,y,2.3*R)&&(x-s.hx)**2+(y-s.hy)**2>2.2;for(let q=0;q<j;q++)if((s.mx[q]-x)**2+(s.my[q]-y)**2<1.5)ok=false;if(ok)break}
+  s.mx[j]=x;s.my[j]=y}}
+function slot(s){for(let i=1;i<s.n;i++)if(!s.on[i])return i;return s.n<MAXN?s.n++:MAXN-1}
+function add(s,x,y){const i=slot(s);s.on[i]=0;
+ for(let k=0;k<200&&!free(s,x,y,2.02*R);k++){const a=k*2.4,d=.09*Math.sqrt(k+1)*2;x=Math.min(W-R,Math.max(R,x+Math.cos(a)*d));y=Math.min(H-R,Math.max(R,y+Math.sin(a)*d))}
+ s.x[i]=x;s.y[i]=y;s.vx[i]=s.vy[i]=0;s.on[i]=1;return i}
+function start(seed,mode){const s=mk();s.seed=seed;s.mode=mode;s.x[0]=W/2;s.y[0]=H-3;s.on[0]=1;s.hx=W/2;s.hy=3;
+ const r=rng(seed*31337|0);for(let j=0;j<5;j++){let x,y;for(let k=0;k<60;k++){x=1.2+r()*(W-2.4);y=2+r()*(H-6);if(free(s,x,y,2.4*R)&&(x-s.hx)**2+(y-s.hy)**2>2.5)break}add(s,x,y)}
+ mark(s);return s}
+function shoot(s,a,p){s.vx[0]=Math.cos(a)*VMAX*p;s.vy[0]=Math.sin(a)*VMAX*p;s.sx=s.x[0];s.sy=s.y[0];s.pots=0;s.scr=0;s.hits=0;s.cueHits=0;s.t=0}
+// returns true while anything moves
+function step(s){const {x,y,vx,vy,on,n,mode:M}=s;let mv=false;s.t+=DT;const h2=(M.hr-.06)**2;
+ for(let i=0;i<n;i++){if(!on[i])continue;let sp=vx[i]*vx[i]+vy[i]*vy[i];if(sp===0)continue;mv=true;sp=Math.sqrt(sp);
+  const ns=sp-DEC*DT;if(ns<=0){vx[i]=vy[i]=0;continue}const f=ns/sp;vx[i]*=f;vy[i]*=f;if(M.tilt)vy[i]+=M.tilt*DT;
+  if(M.pull){const dx=s.hx-x[i],dy=s.hy-y[i],d=Math.sqrt(dx*dx+dy*dy);if(d<3.4&&d>.1){const q=(3.4-d)*13*DT/d;vx[i]+=dx*q;vy[i]+=dy*q}}
+  x[i]+=vx[i]*DT;y[i]+=vy[i]*DT;
+  if(M.wrap){if(x[i]<0)x[i]+=W;else if(x[i]>W)x[i]-=W;if(y[i]<0)y[i]+=H;else if(y[i]>H)y[i]-=H}else{
+  let w=0;if(x[i]<R){x[i]=2*R-x[i];vx[i]*=-.86;w=1}else if(x[i]>W-R){x[i]=2*(W-R)-x[i];vx[i]*=-.86;w=1}
+  if(y[i]<R){y[i]=2*R-y[i];vy[i]*=-.86;w=1}else if(y[i]>H-R){y[i]=2*(H-R)-y[i];vy[i]*=-.86;w=1}
+  if(w&&s.ev)s.ev('rail',i,ns)}
+  if((x[i]-s.hx)**2+(y[i]-s.hy)**2<h2){on[i]=0;vx[i]=vy[i]=0;if(i)s.pots++;else s.scr=1;if(s.ev)s.ev('pot',i,ns)}}
+ for(let i=0;i<n;i++)if(on[i])for(let j=i+1;j<n;j++)if(on[j]){const dx=x[j]-x[i],dy=y[j]-y[i],d2=dx*dx+dy*dy;if(d2<4*R*R&&d2>0){
+  const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,mi=i?1:M.m,pen=(2*R-d)/(mi+1);x[i]-=nx*pen;y[i]-=ny*pen;x[j]+=nx*pen*mi;y[j]+=ny*pen*mi;
+  const rv=(vx[i]-vx[j])*nx+(vy[i]-vy[j])*ny;if(rv>0){const im=1.94*rv/(1/mi+1);vx[i]-=im/mi*nx;vy[i]-=im/mi*ny;vx[j]+=im*nx;vy[j]+=im*ny;if(M.stick&&!i)vx[0]=vy[0]=0;s.hits++;if(!i)s.cueHits++;if(s.ev)s.ev('hit',i,rv,j)}}}
+ return mv}
+// everything at rest: burn the new hole, swap, land the marked balls. returns balls swallowed
+function settle(s){let sw=0;s.shot++;
+ if(s.scr){s.x[0]=s.sx;s.y[0]=s.sy;s.on[0]=1;if(!free0(s))nudge(s)}
+ else{const ox=s.hx,oy=s.hy;s.hx=s.x[0];s.hy=s.y[0];s.x[0]=ox;s.y[0]=oy;
+  for(let i=1;i<s.n;i++)if(s.on[i]&&(s.x[i]-s.hx)**2+(s.y[i]-s.hy)**2<s.mode.hr**2){s.on[i]=0;sw++;if(s.ev)s.ev('swallow',i,0)}
+  if(!free0(s))nudge(s)}
+ return sw}
+function free0(s){s.on[0]=0;const f=free(s,s.x[0],s.y[0],2.01*R);s.on[0]=1;return f}
+function nudge(s){for(let k=0;k<8;k++)for(let i=1;i<s.n;i++)if(s.on[i]){const dx=s.x[i]-s.x[0],dy=s.y[i]-s.y[0],d=Math.sqrt(dx*dx+dy*dy)||.01;if(d<2.02*R){s.x[i]=Math.min(W-R,Math.max(R,s.x[0]+dx/d*2.03*R));s.y[i]=Math.min(H-R,Math.max(R,s.y[0]+dy/d*2.03*R))}}}
+// returns free pots from marks under the new hole
+function land(s){let fr=0;for(let j=0;j<s.mn;j++){if((s.mx[j]-s.hx)**2+(s.my[j]-s.hy)**2<s.mode.hr**2){fr++;if(s.ev)s.ev('free',j,0)}else{const i=add(s,s.mx[j],s.my[j]);if(s.ev)s.ev('land',i,0)}}
+ if(s.scr)add(s,W/2,H/2);return fr}
+const pts=k=>k*(k+1)/2;
+</script>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');let s,aim=null,mov=false,score=0,dead=false,acc=0,last=0,K=1,ox=0,oy=0;const pv=mk();
+function size(){c.width=innerWidth;c.height=innerHeight;K=Math.min(c.width/(W+1),c.height/(H+2.5));ox=(c.width-W*K)/2;oy=(c.height-H*K)/2+K*.6}onresize=size;size();
+function neu(){s=start(Math.random()*1e6|0,MODES[0]);score=0;dead=false;mov=false}neu();
+onpointerdown=e=>{if(dead)return neu();aim={x:e.clientX,y:e.clientY,a:0,p:0}};onpointermove=e=>{if(aim){const dx=aim.x-e.clientX,dy=aim.y-e.clientY;aim.a=Math.atan2(dy,dx);aim.p=Math.min(1,Math.hypot(dx,dy)/150)}};
+onpointerup=()=>{if(aim&&!mov&&aim.p>.06){shoot(s,aim.a,aim.p);mov=true}aim=null};
+const P=(x,y,r,f)=>{g.beginPath();g.arc(ox+x*K,oy+y*K,r*K,0,7);if(f){g.fillStyle=f;g.fill()}else g.stroke()};
+function fr(t){acc+=Math.min(.05,(t-last)/1000);last=t;while(acc>0){acc-=DT;if(mov&&!step(s)){mov=false;let k=s.pots+settle(s);mark2();lands();score+=pts(k);dead=count(s)>=s.mode.cap}}
+ g.fillStyle='#999';g.fillRect(0,0,c.width,c.height);g.fillStyle='#ccc';g.fillRect(ox,oy,W*K,H*K);P(s.hx,s.hy,s.mode.hr,'#222');g.strokeStyle='#555';for(let j=0;j<s.mn;j++)P(s.mx[j],s.my[j],R);
+ for(let i=0;i<s.n;i++)if(s.on[i])P(s.x[i],s.y[i],R,i?'#666':'#fff');
+ if(aim&&!mov&&aim.p>.06){cp(s,pv);shoot(pv,aim.a,aim.p);g.beginPath();g.moveTo(ox+pv.x[0]*K,oy+pv.y[0]*K);while(step(pv)&&pv.on[0]&&pv.cueHits<2)g.lineTo(ox+pv.x[0]*K,oy+pv.y[0]*K);g.stroke();if(pv.cueHits<2&&pv.on[0])P(pv.x[0],pv.y[0],s.mode.hr)}
+ g.fillStyle='#000';g.font='20px sans-serif';g.fillText(score+'   '+count(s)+'/12'+(dead?'  FULL':''),ox,oy-8);requestAnimationFrame(fr)}
+function mark2(){}function lands(){const f=land(s);mark(s);return f}
+requestAnimationFrame(fr);
+</script></body></html>
