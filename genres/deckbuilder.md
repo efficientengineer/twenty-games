@@ -8,7 +8,7 @@ Labels: **[calc]** my arithmetic. **[judgement]** my opinion. **[from memory]** 
 
 **How the evidence was gathered**
 - Counts, prices and dates marked **S** come from [Steam's own search list for this tag](https://store.steampowered.com/search/?tags=1091588&category1=998&supportedlang=english), read 24 December 2026. Review counts there are English only, and dates are the full release, not early access.
-- I pulled 1,650 English reviews of 11 games from Steam: the 100 newest positive and 100 newest negative for each of nine games (fewer where fewer exist), plus the newest 100 of Beyond Words and all 49 of Meteorfall. I read about 250 of them, most cut to their first 60 to 90 words, and ran word searches over the rest.
+- I pulled 1,750 English reviews of 11 games from Steam: the 100 newest positive and 100 newest negative for each of nine games (fewer where fewer exist), plus the newest 100 of Beyond Words and all 49 of Meteorfall. I read about 250 of them, most cut to their first 60 to 90 words, and ran word searches over the rest.
 - Newest reviews lean towards sale buyers and later patches.
 
 ## What the genre is
@@ -51,7 +51,7 @@ The score family needs far less art, so it suits us. **[judgement]**
 | **Working saves and few bugs** | Bugs, crashes or saves appear in 53 of 610. RACCOIN: a wiped save. Black Jacket: burning the enemy's deck, a build the game offers, freezes it |
 | **A good first hour** | Combolands, Dicevaders and Luck be a Landlord all get "nobody explained this". Cursed Words is praised for its tutorial |
 | **Steam Deck, controller, key rebinding** | Up to 13 of 100 recent positive reviewers played mainly on Deck. Missing rebinding cost Dungeon Clawler a refund |
-| **Languages** | Seven of the eight 2025-26 store pages I opened list languages; five or more list about ten. A Polish player gave RACCOIN a negative for missing Polish only |
+| **Languages** | Six of the eight store pages I opened offer 10 or 11 languages. The two in English only are word games. A Polish player gave RACCOIN a negative for missing Polish only |
 | **Endless mode, achievements** | RACCOIN lists endless as a feature. Several reviewers judge a game by finishing its achievements |
 
 **Amount of content at launch.** RACCOIN lists 150 coins, 150 items, 6 characters and 8 difficulty levels ([store](https://store.steampowered.com/app/3784030/)). Beyond Words lists 300+ modifiers ([store](https://store.steampowered.com/app/3823370/)), so quantity did not save it. Meteorfall shipped 200+ cards and 8 heroes ([store](https://store.steampowered.com/app/2372950/)) and still sold poorly.
@@ -166,7 +166,7 @@ Word searches over reviews of 8 words or more: 610 negative, 678 positive. One r
 **Worn out**
 - Casinos, poker and slots: Balatro, CloverPit, Black Jacket, Dungeons & Degenerate Gamblers and many clones.
 - Dungeons, hell and dark fantasy.
-- **Bell towers, clock towers and lighthouses.** My first plan was a bell tower. Searching for clones turned up at least six browser deckbuilders about bells or drowned towers, several stating they were made by AI agents for one cash bounty: [Hollowbell](https://github.com/elysiaevermore-dot/hollowbell), [The Ninth Bell](https://github.com/yp295/the-ninth-bell), [Ninth Bell](https://github.com/Charlotte-973/ninth-bell-roguelike-deckbuilder), [Bellflood](https://github.com/Rahul7039/bellflood-deckbuilder), [Lanternfall](https://github.com/shim76688/best-roguelike-deckbuilder-game-20261212-1600), plus a lighthouse in [Brinelight](https://github.com/andre-larsson/brinelight). Melancholy towers are what AI reaches for. Avoid them.
+- **Bell towers, clock towers and lighthouses.** My first plan was a bell tower. Searching for clones turned up at least six browser deckbuilders about bells or drowned towers, several stating they were made by AI agents for one cash bounty (I read their descriptions, not the games): [Hollowbell](https://github.com/elysiaevermore-dot/hollowbell), [The Ninth Bell](https://github.com/yp295/the-ninth-bell), [Ninth Bell](https://github.com/Charlotte-973/ninth-bell-roguelike-deckbuilder), [Bellflood](https://github.com/Rahul7039/bellflood-deckbuilder), [Lanternfall](https://github.com/shim76688/best-roguelike-deckbuilder-game-20261212-1600), plus a lighthouse in [Brinelight](https://github.com/andre-larsson/brinelight). Melancholy towers are what AI reaches for. Avoid them.
 - **Trains.** They suit an ordering game, but Monster Train, Battle Train, [Fogpiercer](https://thegamerztheory.substack.com/p/fogpiercer-the-train-roguelike-deckbuilder) (build a train to build your deck) and [RailRogue](https://store.steampowered.com/app/4810320) are there.
 
 **Open:** cheerful, everyday, public activities. Omelet You Cook (kitchen, 97%), Combolands (town, 96%) and Cropdeck (farm, 91%) do well there (S). One search for parade deckbuilders found no commercial game. It did find a personal web project, [Procession](https://github.com/TobiasMue91/tobiasmue91.github.io/pull/633), whose deck is a visible carnival line. I had no calls left to open it. **Open it before building.** The board game Everyone Loves a Parade also exists.
@@ -219,7 +219,7 @@ I tested the base rule with a throwaway script, not a game: the 20-float starter
 Order alone about doubles the score, so arranging is a real skill. It does not show the game is fun, or that 90 floats stay balanced.
 
 ### Progression
-- Money comes from meeting the target, unused marches and interest-free savings.
+- Money comes from meeting the target, with a bonus for unused marches.
 - Unlocks add families and organisers, never permanent strength.
 - **Guest list:** before a run you choose 4 of the 6 families. Only those appear, so unlocking more never waters down the shop. This answers the pool complaint directly.
 - 10 difficulty steps. Each adds a new street problem; none removes swaps, shop slots or money.
@@ -273,7 +273,7 @@ Each sits on the base with one rule changed. The order test above is easy to rep
 - **Changes:** you plan marches ahead, and a weak float hurts for a while.
 - **Leaves alone:** shops, targets, families, towns.
 - **Finding:** complaints that builds arrive too late and hands feel unconnected.
-- **Closest game:** the deck-as-queue idea is old. Procession may do something similar; unread.
+- **Closest game:** decks that work as queues exist elsewhere **[from memory]**. Procession may do something similar; unread.
 - **Compare:** score of a bot that plans one march ahead against one that doesn't.
 - **Early result: weak.** Planning ahead scored only 4% more (807 against 779). It needs floats that care about time before it earns a prototype.
 
@@ -325,7 +325,7 @@ Each sits on the base with one rule changed. The order test above is easy to rep
    - **Valve's rule**, read at [the source](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) today: efficiency gains from AI tools are not the focus. You must describe AI use in content that ships and that players consume, such as art, sound, narrative and localisation. Content made while the game runs also needs guardrails explained.
    - **For us:** AI help with code alone appears to fall outside it. Pictures, sounds, float text or translations that AI helped make, including art drawn by AI-written code, should be disclosed. That is my cautious reading, not Valve's ruling.
    - **Sales:** a count of 53,597 games found AI-flagged titles were 33% of Q2 2026 releases and 10% of estimated sales ([GamesRadar](https://www.gamesradar.com/games/steam-study-of-over-53-000-games-finds-60-90-percent-of-the-growth-in-monthly-releases-on-valves-store-is-from-games-using-ai-and-almost-none-of-them-make-money/)). Its author warns against drawing conclusions: most are tiny teams who struggle anyway. A [separate headline](https://www.techpowerup.com/350230/games-made-with-gen-ai-suffer-up-to-53-worse-sales-on-steam) claims up to 53% worse sales; that site blocks automated reading, so I haven't checked it.
-   - **In this genre:** I found no AI disclosure in the saved store pages of the eight 2025-26 games I opened, so disclosing would set us apart, and not in a good way. No genre-specific sales data found.
+   - **In this genre:** I found no AI disclosure on the eight store pages I opened (all 2025-26 releases), so disclosing would set us apart, and not in a good way. No genre-specific sales data found.
    - **Advice:** human-made capsule, music and writing; disclose the rest plainly.
 
 ## Attack on the plan
