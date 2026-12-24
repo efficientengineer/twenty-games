@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kingbait</title>
+<meta name="claude:search" content="Kingbait is a turn-based arcade puzzle game with chess pieces. You play a lone unarmed king on a 6x6 board, step one square at a time, and make attacking pieces crash into each other on the square you just left. Bright yellow board, smash scores, unlockable courts, a daily seed and a shareable result.">
 <meta name="description" content="Make them hit each other. A lone king, a board full of chess pieces, and the square you just left.">
 <style>
 :root{--y:#FFCB2E;--c:#FFF6DF;--t:#FFE09A;--i:#221B4B;--k:#008E86;--r:#F0254A}
@@ -126,7 +127,7 @@ function bakeBoard(){board=document.createElement('canvas');const z=Math.ceil((B
   if(G.b[i]==WALL){q.fillStyle=IN;q.beginPath();q.roundRect((a+.1)*S,(b+.1)*S,S*.8,S*.8,S*.12);q.fill();q.fillStyle=Y;q.beginPath();q.roundRect((a+.18)*S,(b+.16)*S,S*.64,S*.56,S*.08);q.fill()}}
  q.restore();for(const m of marks)stamp(q,m)}
 function star(q,cx,cy,r,pn,rot,inn){q.beginPath();for(let i=0;i<pn*2;i++){const a=rot+i*Math.PI/pn,d=i%2?r*inn:r;q.lineTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d)}q.closePath()}
-function stamp(q,m){const N=G.g.N;q.save();q.beginPath();q.rect(0,0,BS,BS);q.clip();q.globalAlpha=.55;q.fillStyle=Y;star(q,(m.s%N+.5)*S,((m.s/N|0)+.5)*S,S*(.28+.09*Math.min(m.n,7)),7+m.n,m.s,.5);q.fill();q.restore()}
+function stamp(q,m){const N=G.g.N;q.save();q.beginPath();q.rect(0,0,BS,BS);q.clip();q.globalAlpha=.4;q.fillStyle=Y;star(q,(m.s%N+.5)*S,((m.s/N|0)+.5)*S,S*(.28+.09*Math.min(m.n,7)),7+m.n,m.s,.5);q.fill();q.restore()}
 const px=q=>BX+(q%G.g.N+.5)*S,py=q=>BY+((q/G.g.N|0)+.5)*S;
 
 // ---------- layout
@@ -149,7 +150,7 @@ function start(court,isDaily){daily=isDaily?dayKey():0;if(!isDaily){D.court=cour
 function look(){peeks=G.exits.map(q=>{const c=peek(G,q);return{s:q,n:c.n,x:c.exits.length,a:c.a}});crowd=0;for(const t of G.b)if(t&&t!=WALL)crowd++}
 const bestKey=()=>daily?'d'+daily:G.court.id;
 function hudText(){$('score').textContent=G.score;$('info').innerHTML='<b>'+(daily?'DAILY':'KINGBAIT')+'</b>'+G.court.name+' · best '+Math.max(D.best[bestKey()]||0,G.score)}
-function goal(){const g=$('goal'),id=Object.keys(NEED).find(i=>!D.open[i]);g.className='';g.textContent=id?needText(id)+' → '+COURTS.find(c=>c.id==id).name:'Best smash '+(D.big||0)}
+function goal(){const g=$('goal'),id=Object.keys(NEED).find(i=>!D.open[i]);g.className='';g.textContent=fresh.got?'★ '+COURTS.find(c=>c.id==fresh.at(-1)).name+' is open':id?needText(id)+' → '+COURTS.find(c=>c.id==id).name:'Best smash '+(D.big||0)}
 let fresh=[];
 function unlocks(){if(fresh.got)return;for(const id in NEED)if(!D.open[id]){if((NEED[id][0]=='smash'?G.best:G.score)>=NEED[id][1]){D.open[id]=1;fresh.push(id);fresh.got=1;save();const g=$('goal');g.className='hot';g.textContent='New: '+COURTS.find(c=>c.id==id).name;clearTimeout(goal.t);goal.t=setTimeout(goal,2200);[14,16,18].forEach((n,i)=>tone(nt(n),.25+i*.07,.3,.1,'triangle'))}return}}
 function move(to){if(G.over||paused)return;if(!an.hit)impact();
@@ -189,6 +190,8 @@ function frame(now){const dt=Math.min(50,now-(frame.l||now));frame.l=now;music()
  x.drawImage(board,BX-6,BY-6,BS+12,BS+12);
  const idle=an.t>=DASH&&an.hit,settle=eout((an.t-DASH)/130),N=G.g.N;
  const kt=eout(an.t/HOP);kxV=px(an.from)+(px(G.k)-px(an.from))*kt;kyV=py(an.from)+(py(G.k)-py(an.from))*kt-Math.sin(kt*Math.PI)*S*.3;
+ // marked arrivals
+ for(const m of G.m){const X=px(m.s),Yy=py(m.s),z=S*.5;x.strokeStyle=IN;x.lineWidth=S*.03;x.setLineDash(DS);x.beginPath();x.arc(X,Yy,S*.36,0,TAU);x.stroke();x.setLineDash(ND);x.globalAlpha=.42;x.drawImage((m.t&GOLD?gspr:spr)[m.t&15],X-z/2,Yy-z/2,z,z);x.globalAlpha=1}
  if(idle){x.globalAlpha=1;
   // blocked squares: red, crossed
   for(const q of G.f)if(G.over||steps(G.g,G,G.k).includes(q)){const X=px(q),Yy=py(q),z=S*.46*settle;x.fillStyle=RD;x.beginPath();x.roundRect(X-z,Yy-z,z*2,z*2,S*.12);x.fill();x.strokeStyle=CR;x.lineWidth=S*.09;x.lineCap='round';const c=z*.45;x.beginPath();x.moveTo(X-c,Yy-c);x.lineTo(X+c,Yy+c);x.moveTo(X+c,Yy-c);x.lineTo(X-c,Yy+c);x.stroke()}
@@ -197,15 +200,13 @@ function frame(now){const dt=Math.min(50,now-(frame.l||now));frame.l=now;music()
   if(load||G.over){x.fillStyle=G.over?RD:TE;star(x,px(G.k),py(G.k),S*(.5+.025*Math.min(G.n,8))*settle,8+G.n,D.calm?0:now/2400,.8);x.fill()}
   // each reachable square: how many will see you there
   if(!G.over)for(let i=0;i<peeks.length;i++){const p=peeks[i],X=px(p.s),Yy=py(p.s),r=S*(p.n>1?.2+.018*Math.min(p.n,6):p.n?.16:.07)*settle;
-   if(!p.x){x.strokeStyle=RD;x.lineWidth=S*.07;x.setLineDash(DS);x.beginPath();x.arc(X,Yy,S*.36*settle,0,TAU);x.stroke();x.setLineDash(ND)}
-   x.beginPath();x.arc(X,Yy,r,0,TAU);if(p.n>1){x.fillStyle=TE;x.fill()}else if(p.n){x.fillStyle=CR;x.fill();x.strokeStyle=TE;x.lineWidth=S*.04;x.stroke()}else{x.fillStyle=TE;x.fill()}
+   if(!p.x){x.strokeStyle=RD;x.lineWidth=S*.1;x.beginPath();x.arc(X,Yy,S*.38*settle,0,TAU);x.stroke()}
+   x.beginPath();x.arc(X,Yy,r,0,TAU);if(p.n>1){x.fillStyle=p.x?TE:RD;x.fill()}else if(p.n){x.fillStyle=CR;x.fill();x.strokeStyle=TE;x.lineWidth=S*.04;x.stroke()}else{x.fillStyle=TE;x.fill()}
    if(p.n){x.fillStyle=p.n>1?'#fff':TE;x.font='900 '+(S*(p.n>1?.28:.22)|0)+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(p.n,X,Yy+S*.015)}
    if(kb&&G.boots){x.fillStyle=IN;x.font='700 '+(S*.18|0)+'px system-ui';x.fillText(i+1,X-S*.36,Yy-S*.34)}
    if(preview==p.s){for(const a of p.a)beam(a,p.s,S*.05,IN,.6,DS)}}
   if(heldT>0&&held>=0){heldT-=dt;reach(held)}
  }
- // marked arrivals
- for(const m of G.m){const X=px(m.s),Yy=py(m.s),z=S*.5;x.strokeStyle=IN;x.lineWidth=S*.03;x.setLineDash(DS);x.beginPath();x.arc(X,Yy,S*.36,0,TAU);x.stroke();x.setLineDash(ND);x.globalAlpha=.42;x.drawImage((m.t&GOLD?gspr:spr)[m.t&15],X-z/2,Yy-z/2,z,z);x.globalAlpha=1}
  // pieces
  const src=idle?G.b:an.prev;for(let i=0;i<N*N;i++){const t=src[i];if(!t||t==WALL)continue;if(!idle&&an.mv.includes(i))continue;let sx=1,sy=1,o=0;
   if(idle){const l=an.ld.indexOf(i);if(l>=0){const e=(an.t-DASH)/150;if(e<1){const f=ease(e);o=-(1-f)*S*.55;sy=1.1}else{const e2=Math.min(1,(e-1)*1.6);sy=1-.22*Math.sin(e2*Math.PI);sx=1+.16*Math.sin(e2*Math.PI)}}
