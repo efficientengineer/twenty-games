@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Whole Loaf</title>
+<meta name="claude:search" content="Whole Loaf, a one-thumb arcade game. Steer a tiny sparrow carrying an enormous loaf across a bright yellow beach while gulls land on it and eat it. Tap to tear off a crumb and lure every gull in reach. Get seven loaves to the nest. Top-down bird chase, daily run, eight loaf types.">
 <meta name="description" content="Get the bread home. Every gull in town wants it.">
 <style>
 :root{--sand:#FFD25E;--sea:#12B5B5;--white:#FFF8EA;--crust:#C8692B;--ink:#1E2749;--red:#FF2D55}
@@ -56,7 +57,7 @@ function toss(s){if(s.m<=0||s.mode!=='go')return 0;
  if(k===3){const x=b.x,y=b.y;for(const g of s.g){const d=Math.hypot(g.x-x,g.y-y);if(d<RING&&g.s!==2){g.s=3;g.t=1.1;g.vx=(g.x-x)/(d||1)*330;g.vy=(g.y-y)/(d||1)*330;n++}}s.c.push({x,y,id:-1,R:RING,t:0,eat:9,n,sz:cost,x0:x,y0:y})}
  else if(k===2){for(let a=-1;a<2;a++){const h=Math.atan2(b.hy,b.hx)+a*2.1;drop(b.x+Math.cos(h)*62,b.y+Math.sin(h)*62,58)}}
  else drop(b.x-b.hx*(r*.6+8),b.y-b.hy*(r*.6+8),RING);
- if(k===1){b.vx=b.hx*420;b.vy=b.hy*420}
+ if(k===1){b.vx=b.hx*340;b.vy=b.hy*340}
   s.best=Math.max(s.best,n);s.ev.push('toss',n);return n}
 function die(s,g){s.m=0;s.mode='dead';s.killer=g;s.left.push(0);s.ev.push('dead',0)}
 function step(s,ix,iy,dt){
@@ -103,7 +104,7 @@ function step(s,ix,iy,dt){
   g.vx+=ax;g.vy+=ay;g.x+=g.vx*dt;g.y+=g.vy*dt;
   for(const p of s.p){const px=g.x-p.x,py=g.y-p.y,q=Math.hypot(px,py)||1,R=p.r+7;if(q<R){g.x=p.x+px/q*R;g.y=p.y+py/q*R}}
   if(g.s===0&&s.m>0&&stuck<Math.max(4,TAU*(r+6)/10|0)&&Math.hypot(g.x-b.x,g.y-b.y)<r+7){stuck++;
-   g.s=4;g.a=Math.atan2(g.y-b.y,g.x-b.x);g.t=k===5?3:T.peck*.6;s.ev.push('land',g.id)}
+   g.s=4;g.a=Math.atan2(g.y-b.y,g.x-b.x);g.t=k===5?1.8:T.peck*.6;s.ev.push('land',g.id)}
  }}
 //END
 const C={sand:'#FFD25E',sea:'#12B5B5',white:'#FFF8EA',crust:'#C8692B',ink:'#1E2749',red:'#FF2D55'},$=i=>document.getElementById(i);
@@ -207,7 +208,8 @@ function finish(){shown=1;const s=Math.round(S.score),dead=S.mode==='dead';if(da
 function shelf(){const L=$('lv');L.innerHTML='';const cur=daily?daily%8:sv.loaf;KINDS.forEach((k,i)=>{const b=document.createElement('button');b.className=(sv.open[i]?'':'lk')+(i===cur?' on':'');b.setAttribute('aria-label',k[0]+(sv.open[i]?': '+k[1]:', locked: '+k[2]));b.append(mk(68,68,x=>{x.translate(34,34);loafArt(x,26,i)}));b.onclick=()=>{if(sv.open[i]){sv.loaf=i;if(daily){daily=0;$('day').textContent='Today'}save();shelf()}else $('lt').textContent='To open: '+k[2]};L.append(b)});$('lt').textContent=KINDS[cur][0]+': '+KINDS[cur][1]}
 $('go').onclick=()=>{wake();start(daily)};$('day').onclick=()=>{wake();start(!daily)};
 $('shr').onclick=async()=>{const d=new Date(),t='Whole Loaf '+(daily?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' ':'')+'· '+Math.round(S.score)+' home\n'+S.left.map(f=>f?'🐦'+'🟫'.repeat(Math.max(1,Math.round(f*4))):'🕊️ gulls got it').join('\n')+(S.mode==='won'?'\n🌅':'');
- let ok=0;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:t});ok=1}else{await navigator.clipboard.writeText(t);ok=1}}catch(e){if(e.name==='AbortError')return}
+ let ok=0;if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t);ok=1}catch(e){}
  if(!ok){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}$('shr').textContent=ok?'Copied':'No luck'};
 const lab=()=>{$('snd').textContent=sv.mute?'Sound off':'Sound on';$('shk').textContent=sv.calm?'Shake off':'Shake on';if(out)out.gain.value=sv.mute?0:.7};lab();
 $('snd').onclick=()=>{sv.mute^=1;wake();lab();save()};$('shk').onclick=()=>{sv.calm^=1;lab();save()};

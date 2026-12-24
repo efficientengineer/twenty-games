@@ -27,12 +27,12 @@ policies.thoughtful=thoughtful;
 const clone=s=>({...s,b:{...s.b},g:s.g.map(g=>({...g})),c:s.c.map(c=>({...c})),buns:s.buns.slice(),loaf:{...s.loaf},left:[],ev:[]});
 function planner(s){if(s.m<=0){if(s.hn!==undefined){hist.buns[s.hn]=(hist.buns[s.hn]|0)+1;s.hn=undefined}return[...to(s,s.loaf),0]}const st=s.stage,b=s.buns;let best=null,bv=-1e9;
  const routes=[[s.nest],[b[0],s.nest],[b[1],s.nest],[b[0],b[1],s.nest],[b[1],b[0],s.nest]];let pn=null,pd=130;for(const p of s.p){const d=Math.hypot(p.x-s.b.x,p.y-s.b.y);if(d<pd&&d>10){pd=d;pn=p}}if(pn){routes.push([pn,s.nest],[pn,b[0],s.nest])}
- for(const rt of routes)for(let t=0;t<2;t++)for(const k of[3,6]){const c=clone(s);if(t)toss(c);let i=0,f=0,d;while(c.mode==='go'&&c.stage===st&&f<700){const q=rt[i];if(i<rt.length-1&&Math.hypot(q.x-c.b.x,q.y-c.b.y)<20)i++;if(f%5===0){d=to(c,rt[i]);if(f&&perched(c)>=k)toss(c)}step(c,d[0],d[1],1/30);f++}
+ for(const rt of routes)for(let t=0;t<2;t++)for(const k of[2,3,5]){const c=clone(s);if(t)toss(c);let i=0,f=0,d;while(c.mode==='go'&&c.stage===st&&f<700){const q=rt[i];if(i<rt.length-1&&Math.hypot(q.x-c.b.x,q.y-c.b.y)<20)i++;if(f%5===0){d=to(c,rt[i]);if(f&&perched(c)>=k)toss(c)}step(c,d[0],d[1],1/30);f++}
   const v=c.mode==='dead'?-60*(6-st)-20:c.stage>st||c.mode==='won'?c.score-s.score:-99;if(v>bv){bv=v;d=to(s,rt[0]);best=[d[0],d[1],t]}}if(best[2]){const q=perched(s);hist.perch[q]=(hist.perch[q]|0)+1}if(s.hs!==st){s.hs=st;s.hb=s.bunsGot}s.hn=s.bunsGot-s.hb;return best}
 policies.planner=planner;
 function run(p,seed,dt=1/60){let x=seed*7919|0;R=()=>{x=(x*1103515245+12345)&0x7fffffff;return x/0x7fffffff};const s=newGame(seed,seed%2?.46:1.6,KIND);let a,i=0;while(s.mode==='go'&&s.t<400){if(i%12===0){a=p(s);if(a[2])toss(s)}step(s,a[0],a[1],dt);s.ev.length=0;i++}return s}
 module.exports={sim,policies,run};
 const hist={buns:{},perch:{}};
-if(require.main===module){const out=[];for(const[n,p]of Object.entries(policies)){const c=n==='planner'?PN:N;if(!c||(process.env.B&&!RegExp(process.env.B).test(n)))continue;let sc=0,won=0,st=0,t=0,to=0,bu=0,lv=[];for(let i=1;i<=c;i++){const s=run(p,i);sc+=s.score;won+=s.mode==='won';st+=s.stage;t+=s.t;to+=s.tosses;bu+=s.bunsGot}
+if(require.main===module){const out=[];for(const[n,p]of Object.entries(policies)){const c=n==='planner'?PN:N;if(!c||(process.env.B&&!RegExp(process.env.B).test(n)))continue;let sc=0,won=0,st=0,t=0,to=0,bu=0,lv=[];const o=+process.env.START||0;for(let i=o+1;i<=o+c;i++){const s=run(p,i);sc+=s.score;won+=s.mode==='won';st+=s.stage;t+=s.t;to+=s.tosses;bu+=s.bunsGot}
  out.push({bot:n,score:+(sc/c).toFixed(1),won:(won/c*100).toFixed(0)+'%',loaves:+(st/c).toFixed(2),secs:+(t/c).toFixed(0),tosses:+(to/c).toFixed(1),buns:+(bu/c).toFixed(1)})}
  out.sort((a,b)=>b.score-a.score);console.table(out);if(PN)console.log('planner: gulls on the loaf at each toss',hist.perch,'buns per loaf',hist.buns)}
