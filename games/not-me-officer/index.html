@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Not Me, Officer</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#ffcb2e;overscroll-behavior:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+</style></head><body><canvas id="c" aria-label="Not Me, Officer. Arrows choose a feature and a neighbour, Enter swaps, Space keeps your face."></canvas>
+<script id="engine">
+const NW=9,BEATS=[[1,1,1,1,1],[2,1,1,1],[2,2,1]],WT=[1,1,1,1,1],WN=[1,1,1,2,1]
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// tricks: mirror nose twins ties nine copy
+function newRun(seed,trick){const g={r:rng(seed),trick,f:[],sk:null,tr:null,k:0,b:0,L:-1,w:0,loot:0,pool:3,cap:5,id:0,log:[]}
+ if(trick==='nine')g.pool=g.cap=9
+ g.f.push(mkFace(g));witness(g);return g}
+function mkFace(g){return{id:g.id++,v:[0,0,0,0,0].map(()=>g.r()*3|0),body:g.r()*4|0,twin:0}}
+function witness(g){if(g.f.length<3){g.L++;while(g.f.length<5)g.f.push(mkFace(g));for(const f of g.f)f.twin=0
+  if(g.trick==='twins'){const a=g.f[3],b=g.f[4];b.v=a.v.slice();b.body=a.body;a.twin=b.twin=1}}
+ g.tr=[0,1,2,3,4].map(c=>g.f[g.w===0&&c===0?0:g.r()*g.f.length|0].v[c]);g.sk=[-1,-1,-1,-1,-1];g.k=g.b=0}
+const beats=g=>BEATS[Math.min(g.L,2)],lastBeat=g=>g.b>=beats(g).length
+function talk(g){const n=beats(g)[g.b++];for(let j=0;j<n;j++){g.sk[g.k]=g.tr[g.k];g.k++}return n}
+function count(g,i){const v=g.f[i].v,w=g.trick==='nose'?WN:WT;let t=0;for(let c=0;c<5;c++)if(v[c]===g.sk[c])t+=w[c];return t}
+// index of whoever gets the finger; -1 while nobody matches
+function pick(g){let b=0,bi=-1;for(let i=1;i<g.f.length;i++){const x=count(g,i);if(x>b){b=x;bi=i}}const me=count(g,0);return me>b||me===b&&me>0&&g.trick!=='ties'?0:bi}
+function canSwap(g,c,i){return g.pool>0&&g.f[0].v[c]!==g.f[i].v[c]}
+function trade(g,c,i){const a=g.f[0].v,t=g.f[i],o=t.v[c];t.v[c]=a[c];if(t.twin)for(const f of g.f)if(f.twin)f.v[c]=a[c];if(g.trick!=='copy')a[c]=o;g.pool--}
+function verdict(g){let p=pick(g);if(p<0)p=g.trick==='ties'?1:0;const me=count(g,0);if(p===0){g.log.push(-1);return{p,me,pay:0,back:0}}
+ const pay=me*me,back=g.trick==='nine'?0:Math.min(g.cap-g.pool,me);return{p,me,pay,back}}
+function leave(g,v){g.loot+=v.pay;g.pool+=v.back;g.log.push(v.me);g.w++;const f=g.f.splice(v.p,1)[0];if(f.twin)for(const x of g.f)x.twin=0;return g.w>=NW}
+</script>
+<script>
+const cv=document.getElementById('c'),X=cv.getContext('2d')
+let W=0,H=0,D=1
+function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;lay()}
+const seeds=()=>Math.random()*2**31|0
+let g=newRun(seeds(),''),ph='clue',T=0,sel=-1,tgt=-1,drag=0,px=0,py=0,V=null
+const P={sk:{x:0,y:0,r:0},me:{x:0,y:0,r:0},n:[],btn:{x:0,y:0,w:0,h:0}}
+function lay(){const n=g.f.length-1,r=Math.min(W/(n*2.35),H*.055);P.sk.x=W/2;P.sk.y=H*.18;P.sk.r=H*.06;P.me.x=W/2;P.me.y=H*.75;P.me.r=Math.min(W*.2,H*.11)
+ for(let i=1;i<=n;i++)P.n[i]={x:W/2+(i-(n+1)/2)*Math.min(W/n,r*3.4),y:H*.46,r};P.btn={x:W/2-120,y:H-70,w:240,h:50}}
+const OY=[-1.15,-.3,-.85,.12,.55]
+function box(x,y,r,v,sk){X.strokeStyle='#222';X.lineWidth=2;X.fillStyle='#ddd';X.fillRect(x-r,y-r,2*r,2*r);X.strokeRect(x-r,y-r,2*r,2*r)
+ for(let c=0;c<5;c++){if(v[c]<0)continue;for(const q of c===2?[-.8,.8]:[0]){const a=x+q*r,b=y+OY[c]*r,s=r*.2;X.fillStyle=!sk&&v[c]===g.sk[c]?'#fff':'#888';X.beginPath();v[c]===0?X.rect(a-s,b-s,2*s,2*s):v[c]===1?X.arc(a,b,s*1.2,0,7):(X.moveTo(a,b-s*1.3),X.lineTo(a+s*1.3,b+s),X.lineTo(a-s*1.3,b+s));X.fill();X.lineWidth=!sk&&v[c]===g.sk[c]?4:1;X.stroke()}}}
+function draw(){X.setTransform(D,0,0,D,0,0);X.fillStyle='#bbb';X.fillRect(0,0,W,H);X.font='16px sans-serif';X.textAlign='center'
+ box(P.sk.x,P.sk.y,P.sk.r,g.sk,1);const p=pick(g)
+ for(let i=0;i<g.f.length;i++){const q=i?P.n[i]:P.me;box(q.x,q.y,q.r,g.f[i].v);X.fillStyle=i===p?'#e00':'#222';X.fillText((i===p?'☟ ':'')+count(g,i),q.x,q.y+q.r+20)}
+ X.fillStyle='#222';X.fillText(`witness ${g.w+1}/9  loot ${g.loot}  hands ${g.pool}`,W/2,24);X.strokeRect(P.btn.x,P.btn.y,P.btn.w,P.btn.h);X.fillText(ph==='end'?'again':ph==='ver'?(V.p?`framed! +${V.pay}`:'caught'):'keep face',W/2,P.btn.y+30)
+ if(drag){X.fillStyle='#fff';X.fillRect(px-15,py-45,30,30)}requestAnimationFrame(draw)}
+function next(){sel=-1;if(lastBeat(g)){V=verdict(g);ph='ver'}else{talk(g);ph='play'}}
+function press(){if(ph==='play')next();else if(ph==='ver'){if(V.p&&!leave(g,V)){witness(g);lay();next()}else ph='end'}else if(ph==='end'){g=newRun(seeds(),'');lay();next()}}
+onpointerdown=e=>{px=e.clientX;py=e.clientY;if(ph!=='play'||py>P.btn.y)return press();let b=1e9;for(let c=0;c<5;c++)for(const q of c===2?[-.8,.8]:[0]){const d=Math.hypot(px-P.me.x-q*P.me.r,py-P.me.y-OY[c]*P.me.r);if(d<b&&d<P.me.r){b=d;sel=c;drag=1}}}
+onpointermove=e=>{px=e.clientX;py=e.clientY}
+onpointerup=()=>{if(drag)for(let i=1;i<g.f.length;i++)if(Math.hypot(px-P.n[i].x,py-40-P.n[i].y)<P.n[i].r*1.6&&canSwap(g,sel,i)){trade(g,sel,i);next();break}drag=0}
+onresize=size;size();next();draw()
+</script></body></html>
