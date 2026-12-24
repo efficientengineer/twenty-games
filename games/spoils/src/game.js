@@ -181,7 +181,7 @@ function hookNext() {
   return function () {
     for (const o of this.objs) { const p = o.b.getPosition(); sinks.push({ mat: o.mat, w: o.w, h: o.h, x: p.x, y: p.y, a: o.b.getAngle(), t: 0 }); if (o === this.crown) pend.push({ o, x: p.x, y: p.y, a: o.b.getAngle(), t: 0 }); }
     old.call(this); if (pend.length) pend[pend.length - 1].c = this.cart[0];
-    rise = 0; log.push([]); view(); if (said.next) { toast = { m: said.next, t: 0 }; said.next = 0; }
+    rise = -.6; log.push([]); view(); if (said.next) { toast = { m: said.next, t: 0 }; said.next = 0; }
   };
 }
 Sim.prototype.next = (n => function () { sim.next = n; const f = hookNext(); delete sim.next; f.call(this); })(Sim.prototype.next);
@@ -244,7 +244,7 @@ function sling(px, py, pulling) {
   const bx = X(SX), by = Y(SY); c.lineCap = 'round'; c.strokeStyle = C.ink; c.lineWidth = Z * .24;
   c.beginPath(); c.moveTo(bx, Y(0)); c.lineTo(bx, Y(.75)); c.lineTo(bx + Z * .42, Y(1.75)); c.stroke();
   c.strokeStyle = last1() ? C.red : C.violet; c.lineWidth = Z * .13; c.beginPath(); c.moveTo(bx + Z * .42, Y(1.7)); c.lineTo(px, py); c.stroke();
-  const m = sim.cart[0]; if (m && !sim.won) { c.save(); c.translate(px, py); const k = 1 + slotPop[0] * .25; c.scale(Z * k, Z * k); c.rotate(pulling ? -aim.a : 0); c.strokeStyle = C.cream; c.lineWidth = .2; c.lineJoin = 'round'; c.strokeRect(-m.w / 2, -m.h / 2, m.w, m.h); if (m.mat === 'crown') king(m.w, pulling ? 'scream' : 'fear', .7, -.3, clock); else piece(m.mat, m.w, m.h); c.restore(); }
+  const m = sim.cart[0]; if (m && !sim.won && !pend.some(p => p.c === m)) { c.save(); c.translate(px, py); const k = 1 + slotPop[0] * .25; c.scale(Z * k, Z * k); c.rotate(pulling ? -aim.a : 0); c.strokeStyle = C.cream; c.lineWidth = .2; c.lineJoin = 'round'; c.strokeRect(-m.w / 2, -m.h / 2, m.w, m.h); if (m.mat === 'crown') king(m.w, pulling ? 'scream' : 'fear', .7, -.3, clock); else piece(m.mat, m.w, m.h); c.restore(); }
   c.strokeStyle = C.ink; c.lineWidth = Z * .24; c.beginPath(); c.moveTo(bx, Y(.75)); c.lineTo(bx - Z * .42, Y(1.75)); c.stroke();
   c.strokeStyle = last1() ? C.red : C.violet; c.lineWidth = Z * .13; c.beginPath(); c.moveTo(bx - Z * .42, Y(1.7)); c.lineTo(px, py); c.stroke(); c.lineCap = 'butt';
 }
@@ -262,8 +262,8 @@ function draw(dt) {
   c.setTransform(R, 0, 0, R, 0, 0); c.fillStyle = C.sky; c.fillRect(0, 0, W, H);
   if (shake > .002) { c.translate((Math.random() - .5) * shake * Z, (Math.random() - .5) * shake * Z); shake *= Math.exp(-dt * 9); }
   ground();
-  for (const s of sinks) { s.t += dt * 2.4; put(s.mat, s.x, s.y - s.t * s.t * 7, s.a, s.w, s.h, 1, 'scream'); } while (sinks.length && sinks[0].t > 1.3) sinks.shift();
-  const up = rise < 1 ? (1 - (1 - (1 - rise) ** 3)) * -9 : 0, demo = !save.kings && !sim.shots && !aim.on && !aim.key && state === 'play' && rise >= 1, dt0 = clock % 2.4 / 1.2, demoE = dt0 < 1 ? dt0 * dt0 * (3 - 2 * dt0) : dt0 < 1.7 ? 1 : 0, pull = (aim.on && aim.p > .08) || aim.key || demo;
+  for (const s of sinks) { s.t += dt * 2.4; put(s.mat, s.x, s.y - s.t * s.t * 14, s.a, s.w, s.h, 1, 'scream'); } while (sinks.length && sinks[0].t > 1.3) sinks.shift();
+  const up = rise < 1 ? (1 - Math.max(0, rise)) ** 3 * -15 : 0, demo = !save.kings && !sim.shots && !aim.on && !aim.key && state === 'play' && rise >= 1, dt0 = clock % 2.4 / 1.2, demoE = dt0 < 1 ? dt0 * dt0 * (3 - 2 * dt0) : dt0 < 1.7 ? 1 : 0, pull = (aim.on && aim.p > .08) || aim.key || demo;
   if (demo) { aim.p = demoE; aim.a = .33; }
   let kx = 0, scared = 0;
   if (!sim.crown.dead) { const v = sim.crown.b.getLinearVelocity(); scared = Math.abs(sim.crown.b.getAngle()) > .25 || v.x * v.x + v.y * v.y > 3; }
