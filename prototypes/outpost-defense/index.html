@@ -80,7 +80,7 @@ const VEH = {
 };
 const TOWER = {
   repeater:{ name:'Repeater', cost:100, size:'light', range:34, dmg:8, rate:6, air:1, ground:1, kind:'bullet', hp:260, good:'swarms, flyers', bad:'armor' },
-  cannon:  { name:'Cannon', cost:220, size:'heavy', range:42, dmg:125, rate:.62, air:0, ground:1, kind:'shell', splash:2.2, hp:380, good:'armor', bad:'swarms, no flyers' },
+  cannon:  { name:'Cannon', cost:220, size:'heavy', range:42, dmg:125, rate:.62, air:0, ground:1, kind:'ap', splash:2, hp:380, good:'armor', bad:'swarms, no flyers' },
   flak:    { name:'Flak', cost:150, size:'light', range:50, dmg:24, rate:2.6, air:1, ground:0, kind:'shell', splash:5, hp:260, good:'flyers', bad:"can't hit ground" },
   tar:     { name:'Tar', cost:120, size:'heavy', range:17, dmg:0, rate:0, air:0, ground:1, kind:'tar', slow:.45, hp:380, good:'slows ground', bad:'no damage' }
 };
@@ -541,7 +541,7 @@ function createSim(RAPIER,opt={}){
     if(s.p.y<map.hfast(s.p.x,s.p.z)||s.t>5||S.enemies.some(e=>Math.hypot(e.x-s.p.x,e.y+ENEMY[e.type].h/2-s.p.y,e.z-s.p.z)<ENEMY[e.type].r+.8)){splash(s.p,s.r,s.dmg,'boom','launcher');ev('boom',{p:s.p,r:s.r});S.shots.splice(i,1)}}}
   function splash(p,r,dmg,kind,src,airOnly){for(const e of [...S.enemies]){const E=ENEMY[e.type];if(airOnly&&!E.air)continue;const D=Math.hypot(e.x-p.x,e.y+(E.air?0:E.h/2)-p.y,e.z-p.z)-E.r;if(D<r)hitEnemy(e,dmg*clamp(1.25-D/r,.3,1),kind,src)}}
   // ---- enemies
-  function hitEnemy(e,dmg,kind,src,vel){if(e.hp<=0)return;const E=ENEMY[e.type];if(E.armor)dmg*=kind==='bullet'?E.armor:kind==='gun'?Math.max(E.armor*.9,gunStats().armor*(e.type==='boss'?.8:1)):kind==='boom'?.6:1;if(kind==='ram'&&e.type==='boss')dmg*=.5;
+  function hitEnemy(e,dmg,kind,src,vel){if(e.hp<=0)return;const E=ENEMY[e.type];if(kind==='ap'&&!E.armor)dmg*=.35;if(E.armor)dmg*=kind==='bullet'?E.armor:kind==='gun'?Math.max(E.armor*.9,gunStats().armor*(e.type==='boss'?.8:1)):kind==='boom'?.6:1;if(kind==='ram'&&e.type==='boss')dmg*=.5;
     S.stats.dmgBy[src]=(S.stats.dmgBy[src]||0)+Math.min(dmg,e.hp);e.hp-=dmg;e.flash=1;if(e.hp<=0)kill(e,vel,src)}
   S.hitEnemy=hitEnemy;
   function pay(n){S.money+=n;S.stats.earned+=n}
@@ -621,7 +621,7 @@ function createSim(RAPIER,opt={}){
       if(t.cool<=0&&Math.abs(angDiff(aim,t.yaw))<.25){t.cool=1/T.rate;t.kick=1;const dmg=T.dmg*(1+.6*t.lvl),src=t.veh?'mount':'tower';
         const miss=rand()<(t.veh?clamp(t.mov*.022,0,.6):.05)+(dd/T.range)*.1,end=V(e.x+(miss?(rand()-.5)*5:0),ey+(miss?rand()*1.5:0),e.z+(miss?(rand()-.5)*5:0));
         ev('tshot',{type:t.type,o:V(t.x-Math.sin(t.yaw)*1.2,t.y+(t.veh?.5:1.7),t.z-Math.cos(t.yaw)*1.2),e:end,id:t.id});
-        if(T.splash){ev('pop',{p:end,r:T.splash,air:!T.ground});splash(end,T.splash,dmg,'shell',src,!T.ground)}else if(!miss)hitEnemy(e,dmg,T.kind,src)}}}
+        if(T.splash){ev('pop',{p:end,r:T.splash,air:!T.ground});splash(end,T.splash,dmg,T.kind,src,!T.ground)}else if(!miss)hitEnemy(e,dmg,T.kind,src)}}}
   const spend=n=>{if(S.free)return true;if(S.money<n){ev('deny',{t:'Not enough money ('+n+')'});return false}S.money-=n;S.stats.spent+=n;return true};
   S.vehicleCost=t=>VEH[t].cost+(S.unlocked[t]?0:VEH[t].unlock);
   S.buyVehicle=(type,x,z,yaw)=>{if(S.phase==='won'||S.phase==='lost')return;if(!P.alive)return ev('deny',{t:'Wait until you are back'});if(S.vehicles.length>=(S.free?10:14))return ev('deny',{t:'Too many vehicles: sell one with X'});const cost=S.vehicleCost(type);if(!spend(cost))return;S.unlocked[type]=true;S.stats.bought[type]=(S.stats.bought[type]||0)+1;
@@ -820,7 +820,7 @@ const K={};const cv=$('view');
 function lock(){if(dragMode)return;try{const r=cv.requestPointerLock();r?.catch?.(noLock)}catch{noLock()}}
 function noLock(){if(!document.pointerLockElement&&!dragMode){dragMode=true;$('paused').style.display='none'}}
 document.addEventListener('pointerlockerror',noLock);
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(!locked){for(const k in K)K[k]=0;mouse.l=mouse.r=0}if(running&&!ended&&!dragMode)$('paused').style.display=locked?'none':'grid'});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(!locked){for(const k in K)K[k]=0;mouse.l=mouse.r=0}if(running&&!ended&&!dragMode)$('paused').style.display=locked||$('tune').style.display==='block'?'none':'grid'});
 $('paused').onclick=()=>{$('paused').style.display='none';lock()};cv.addEventListener('mousedown',()=>{if(running&&!locked&&!ended)lock()});
 const mouse={l:0,r:0,x:0,y:0};
 addEventListener('mousemove',e=>{if(!running||ended||!(locked||dragMode&&(e.buttons||0)))return;const s=.0021*(mouse.r&&!S.player.vehicle?.6:1);let dx=clamp(e.movementX,-160,160),dy=clamp(e.movementY,-160,160);const v=S.player.vehicle;
@@ -829,7 +829,7 @@ addEventListener('mousedown',e=>{if(!running||ended||!(locked||dragMode))return;
 addEventListener('mouseup',e=>{if(e.button===0)mouse.l=0;if(e.button===2)mouse.r=0});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{for(const k in K)K[k]=0;mouse.l=mouse.r=0});
 addEventListener('keydown',e=>{if(['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&e.target.tagName!=='BUTTON')e.preventDefault();if(e.code==='Backquote'){e.preventDefault();tunePanel();return}
-  if(!running||ended||e.repeat||!(locked||dragMode))return;K[e.code]=1;const P=S.player,v=P.vehicle;
+  if(!running||ended||e.repeat||!(locked||dragMode||$('tune').style.display==='block'))return;K[e.code]=1;const P=S.player,v=P.vehicle;
   switch(e.code){
     case'KeyF':setPlacing(null);S.toggleVehicle();break;case'KeyB':case'KeyT':case'KeyG':{const m=e.code[3];setPlacing(null);menu=menu===m?null:m;tone(500,620,.06,.12,'triangle');break}
     case'KeyR':{const w=v||S.nearVehicle(4);if(w)S.recover(w);break}case'KeyE':if(!v)useFocus();break;case'KeyX':if(v)S.sell('v',v);else sellFocus();break;case'KeyQ':if(!v)S.launch();break;
@@ -878,19 +878,19 @@ function handle(e){const p=e.p,vol=p?distVol(p):1;switch(e.k){
 const hinted={};let gunK=0,hurtA=0,feedT=0;
 const vyaw=v=>{const f=qrot(v.q,V(0,0,-1));return Math.atan2(-f.x,-f.z)};
 function end(k){ended=true;const s=S.stats,sum=Object.values(s.dmgBy).reduce((a,b)=>a+b,0)||1,pc=x=>Math.round(x/sum*100)+'%';$('end').querySelector('h2').textContent=k==='won'?'All ten waves held':'The outposts fell';
-  $('end').querySelector('pre').textContent=(k==='won'?S.cores.filter(c=>c.alive).length+' of 4 outposts still stand.':S.why)+(s.lostCores.length?'\nLost: '+s.lostCores.map(l=>l[1]+' in wave '+l[0]).join(', ')+'.':'')+`\n${s.kills} kills, ${s.rams} hits by driving.\nDamage: gun ${pc(s.dmgBy.gun+s.dmgBy.launcher)}, towers ${pc(s.dmgBy.tower)}, turrets on vehicles ${pc(s.dmgBy.mount)}, ramming ${pc(s.dmgBy.ram)}.`;
+  $('end').querySelector('pre').textContent=(k==='won'?S.cores.filter(c=>c.alive).length+' of 4 outposts still stand.':S.why)+(s.lostCores.length?'\nLost: '+s.lostCores.map(l=>l[1]+' in wave '+l[0]).join(', ')+'.':'')+`\n${s.kills} kills, ${s.rams} hits by driving.\nDamage: gun ${pc(s.dmgBy.gun+s.dmgBy.launcher)}, towers ${pc(s.dmgBy.tower)}, turrets on vehicles ${pc(s.dmgBy.mount)}, ramming and vehicle blasts ${pc(s.dmgBy.ram)}.`;
   setTimeout(()=>{$('end').style.display='grid';document.exitPointerLock?.()},1800)}
 $('play').onclick=()=>{audio();newGame(false)};$('free').onclick=()=>{audio();newGame(true)};$('again').onclick=()=>newGame(false);$('endfree').onclick=()=>newGame(true);
 // ---- tuning
 function tunePanel(){const t=$('tune');if(t.style.display==='block'){t.style.display='none';if(running&&!ended)lock();return}t.style.display='block';document.exitPointerLock?.();if(t.childElementCount)return;
   const b=document.createElement('button');b.textContent='Copy values';b.onclick=()=>{navigator.clipboard?.writeText(JSON.stringify(TUNE,null,1)).then(()=>b.textContent='Copied',()=>b.textContent='Copy refused')};t.append(b);const c=document.createElement('button');c.className='alt';c.textContent='Close';c.onclick=tunePanel;t.append(c);
-  for(const k in TUNE){const l=document.createElement('label'),[a,z]=TUNE_RANGE[k];l.append(k);const v=document.createElement('span');v.textContent=TUNE[k];const i=document.createElement('input');i.type='range';i.min=a;i.max=z;i.step=(z-a)/200;i.value=TUNE[k];i.id='tn-'+k;i.oninput=()=>{TUNE[k]=+i.value;v.textContent=(+i.value).toFixed(2)};l.append(v,i);t.append(l)}}
+  for(const k in TUNE){const l=document.createElement('label'),[a,z]=TUNE_RANGE[k];l.append(k);const v=document.createElement('span');v.textContent=TUNE[k];const i=document.createElement('input');i.type='range';i.min=a;i.max=z;i.step=(z-a)/200;i.value=TUNE[k];i.id='tn-'+k;i.onchange=()=>i.blur();i.oninput=()=>{TUNE[k]=+i.value;v.textContent=(+i.value).toFixed(2)};l.append(v,i);t.append(l)}}
 // ---- first-person gun
 const gunG=new Group();{B(.07,.1,.5,0x3a4148,0,0,-.1,gunG);C(.018,.018,.42,0x24282c,0,.015,-.5,gunG).rotation.x=Math.PI/2;B(.05,.16,.08,0x24282c,0,-.11,.05,gunG);B(.05,.14,.12,0x57616a,0,-.1,-.16,gunG);B(.03,.04,.12,0xffc33d,0,.07,-.12,gunG);gunG.traverse(o=>{o.castShadow=false});gunG.scale.set(.42,.42,.62);cam.add(gunG)}const flash=new THREE.PointLight(0xffd27a,0,14);cam.add(flash);flash.position.set(.2,-.1,-1);
 const q1=new Quaternion(),q2=new Quaternion(),v3=new Vector3(),lk=new Vector3();
 const li=(a,b,t)=>V(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t));
 let bob=0,camPos=V(),wasVeh=null,fpsN=0,fpsT=0;window.FPS=0;
-function readInput(){const I=S.input,P=S.player,on=(locked||dragMode)&&$('tune').style.display!=='block',k=c=>on&&K[c]?1:0,v=P.vehicle,h=v?.d.heli;
+function readInput(){const I=S.input,P=S.player,on=locked||dragMode||$('tune').style.display==='block',k=c=>on&&K[c]?1:0,v=P.vehicle,h=v?.d.heli;
   I.f=k('KeyW');I.b=k('KeyS');I.l=k('KeyA');I.r=k('KeyD');I.up=k('ArrowUp');I.down=k('ArrowDown');if(!h){I.l=I.l||k('ArrowLeft');I.r=I.r||k('ArrowRight')}if(!v){I.f=I.f||k('ArrowUp');I.b=I.b||k('ArrowDown')}
   I.q=k('KeyQ');I.e=k('KeyE');I.jump=k('Space');I.shift=k('ShiftLeft')||k('ShiftRight');I.fire=on&&mouse.l&&!placing?1:0;I.aim=on&&mouse.r?1:0}
 function frame(now){requestAnimationFrame(frame);if(!window.HOLD)tick(now)}
@@ -928,7 +928,7 @@ function draw(dt,al,paused){const P=S.player,time=S.t;
     for(const t of tr)if(t.t>0){t.t-=dt;t.m.material.opacity=Math.max(0,t.t/t.l);if(t.t<=0)t.m.visible=false}
     for(const b of bl)if(b.t>0){b.t-=dt;const f=1-b.t/b.l;b.m.scale.setScalar(b.r*(.3+.7*Math.sqrt(f)));b.m.material.opacity=.85*(1-f);if(b.t<=0)b.m.visible=false}
     for(let i=falls.length-1;i>=0;i--){const f=falls[i];f.t-=dt;f.w+=Math.sin(f.a+.1)*5*dt;f.a=Math.min(1.5,f.a+f.w*dt);if(f.a>=1.5)f.w=0;f.g.quaternion.setFromAxisAngle(f.ax,f.a);if(f.t<1)f.g.position.y-=dt*1.5;if(f.t<=0){scene.remove(f.g);falls.splice(i,1)}}}
-  if(placing){const s=placeSpot(),T=TOWER[placing];let ok;if(s.v){const i=S.mountSlot(s.v,placing);ok=i>=0;const q=s.v.d.mountPos[Math.max(i,0)],o=qrot(s.v.q,V(...q));ghost.position.set(s.v.pos.x+o.x,s.v.pos.y+o.y-.6,s.v.pos.z+o.z)}else{ok=!S.canPlace(placing,s.x,s.z);ghost.position.set(s.x,map.height(s.x,s.z),s.z)}ok=ok&&S.money>=T.cost;ghost.traverse(o=>{if(o.isMesh)o.material.color?.set(ok?0x8dff9a:0xff6a55)});ring.position.copy(ghost.position);ring.position.y+=.4;ring.scale.setScalar(T.range);ring.material.color.set(ok?0xffffff:0xff6a55);ghost.info=s.v?('Mount on the '+s.v.d.name.toLowerCase()):ok?'':S.canPlace(placing,s.x,s.z)||'Not enough money'}
+  if(placing){const s=placeSpot(),T=TOWER[placing];let ok;if(s.v){const i=S.mountSlot(s.v,placing);ok=i>=0;const q=s.v.d.mountPos[Math.max(i,0)],o=qrot(s.v.q,V(...q));ghost.scale.setScalar(.72);ghost.position.set(s.v.pos.x+o.x,s.v.pos.y+o.y-.7,s.v.pos.z+o.z)}else{ghost.scale.setScalar(1);ok=!S.canPlace(placing,s.x,s.z);ghost.position.set(s.x,map.height(s.x,s.z),s.z)}ok=ok&&S.money>=T.cost;ghost.traverse(o=>{if(o.isMesh)o.material.color?.set(ok?0x8dff9a:0xff6a55)});ring.position.copy(ghost.position);ring.position.y+=.4;ring.scale.setScalar(T.range);ring.material.color.set(ok?0xffffff:0xff6a55);ghost.info=s.v?('Mount on the '+s.v.d.name.toLowerCase()):ok?'':S.canPlace(placing,s.x,s.z)||'Not enough money'}
   camera(dt,al,paused)}
 function vfx(v,dt){if(v.d.heli){if(v.alt<9&&v.power>.6&&Math.random()<dt*30){const a=Math.random()*6.3,p=v.pos;puff(V(p.x+Math.cos(a)*3,p.y-v.alt-.6,p.z+Math.sin(a)*3),V(Math.cos(a)*9,.6,Math.sin(a)*9),p.y-v.alt<1?'#dff':'#cdbb92',1,.8)}return}
   const f=qrot(v.q,V(0,0,-1));for(const w of v.wheels){if(!w.ground||!w.cp){w.la=null;continue}const hard=w.surf==='asphalt',wet=w.cp.y<0;
