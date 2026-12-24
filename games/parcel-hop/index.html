@@ -1,0 +1,84 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parcel Hop</title><style>html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#ccc}canvas{display:block}</style></head><body><canvas id="c"></canvas><script>
+/*SIM*/
+const DT=1/60, PH=.5, HOP=1.35, SPILL=3, START=7, MMAX=9;
+const LOADS=[{air:.56,spill:SPILL}];
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const baseV=t=>Math.min(12.5,6+t*.045);
+// Patterns: [kind, offset in seconds]. D door, P pothole, B hanging bundle
+const PATS={
+  door:[['D',0]],
+  hole:[['P',0]],
+  oneTwo:[['D',0],['P',.3]],
+  early:[['P',0],['D',.24]],
+  late:[['P',0],['D',.42]],
+  sandwich:[['D',0],['P',.62],['D',.8]],
+  grab:[['B',0]],
+  doorGrab:[['D',0],['B',.3]],
+  triple:[['D',0],['P',.22],['B',.34]],
+  tease:[['B',0],['D',.32]],
+  twins:[['P',0],['P',.5],['D',.68]],
+  crush:[['D',0],['P',.42],['B',.6]],
+};
+const EASY=['door','hole','oneTwo','doorGrab','grab'], HARD=['oneTwo','early','late','sandwich','doorGrab','triple','tease','twins','crush'], BUN=['grab','doorGrab','triple','tease','crush'];
+function newSim(seed,load=0){
+  const s={L:LOADS[load],load,r:rng(seed),x:0,v:6,t:0,y:0,at:-1,n:START,score:0,dead:0,ents:[],gx:9,gt:1.5,pc:0,nextBridge:9,sinceB:0,jobs:0,m:1,good:0,hops:0,dbl:0,del:0,bumps:0,waste:0,clip:0,max:START,cause:'',bridges:0,hist:[],queue:0};
+  while(s.gx<45)gen(s);return s;
+}
+function add(s,k,x,w,c){s.ents.push({k,x,w,c:c||0,done:0,jump:0})}
+function put(s,name,v){const p=PATS[name],d=Math.min(1,s.gt/100);let end=0;
+  for(const[k,o]of p){end=Math.max(end,o);const x=s.gx+o*v;
+    if(k=='D')add(s,k,x,(.19-.04*d)*v);else if(k=='P')add(s,k,x,(.07+.03*d)*v);else add(s,k,x,.1*v,s.gt>70?3:4)}
+  s.gx+=end*v;s.gt+=end;if(p.some(e=>e[0]=='B'))s.sinceB=0;else s.sinceB+=1;}
+function gen(s){const v=baseV(s.gt),d=Math.min(1,s.gt/100),r=s.r;
+  if(s.pc<4){put(s,['door','oneTwo','doorGrab','hole'][s.pc],v);s.gx+=v*.95;s.gt+=.95}
+  else if(s.gt>s.nextBridge){
+    const c=Math.max(2,Math.round(7-3.2*d+(r()*4-2))),w=.32*v;
+    if(r()<.35+.3*d){add(s,'B',s.gx,.1*v,s.gt>70?3:4);s.gx+=.95*v;s.gt+=.95;s.sinceB=0}
+    add(s,'R',s.gx+w,w,c);
+    if(r()<.5*d)add(s,'P',s.gx+w,.07*v);
+    s.gx+=2*w+.75*v;s.gt+=1.4;s.nextBridge=s.gt+5+r()*4;
+  }else{
+    const need=s.sinceB>=2+Math.floor(d*2.5)||(s.sinceB>1&&r()<.2), pool=need?BUN:(r()>d+.25?EASY:HARD);
+    put(s,pool[r()*pool.length|0],v);const g=.95-.38*d+r()*.25;s.gx+=g*v;s.gt+=g}
+  s.pc++;}
+const ev=[];// events for the renderer
+function lose(s,k,cause,e){k=Math.min(k,s.n);s.n-=k;if(s.fx)s.fx(cause,k,e);if(s.n<=0){s.cause=cause}}
+function tap(s){
+  if(s.dead||s.at>=0||s.n<=0)return 0;
+  s.at=0;s.hops++;s.jobs=0;s.good=0;const tip=s.n*s.m;s.n--;let hit=null;
+  for(const e of s.ents)if(e.k=='D'&&!e.done&&Math.abs(e.x-s.x)<=e.w+.12){hit=e;break}
+  if(hit){hit.done=1;s.jobs=1;s.good=1;s.score+=tip;s.del++}
+  if(s.fx)s.fx(hit?'deliver':'waste',tip,hit);return 1}
+function job(s,e){s.jobs++;if(e.k=='B')s.good=1;if(s.jobs==2){s.dbl++;if(s.fx)s.fx('combo',s.jobs,e)}}
+function tick(s){
+  if(s.dead)return;
+  const px=s.x;s.t+=DT;const bv=baseV(s.t);s.v+=Math.max(-.1,Math.min(bv*.3*DT,bv-s.v));s.x+=s.v*DT;
+  if(s.at>=0){s.at+=DT;const u=s.at/s.L.air;if(u>=1){s.at=-1;s.y=0;if(s.good)s.m=Math.min(MMAX,s.m+s.jobs);else{s.m=1;s.waste++}if(s.fx)s.fx('land',0,null)}else s.y=HOP*4*u*(1-u)}
+  const E=s.ents;
+  for(let i=0;i<E.length;i++){const e=E[i];if(e.x-e.w>s.x)break;if(e.done)continue;
+    if(e.k=='P'){const cr=e.w*.8;
+      if(s.at<0&&Math.abs(e.x-s.x)<cr){e.done=1;s.bumps++;s.v*=.72;lose(s,s.L.spill,'pothole',e)}
+      else if(s.x>=e.x+cr){e.done=1;if(s.at>=0){if(s.fx)s.fx('clear',0,e);job(s,e)}}}
+    else if(e.k=='B'){if(Math.abs(e.x-s.x)<=e.w+.15&&s.y>HOP*.62){e.done=1;s.n+=e.c;if(s.n>s.max)s.max=s.n;if(s.fx)s.fx('grab',e.c,e);job(s,e)}}
+    else if(e.k=='R'){if(s.x<=e.x+e.w){const cap=Math.max(1,Math.floor(e.c-s.y/PH+.25));if(s.n>cap){s.clip+=s.n-cap;lose(s,s.n-cap,'bridge',e)}}
+      else{e.done=1;s.bridges++;s.hist.push(s.n);if(s.fx)s.fx('through',0,e)}}
+  }
+  if(s.n<=0&&s.at<0){s.dead=1;if(!s.cause)s.cause='empty';if(s.fx)s.fx('dead',0,null);return}
+  if(s.n>0)s.cause='';
+  if(!s.plan){while(E.length&&E[0].x+E[0].w<s.x-12)E.shift();while(s.gx<s.x+40)gen(s)}
+}
+/*END*/
+const c=document.getElementById('c'),g=c.getContext('2d');let s=newSim(Math.random()*1e9),acc=0,last=0,dt0=0;
+addEventListener('pointerdown',()=>{if(s.dead){if(dt0>.4)s=newSim(Math.random()*1e9),dt0=0}else if(!tap(s))s.queue=.13});
+addEventListener('keydown',e=>{if(e.code=='Space'&&!e.repeat)dispatchEvent(new Event('pointerdown'))});
+function f(t){requestAnimationFrame(f);const d=Math.min(.05,(t-last)/1e3);last=t;acc+=d;if(s.dead)dt0+=d;
+ while(acc>DT){acc-=DT;tick(s);if(s.queue>0){s.queue-=DT;if(tap(s))s.queue=0}}
+ const W=c.width=innerWidth,H=c.height=innerHeight,k=Math.min(W/13,H/15),G=H*.72,X=x=>(x-s.x+2.8)*k;
+ g.fillStyle='#ccc';g.fillRect(0,0,W,H);g.fillStyle='#777';g.fillRect(0,G,W,H);
+ for(const e of s.ents){const x=X(e.x),w=e.w*k;if(e.k=='D'){g.fillStyle=e.done?'#aaa':'#fff';g.fillRect(x-w,G-.25*k,2*w,.25*k);g.fillRect(x-.5*k,G-2.4*k,k,1.6*k)}
+  if(e.k=='P'){g.fillStyle='#000';g.fillRect(x-w,G,2*w,.3*k)}if(e.k=='B'&&!e.done){g.fillStyle='#555';g.fillRect(x-.5*k,G-2.6*k,k,k);g.fillStyle='#fff';g.fillText('+'+e.c,x-6,G-2*k)}
+  if(e.k=='R'){g.fillStyle='#444';g.fillRect(x-w,0,2*w,G-(1.1+e.c*PH)*k)}}
+ const b=G-s.y*k;g.fillStyle='#333';g.fillRect(X(s.x)-.6*k,b-1.1*k,1.2*k,1.1*k);for(let i=0;i<s.n;i++){g.fillStyle=i%2?'#888':'#999';g.fillRect(X(s.x)-.45*k,b-(1.1+(i+1)*PH)*k,.9*k,PH*k)}
+ g.fillStyle='#000';g.font='bold 28px sans-serif';g.fillText(s.score+'  x'+s.m,16,36);if(s.dead)g.fillText(s.cause+' - tap',W/3,H/3)}
+requestAnimationFrame(f);
+</script></body></html>

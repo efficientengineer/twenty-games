@@ -1,1 +1,2 @@
-# Parcel Hop: branch started, kill test pending.
+# Parcel Hop
+Grey box. Kill test numbers follow in the next commit.
