@@ -36,13 +36,13 @@ kbd{display:inline-block;min-width:24px;text-align:center;border:1px solid #7d8a
 #ord{left:50%;top:128px;transform:translateX(-50%);font-size:19px;border-color:var(--gold);display:none;text-align:center}
 #pick{left:50%;top:210px;transform:translateX(-50%);display:none;text-align:center;font-size:18px;border-color:var(--gold)}#pick button{margin:8px 6px 0;padding:8px 14px;background:#4a3d18;border:1px solid var(--gold);border-radius:6px}
 #cover{position:fixed;inset:0;background:#10161699;display:grid;place-items:center;overflow:auto;padding:16px;z-index:5}
-.box{background:#1c2424;border:1px solid var(--line);border-radius:12px;padding:22px 26px;width:min(1120px,100%)}
+.box{background:#1c2424;border:1px solid var(--line);border-radius:12px;padding:22px 26px;width:min(1160px,100%)}
 h1{font-size:38px;line-height:1.05;margin:0 0 6px}h2{font-size:25px;margin:0 0 4px}h3{margin:0 0 6px;font-size:16px}p{margin:4px 0}
 .go{background:var(--you);color:#08131c;font-weight:700;border:0;border-radius:8px;padding:12px 24px;font-size:19px}.go:hover{filter:brightness(1.15)}.go[disabled]{opacity:.35;cursor:default}.go.alt{background:#33413f;color:var(--ink)}
 .opt{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0 14px}.opt button{text-align:left;background:#26302f;border:2px solid var(--line);border-radius:8px;padding:10px 12px}.opt button.on{border-color:var(--you);background:#1d3a52}
 .two{display:grid;grid-template-columns:1.1fr .9fr;gap:28px}.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center}
-.shop{display:grid;grid-template-columns:270px 1fr;gap:20px}.side{background:#2b1f1a;border-radius:8px;padding:12px}.side .n{font-size:23px;font-weight:700}
-.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.it{text-align:left;background:#26302f;border:2px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-height:118px}.it.on{border-color:var(--gold);background:#4a3d18}.it[disabled]{opacity:.38;cursor:default}.it:not([disabled]):hover{border-color:var(--ink)}.it b{font-size:18px}.it em{font-style:normal;font-size:13px;white-space:nowrap}.up{color:var(--good)}
+.shop{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px}.side{background:#2b1f1a;border-radius:8px;padding:12px}.side .n{font-size:23px;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.it{text-align:left;background:#26302f;border:2px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-height:118px}.it.on{border-color:var(--gold);background:#4a3d18}.it[disabled]{opacity:.38;cursor:default}.it:not([disabled]):hover{border-color:var(--ink)}.it b{font-size:18px}.it em{font-style:normal;font-size:13px;white-space:nowrap}.up{color:var(--good)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.gh{grid-column:1/5;margin:4px 0 -2px;font-weight:600}
 #tune{right:10px;top:10px;width:330px;max-height:calc(100vh - 20px);overflow:auto;display:none;z-index:9;font-size:13px}#tune label{display:grid;grid-template-columns:118px 1fr 46px;gap:6px;align-items:center;margin:3px 0}
 #fail{display:none;position:fixed;inset:0;z-index:20;background:#182020;padding:20vh 10vw;font-size:22px}
@@ -73,12 +73,12 @@ const T = {
   towerHp: 3000, towerDmg: 120, coreHp: 3000, coreDmg: 80, pawnHp: 300, pawnDmg: 20, pawnVsBuilding: 2, heroVsBuilding: .5,
   waveEvery: 20, bellEvery: 120, startGold: 350, bellGold: 250, itemCost: 300, killGold: 50, towerGold: 150, shrineGold: 100, shrineHold: 6,
   heroHp: 1, heroSpeed: 1, abilityDmg: 1, abilityCd: 1, guardHp: 900, guardDmg: 45, respawn: 12, respawnBell: 3, pawnGrow: .28,
-  tradeBias: 1, mapTaste: .6, bluffChance: .6, slowTime: .2, hitStop: 1, shake: 1,
+  tradeBias: 1, mapTaste: .8, bluffChance: .6, slowTime: .2, hitStop: 1, shake: 1,
 };
 const HEROES = {
   ram: { name: 'Ram', role: 'close fighter', hp: 1230, spd: 6.2, dmg: 65, rate: 1.1, range: 2.8, cds: { q: 5, e: 8, r: 30 }, abl: { q: 130, e: 110, r: 260 },
     names: { q: 'Charge', e: 'Slam', r: 'Topple' }, desc: { q: 'Dash 7 m, knock back the first piece hit', e: 'Smash all around you, slows', r: 'Big wind-up, wide cone, stuns' } },
-  reed: { name: 'Reed', role: 'archer', hp: 720, spd: 5.7, dmg: 50, rate: 1.35, range: 7.5, cds: { q: 5, e: 8, r: 30 }, abl: { q: 120, e: 90, r: 260 },
+  reed: { name: 'Reed', role: 'archer', hp: 700, spd: 5.7, dmg: 50, rate: 1.35, range: 7.5, cds: { q: 5, e: 8, r: 30 }, abl: { q: 120, e: 90, r: 260 },
     names: { q: 'Pierce', e: 'Hop', r: 'Volley' }, desc: { q: 'Shot through everything in a line', e: 'Leap 6 m, blast where you stood', r: 'Arrows rain on a circle after a warning' } },
 };
 const ITEMS = {
@@ -90,8 +90,8 @@ const ITEMS = {
   cloak: { name: 'Cloak', kind: 'answer', ward: .6, hp: 240, text: 'Abilities hurt you 60% less, +240 health', beats: 'Ember' },
   salt: { name: 'Salt', kind: 'answer', dmg: 22, cut: .9, hp: 50, text: 'Your hits cut healing by 90%, +22 damage, +50 health', beats: 'Cup' },
   pike: { name: 'Pike', kind: 'answer', pct: .036, pierce: .8, text: 'Hits add 3.6% of full health, ignore 80% of blocking', beats: 'Plate and big health' },
-  horn: { name: 'Horn', kind: 'map', wave: .65, text: 'Your pawns hit towers and the core 65% harder', beats: 'an empty lane' },
-  maul: { name: 'Maul', kind: 'map', siege: 5, text: 'You and your guards hit towers and the core 5x harder', beats: 'an empty lane' },
+  horn: { name: 'Horn', kind: 'map', wave: .5, stout: .12, text: 'Your pawns hit towers 50% harder and have 12% more health', beats: 'an empty lane' },
+  maul: { name: 'Maul', kind: 'map', siege: 6, haste: .18, text: 'You and your guards move 18% faster and hit towers 6x harder', beats: 'an empty lane' },
 };
 const KEYS = Object.keys(ITEMS);
 const hyp = (a, b) => Math.sqrt(a * a + b * b);
@@ -149,7 +149,7 @@ function statsOf(hero, items) {
   const h = HEROES[hero];
   return { hp: h.hp * T.heroHp + sum(items, 'hp'), dmg: h.dmg + sum(items, 'dmg'), rate: h.rate * (1 + sum(items, 'rate')), abl: (1 + sum(items, 'abl')) * T.abilityDmg,
     block: sum(items, 'block'), ward: sum(items, 'ward'), steal: sum(items, 'steal'), cut: sum(items, 'cut'), pct: sum(items, 'pct'), pierce: sum(items, 'pierce'),
-    siege: sum(items, 'siege') || 1, wave: 1 + sum(items, 'wave'), range: h.range, spd: h.spd };
+    siege: sum(items, 'siege') || 1, wave: 1 + sum(items, 'wave'), stout: 1 + sum(items, 'stout'), haste: 1 + sum(items, 'haste'), range: h.range, spd: h.spd };
 }
 function hitFor(a, d) { const raw = a.dmg + a.pct * d.hp; return Math.max(raw * .25, raw - d.block * (1 - a.pierce)); }
 const memo = new Map();
@@ -164,7 +164,7 @@ function duel(h1, i1, h2, i2) { // odds that side 1 wins a straight fight, each 
 }
 function compare(h, items, foe, foeItems) { // plain facts for the shop
   const a = statsOf(h, items), b = statsOf(foe, foeItems), c = HEROES[h], f = HEROES[foe];
-  return { give: Math.ceil(b.hp / hitFor(a, b)), take: Math.ceil(a.hp / hitFor(b, a)), combo: Math.round((c.abl.q + c.abl.e + c.abl.r) * a.abl * (1 - b.ward)), foeCombo: Math.round((f.abl.q + f.abl.e + f.abl.r) * b.abl * (1 - a.ward)),
+  return { rate: +a.rate.toFixed(1), give: Math.ceil(b.hp / hitFor(a, b)), take: Math.ceil(a.hp / hitFor(b, a)), combo: Math.round((c.abl.q + c.abl.e + c.abl.r) * a.abl * (1 - b.ward)), foeCombo: Math.round((f.abl.q + f.abl.e + f.abl.r) * b.abl * (1 - a.ward)),
     heal: Math.round(hitFor(a, b) * a.rate * a.steal * (1 - b.cut)), foeHeal: Math.round(hitFor(b, a) * b.rate * b.steal * (1 - a.cut)),
     siege: Math.round(T.towerHp / (a.dmg * a.rate * T.heroVsBuilding * a.siege + 3 * T.pawnDmg * a.wave * T.pawnVsBuilding)) };
 }
@@ -289,7 +289,7 @@ function stepUnit(S, u, dt) {
     }
   }
   if (!u.spd) return;
-  let l = hyp(u.mx, u.mz), v = l > .01 ? u.spd * (u.slow > 0 ? .7 : 1) * (u.retreat && u.kind === 'guard' ? 1.25 : 1) * (u.wind > 0 && isPiece(u) ? .75 : 1) * (u.cast ? (u.cast.root ? 0 : .5) : 1) : 0;
+  let l = hyp(u.mx, u.mz), v = l > .01 ? u.spd * (isPiece(u) ? S.sides[u.side].unit.st.haste : 1) * (u.slow > 0 ? .7 : 1) * (u.retreat && u.kind === 'guard' ? 1.25 : 1) * (u.wind > 0 && isPiece(u) ? .75 : 1) * (u.cast ? (u.cast.root ? 0 : .5) : 1) : 0;
   const tx = l > .01 ? u.mx / l * v : 0, tz = l > .01 ? u.mz / l * v : 0, k = Math.min(1, dt * 22); u.vx += (tx - u.vx) * k; u.vz += (tz - u.vz) * k;
   u.x += u.vx * dt; u.z += u.vz * dt;
   if (l > .01 && !(u.wind > 0) && !u.cast) u.face = Math.atan2(-u.mz, u.mx);
@@ -419,12 +419,12 @@ function options(S, s) {
 }
 function command(S, s) {
   const side = S.sides[s], d = s ? 1 : -1, foe = 1 - s, team = [side.unit, ...side.guards].filter(u => !u.dead && !u.retreat), opts = options(S, s); if (!team.length) return;
-  const core = S.units.find(o => o.kind === 'core' && o.side === s), fcore = S.units.find(o => o.kind === 'core' && o.side === foe), late = S.t > 540;
+  const core = S.units.find(o => o.kind === 'core' && o.side === s), fcore = S.units.find(o => o.kind === 'core' && o.side === foe), late = S.t > 540, raid = 1 + .12 * side.items.filter(i => ITEMS[i].kind === 'map').length; // a map build looks for empty lanes
   for (const o of opts) {
     const p = PLACES[o.i]; o.p = p; o.E = 0; o.W = 0; o.n = 0;
     for (const q of S.live) if (!isBuilding(q)) { const ds = hyp(q.x - p.x, q.z - p.z); if (q.side === foe) { if (q.retreat) continue; const inf = power(S, q) * Math.exp(-Math.max(0, ds - 7) / 6); o.E += inf; if (isPiece(q) && ds < 13) o.n++; } else if (!isPiece(q) && ds < 16) o.W += power(S, q); }
     const b = S.units.find(q => isBuilding(q) && q.x === p.x && q.z === p.z); o.b = b; const h = b ? b.hp / b.max : 1;
-    o.val = o.k === 'defend' ? .75 * (1.5 - .5 * h) : o.k === 'guardCore' ? 1.6 * (1.7 - h) : o.k === 'shrine' ? .85 : o.k === 'push' ? .62 * (1.7 - h * .8) : 1.25 * (1.8 - h) * (late ? 1.2 : 1);
+    o.val = o.k === 'defend' ? .75 * (1.5 - .5 * h) : o.k === 'guardCore' ? 1.6 * (1.7 - h) : o.k === 'shrine' ? .85 : o.k === 'push' ? raid * .62 * (1.7 - h * .8) : raid * 1.25 * (1.8 - h) * (late ? 1.2 : 1);
     if (o.k === 'defend' || o.k === 'guardCore') o.T = b && S.t - b.lastHit < 3 ? 1 : Math.min(1, o.E / 1.1);
     o.tr = team.map(u => route(u.x, u.z, p.x, p.z)[2] / u.spd);
   }
@@ -523,7 +523,7 @@ function step(S, dt) {
   if (S.t >= 600 && !S.open) { S.open = true; S.events.push({ e: 'open' }); }
   if (S.t >= 720) { const c = [0, 1].map(s => S.units.find(u => u.kind === 'core' && u.side === s).hp), tw = [0, 1].map(s => S.units.reduce((a, u) => a + (u.kind === 'tower' && u.side === s ? u.hp : 0), 0)); end(S, c[0] === c[1] ? (tw[0] >= tw[1] ? 0 : 1) : c[0] > c[1] ? 0 : 1, 'time'); }
 }
-function spawnPawn(S, s, l, i, big) { const w = (1 + T.pawnGrow * Math.max(0, S.t / 60 - 4)), d = s ? 1 : -1; return add(S, s, 'pawn', d * (30 + i * 1.1), l * 3.5, big ? { hp: 1500 * w, dmg: 80 * w, rate: 1, range: 2, spd: 3.6, r: 1.1, lane: l, big: true } : { hp: T.pawnHp * w, dmg: T.pawnDmg * w, rate: 1, range: 1.6, spd: 4, r: .45, lane: l }); }
+function spawnPawn(S, s, l, i, big) { const hw = S.sides[s].unit.st.stout, w = (1 + T.pawnGrow * Math.max(0, S.t / 60 - 4)), d = s ? 1 : -1; return add(S, s, 'pawn', d * (30 + i * 1.1), l * 3.5, big ? { hp: 1500 * w * hw, dmg: 80 * w, rate: 1, range: 2, spd: 3.6, r: 1.1, lane: l, big: true } : { hp: T.pawnHp * w * hw, dmg: T.pawnDmg * w, rate: 1, range: 1.6, spd: 4, r: .45, lane: l }); }
 function shrineTick(S, dt) {
   const sh = S.shrine; if (!sh.awake && sh.wakes.length && S.t >= sh.wakes[0]) { sh.wakes.shift(); sh.awake = true; sh.prog = 0; sh.side = -1; S.events.push({ e: 'shrine' }); }
   if (sh.pick) { sh.pick.t -= dt; if (sh.pick.t <= 0) sendBig(S, sh.pick.best); }
@@ -626,7 +626,7 @@ function menu() {
 }
 function facts(c) { // what an item changes, in hits and seconds, never a verdict
   const r = S.sides[1], fi = cfg.page === 'shown' ? SIM.rivalItemsAfter(S) : r.items, a = SIM.compare(S.sides[0].hero, S.sides[0].items, r.hero, fi), b = SIM.compare(S.sides[0].hero, c, r.hero, fi), o = [], f = (t, x, y, up) => { if (x !== y) o.push(`<em>${t} ${x} → <span class="${(y > x) === up ? 'up' : 'r'}" ${(y > x) === up ? '' : 'style="color:#ff9b7a"'}>${y}</span></em>`); };
-  f('Hits to beat it:', a.give, b.give, false); f('Its hits to beat you:', a.take, b.take, true); f('Your Q+E+R:', a.combo, b.combo, true); f('Its Q+E+R on you:', a.foeCombo, b.foeCombo, false); f('You heal a second:', a.heal, b.heal, true); f('It heals a second:', a.foeHeal, b.foeHeal, false); f('Tower falls in:', a.siege, b.siege, false);
+  f('Hits to beat it:', a.give, b.give, false); f('Your hits a second:', a.rate, b.rate, true); f('Its hits to win:', a.take, b.take, true); f('Your Q+E+R:', a.combo, b.combo, true); f('Q+E+R on you:', a.foeCombo, b.foeCombo, false); f('You heal a second:', a.heal, b.heal, true); f('It heals a second:', a.foeHeal, b.foeHeal, false); f('Tower falls in (s):', a.siege, b.siege, false);
   return o.map(x => x).join('');
 }
 function shop() {
@@ -658,7 +658,7 @@ function reasons() {
   const tw = L.filter(l => l.k === 'tower' && l.side === w); for (const l of tw) { const def = l.where.filter(x => x === (l.lane < 0 ? (w ? 'homeN' : 'farN') : (w ? 'homeS' : 'farS')) || x === (l.lane < 0 ? 'laneN' : 'laneS')).length; if (!def) o.push([1, `${tx('Your', "The rival's")} ${l.lane < 0 ? 'north' : 'south'} tower fell at ${mmss(l.t)} with nobody defending it.`]); }
   const k = L.filter(l => l.k === 'kill' && l.side === w).length, k2 = L.filter(l => l.k === 'kill' && l.side !== w).length; if (k - k2 >= 2) o.push([(k - k2) * .3, `${tx('Your hero fell', 'You beat its hero')} ${k} times against ${k2}, and each time ${tx('you were', 'it was')} away for ${T.respawn} seconds or more.`]);
   const s = S.sides[w].shrines, s2 = S.sides[1 - w].shrines; if (s - s2 >= 2) o.push([.7, `${tx('The rival', 'You')} took ${s} shrines to ${s2}. Each one paid gold and sent a giant pawn.`]);
-  if (lost ? fin < .35 : fin > .65) o.push([.5, `At the end you won ${pc(fin)} of straight fights with ${S.sides[0].items.map(i => ITEMS[i].name).join(', ') || 'no items'} against ${S.sides[1].items.map(i => ITEMS[i].name).join(', ')}.`]);
+  if (lost ? fin < .35 : fin > .65) o.push([.5, `By the end you had about a ${pc(fin)} chance in a straight fight, with ${S.sides[0].items.map(i => ITEMS[i].name).join(', ') || 'no items'} against ${S.sides[1].items.map(i => ITEMS[i].name).join(', ')}.`]);
   if (!o.length) o.push([0, S.how === 'time' ? 'It went to time and the healthier core won.' : `${tx('The rival', 'You')} broke a tower first and kept the pawns coming.`]);
   return o.sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
 }
@@ -668,7 +668,7 @@ function over() {
   const tl = p => { const a = session.flatMap(m => m.page === p ? m.buys.filter(b => b.bought) : []); return a.length ? `${Math.round(a.filter(b => b.why === 'rival').length / a.length * 100)}% of ${a.length}` : 'none yet'; };
   const mk = S.log.filter(l => 'tower kill shrine'.includes(l.k)), bu = S.log.filter(l => l.k === 'buy');
   $('cover').style.display = 'grid'; $('cover').innerHTML = `<div class="box" style="width:min(880px,100%)"><h1 style="color:${won ? 'var(--you)' : 'var(--riv)'}">${won ? 'You won' : 'You lost'} <small style="font-size:18px">at ${mmss(S.t)}${S.how === 'time' ? ', on time: healthier core' : ''}</small></h1>${reasons().map((r, i) => `<p style="font-size:${i ? 16 : 20}px">${i ? '' : won ? 'Because: ' : 'Why: '}${r}</p>`).join('')}
-  <h3 style="margin-top:14px">Your chance in a straight fight, by purchase</h3><svg viewBox="0 0 ${W} ${HH + 40}" style="width:100%"><rect x="34" y="12" width="${W - 50}" height="${HH - 44}" fill="#2b3a48"/><polygon points="34,${12} ${pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')} ${X(S.t)},12" fill="#5a3222"/><polyline points="${pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="none" stroke="#fff" stroke-width="2"/><line x1="34" x2="${W - 16}" y1="${Y(.5)}" y2="${Y(.5)}" stroke="#889" stroke-dasharray="4"/><text x="0" y="24">100%</text><text x="8" y="${HH - 32}">0%</text>
+  <h3 style="margin-top:14px">Estimated chance to win a straight fight, by purchase</h3><svg viewBox="0 0 ${W} ${HH + 40}" style="width:100%"><rect x="34" y="12" width="${W - 50}" height="${HH - 44}" fill="#2b3a48"/><polygon points="34,${12} ${pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')} ${X(S.t)},12" fill="#5a3222"/><polyline points="${pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="none" stroke="#fff" stroke-width="2"/><line x1="34" x2="${W - 16}" y1="${Y(.5)}" y2="${Y(.5)}" stroke="#889" stroke-dasharray="4"/><text x="0" y="24">100%</text><text x="8" y="${HH - 32}">0%</text>
   ${mk.map(l => `<circle cx="${X(l.t)}" cy="${HH - 16}" r="${l.k === 'tower' ? 8 : l.k === 'shrine' ? 6 : 4}" fill="${css[l.side]}"><title>${mmss(l.t)} ${l.txt}</title></circle>`).join('')}${bu.map(l => `<text x="${Math.min(X(l.t) + 3, W - 60)}" y="${l.side ? 28 : HH - 38}" style="fill:${css[l.side]}">${ITEMS[l.item].name}</text>`).join('')}<text x="34" y="${HH + 14}">Dots: big = tower, middle = shrine, small = hero beaten. Blue is you, orange is the rival.</text></svg>
   <p><small>Bought because of the rival: page shown ${tl('shown')}, page hidden ${tl('hidden')}. Matches this session: ${session.length}.</small></p>
   <div class="row"><button class="go" id="again">Play again</button><button class="go alt" id="setup">Change setup</button><button class="go alt" id="copy">Copy purchase log</button></div></div>`;
@@ -685,7 +685,7 @@ function hud(dt) {
   const y = S.sides[0], r = S.sides[1], core = [0, 1].map(s => S.units.find(u => u.kind === 'core' && u.side === s));
   $('hpt').textContent = me.dead ? `Back in ${Math.ceil(me.back)}` : `${Math.ceil(me.hp)} / ${me.max}`; $('clock').textContent = mmss(S.t);
   for (const s of [0, 1]) { $('c' + s).style.width = core[s].hp / core[s].max * 100 + '%'; $('ct' + s).textContent = (s ? 'Rival core' : 'Your core') + (SIM.coreOpen(S, s) ? ': open!' : ': locked'); }
-  const sh = S.shrine; set('when', `${S.bell < 4 ? 'Bell in <b>' + mmss(S.nextBell - S.t) + '</b>' : S.t < 600 ? 'Cores open in <b>' + mmss(600 - S.t) + '</b>' : 'Ends in <b>' + mmss(720 - S.t) + '</b>'} &nbsp; ${sh.awake ? '<b style="color:var(--gold)">Shrine awake: stand in it alone for 6 s</b>' : sh.wakes.length ? 'Shrine in <b>' + mmss(sh.wakes[0] - S.t) + '</b>' : 'No more shrines'}`);
+  const sh = S.shrine; set('when', `${S.bell < 4 ? 'Bell in <b>' + mmss(S.nextBell - S.t) + '</b>' : S.t < 600 ? 'Cores open in <b>' + mmss(600 - S.t) + '</b>' : 'Ends in <b>' + mmss(Math.max(0, 720 - S.t)) + '</b>'} &nbsp; ${sh.awake ? '<b style="color:var(--gold)">Shrine awake: stand in it alone for 6 s</b>' : sh.wakes.length ? 'Shrine in <b>' + mmss(sh.wakes[0] - S.t) + '</b>' : 'No more shrines'}`);
   [[-LZ, 34], [0, 7], [LZ, 34]].forEach(([z, w], i) => { let a = .15, b = .15; for (const u of S.units) if (!u.dead && !isBuilding(u) && Math.abs(u.z - z) < (i === 1 ? 6 : 5) && Math.abs(u.x) < w - 4) { const p = u.kind === 'hero' ? 1.6 : u.kind === 'guard' ? .9 : u.big ? .8 : .15; u.side ? b += p : a += p; } $('f' + i).style.width = a / (a + b) * 100 + '%'; });
   set('you', `<b class="y">You: ${HEROES[y.hero].name}</b> <b style="float:right;color:var(--gold)">${y.gold} gold</b><div class="slots">${slots(y.items)}</div>`);
   set('rinfo', `<b class="r">Rival: ${HEROES[r.hero].name}</b> <b style="float:right;color:var(--gold)">${r.gold} gold</b><div class="slots">${slots(r.items)}</div>`);
@@ -782,8 +782,9 @@ function camera(dt) {
   camAt.x = lerp(camAt.x, clamp(tx, -30, 30), k); camAt.z = lerp(camAt.z, clamp(tz, -13, 17), k); shakeV = Math.max(0, shakeV - dt * 2.6); const sx = (Math.random() - .5) * shakeV * .7, sz = (Math.random() - .5) * shakeV * .7, D = lerp(camD, Math.max(76, 116 / cam.aspect), z), ax = lerp(camAt.x, 0, z) + sx, az = lerp(camAt.z, -1.5, z) + sz, pitch = lerp(.96, 1.15, z);
   cam.position.set(ax, D * Math.sin(pitch), az + D * Math.cos(pitch)); cam.lookAt(ax, 0, az); cam.updateMatrixWorld(); const w = z > .5; sun.position.set(ax - 14, 40, az + 12); sun.target.position.set(ax, 0, az);
   const e = w ? 44 : 26; if (sun.shadow.camera.right !== e) { Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e }); sun.shadow.camera.updateProjectionMatrix(); }
-  v3.set(mouse.x / W * 2 - 1, 1 - mouse.y / Hh * 2, .5).unproject(cam).sub(cam.position); const t = -cam.position.y / v3.y; mouse.g.copy(cam.position).addScaledVector(v3, t);
+  ground();
 }
+function ground() { v3.set(mouse.x / W * 2 - 1, 1 - mouse.y / Hh * 2, .5).unproject(cam).sub(cam.position); mouse.g.copy(cam.position).addScaledVector(v3, -cam.position.y / v3.y); }
 function control() { // the player's hands, once per rules step
   if (me.dead) { me.mx = me.mz = 0; moveTo = focus = null; return; }
   const kx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), kz = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0); if (focus && focus.dead) focus = null; me.focus = focus;
@@ -812,7 +813,7 @@ addEventListener('keydown', e => {
   const k = { KeyQ: 'q', KeyE: 'e', KeyR: 'r' }[e.code]; if (k && me.cds[k] < .35) buffered = { k, t: .4 }; });
 addEventListener('keyup', e => { keys[e.code] = 0; if (e.code === 'Space') { spaceHeld = false; sel = -1; hudT = 0; } }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; spaceHeld = false; mouse.right = false; });
 addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('mouseup', e => { if (e.button === 2) mouse.right = false; });
-$('gl').addEventListener('mousedown', e => { audio(); mouse.x = e.clientX; mouse.y = e.clientY; if (mode !== 'play') return; if (e.button === 2) { mouse.right = true; focus = null; if (ordering()) sel = -1; return; } if (e.button) return;
+$('gl').addEventListener('mousedown', e => { audio(); mouse.x = e.clientX; mouse.y = e.clientY; if (mode !== 'play') return; ground(); if (e.button === 2) { if (ordering()) { sel = -1; return; } mouse.right = true; focus = null; moveTo = { x: clamp(mouse.g.x, -35, 35), z: clamp(mouse.g.z, -21, 21) }; ringFx(moveTo.x, moveTo.z, .8, 0x8be08b, .3); return; } if (e.button) return;
   if (ordering()) { if (sel >= 0 && hoverPlace >= 0) return sendTo(hoverPlace); let b = -1, bd = 60; S.sides[0].guards.forEach((g, i) => { if (g.dead) return; const s = proj(g.x, 1, g.z), d = Math.hypot(s[0] - mouse.x, s[1] - mouse.y); if (d < bd) { bd = d; b = i; } }); if (b >= 0) { sel = b; snd.order(); hudT = 0; } return; }
   let b = null, bd = 2.2; for (const u of S.units) if (!u.dead && u.side) { const d = Math.hypot(u.x - mouse.g.x, u.z - mouse.g.z) - u.r; if (d < bd) { bd = d; b = u; } } focus = b; if (b) { moveTo = null; ringFx(b.x, b.z, b.r + 1, 0xffd166); } else ringFx(mouse.g.x, mouse.g.z, .5, 0xffffff, .2); });
 $('mm').addEventListener('mousedown', e => { if (mode !== 'play' || sel < 0) return; const b = $('mm').getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 76 - 38, z = (e.clientY - b.top) / b.height * 50.6 - 25.3; let bi = 0, bd = 99; PLACES.forEach((p, i) => { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; bi = i; } }); sendTo(bi); });

@@ -4,12 +4,12 @@ const T = {
   towerHp: 3000, towerDmg: 120, coreHp: 3000, coreDmg: 80, pawnHp: 300, pawnDmg: 20, pawnVsBuilding: 2, heroVsBuilding: .5,
   waveEvery: 20, bellEvery: 120, startGold: 350, bellGold: 250, itemCost: 300, killGold: 50, towerGold: 150, shrineGold: 100, shrineHold: 6,
   heroHp: 1, heroSpeed: 1, abilityDmg: 1, abilityCd: 1, guardHp: 900, guardDmg: 45, respawn: 12, respawnBell: 3, pawnGrow: .28,
-  tradeBias: 1, mapTaste: .6, bluffChance: .6, slowTime: .2, hitStop: 1, shake: 1,
+  tradeBias: 1, mapTaste: .8, bluffChance: .6, slowTime: .2, hitStop: 1, shake: 1,
 };
 const HEROES = {
   ram: { name: 'Ram', role: 'close fighter', hp: 1230, spd: 6.2, dmg: 65, rate: 1.1, range: 2.8, cds: { q: 5, e: 8, r: 30 }, abl: { q: 130, e: 110, r: 260 },
     names: { q: 'Charge', e: 'Slam', r: 'Topple' }, desc: { q: 'Dash 7 m, knock back the first piece hit', e: 'Smash all around you, slows', r: 'Big wind-up, wide cone, stuns' } },
-  reed: { name: 'Reed', role: 'archer', hp: 720, spd: 5.7, dmg: 50, rate: 1.35, range: 7.5, cds: { q: 5, e: 8, r: 30 }, abl: { q: 120, e: 90, r: 260 },
+  reed: { name: 'Reed', role: 'archer', hp: 700, spd: 5.7, dmg: 50, rate: 1.35, range: 7.5, cds: { q: 5, e: 8, r: 30 }, abl: { q: 120, e: 90, r: 260 },
     names: { q: 'Pierce', e: 'Hop', r: 'Volley' }, desc: { q: 'Shot through everything in a line', e: 'Leap 6 m, blast where you stood', r: 'Arrows rain on a circle after a warning' } },
 };
 const ITEMS = {
@@ -21,8 +21,8 @@ const ITEMS = {
   cloak: { name: 'Cloak', kind: 'answer', ward: .6, hp: 240, text: 'Abilities hurt you 60% less, +240 health', beats: 'Ember' },
   salt: { name: 'Salt', kind: 'answer', dmg: 22, cut: .9, hp: 50, text: 'Your hits cut healing by 90%, +22 damage, +50 health', beats: 'Cup' },
   pike: { name: 'Pike', kind: 'answer', pct: .036, pierce: .8, text: 'Hits add 3.6% of full health, ignore 80% of blocking', beats: 'Plate and big health' },
-  horn: { name: 'Horn', kind: 'map', wave: .65, text: 'Your pawns hit towers and the core 65% harder', beats: 'an empty lane' },
-  maul: { name: 'Maul', kind: 'map', siege: 5, text: 'You and your guards hit towers and the core 5x harder', beats: 'an empty lane' },
+  horn: { name: 'Horn', kind: 'map', wave: .5, stout: .12, text: 'Your pawns hit towers 50% harder and have 12% more health', beats: 'an empty lane' },
+  maul: { name: 'Maul', kind: 'map', siege: 6, haste: .18, text: 'You and your guards move 18% faster and hit towers 6x harder', beats: 'an empty lane' },
 };
 const KEYS = Object.keys(ITEMS);
 const hyp = (a, b) => Math.sqrt(a * a + b * b);
@@ -80,7 +80,7 @@ function statsOf(hero, items) {
   const h = HEROES[hero];
   return { hp: h.hp * T.heroHp + sum(items, 'hp'), dmg: h.dmg + sum(items, 'dmg'), rate: h.rate * (1 + sum(items, 'rate')), abl: (1 + sum(items, 'abl')) * T.abilityDmg,
     block: sum(items, 'block'), ward: sum(items, 'ward'), steal: sum(items, 'steal'), cut: sum(items, 'cut'), pct: sum(items, 'pct'), pierce: sum(items, 'pierce'),
-    siege: sum(items, 'siege') || 1, wave: 1 + sum(items, 'wave'), range: h.range, spd: h.spd };
+    siege: sum(items, 'siege') || 1, wave: 1 + sum(items, 'wave'), stout: 1 + sum(items, 'stout'), haste: 1 + sum(items, 'haste'), range: h.range, spd: h.spd };
 }
 function hitFor(a, d) { const raw = a.dmg + a.pct * d.hp; return Math.max(raw * .25, raw - d.block * (1 - a.pierce)); }
 const memo = new Map();
@@ -95,7 +95,7 @@ function duel(h1, i1, h2, i2) { // odds that side 1 wins a straight fight, each 
 }
 function compare(h, items, foe, foeItems) { // plain facts for the shop
   const a = statsOf(h, items), b = statsOf(foe, foeItems), c = HEROES[h], f = HEROES[foe];
-  return { give: Math.ceil(b.hp / hitFor(a, b)), take: Math.ceil(a.hp / hitFor(b, a)), combo: Math.round((c.abl.q + c.abl.e + c.abl.r) * a.abl * (1 - b.ward)), foeCombo: Math.round((f.abl.q + f.abl.e + f.abl.r) * b.abl * (1 - a.ward)),
+  return { rate: +a.rate.toFixed(1), give: Math.ceil(b.hp / hitFor(a, b)), take: Math.ceil(a.hp / hitFor(b, a)), combo: Math.round((c.abl.q + c.abl.e + c.abl.r) * a.abl * (1 - b.ward)), foeCombo: Math.round((f.abl.q + f.abl.e + f.abl.r) * b.abl * (1 - a.ward)),
     heal: Math.round(hitFor(a, b) * a.rate * a.steal * (1 - b.cut)), foeHeal: Math.round(hitFor(b, a) * b.rate * b.steal * (1 - a.cut)),
     siege: Math.round(T.towerHp / (a.dmg * a.rate * T.heroVsBuilding * a.siege + 3 * T.pawnDmg * a.wave * T.pawnVsBuilding)) };
 }
@@ -220,7 +220,7 @@ function stepUnit(S, u, dt) {
     }
   }
   if (!u.spd) return;
-  let l = hyp(u.mx, u.mz), v = l > .01 ? u.spd * (u.slow > 0 ? .7 : 1) * (u.retreat && u.kind === 'guard' ? 1.25 : 1) * (u.wind > 0 && isPiece(u) ? .75 : 1) * (u.cast ? (u.cast.root ? 0 : .5) : 1) : 0;
+  let l = hyp(u.mx, u.mz), v = l > .01 ? u.spd * (isPiece(u) ? S.sides[u.side].unit.st.haste : 1) * (u.slow > 0 ? .7 : 1) * (u.retreat && u.kind === 'guard' ? 1.25 : 1) * (u.wind > 0 && isPiece(u) ? .75 : 1) * (u.cast ? (u.cast.root ? 0 : .5) : 1) : 0;
   const tx = l > .01 ? u.mx / l * v : 0, tz = l > .01 ? u.mz / l * v : 0, k = Math.min(1, dt * 22); u.vx += (tx - u.vx) * k; u.vz += (tz - u.vz) * k;
   u.x += u.vx * dt; u.z += u.vz * dt;
   if (l > .01 && !(u.wind > 0) && !u.cast) u.face = Math.atan2(-u.mz, u.mx);
@@ -350,12 +350,12 @@ function options(S, s) {
 }
 function command(S, s) {
   const side = S.sides[s], d = s ? 1 : -1, foe = 1 - s, team = [side.unit, ...side.guards].filter(u => !u.dead && !u.retreat), opts = options(S, s); if (!team.length) return;
-  const core = S.units.find(o => o.kind === 'core' && o.side === s), fcore = S.units.find(o => o.kind === 'core' && o.side === foe), late = S.t > 540;
+  const core = S.units.find(o => o.kind === 'core' && o.side === s), fcore = S.units.find(o => o.kind === 'core' && o.side === foe), late = S.t > 540, raid = 1 + .12 * side.items.filter(i => ITEMS[i].kind === 'map').length; // a map build looks for empty lanes
   for (const o of opts) {
     const p = PLACES[o.i]; o.p = p; o.E = 0; o.W = 0; o.n = 0;
     for (const q of S.live) if (!isBuilding(q)) { const ds = hyp(q.x - p.x, q.z - p.z); if (q.side === foe) { if (q.retreat) continue; const inf = power(S, q) * Math.exp(-Math.max(0, ds - 7) / 6); o.E += inf; if (isPiece(q) && ds < 13) o.n++; } else if (!isPiece(q) && ds < 16) o.W += power(S, q); }
     const b = S.units.find(q => isBuilding(q) && q.x === p.x && q.z === p.z); o.b = b; const h = b ? b.hp / b.max : 1;
-    o.val = o.k === 'defend' ? .75 * (1.5 - .5 * h) : o.k === 'guardCore' ? 1.6 * (1.7 - h) : o.k === 'shrine' ? .85 : o.k === 'push' ? .62 * (1.7 - h * .8) : 1.25 * (1.8 - h) * (late ? 1.2 : 1);
+    o.val = o.k === 'defend' ? .75 * (1.5 - .5 * h) : o.k === 'guardCore' ? 1.6 * (1.7 - h) : o.k === 'shrine' ? .85 : o.k === 'push' ? raid * .62 * (1.7 - h * .8) : raid * 1.25 * (1.8 - h) * (late ? 1.2 : 1);
     if (o.k === 'defend' || o.k === 'guardCore') o.T = b && S.t - b.lastHit < 3 ? 1 : Math.min(1, o.E / 1.1);
     o.tr = team.map(u => route(u.x, u.z, p.x, p.z)[2] / u.spd);
   }
@@ -454,7 +454,7 @@ function step(S, dt) {
   if (S.t >= 600 && !S.open) { S.open = true; S.events.push({ e: 'open' }); }
   if (S.t >= 720) { const c = [0, 1].map(s => S.units.find(u => u.kind === 'core' && u.side === s).hp), tw = [0, 1].map(s => S.units.reduce((a, u) => a + (u.kind === 'tower' && u.side === s ? u.hp : 0), 0)); end(S, c[0] === c[1] ? (tw[0] >= tw[1] ? 0 : 1) : c[0] > c[1] ? 0 : 1, 'time'); }
 }
-function spawnPawn(S, s, l, i, big) { const w = (1 + T.pawnGrow * Math.max(0, S.t / 60 - 4)), d = s ? 1 : -1; return add(S, s, 'pawn', d * (30 + i * 1.1), l * 3.5, big ? { hp: 1500 * w, dmg: 80 * w, rate: 1, range: 2, spd: 3.6, r: 1.1, lane: l, big: true } : { hp: T.pawnHp * w, dmg: T.pawnDmg * w, rate: 1, range: 1.6, spd: 4, r: .45, lane: l }); }
+function spawnPawn(S, s, l, i, big) { const hw = S.sides[s].unit.st.stout, w = (1 + T.pawnGrow * Math.max(0, S.t / 60 - 4)), d = s ? 1 : -1; return add(S, s, 'pawn', d * (30 + i * 1.1), l * 3.5, big ? { hp: 1500 * w * hw, dmg: 80 * w, rate: 1, range: 2, spd: 3.6, r: 1.1, lane: l, big: true } : { hp: T.pawnHp * w * hw, dmg: T.pawnDmg * w, rate: 1, range: 1.6, spd: 4, r: .45, lane: l }); }
 function shrineTick(S, dt) {
   const sh = S.shrine; if (!sh.awake && sh.wakes.length && S.t >= sh.wakes[0]) { sh.wakes.shift(); sh.awake = true; sh.prog = 0; sh.side = -1; S.events.push({ e: 'shrine' }); }
   if (sh.pick) { sh.pick.t -= dt; if (sh.pick.t <= 0) sendBig(S, sh.pick.best); }
