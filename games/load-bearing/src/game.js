@@ -62,7 +62,8 @@ function events() {
       tone(note(SCALE[Math.min(10, n - 1)] + 12), 0.3, 0.22, 'triangle'); tone(note(SCALE[Math.min(10, n - 1)] + 19), 0.4, 0.1, 'sine');
       tone(95, 0.3, 0.45, 'sine', 32); hiss(0.09, 0.5, p.type === 'glass' ? 5200 : 1700, 0.8); hiss(0.25, 0.16, 420, 0.7);
       for (let i = 0; i < 8 + w * 2; i++) bit(R(p.x0, p.x1), p.y + 0.3, R(-4, 4), R(-7, 2), R(0.15, 0.6), R(0.08, 0.2), WOOD[p.type], R(0.5, 1));
-      if (n > 1) { pop.n = n; pop.t = 1.1; pop.x = Math.max(1.6, Math.min(W - 1.6, x)); pop.y = p.y; }
+      if (n > 1) { pop.n = n; pop.t = 1.1; pop.x = x < 4.5 ? x + 3 : x - 3; // beside the crash, not over it
+        pop.y = p.y; }
     } else if (e.e === 'smash') {
       const q = e.k.body.getPosition(), c = TONE[e.k.kind]; hiss(0.16, 0.2, 2400 - e.k.m * 200, 0.6);
       for (let i = 0; i < 7; i++) bit(q.x + R(-0.3, 0.3), q.y + R(-0.3, 0.3), R(-5, 5), R(-8, -1), R(0.12, 0.35), R(0.12, 0.3), i & 1 ? c : CREAM, R(0.35, 0.7));
@@ -179,7 +180,7 @@ function plank(p, hint, near) {
   }
   if (r > 0.45) for (let i = 0; i < 2; i++) { const q = (clock * 1.4 + i * 0.5 + p.x0) % 1; g.fillStyle = TEAL; g.globalAlpha = 1 - q; g.beginPath(); g.arc(mx + (i ? 0.68 : -0.68) + q * (i ? 0.2 : -0.2), ey - 0.1 + q * 0.7, 0.075, 0, 7); g.fill(); g.globalAlpha = 1; }
 }
-let camY = 0;
+let camY = 0, grow = 1;
 function draw(dt) {
   clock += dt; const L = s.lineY(), crane = s.crane;
   cab += (Math.max(0.4, Math.min(W - 0.4, aim)) - cab) * Math.min(1, dt * 26); shake = Math.max(0, shake - dt * 2.6); punch = Math.max(0, punch - dt * 5); face = Math.max(0, face - dt);
@@ -206,7 +207,7 @@ function draw(dt) {
   for (const f of s.floors) if (f.y < camY + u + 1 && f.y > camY - 1) for (const p of f.planks) {
     if (p.gone) { g.fillStyle = WOOD[p.type]; g.strokeStyle = INK; g.lineWidth = LW * 0.8; const t = p.y - PT / 2, h = TH[p.tier]; g.beginPath(); g.moveTo(p.x0, t); g.lineTo(p.x0 + 0.3, t + 0.05); g.lineTo(p.x0 + 0.16, t + h / 2); g.lineTo(p.x0 + 0.26, t + h); g.lineTo(p.x0, t + h); g.closePath(); g.moveTo(p.x1, t); g.lineTo(p.x1 - 0.26, t + 0.05); g.lineTo(p.x1 - 0.14, t + h / 2); g.lineTo(p.x1 - 0.3, t + h); g.lineTo(p.x1, t + h); g.closePath(); g.fill(); g.stroke(); continue; }
     const r = Math.min(1, p.load / p.S), to = Math.pow(r, 1.2) * 0.5; if (p.vis === undefined) p.vis = 0; p.vis += (to - p.vis) * Math.min(1, dt * 16);
-    const near = s.over ? (s.over.p === p || s.over.k && s.over.k.on === p ? 1 : 0) : Math.max(0, Math.min(1, (2.2 - (p.y - L)) / 1.6)); plank(p, will && guess.p === p, near);
+    const near = s.over ? (s.over.p && s.over.p.n === p.n || s.over.k && s.over.k.on === p ? 1 : 0) : Math.max(0, Math.min(1, (2.2 - (p.y - L)) / 1.6)); plank(p, will && guess.p === p, near);
   }
   for (const r of s.ramps) { const q = r.body.getPosition(); g.save(); g.translate(q.x, q.y); g.rotate(r.body.getAngle()); g.fillStyle = VIO; g.strokeStyle = INK; g.lineWidth = LW; g.fillRect(-1.45, -0.12, 2.9, 0.24); g.strokeRect(-1.45, -0.12, 2.9, 0.24); g.restore(); }
   // where it lands, and the bend it would add
@@ -234,13 +235,13 @@ function draw(dt) {
   const gy = crane - 0.62; box(g, -0.42, camY - 1, W + 0.84, gy - camY + 1.05, INK); box(g, -0.42, gy - 0.02, W + 0.84, 0.3, INK); for (let i = 0; i < 12; i++) { g.fillStyle = YEL; g.beginPath(); g.moveTo(i * 0.8 - 0.3, gy + 0.05); g.lineTo(i * 0.8 + 0.1, gy + 0.05); g.lineTo(i * 0.8 - 0.05, gy + 0.21); g.lineTo(i * 0.8 - 0.45, gy + 0.21); g.fill(); }
   const dead = !!s.over, busy = !s.ready(), tilt = Math.max(-0.35, Math.min(0.35, (aim - cab) * 0.5)) + (dead ? Math.sin(clock * 40) * 0.05 * shake : 0);
   g.save(); g.translate(cab, gy); g.strokeStyle = INK; g.lineWidth = 0.09;
-  if (!dead) { const h = KIND[s.q[0]], top = 0.92 - (h.r || h.h / 2); if (!busy) { g.beginPath(); g.moveTo(0, 0.2); g.lineTo(0, top); g.stroke(); } }
+  if (!dead) { const h = KIND[s.q[0]], top = 0.92 - (h.r || h.h / 2); g.beginPath(); g.moveTo(0, 0.2); g.lineTo(0, busy ? 0.35 : top); g.stroke(); }
   // driver
   g.fillStyle = CREAM; rr(-0.62, -0.95, 1.24, 1.05, 0.28); g.fill(); g.stroke(); g.fillStyle = YEL; g.beginPath(); g.arc(0, -0.78, 0.5, Math.PI, 0); g.lineTo(0.68, -0.78); g.lineTo(0.68, -0.68); g.lineTo(-0.62, -0.68); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = INK; if (dead) { g.lineWidth = 0.08; for (let i = -1; i < 2; i += 2) { g.beginPath(); g.moveTo(i * 0.24 - 0.1, -0.5); g.lineTo(i * 0.24 + 0.1, -0.3); g.moveTo(i * 0.24 + 0.1, -0.5); g.lineTo(i * 0.24 - 0.1, -0.3); g.stroke(); } }
   else { const e = 0.085 + danger * 0.05; g.beginPath(); g.arc(-0.22, -0.4, e, 0, 7); g.arc(0.26, -0.4, e, 0, 7); g.fill(); }
   g.beginPath(); if (danger > 0.5 || dead) { g.ellipse(0.02, -0.13, 0.13, 0.1, 0, 0, 7); g.fill(); } else { g.lineWidth = 0.07; g.arc(0.02, -0.26, 0.15, 0.3, Math.PI - 0.3); g.stroke(); } g.restore();
-  if (!dead && !busy) thing(s.q[0], Math.max(s.half(s.q[0]), Math.min(W - s.half(s.q[0]), cab)), crane + 0.3, tilt);
+  if (!dead) { grow = busy ? Math.max(0.35, Math.min(0.8, (s.t - s.lastK.born) / 0.8)) : Math.min(1, grow + dt * 6); g.save(); g.translate(Math.max(s.half(s.q[0]), Math.min(W - s.half(s.q[0]), cab)), crane + 0.3 - (1 - grow) * 0.5); g.scale(grow, grow); if (busy) g.globalAlpha = 0.6; thing(s.q[0], 0, 0, tilt); g.restore(); }
   if (pop.t > 0) { pop.t -= dt; const q = 1.1 - pop.t, z2 = (q < 0.12 ? 0.6 + q * 6 : 1.32 - Math.min(0.32, (q - 0.12) * 2)) * Math.min(1.7, 0.8 + pop.n * 0.13); g.globalAlpha = Math.min(1, pop.t * 4); g.save(); g.translate(pop.x, Math.min(camY + u - 1.5, pop.y - 0.9)); g.scale(z2, z2); g.font = '900 1.5px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 0.34; g.strokeText('×' + pop.n, 0, 0); g.fillStyle = CREAM; g.fillText('×' + pop.n, 0, 0); g.restore(); g.globalAlpha = 1; }
   // hud
   g.setTransform(S, 0, 0, S, ox, 0); g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = '900 1.15px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.strokeStyle = INK; g.lineWidth = 0.26; const d = 'B' + s.depth(); g.strokeText(d, 0.2, 0.85); g.fillStyle = CREAM; g.fillText(d, 0.2, 0.85);
