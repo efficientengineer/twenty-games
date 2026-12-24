@@ -3,16 +3,15 @@
 **Play:** https://claude.ai/artifact/HArsKYSxHL1AscRNXUpQjH (private)
 
 ## Controls
-- On foot: WASD, mouse, left fires, right aims, Shift sprint, Space jump, Q launcher once bought
-- `B` vehicles, `T` towers, `G` gun, then a number. `F` in or out, even while moving. `E` upgrades a tower or works a gate, `X` sells
-- Bike, car, truck: WASD, Space handbrake, Shift boost, Up and Down tilt in the air, `R` flips upright (twice: back to the road)
-- Helicopter: W up, S down, arrows or mouse tilt, A and D roll, Q and E turn, `L` auto-level on or off
-- Enter starts the wave, `M` map, `N` mute, `~` tuning (you can keep driving with it open)
+- WASD and mouse to move, drive and shoot. `F` gets in, gets out, or uses what you look at
+- `Tab` or Esc opens the menu, and the game waits. Buying, turrets, upgrades, selling, gates, starting waves, sound and help are all buttons there
+- Driving keys show at the bottom of the screen when you get in. Flipped or sunk vehicles recover by themselves
+- `~` tuning
 
 ## Try first
 1. Free drive, in the car: the straight between Mill and Farm, then flick the handbrake into a corner and hold the gas.
 2. The bike over the river at an orange jump. Then the helicopter.
-3. Play. Buy a truck by wave 3, mount turrets with `T` from the driver's seat, and park it at the outpost you are leaving.
+3. Play. Buy a truck by wave 3, add turrets under Vehicles in the menu, and park it at the outpost you are leaving.
 
 ## The question for the owner
 When two outposts are attacked at once, is choosing where to go, and how to get there, exciting or just stressful? And first: did you keep driving for fun with no enemies?
@@ -36,7 +35,7 @@ Rapier does the bodies and collisions. Suspension, tyres, balance and flight are
 
 - Handbrake drift in the car: 50 degrees, held near 40 under gas, back to straight in about half a second after counter-steering.
 - River jump: every vehicle cleared it and landed upright. A wall at 72 km/h throws the rider and damages the others.
-- Upside down, then `R`: upright and still for all three.
+- Upside down, then recovery: upright and still for all three.
 - 40 s of random keys from 12 places, per vehicle: no flips, nothing sank through the ground. The bike threw its rider 11 times in 8 minutes, from crashes.
 - Vehicle movement on screen at 144 steps a second: no visible jitter in the car, bike or truck.
 
@@ -49,7 +48,7 @@ Bugs these drives found and fixed: bike tyres that never turned the bike, front 
 - Cannon does 35% damage to unarmored enemies. Before, two cannons alone beat a swarm.
 - Living cores heal 250 between waves. Boss has 14,000 health.
 - The gate is free to use. Brutes smash it, and a repair costs 60.
-- A free bike waits at the start. No reload, so `R` only flips vehicles.
+- A free bike waits at the start. No reload.
 
 ## Balance check
 Three simple bots with rough travel times: gun-heavy, tower-heavy, vehicle-heavy. They teleport, so they don't test driving. After the last change each won every match it played (gun 6, vehicle 6, tower 1), in about 16 to 17 minutes. Gun and vehicle bots finished with about 1 outpost of 4, the tower bot with 3. In an earlier set of 8 each the tower bot also kept slightly more. Doing nothing loses in wave 3.
@@ -62,7 +61,7 @@ Three simple bots with rough travel times: gun-heavy, tower-heavy, vehicle-heavy
 - Whether the helicopter is best at everything is not tested.
 - Enemies walk through walls and trees when they chase you. Towers shoot through hills.
 - The gun bot still did more damage with towers than with its gun.
-- Sound was never listened to.
+- Sound was never listened to. The owner found it too loud and bad, so it is now off until turned up, and softer.
 
 ## Cut
 Walls as something you build, gun reload, enemies that lead or flank, flyers that dodge. All five enemy types, all four towers and all four vehicles are in.
