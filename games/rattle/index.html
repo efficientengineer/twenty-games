@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rattle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>html,body{margin:0;height:100%;background:#888;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}</style>
+</head><body><canvas id="c" aria-label="Rattle. Hold to squeeze the ball, drag to aim, release to fire, then move to catch it."></canvas><script>
+/*SIM*/
+const W=364,H=640,COLS=7,ROWS=10,CW=52,CH=44,GY=44,JY=510,JH=84,R=9,STEEL=99,DEAD=ROWS;
+const K={wall:14,rep:1,div:2,mint:6,mp:.18,cold:2,den:.6,hard:.3,hr:.003,hs:40,hh:5};
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function newRow(S){const n=S.made++,r=S.rnd,d=K.den+Math.min(.2,n*.006);let any=0,hardL=false,o=(DEAD-1)*COLS;
+  for(let i=o+COLS-1;i>=COLS;i--)S.hp[i]=S.hp[i-COLS],S.mt[i]=S.mt[i-COLS];
+  for(let c=0;c<COLS;c++){let h=0;const a=r(),b=r(),m=r();
+    if(a<d){any=1;const q=Math.min(.75,K.hard+n*K.hr),g=c&&r()<.45?hardL:b<q;hardL=g;h=g?K.hh+Math.floor(n/K.hs*b/q+r()*.7):1}
+    if(n>7&&a>.95)h=STEEL;
+    S.hp[c]=h;S.mt[c]=h&&h<STEEL&&m<K.mp?1:0}
+  if(!any)S.hp[3]=1}
+function newSim(seed,type){const S={rnd:rng(seed),hp:new Uint8Array(ROWS*COLS),mt:new Uint8Array(ROWS*COLS),made:0,cap:type===4?7:K.wall,wall:[0,0],nr:0,ring:false,side:0,heat:0,x:W/2,score:0,shots:0,chain:0,carry:0,best:0,type:type||0,dead:'',log:[]};
+  S.wall=[S.cap,S.cap];for(let i=0;i<5;i++)newRow(S);return S}
+function rattle(S){S.nr++;S.heat+=S.type===1?(S.nr<3?0:S.nr<6?1:2):1;S.wall[S.side]--;if(S.wall[S.side]<=0){S.dead=S.side?'right':'left';return}S.side^=1}
+function ball(S,a,heat){return{x:S.x,y:JY-4,dx:Math.sin(a),dy:-Math.cos(a),heat,cold:0,ref:0,t:0,vx:0,vy:0,left:K.cold,keep:0,done:0}}
+// wall types: 0 brick, 1 rubber, 2 wedge, 3 bell, 4 glass, 5 kettle, 6 fuse
+function fire(S,a){S.shots++;S.chain=0;S.carry=0;S.ring=S.type===3&&S.nr>=8;const h=S.heat;S.heat=0;S.nr=0;
+  return S.type===2&&h>1?[ball(S,a-.16,Math.ceil(h/2)),ball(S,a+.16,h>>1)]:[ball(S,a,h)]}
+// returns cell index hit or -1
+function hit(hp,x,y){const r0=Math.floor((y-R-GY)/CH),r1=Math.floor((y+R-GY)/CH),c0=Math.floor((x-R)/CW),c1=Math.floor((x+R)/CW);let q=-1,bd=1e9;
+  for(let r=r0;r<=r1;r++)if(r>=0&&r<ROWS)for(let c=c0;c<=c1;c++)if(c>=0&&c<COLS){const i=r*COLS+c;if(hp[i]){
+    const L=c*CW,T=GY+r*CH,ex=x<L?L-x:x>L+CW?x-L-CW:0,ey=y<T?T-y:y>T+CH?y-T-CH:0,d=ex*ex+ey*ey;if(d<R*R&&d<bd){bd=d;q=i}}}return q}
+function smash(S,i,ev){S.chain++;S.score+=S.chain;if(S.mt[i])S.carry+=K.mint;if(ev)ev('break',i);S.hp[i]=0;S.mt[i]=0}
+function blast(S,i,ev){if(S.type!==6)return;if(ev)ev('blast',i);const r=i/COLS|0,c=i%COLS;
+  for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(y>=0&&y<ROWS&&x>=0&&x<COLS){const j=y*COLS+x,h=S.hp[j];if(h&&h!==STEEL){if(h<2)smash(S,j,ev);else S.hp[j]--}}}
+function chill(b){b.keep=b.heat;b.cold=1;const s=230;b.vx=b.dx*s*.8;b.vy=b.dy*s}
+// hot step, 4px
+function hot(S,b,ev){b.t+=4;
+  for(let ax=0;ax<2;ax++){let nx=b.x+(ax?0:b.dx*4),ny=b.y+(ax?b.dy*4:0);
+    if(!ax&&(nx<R||nx>W-R)){b.dx=-b.dx;if(ev)ev('wall');continue}
+    if(ax&&ny<R){b.dy=-b.dy;if(ev)ev('wall');continue}
+    const i=hit(S.hp,nx,ny);
+    if(i>=0){const h=S.hp[i];
+      if(h===STEEL){if(ax)b.dy=-b.dy;else b.dx=-b.dx;if(ev)ev('steel',i);if(++b.ref>14){chill(b);return}continue}
+      if(b.heat>=h){b.heat-=h;smash(S,i,ev);if(!b.heat){b.x=nx;b.y=ny;chill(b);blast(S,i,ev);return}}
+      else{S.hp[i]-=b.heat;b.heat=0;if(ev)ev('dent',i);if(ax)b.dy=-b.dy;else b.dx=-b.dx;chill(b);blast(S,i,ev);return}}
+    b.x=nx;b.y=ny}
+  if(b.dy>0&&b.y>JY-60)chill(b)
+  if(b.t>4000)chill(b)}
+function cold(S,b,dt,ev){b.vy=Math.min(430,b.vy+900*dt);
+  for(let ax=0;ax<2;ax++){let nx=b.x+(ax?0:b.vx*dt),ny=b.y+(ax?b.vy*dt:0);
+    if(!ax&&(nx<R||nx>W-R)){b.vx=-b.vx;continue}
+    if(ax&&ny<R){b.vy=-b.vy*.6;continue}
+    if(b.left>0){const i=hit(S.hp,nx,ny);if(i>=0){b.left--;
+      if(ax){b.vy=b.vy>0?-Math.max(170,b.vy*.6):-b.vy*.6;b.vx+=(nx-((i%COLS)+.5)*CW)*2.2}else b.vx=-b.vx;
+      if(S.hp[i]===STEEL){if(ev)ev('steel',i)}else if(S.hp[i]>1){S.hp[i]--;if(ev)ev('dent',i)}else smash(S,i,ev);continue}}
+    b.x=nx;b.y=ny}}
+function heal(S,n){while(n-->0){const i=S.wall[0]<=S.wall[1]?0:1;if(S.wall[i]>=S.cap)return;S.wall[i]++}}
+function land(S,caught,x,ev,keep){S.log.push(caught?S.chain:0);S.best=Math.max(S.best,S.chain);
+  if(caught){S.x=Math.max(50,Math.min(W-50,x));heal(S,(S.type===4?4:K.rep)+S.carry+Math.floor(S.chain/K.div));if(S.type===5)S.heat=keep||0}
+  for(let k=S.ring?1:0;k<(caught?1:2);k++){for(let c=0;c<COLS&&!S.dead;c++){const h=S.hp[(ROWS-1)*COLS+c];if(h){
+      const i=c<3?0:c>3?1:S.wall[0]>=S.wall[1]?0:1;S.wall[i]--;if(ev)ev('fall',c,i);if(S.wall[i]<=0){S.wall[i]=0;S.dead=i?'right':'left';S.crushed=1}}}
+    if(S.dead)return;newRow(S)}
+}
+/*END*/
+const cv=document.getElementById('c'),g=cv.getContext('2d');let vw,vh,s,ox,oy;
+function size(){const d=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;s=Math.min(vw/W,vh/700);ox=(vw-W*s)/2;oy=56*s;g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+let S,st,jx,tx,balls,ang=0,held=false,wait=0,rt=0,ax0=0,touch=false,keyA=0;
+function start(){S=newSim(Math.random()*1e9|0,0);st='idle';jx=tx=W/2;balls=[];ang=0}
+start();
+const lx=x=>(x-ox)/s,ly=y=>(y-oy)/s,iv=n=>Math.max(.06,.26*Math.pow(.9,n));
+function press(x,y,t){held=true;touch=t;if(st==='over'){start();held=false;return}ax0=x;if(st==='idle'){st='hold';rt=.2}}
+function move(x,y,t){if(st==='hold'){if(t)ang=(x-ax0)/75*1.2;else ang=Math.atan2(x-jx,Math.max(40,JY-y));ang=Math.max(-1.3,Math.min(1.3,ang))}
+  else if(st==='fly'){if(t){tx+=(x-ax0)*1.3;ax0=x}else tx=x;tx=Math.max(50,Math.min(W-50,tx))}}
+function up(){held=false;if(st==='hold'){if(S.nr){balls=fire(S,ang);st='fly'}else st='idle'}}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const t=e.pointerType==='touch';press(lx(e.clientX),ly(e.clientY),t);if(!t)move(lx(e.clientX),ly(e.clientY),t)};
+cv.onpointermove=e=>move(lx(e.clientX),ly(e.clientY),e.pointerType==='touch');cv.onpointerup=cv.onpointercancel=up;
+function step(dt){jx+=(tx-jx)*Math.min(1,dt*22);
+  if(st==='hold'){rt-=dt;if(rt<=0){rattle(S);rt+=iv(S.nr);if(S.dead)st='over'}}
+  if(st==='fly'){let c=false,n=0;for(const b of balls){if(b.done)continue;n++;if(!b.cold)for(let i=0;i<4&&!b.cold;i++)hot(S,b);else{cold(S,b,dt);if(b.y>=JY){b.done=1;b.hit=Math.abs(b.x-jx)<54}}}
+    if(!balls.some(b=>!b.done)){const k=balls.find(b=>b.hit);land(S,!!k,jx);jx=tx=S.x;st=S.dead?'over':'idle'}}}
+function draw(){g.fillStyle='#888';g.fillRect(0,0,vw,vh);g.save();g.translate(ox,oy);g.scale(s,s);g.fillStyle='#bbb';g.fillRect(0,0,W,H);
+  g.font='bold 20px sans-serif';g.textAlign='center';for(let i=0;i<S.hp.length;i++)if(S.hp[i]){const x=i%COLS*CW,y=GY+(i/COLS|0)*CH;g.fillStyle=S.mt[i]?'#eee':S.hp[i]>1?'#666':'#999';g.fillRect(x+1,y+1,CW-2,CH-2);g.fillStyle='#000';g.fillText(S.hp[i],x+CW/2,y+30)}
+  for(let i=0;i<2;i++){const w=S.wall[i]*2,q=st==='hold'?14:34;g.fillStyle='#fff';g.fillRect(i?jx+q:jx-q-w,JY,w,JH);g.fillStyle='#000';g.fillText(S.wall[i],jx+(i?q+14:-q-14),JY+50)}
+  g.fillStyle='#000';g.fillText(S.score,W/2,-10);
+  if(st==='hold'){const T={...S,hp:S.hp.slice(),mt:S.mt.slice()};if(S.nr)for(const b of fire(T,ang)){g.beginPath();g.moveTo(b.x,b.y);while(!b.cold){hot(T,b);g.lineTo(b.x,b.y)}g.stroke()}}
+  const d=(b,y)=>{g.beginPath();g.arc(b,y,R,0,7);g.fill()};if(st==='fly')for(const b of balls)d(b.x,b.y);else d(jx+(st==='hold'?Math.sin(performance.now()/20)*5:0),JY+40);g.restore()}
+let last=0;function loop(t){const dt=Math.min(.033,(t-last)/1e3);last=t;step(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>
