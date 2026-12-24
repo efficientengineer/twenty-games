@@ -1,6 +1,6 @@
 # Four bases: rough multiplayer prototype, 1v1v1v1
 
-**Play:** LINK (private until shared)
+**Play:** https://claude.ai/artifact/VpWibFjdF3Vqeto8Z7Rpbg (private until shared)
 
 Grown from `prototypes/outpost-defense`, which stays as it was. The owner asked for something like Nexus Wars, competitive, one player against three.
 
