@@ -10,7 +10,7 @@ function val(S){let v=S.hearts*400+(S.score)*1.2+S.kills*4-(S.over?2000:0),l=0;f
   for(let d=0;d<4;d++)if(can(S,d))v+=2;return v}
 function search(S,k){if(!k||S.over)return val(S);let b=-1e9;for(const d of opts(S)){const s=clone(S);if(d>=0)hop(s,d);beat(s);const v=search(s,k-1);if(v>b)b=v}return b}
 const bi=(S)=>{ // where should the offer land: dark first, else make matching neighbours
-  let b=0,bv=-1;for(let i=0;i<9;i++){let v=S.p[i]?4-S.p[i]:6;const a=S.t.slice();const pr=a=>{let n=0;for(let i=0;i<9;i++){if(i%3<2&&a[i]===a[i+1])n++;if(i<6&&a[i]===a[i+3])n++}return n};const o=pr(a);a[i]=S.offer;v+=(pr(a)-o)*3;if(v>bv){bv=v;b=i}}return b};
+  let b=0,bv=-1;for(let i=0;i<9;i++){let v=S.p[i]?4-S.p[i]:6;for(let d=0;d<4;d++){const x=i%3+DX[d],y=(i/3|0)+DY[d];if(x>=0&&x<3&&y>=0&&y<3&&S.p[y*3+x]<4)v+=S.p[y*3+x]?1:2}const a=S.t.slice();const pr=a=>{let n=0;for(let i=0;i<9;i++){if(i%3<2&&a[i]===a[i+1])n++;if(i<6&&a[i]===a[i+3])n++}return n};const o=pr(a);a[i]=S.offer;v+=(pr(a)-o)*3;if(v>bv){bv=v;b=i}}return b};
 const bots={
  never:()=>-1,
  random:(S,r)=>{const o=opts(S);return o[r()*o.length|0]},

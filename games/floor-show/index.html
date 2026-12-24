@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Floor Show</title>
+<meta name="claude:search" content="A one-thumb arcade game. Hop a dancer between nine stage tiles; whichever tile you stand on fires its own weapon, then burns out. Swipe, tap or use arrow keys. Bold teal, yellow and pink look, with a daily run and unlockable tiles.">
 <meta name="description" content="The tile under your feet is your weapon. Keep dancing or burn it out.">
 <style>
 :root{--ink:#20124d;--bg:#10b3a3;--sun:#ffc91f;--cream:#fff4d8;--red:#f0134d}
@@ -9,7 +10,7 @@
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 body,button{font:900 17px/1.15 "Avenir Next Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;color:var(--ink)}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
-button{border:0;background:var(--cream);border-radius:12px;min-height:46px;padding:0 16px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button{border:0;background:var(--cream);border-radius:12px;min-height:46px;padding:0 10px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 #top{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;gap:8px}
@@ -37,7 +38,7 @@ function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Ma
 function covers(t,px,py,x,y){const dx=Math.abs(x-px),dy=Math.abs(y-py);
   return t===ROW?dy===0:t===COL?dx===0:t===RING?dx<2&&dy<2:t===CROSS?dx===dy:t===FAR?Math.max(dx,dy)===2:t===PLUS||t===PUSH?!dx||!dy:false}
 const eff=(S,i)=>S.t[i]===MIRROR?S.mem:S.t[i];
-const CFG={pips:4,wave:16,hearts:3,relight:2,base:.5,grow:.2,brute:3,diag:4};
+const CFG={pips:4,wave:16,hearts:3,relight:3,base:.45,grow:.12,brute:3,diag:4};
 function make(seed,pool,cfg){const r=rng(seed),c={...CFG,...cfg};
   const b=[0,1,2,3,0,1,2,3,(r()*4)|0];for(let i=8;i>0;i--){const j=(r()*(i+1))|0;[b[i],b[j]]=[b[j],b[i]]}
   const S={c,r,pool:pool||[0,1,2,3],t:b,p:b.map(()=>c.pips),x:3,y:3,e:[],w:[],mem:RING,relit:0,wait:0,hearts:c.hearts,score:0,kills:0,beat:0,wave:1,left:c.wave,brk:0,offer:0,debt:0,fired:false,over:false,ev:[],id:0,best:0};
@@ -54,7 +55,7 @@ function fire(S){S.fired=true;if(S.brk)return 0;const i=at(S);if(!S.p[i])return 
     // matching neighbours join in for free
     for(let d=0;d<4;d++){const j=mate(S,i,d);if(j<0)continue;S.ev.push({k:'fire',i:j,t,echo:1});for(const e of S.e)if(covers(t,j%3+2,(j/3|0)+2,e.x,e.y))e.hit=true}
     n=reap(S,i)}
-  if(n){S.kills+=n;S.score+=n*n;if(n>S.best)S.best=n;S.ev.push({k:'kill',n,i});for(let q=0;q<n;q++)spark(S,i)}
+  if(n){S.kills+=n;S.score+=n*n;if(n>S.best)S.best=n;S.ev.push({k:'kill',n,i});if(n>1)for(let q=0;q<n;q++)spark(S,i)}
   return n}
 function mate(S,i,d){const x=i%3+DX[d],y=(i/3|0)+DY[d];if(x<0||x>2||y<0||y>2)return -1;const j=y*3+x;return eff(S,j)===eff(S,i)&&S.p[j]>0?j:-1}
 function reap(S,i){let n=0;for(let k=S.e.length-1;k>=0;k--){const e=S.e[k];if(!e.hit)continue;e.hit=false;e.hp--;
@@ -77,7 +78,7 @@ function spawnForm(S){const r=S.r,side=(r()*4)|0,k=(r()*4)|0,put=(s,o,delay,hp)=
   if(k===2){for(let i=0;i<3;i++)put(side,o,i);return 3}
   put(side,o,0,h);put((side+2)%4,o,0);return 1+h}
 function beat(S){if(S.over||S.wait)return;S.beat++;
-  if(S.brk){S.brk--;if(!S.brk){const i=at(S);S.ev.push({k:'land',i,t:S.offer,old:S.t[i],dark:!S.p[i]});S.t[i]=S.offer;S.p[i]=S.c.pips;S.offer=draw(S);S.wave++;S.left=S.c.wave;S.debt=0}
+  if(S.brk){S.brk--;if(!S.brk){const i=at(S);S.ev.push({k:'land',i,t:S.offer,old:S.t[i],dark:!S.p[i]});S.t[i]=S.offer;S.p[i]=S.c.pips;for(let d=0;d<4;d++){const x=i%3+DX[d],y=(i/3|0)+DY[d];if(x<0||x>2||y<0||y>2)continue;const j=y*3+x;if(S.p[j]<S.c.pips){if(!S.p[j])S.relit++;S.p[j]++;S.ev.push({k:'spark',to:j,from:i})}}S.offer=draw(S);S.wave++;S.left=S.c.wave;S.debt=0}
     S.fired=false;return}
   if(!S.fired)fire(S);S.fired=false;
   // step, nearest first
@@ -101,11 +102,11 @@ function threat(S){if(S.over||S.brk||S.wait)return null;const s=clone(S);beat(s)
 const INK='#20124d',BG='#10b3a3',SUN='#ffc91f',CREAM='#fff4d8',RED='#f0134d',TAU=Math.PI*2;
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
 const FONT='"Avenir Next Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif';
-let D={best:0,unl:[],days:0,last:'',mute:0,shake:1,dd:'',db:0,dt:0};try{Object.assign(D,JSON.parse(localStorage.floorshow||'{}'))}catch(e){}
+let D={best:0,unl:[],days:0,last:'',mute:0,shake:1,dd:'',db:0,dt:0};if(matchMedia('(prefers-reduced-motion:reduce)').matches)D.shake=0;try{Object.assign(D,JSON.parse(localStorage.floorshow||'{}'))}catch(e){}
 const save=()=>{try{localStorage.floorshow=JSON.stringify(D)}catch(e){}};
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ALL=[0,1,2,3,4,5,6,7,8,9];
-const GOALS=[[4,'Reach wave 3',S=>S.wave,3],[5,'Hit 3 at once',S=>S.best,3],[6,'Relight 3 dead tiles',S=>S.relit,3],[7,'Reach wave 6',S=>S.wave,6],[8,'Hit 5 at once',S=>S.best,5],[9,'Reach wave 8',S=>S.wave,8]];
+const GOALS=[[4,'Reach wave 3',S=>S.wave,3],[5,'Hit 3 at once',S=>S.best,3],[6,'Relight 5 dead tiles',S=>S.relit,5],[7,'Reach wave 5',S=>S.wave,5],[8,'Hit 5 at once',S=>S.best,5],[9,'Reach wave 7',S=>S.wave,7]];
 const NAMES=['','','','','FAR RING','DOUBLE BEAM','CHARGER','COPYCAT','SHOVE','FREEZE'];
 
 let S,daily=false,acc=0,paused=false,stop=0,shake=0,deadT=0,foe=null,ended=false,time=0,hopT=1,hopX=3,hopY=3,bumpD=-1,bumpT=0,landT=9,pose=0,hurtT=9,shownScore=0,popN=0,popT=9,popX=0,popY=0,flashI=new Float32Array(9),news='',newsT=9,isBest=false;
@@ -166,12 +167,13 @@ function finish(){ended=true;const day=today();if(D.last!==day){D.last=day;D.day
   if(daily){isBest=S.score>D.db;D.db=Math.max(D.db,S.score)}else{isBest=S.score>D.best;D.best=Math.max(D.best,S.score)}save();panel(false)}
 function panel(p){$('end').className='on'+(p?' pause':'');$('sum').innerHTML='<b>'+S.score+'</b><span>wave '+S.wave+'<br>'+(isBest?'new best!':'best '+(daily?D.db:D.best))+(daily?' · daily, try '+D.dt:'')+'</span>';
   const q=GOALS.find(q=>!D.unl.includes(q[0])),el=$('goal');el.textContent='';
-  if(daily){el.textContent=D.days+(D.days===1?' day':' days')+' danced. All tiles are in play today.'}
+  if(!p&&S.best<2)el.textContent='Hit two at once to relight dead tiles.';
+  else if(daily){el.textContent=D.days+(D.days===1?' day':' days')+' danced. All tiles are in play today.'}
   else if(q){const c=document.createElement('canvas');c.width=c.height=88;const o=c.getContext('2d');o.fillStyle=SUN;o.fillRect(0,0,88,88);icon(o,q[0],44,44,30);el.append(c,'New tile: '+q[1].toLowerCase()+' ('+Math.min(q[3],q[2](S))+'/'+q[3]+')')}
   else el.textContent='All ten tiles unlocked. Biggest hit: '+S.best;
   $('again').textContent=p?'Resume':'Again';$('daily').textContent=daily?'Free play':'Daily';$('share').textContent='Share';$('shake').textContent='Shake: '+(D.shake?'on':'off');$('pause').style.visibility=p?'':'hidden'}
 const EMO=['🟦','🟪','🟢','🟧','🟩','🟥','🟡','🟫','🔵','⬜'];
-function shareText(){let s='FLOOR SHOW '+(daily?today()+' try '+D.dt:'')+'\n';for(let i=0;i<9;i++)s+=(S.p[i]?EMO[S.t[i]]:'⬛')+(i%3===2?'\n':'');return s+'wave '+S.wave+' · '+S.score+' pts · best hit x'+S.best}
+function shareText(){let s='FLOOR SHOW'+(daily?' '+today()+' try '+D.dt:'')+'\n';for(let i=0;i<9;i++)s+=(S.p[i]?EMO[S.t[i]]:'⬛')+(i%3===2?'\n':'');return s+'wave '+S.wave+' · '+S.score+' pts · best hit x'+S.best}
 
 // ---------- input
 const KEY={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3,W:0,D:1,S:2,A:3};
