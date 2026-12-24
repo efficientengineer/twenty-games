@@ -59,7 +59,7 @@ Evidence comes from the review sample in "Praise and complaints".
 - Several save slots, a warning before overwriting, and retry for one job without restarting the game.
 - Stock count visible while ordering, low-stock alerts, profit per item, and an income and expense page.
 - Rebindable keys, number-pad entry, text size, separate music and effects volume, and correct multi-monitor behaviour.
-- Steam Cloud and achievements, which all four hit store pages we opened offer or list in part. Steam Deck support is [ours]; ReStory players complain about its slow pointer there.
+- Steam Cloud and achievements, which all three hit store pages we opened list (TCG, Probably Stolen, ReStory). Steam Deck support is [ours]; ReStory players complain about its slow pointer there.
 
 ## Numbers
 
@@ -131,7 +131,7 @@ No maker's postmortem turned up for any flop, so the causes below are our readin
 
 **Worn out:** supermarket, gas station, card shop, retro game or console shop, electronics repair, bakery, pet shop, hardware store. "3D first-person shop with shelves" is worn out whatever it sells.
 
-**Checked and rejected:** a hardware store was our first idea, because keys, paint and cut timber are easy to draw in code. Three already exist and the best has 34 reviews. Lost property is also filling up: a search returned at least five recent or upcoming titles.
+**Checked and rejected:** a hardware store was our first idea, because keys, paint and cut timber are easy to draw in code. Three already exist and the most reviewed has 34 reviews. Lost property is also filling up: a search returned at least five recent or upcoming titles.
 
 **Open, with a warning:** tackle shops exist, but we found none where making lures is the job. Two were opened. Bait & Tackle has almost no buyers, and [Fishing Shop Simulator](https://store.steampowered.com/app/3196270/Fishing_Shop_Simulator/) is an unreleased game about catching fish and selling them. A third, [Fishing Store Simulator](https://steamraw.com/app/3229720/fishing-store-simulator), was seen but not opened. Weak sales could mean poor games or a theme Steam doesn't want.
 
@@ -228,7 +228,7 @@ Each sits on the plan above. Test each against the plain version with the same d
 ### 4. The bay runs down
 - **Changes:** each spot has a fish stock. A lure that works too well empties it, and the regulars who fish there suffer. You choose what to sell and to whom.
 - **Leaves alone:** bench, day structure, prices.
-- **Finding behind it:** the longest [Probably Stolen review](https://steamcommunity.com/app/4348910/reviews/?browsefilter=toprated) we read is about regretting the sale of bad water. A harmful sale can be the story people remember.
+- **Finding behind it:** one long, heartfelt [Probably Stolen review](https://steamcommunity.com/app/4348910/reviews/?browsefilter=toprated) is about regretting the sale of bad water. A harmful sale can be the story people remember.
 - **Closest games:** Probably Stolen for the moral side; fishery management games [memory].
 - **Compare:** ask players to retell their season. Fails if nobody mentions the bay, or if it feels like a lecture.
 
@@ -248,7 +248,7 @@ All times are [ours]. The only comparable build times found are 15 to 17 months 
 **Cut in this order:** antique restoration, reel repair, mail order, 6 of the regulars, 8 of the fish, two endings. **Never cut:** the tank test, batch-making, free play, undo.
 
 **Code can make:** lure bodies, paint, varnish shine, water, wobble, weather, drawers, interface, most tool sounds.
-**Code can't make well:** 16 likeable faces, the capsule, music, and wood, reel and harbour sounds. Show customers as hands, hats and voices of paper-cut shapes, or pay an illustrator for faces and the capsule. Use CC0 or bought recordings for foley, and pay for or license 6 to 8 music tracks.
+**Code can't make well:** 16 likeable faces, the capsule, music, and wood, reel and harbour sounds. Show customers as simple paper-cut figures with a hat, hands and a mumble, or pay an illustrator for faces and the capsule. Use CC0 or bought recordings for foley, and pay for or license 6 to 8 music tracks.
 
 ## Risks
 
@@ -261,7 +261,7 @@ All times are [ours]. The only comparable build times found are 15 to 17 months 
 7. **AI-made content.**
    - **Valve's rule**, read live on 24 December 2026: the [content survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) covers AI content that ships with the game and is consumed by players, including artwork, sound, narrative and localisation. It says efficiency gains from AI-powered development tools are "not the focus". Content generated while the game runs also needs an explanation of its guardrails.
    - **For us:** AI help with code appears to fall outside it. AI-written dialogue, translations, textures and store art must be disclosed. Code that draws art is a grey area if AI wrote the code; ask Valve or disclose it. The disclosure [appears on the store page](https://fragwyz.substack.com/p/half-of-new-steam-games-now-disclose).
-   - **In this genre:** 7 of ReStory's 10 top negative reviews are about AI art. The developer reportedly blames [an outside artist's store assets](https://vaporlens.app/app/3812600/re_story_chill_electronics_repairs.md). ReStory still sold very well, so it hurts trust more clearly than sales.
+   - **In this genre:** 7 of ReStory's 10 top negative reviews are about AI art. The developer reportedly blames [an outside artist's store assets](https://vaporlens.app/app/3812600/re_story_chill_electronics_repairs.md). ReStory still sold very well, and [Console Shop Simulator](https://store.steampowered.com/app/3425460/Console_Shop_Simulator/) sits at 91% while disclosing AI capsules and textures. So AI hurts trust more clearly than sales, and hiding it looks worse than disclosing it.
    - **In general:** about half of October 2026 releases disclose AI. Disclosing games average [76.4% positive against 81.5%](https://fragwyz.substack.com/p/half-of-new-steam-games-now-disclose). That is a correlation; many are low-effort games. We found no sales figures for this genre alone.
    - **Policy:** no generated images, voices or music anywhere, including the capsule and trailers. A person writes or fully rewrites the dialogue. Say plainly what we used.
 
