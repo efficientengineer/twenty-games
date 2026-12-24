@@ -2,7 +2,7 @@
 
 How makers generate, prototype and kill ideas, and which early signs meant something.
 
-Method: 80 web calls (24 searches, 56 page fetches), 24 December 2026. Pages were read through a fetch tool that reports back on the page, so quotes are second-hand; check one against its link before reusing it.
+Method: 80 web calls (23 searches, 57 page fetches), 24 December 2026. Pages were read through a fetch tool that reports back on the page, so quotes are second-hand; check one against its link before reusing it.
 
 **Read this first: survivorship bias.** Almost every source is a maker explaining a hit afterwards. The few accounts of failed prototypes show the same early excitement about the *idea*. So the signs below are filters for killing games, not proof that a game is good.
 
