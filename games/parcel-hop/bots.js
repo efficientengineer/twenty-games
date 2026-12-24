@@ -2,7 +2,7 @@
 const fs=require('fs'),cp=require('child_process'),os=require('os');
 const src=fs.readFileSync(__dirname+'/index.html','utf8').split('/*SIM*/')[1].split('/*END*/')[0];
 (0,eval)(src.replace(/^const /gm,'var '));
-const VIEW=10.2,MAXT=600;
+const VIEW=8.7,MAXT=600;
 const doorNow=s=>s.ents.some(e=>e.k=='D'&&!e.done&&Math.abs(e.x-s.x)<=e.w);
 const holeSoon=s=>s.ents.some(e=>e.k=='P'&&!e.done&&e.x-e.w-s.x>0&&e.x-e.w-s.x<s.v*.07);
 const bunSoon=s=>s.ents.some(e=>e.k=='B'&&!e.done&&Math.abs(e.x-s.x-s.v*s.L.air/2)<s.v*.05);
