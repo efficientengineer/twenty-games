@@ -504,7 +504,7 @@ function createSim(RAPIER,opt={}){
       hitEnemy(e,dmg*(E.armor?.8:1),'ram','ram',vel,v.o);S.stats.rams++;
       v.body.setLinvel(mul(vel,k),true);ev('ram',{p:V(e.x,e.y,e.z),v:{...vel},type:e.type,dead:e.hp<=0});
       if(v.type!=='truck')hurtVehicle(v,E.mass>1?dv*5:sp*.12,e.type);else if(E.mass>1)hurtVehicle(v,dv*3,e.type);
-      if(!v.alive)return;if(v.type==='bike'&&E.mass>1&&dv>8&&v.driver){throwRider(v,dv);return}}}
+      if(!v.alive)return;if(v.type==='bike'&&E.mass>1&&dv>8&&P.vehicle===v){throwRider(v,dv);return}}}
   // ---- player on foot
   function hurtPlayer(d,why){if(!P.alive)return;P.hp-=d;P.hurtT=0;P.why=why;ev('hurt',{d});if(P.hp<=0){P.alive=false;P.dead=5;if(P.vehicle)leave(P.vehicle,true);ev('msg',{t:'You went down: '+why,bad:1});ev('died')}}
   function playerStep(){
