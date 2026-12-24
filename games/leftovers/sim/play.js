@@ -25,7 +25,7 @@ for(const [name,w,h,touch] of [['phone',390,844,1],['desk',1440,900,0],['phonela
   }
   console.log(name,JSON.stringify(await stat()));
   if(!(await stat()).over){await p.evaluate(()=>{while(!g.over){while(!g.stuck()){let d=0;g.rack.forEach((q,i)=>{if(!d)for(const m of q.s.all)if(!(m&~g.free)){g.place(i,m);d=1;break}});if(!d)break}dropTray()}held=hov=null})}
-  await p.waitForTimeout(350);await p.screenshot({path:`${out}/${name}-over0.png`});await p.waitForTimeout(1500);await p.screenshot({path:`${out}/${name}-over1.png`});
+  await p.waitForTimeout(350);await p.screenshot({path:`${out}/${name}-over0.png`});await p.waitForTimeout(2000);await p.screenshot({path:`${out}/${name}-over1.png`});
   await p.keyboard.press('Enter');await p.waitForTimeout(200);console.log(name,'restart',(await stat()).over===false);
   if(!touch){await p.keyboard.press('1');await p.keyboard.press('ArrowLeft');await p.keyboard.press('r');await p.keyboard.press('Enter');console.log('keys used',await p.evaluate(()=>g.used))}
   const ft=await p.evaluate(()=>{const a=[];for(let i=0;i<200;i++){const t=performance.now();draw(.016);a.push(performance.now()-t)}a.sort((x,y)=>x-y);return[a[100],a[190]].map(x=>+x.toFixed(2))});console.log(name,'draw ms p50/p95',ft,'errors',errs);

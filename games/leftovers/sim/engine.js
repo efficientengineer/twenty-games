@@ -39,7 +39,7 @@ class Game{constructor(seed,cfg){this.cfg={...CFG,...cfg};const c=this.cfg,r=thi
   mk(){const a=[];for(let i=0;i<this.cfg.k(this.t);i++)a.push({s:deal(this.r,this.cfg.mix(this.t)),rot:0,from:0});return a}
   pts(p){return p.cork?0:p.mine?p.s.n*p.s.n:p.s.n}
   regs(free){if(!this.cfg.glue)return regions(free);const a=[];while(free){let r=free&-free,p;do{p=r;r=growD(r)&free}while(r!=p);a.push(r);free&=~r}return a}
-  holes(free){const a=this.regs(free);return this.cfg.mouse?a.filter(m=>m&(m-1)):a}
+  holes(free){const a=this.regs(free);return this.cfg.crumbs?a.filter(m=>m&(m-1)):a}
   leftover(m){let c=cells(m);if(this.cfg.mirror)c=c.map(([x,y])=>[-x,y]);return shape(c)}
   place(i,m){const p=this.rack.splice(i,1)[0];this.free&=~m;this.used++;if(p.cork)this.corked=1;const v=this.pts(p);this.score+=v;return v}
   fit(p,free=this.free){return fits(p.s,free)}
@@ -56,5 +56,5 @@ class Game{constructor(seed,cfg){this.cfg={...CFG,...cfg};const c=this.cfg,r=thi
     this.rack.push(...add,...this.inc);this.last={holes:h,add,inc:this.inc};
     if(this.rack.length>this.cfg.slots){this.over=true;return}
     this.used=0;this.free=this.tray=this.next;this.next=tray(this.r,this.cfg.lo,this.cfg.hi);this.inc=this.mk()}}
-const MODS={mirror:{mirror:1},glue:{glue:1},cork:{cork:1,slots:6},mouse:{mouse:1},snip:{snip:1},six:{slots:6,lo:14,hi:16,k:t=>t<3?1:t<8?2:t<16?3:4}};
+const MODS={mirror:{mirror:1},glue:{glue:1},cork:{cork:1,slots:6},crumbs:{crumbs:1},snip:{snip:1},six:{slots:6,lo:14,hi:16,k:t=>t<3?1:t<8?2:t<16?3:4}};
 if(typeof module!='undefined')module.exports={rng,pop,cells,shape,regions,fits,grow,Game,CFG,MODS,tray,deal,W,H,FULL};

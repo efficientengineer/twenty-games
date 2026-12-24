@@ -48,7 +48,7 @@ class Game{constructor(seed,cfg){this.cfg={...CFG,...cfg};const c=this.cfg,r=thi
   mk(){const a=[];for(let i=0;i<this.cfg.k(this.t);i++)a.push({s:deal(this.r,this.cfg.mix(this.t)),rot:0,from:0});return a}
   pts(p){return p.cork?0:p.mine?p.s.n*p.s.n:p.s.n}
   regs(free){if(!this.cfg.glue)return regions(free);const a=[];while(free){let r=free&-free,p;do{p=r;r=growD(r)&free}while(r!=p);a.push(r);free&=~r}return a}
-  holes(free){const a=this.regs(free);return this.cfg.mouse?a.filter(m=>m&(m-1)):a}
+  holes(free){const a=this.regs(free);return this.cfg.crumbs?a.filter(m=>m&(m-1)):a}
   leftover(m){let c=cells(m);if(this.cfg.mirror)c=c.map(([x,y])=>[-x,y]);return shape(c)}
   place(i,m){const p=this.rack.splice(i,1)[0];this.free&=~m;this.used++;if(p.cork)this.corked=1;const v=this.pts(p);this.score+=v;return v}
   fit(p,free=this.free){return fits(p.s,free)}
@@ -65,7 +65,7 @@ class Game{constructor(seed,cfg){this.cfg={...CFG,...cfg};const c=this.cfg,r=thi
     this.rack.push(...add,...this.inc);this.last={holes:h,add,inc:this.inc};
     if(this.rack.length>this.cfg.slots){this.over=true;return}
     this.used=0;this.free=this.tray=this.next;this.next=tray(this.r,this.cfg.lo,this.cfg.hi);this.inc=this.mk()}}
-const MODS={mirror:{mirror:1},glue:{glue:1},cork:{cork:1,slots:6},mouse:{mouse:1},snip:{snip:1},six:{slots:6,lo:14,hi:16,k:t=>t<3?1:t<8?2:t<16?3:4}};
+const MODS={mirror:{mirror:1},glue:{glue:1},cork:{cork:1,slots:6},crumbs:{crumbs:1},snip:{snip:1},six:{slots:6,lo:14,hi:16,k:t=>t<3?1:t<8?2:t<16?3:4}};
 /*END*/
 const cv=document.getElementById('c'),X=cv.getContext('2d');
 const YEL='#FFC83D',INK='#2B1B4D',CREAM='#FFF6E0',TEAL='#00A896',BLUE='#3D6BFF',RED='#FF3347';
@@ -89,9 +89,9 @@ function layout(){
     const m=(top-26)/6;nx={c:m,x:VW-m*5-18,y:18};btnP={x:VW-m*5-18-62,y:12,w:44,h:44};hud={x:18,y:14,s:Math.min(46,top*.44)};btnS={x:btnP.x-1,y:btnP.y+46};
   }else{
     const sh=Math.min(130,(VH-24)/n),sw=Math.min(170,sh*1.35),pw=Math.min(64,sh*.6);
-    C=Math.min((VH-64)/6,(VW-sw-pw-60)*.62/5,112);
-    TX=Math.min((VW-C*5)/2,VW-sw-pw-44-C*5);TY=(VH-C*6)/2;
-    const px=TX+C*5+26,sy=(VH-sh*n)/2;
+    C=Math.min((VH-64)/6,(VW-sw-pw-84)*.62/5,112);
+    TX=Math.min((VW-C*5)/2,VW-sw-pw-56-C*5);TY=(VH-C*6)/2;
+    const px=TX+C*5+38,sy=(VH-sh*n)/2;
     for(let i=0;i<n;i++){pips.push([px+pw/2,sy+sh*i+sh/2,pw,Math.min(46,sh*.7)]);slots.push([px+pw+6,sy+sh*i,sw,sh])}
     const m=Math.min(30,VH*.05,(TX-50)/5);nx={c:m,x:Math.max(18,(TX-20)/2-m*2.5),y:VH-m*6-Math.max(18,TY)};btnP={x:14,y:12,w:44,h:44};hud={x:Math.max(18,(TX-20)/2-m*2.5),y:Math.max(56,TY),s:Math.min(84,VH*.13)};btnS={x:62,y:11};
   }
@@ -107,12 +107,12 @@ function start(m,seed){
   layout();g.rack.forEach((p,i)=>{seat(p,i);p.y+=60;p.wait=i*.05});view();
 }
 const vcells=p=>{if(p.vr!==p.rot){p.vr=p.rot;let c=p.s.c;for(let i=0;i<p.rot;i++)c=rot(c);p.vc=c;p.w=Math.max(...c.map(q=>q[0]))+1;p.h=Math.max(...c.map(q=>q[1]))+1}return p.vc};
-function goal(p,i){const s=slots[Math.min(i,slots.length-1)];vcells(p);const k=Math.min((s[2]-14)/Math.max(p.w,2.4),(s[3]-22)/Math.max(p.h,2.4),land?30:26);return[s[0]+s[2]/2,s[1]+s[3]/2-3,k]}
+function goal(p,i){const s=slots[Math.min(i,slots.length-1)];vcells(p);const k=Math.min((s[2]-14)/Math.max(p.w,2.4),(s[3]-(land?36:26))/Math.max(p.h,2.4),land?30:26);return[s[0]+s[2]/2,s[1]+s[3]/2-5,k]}
 function seat(p,i){const q=goal(p,i);p.x=q[0];p.y=q[1];p.k=q[2];p.a=0;p.wait=0}
 function view(){ // everything the player should foresee, for the current hover
   const m=hov?hov.m:0,free=g.free&~m;vm=m;
   const rest=held&&hov?g.rack.filter(p=>p!=held.p):g.rack;
-  const dead=rest.filter(p=>!g.fit(p,free)),gaps=g.regs(free).map(r=>{const lone=g.cfg.mouse&&!(r&(r-1)),s=g.leftover(r);return{m:r,n:s.n,s,eaten:lone,ok:fits(s,g.next),c:cells(r)}});
+  const dead=rest.filter(p=>!g.fit(p,free)),gaps=g.regs(free).map(r=>{const lone=g.cfg.crumbs&&!(r&(r-1)),s=g.leftover(r);return{m:r,n:s.n,s,eaten:lone,ok:fits(s,g.next),c:cells(r)}});
   const drops=gaps.filter(q=>!q.eaten),ending=dead.length==rest.length;
   const show=g.used||hov,big=show?drops.filter(q=>q.ok).sort((a,b)=>b.n-a.n)[0]:0;
   list=[...dead.map(p=>({t:0,s:p.s,p})),...(show?drops.map(q=>({t:1,s:q.s})):[]),...g.inc.map(p=>({t:2,s:p.s}))];
@@ -133,12 +133,12 @@ function put(){
   held=hov=null;view();if(g.stuck()){phase='hold';pt=0}
 }
 function dropTray(){
-  hist.push(g.holes(g.free).length);oldTray={tray:g.tray,placed,fell:g.free};const was=[g.rack.length,hist[hist.length-1],g.inc.length];g.drop();placed=[];slide=0;hov=null;
+  hist.push(g.holes(g.free).length);oldTray={tray:g.tray,placed,fell:g.free};const was=[g.rack.length,hist[hist.length-1],g.inc.length];g.drop();placed=[];slide=-.75;hov=null;
   g.last.add.forEach((p,i)=>{const c=cells(p.m),xs=c.map(q=>q[0]),ys=c.map(q=>q[1]);p.x=TX+(Math.min(...xs)+Math.max(...xs)+1)/2*C;p.y=TY+(Math.min(...ys)+Math.max(...ys)+1)/2*C;p.k=C;p.a=0;p.wait=.12+i*.11;p.pop=1;vcells(p)});
   g.last.inc.forEach((p,i)=>{seat(p,g.rack.indexOf(p));if(land)p.x=VW+80;else p.y=VH+60;p.wait=.2+(g.last.add.length+i)*.11;p.pop=1});
   store.trays++;
   if(g.over){phase='over';pt=0;const k=(mode=='daily'?'d'+today():g.mod||'free');newBest=g.score>(store.best[k]||0);if(newBest)store.best[k]=g.score;
-    if(mode=='daily'&&!store.days.includes(today()))store.days.push(today());sfx.over();why=(was[0]?was[0]+' stuck + ':'')+was[1]+(was[1]==1?' hole + ':' holes + ')+was[2]+' new = '+g.rack.length+', room for '+g.cfg.slots}
+    if(mode=='daily'&&!store.days.includes(today()))store.days.push(today());sfx.over();const nu=MOD.find(m=>m[1]>runTrays0&&m[1]<=store.trays);if(nu)tip='new: '+nu[2]+', '+nu[3];else if(g.mod)tip=MOD.find(m=>m[0]==g.mod)[2]+' is on';why=(was[0]?was[0]+' stuck + ':'')+was[1]+(was[1]==1?' hole + ':' holes + ')+was[2]+' new = '+g.rack.length+', room for '+g.cfg.slots}
   else{phase='play';view();if(g.stuck()){phase='hold';pt=-.7;toast='nothing fits';toastT=1.2}else if(g.cleared){toast='clean! +50';toastT=1.4;sfx.clean();burst(VW/2,VH/3,40,TEAL)}}
   save();
 }
@@ -165,7 +165,7 @@ addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey)return;const k=e.key,go=k==' '||k=='Enter';sfx.wake();
   if(k=='c'&&g.cfg.snip&&!held){if(g.canSnip())snipOn^=1;return}if(snipOn&&k>='1'&&k<='6'){const s=slots[k-1];down({clientX:s[0]+s[2]/2,clientY:s[1]+s[3]/2,preventDefault(){},pointerType:'mouse'});return}
   if(k=='m'){mute();return}if(k=='p'||k=='Escape'){if(phase!='over'&&!(held&&k=='Escape'))paused^=1;if(held){held=hov=null;view()}return}
-  if(phase=='over'){if(go&&pt>.5&&!e.repeat)start();return}
+  if(phase=='over'){if(go&&pt>1&&!e.repeat)start();return}
   if(paused){if(go)paused=0;return}if(phase!='play')return;
   if(k>='1'&&k<='6'&&g.rack[k-1]&&!(held&&!held.key)){held={p:g.rack[k-1],key:1,drag:1,px:TX+C*2.5,py:TY+C*3};hov=null;view();sfx.pick(held.p);keyAim(0,0)}
   else if(held&&k.startsWith('Arrow')){e.preventDefault();keyAim((k=='ArrowRight')-(k=='ArrowLeft'),(k=='ArrowDown')-(k=='ArrowUp'))}
@@ -246,21 +246,21 @@ function gapDraw(q,k,wob){ // a hole that is about to become a piece
 }
 function mini(s,x,y,w,h,c,line){const p=path(s.c,s.k),a=Math.max(...s.c.map(q=>q[0]))+1,b=Math.max(...s.c.map(q=>q[1]))+1,k=Math.min(w/a,h/b,12);X.save();X.translate(x-a*k/2,y-b*k/2);X.scale(k,k);if(line){X.strokeStyle=c;X.lineWidth=.22;X.stroke(p)}else{X.fillStyle=c;X.fill(p)}X.restore()}
 function button(x,y,w,h,s,f,c,on){btns.push({x:x-3,y:y-3,w:w+6,h:h+6,f});rr(x,y+4,w,h,14,DARK[c||INK]);rr(x,y,w,h,14,c||INK,on);if(s)txt(s,x+w/2,y+h/2+1,Math.min(21,h*.42,w/s.length*1.55),c==CREAM?INK:CREAM,'center')}
-const MOD=[['mirror',5,'Mirror','holes flip over'],['glue',15,'Glue','corners stick'],['cork',30,'Cork','plug comes back'],['snip',50,'Scissors','cut one piece'],['mouse',75,'Mouse','eats single holes'],['six',100,'Six pack','small trays']];
+const MOD=[['mirror',5,'Mirror','holes flip over'],['glue',15,'Glue','corners stick'],['cork',30,'Cork','plug comes back'],['snip',50,'Scissors','cut one piece'],['crumbs',75,'Crumbs','single holes vanish'],['six',100,'Six pack','small trays']];
 function icon(n,x,y,s,c){X.save();X.translate(x,y);X.scale(s,s);X.fillStyle=X.strokeStyle=c;X.lineWidth=.12;X.lineCap='round';X.beginPath();
   if(n=='mirror'){X.moveTo(-.12,-.38);X.lineTo(-.12,.38);X.lineTo(-.5,.38);X.closePath();X.fill();X.beginPath();X.moveTo(.12,-.38);X.lineTo(.12,.38);X.lineTo(.5,.38);X.closePath();X.stroke()}
   if(n=='glue'){X.rect(-.42,-.42,.42,.42);X.rect(0,0,.42,.42);X.fill()}
   if(n=='cork'){X.rect(-.16,-.16,.32,.32);X.fill();X.beginPath();X.arc(0,0,.4,.5,5.4);X.stroke();X.beginPath();X.arc(.27,-.3,.11,0,7);X.fill()}
   if(n=='snip'){X.moveTo(-.2,.2);X.lineTo(.3,-.4);X.moveTo(.2,.2);X.lineTo(-.3,-.4);X.stroke();X.beginPath();X.arc(-.27,.3,.14,0,7);X.moveTo(.41,.3);X.arc(.27,.3,.14,0,7);X.stroke()}
-  if(n=='mouse'){X.arc(0,.08,.3,0,7);X.moveTo(-.1,-.24);X.arc(-.27,-.24,.18,0,7);X.arc(.27,-.24,.18,0,7);X.fill()}
+  if(n=='crumbs'){X.rect(-.42,-.42,.4,.4);X.fill();X.setLineDash([.13,.13]);X.beginPath();X.rect(.1,.1,.32,.32);X.stroke();X.setLineDash([])}
   if(n=='six'){for(let i=0;i<6;i++)X.rect(-.42+(i%3)*.31,-.28+(i/3|0)*.31,.23,.23);X.fill()}
   X.restore()}
 function columns(x,y,w,h){ // one column per tray, one block per hole
   const a=hist.slice(-16),n=Math.max(a.length,8),bw=Math.min(w/n,26),k=Math.min(bw*.82,h/6);let x0=x+(w-a.length*bw)/2;
   a.forEach((v,i)=>{const l=i==a.length-1&&g.over;for(let j=0;j<Math.max(1,Math.min(v,6));j++)rr(x0+i*bw,y+h-(j+1)*k,bw*.82,k*.82,3,v?(l?RED:(hist.length-a.length+i)&1?BLUE:TEAL):null,v?null:INK)})}
 function panel(){
-  const o=phase=='over',e=o?Math.min(1,(pt-.95)/.22):1;if(e<=0)return;
-  const w=Math.min(VW-20,380),h=Math.min(VH-20,land&&VH<480?VH-16:o?428:300),bot=land?VH:slots[0][1]-pips[0][3]-10,x=land?Math.max(10,TX+C*2.5-w/2):(VW-w)/2,y0=land?(VH-h)/2:Math.max(8,Math.min((bot-h)/2+8,bot-h)),y=y0+(1-e)*50,tight=h<400&&o,m=16;
+  const o=phase=='over',e=o?Math.min(1,(pt-1.5)/.22):1;if(e<=0)return;
+  const w=Math.min(VW-20,380),h=Math.min(VH-20,land&&VH<480?VH-16:o?416:300),bot=land?VH:slots[0][1]-pips[0][3]-10,x=land?Math.max(10,Math.min(TX+C*2.5-w/2,pips[0][0]-pips[0][2]/2-w-18)):(VW-w)/2,y0=land?(VH-h)/2:Math.max(8,Math.min((bot-h)/2+8,bot-h)),y=y0+(1-e)*50,tight=h<400&&o,m=16;
   X.globalAlpha=e;rr(x,y+7,w,h,24,DARK[INK]);X.lineWidth=5;rr(x,y,w,h,24,CREAM,INK);let q=y+14;const iw=w-m*2;
   if(o){
     const z=tight?40:60;txt(g.score,x+m+4,q+z*.52,z,INK);
@@ -293,21 +293,21 @@ function draw(dt){
   btns=[];X.setTransform(DPR,0,0,DPR,0,0);X.fillStyle=YEL;X.fillRect(0,0,VW,VH);
   X.fillStyle='#FFD261';const sw=90,off=store.calm?0:T*8%(sw*2);for(let x=-VH-sw*2+off;x<VW;x+=sw*2){X.beginPath();X.moveTo(x,VH);X.lineTo(x+VH,0);X.lineTo(x+VH+sw,0);X.lineTo(x+sw,VH);X.fill()}
   if(shake>.2){X.translate(Math.sin(T*71)*shake*.6,Math.cos(T*83)*shake*.6);shake*=Math.exp(-11*dt)}
-  slide=Math.min(1,slide+dt/.38);const danger=V.load>g.cfg.slots&&(g.used>0||hov),over=phase=='over',e=ease(slide);
+  slide=Math.min(1,slide+dt/.36);const danger=V.load>g.cfg.slots&&(g.used>0||hov),over=phase=='over',e=ease(Math.max(0,slide));
   // next tray
-  const nk=nx.c;txt('next',nx.x+nk*2.5,nx.y-9,13,INK,'center');slab(g.next,nx.x,nx.y,nk);wells(g.next,nx.x,nx.y,nk,CREAM);
+  const nk=nx.c;if(!over){txt('next',nx.x+nk*2.5,nx.y-9,13,INK,'center');slab(g.next,nx.x,nx.y,nk);wells(g.next,nx.x,nx.y,nk,CREAM)}
   if(V.nf&&!over&&(g.used||hov)){X.globalAlpha=.75+.25*Math.sin(T*5);wells(V.nf,nx.x,nx.y,nk,(g.t+1)&1?TEAL:BLUE);X.globalAlpha=1}
   // score
-  shown+=(g.score-shown)*(1-Math.exp(-12*dt));txt(Math.round(shown),hud.x,hud.y+hud.s*.5,hud.s,INK);
-  txt((mode=='daily'?'daily · ':'')+'tray '+(g.t+(over?0:1)),hud.x+2,hud.y+hud.s+9,15,INK);
+  shown+=(g.score-shown)*(1-Math.exp(-12*dt));if(!over||pt<1)txt(Math.round(shown),hud.x,hud.y+hud.s*.5,hud.s,INK);
+  if(!over||pt<1)txt((mode=='daily'?'daily · ':'')+'tray '+(g.t+(over?0:1)),hud.x+2,hud.y+hud.s+9,15,INK);
   X.lineWidth=5;X.strokeStyle=INK;X.lineCap='round';const b=btnP;if(!paused&&!over){btns.push({...b,f:()=>{paused=1;held=hov=null;view()}});X.beginPath();X.moveTo(b.x+16,b.y+13);X.lineTo(b.x+16,b.y+31);X.moveTo(b.x+28,b.y+13);X.lineTo(b.x+28,b.y+31);X.stroke()}
   if(g.cfg.snip&&!over&&!paused){const bx=btnS.x,by=btnS.y,can=g.canSnip(),pu=can&&V.ending?1+.08*Math.sin(T*9):1;X.lineWidth=3;rr(bx,by,46,46,14,snipOn?YEL:CREAM,INK);X.globalAlpha=can?1:.25;icon('snip',bx+23,by+23,28*pu,INK);X.globalAlpha=1;btns.push({x:bx,y:by,w:46,h:46,f:()=>{if(can)snipOn^=1;else sfx.no()}})}
   // trays
-  if(oldTray&&slide<1){const x=TX-e*(VW*.9);slab(oldTray.tray,x,TY,C);wells(oldTray.fell,x,TY,C,YEL);for(const q of oldTray.placed)piece(q.p,x+(q.x+q.p.w/2)*C,TY+(q.y+q.p.h/2)*C,C,'sleep')}
-  if(!over){
-    const x=TX+(1-e)*VW*.8,wob=(phase=='hold'&&g.used)||(hov&&V.ending);slab(g.tray,x,TY,C);wells(g.tray,x,TY,C,CREAM);
+  if(oldTray&&(slide<1||over)){const x=TX-(over?0:e*VW*.9);slab(oldTray.tray,x,TY,C);wells(oldTray.fell,x,TY,C,YEL);for(const q of oldTray.placed)piece(q.p,x+(q.x+q.p.w/2)*C,TY+(q.y+q.p.h/2)*C,C,'sleep')}
+  if(!over&&slide>0){
+    const x=TX,y=TY+(land?(1-e)*VH:0);X.save();X.translate(land?0:(1-e)*VW*.95,y-TY);const wob=(phase=='hold'&&g.used)||(hov&&V.ending);0;slab(g.tray,x,TY,C);wells(g.tray,x,TY,C,CREAM);
     if(slide==1){if(g.used||hov){X.save();X.translate(x,TY);for(const q of V.gaps)gapDraw(q,C,wob);X.restore()}
-      for(const q of placed){q.sq*=Math.exp(-13*dt);piece(q.p,x+(q.x+q.p.w/2)*C,TY+(q.y+q.p.h/2)*C,C,'sleep',1,q.sq*Math.cos(q.sq*9))}}
+      for(const q of placed){q.sq*=Math.exp(-13*dt);piece(q.p,x+(q.x+q.p.w/2)*C,TY+(q.y+q.p.h/2)*C,C,'sleep',1,q.sq*Math.cos(q.sq*9))}}X.restore();
   }
   // forecast strip: what the rack will hold once this tray drops
   const S0=slots[0],n=slots.length,pl=S0[0]-(land?0:2),A=pips[0],Z=pips[n-1];X.lineWidth=4;
@@ -325,7 +325,7 @@ function draw(dt){
     else if(!drag){const o=goal(p,i);p.x+=(o[0]-p.x)*f;p.y+=(o[1]-p.y)*f;p.k+=(o[2]-p.k)*f}
     if(drag)return;const s=slots[i],dead=V.dead.has(p)&&!over;
     piece(p,p.x,p.y,p.k,over?'dead':dead?'sleep':p.wait>0||p.k>s[2]*.4?'wow':fits(p.s,g.next)||g.used==0?'ok':'sad',dead?.38:1);
-    if(!p.cork&&p.k<C*.8)txt(p.mine?p.s.n*p.s.n:p.s.n,s[0]+s[2]/2,s[1]+s[3]-11,14,INK,'center');
+    if(!p.cork&&p.wait<=0&&p.k<C*.6)txt(p.mine?p.s.n*p.s.n:p.s.n,s[0]+s[2]/2,s[1]+s[3]-11,14,INK,'center');
     if(snipOn&&g.halves(p)){X.lineWidth=3;X.setLineDash([6,5]);rr(s[0]+5,s[1]+6,s[2]-10,s[3]-10,10,null,INK);X.setLineDash([])}
   });
   for(let i=n;i<g.rack.length;i++){const p=g.rack[i];piece(p,p.x,p.y,p.k)}
