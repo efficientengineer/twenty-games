@@ -3,7 +3,7 @@
 
 - **Experience:** "I left that mess, and now it has a face and I have to find it a home."
 - **5-second clip:** a tray goes blue with grinning holes, the last piece lands, and the holes peel out as solid blocks and drop into your rack.
-- **Play link (private artifact):** PLAYLINK
+- **Play link (private artifact):** https://claude.ai/artifact/WfPtAwLFAcZrQQJKpp3E2W
 
 ## Rules
 Drag pieces into the tray. When nothing you hold fits, the tray drops: each connected hole becomes a piece, and the new pieces shown in outline arrive. More than 5 in the rack ends the run. Dealt pieces score 1 a cell. Pieces you made score cells squared. A tray with no holes gives 50.
