@@ -31,13 +31,13 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 <div id="panel"><div id="big"></div><div id="sub"></div><div id="kits"></div><div id="go"><button id="mode"></button><button id="share">Share</button><button id="again">Again</button></div></div>
 <script id="sim">
 // Distances in metres. y = 0 is the wet line, positive is seaward. No drawing in here: tools/bots.js runs this block in node.
-const WAVES=10,HALF=17,SPEED=17,DT=1/60,CREST=.9,STILT=45;
+const WAVES=10,HALF=17,SPEED=17,DT=1/60,CREST=.9,STILT=45,SURF=40;
 const KIND=[{v:1,w:1},{v:3,w:1.5},{v:8,w:2},{v:20,w:4},{v:0,w:12}]; // shell, star, pearl, crown, boot
 function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function newRun(seed,kit){const S={seed,kit:kit||'none',wave:-1,score:0,over:0,won:0,log:[],items:[],bag:[],pools:[],x:0,y:-6};nextWave(S);return S}
 function nextWave(S){
   S.wave++;const r=rng(S.seed*131+S.wave*7919);
-  S.load=0;S.haul=0;S.got=0;S.boots=0;S.t=0;S.phase='pull';S.W=5;S.F=5;S.relT=0;S.out=0;S.deep=0;S.delay=0;S.c=0;S.lastOk=0;S.okX=0;S.turnY=0;S.margin=-1;S.ride=0;S.bag.length=0;
+  S.load=0;S.haul=0;S.got=0;S.boots=0;S.t=0;S.phase='pull';S.W=5;S.F=5;S.relT=0;S.out=0;S.deep=0;S.delay=0;S.c=0;S.lastOk=0;S.okX=0;S.turnY=0;S.margin=-1;S.ride=0;S.under=0;S.bag.length=0;
   S.s=.5+r()*1.2+S.wave*.02;             // swell strength: sets the pull-back speed AND the wave speed
   if(S.wave==0)S.s=.7;
   S.max=65+r()*75;                       // the most this swell can breathe in
@@ -64,6 +64,7 @@ function step(S,hold,tx){
   const dt=DT;S.ev=0;let v=legs(S);
   if(S.phase=='done'){S.x+=Math.max(-v,Math.min(v,(tx-S.x)*7))*dt;S.y+=(-6-S.y)*.06;S.F=Math.min(5,S.F+34*dt);if((S.delay-=dt)<=0){if(S.wave>=WAVES-1){S.over=1;S.won=1}else nextWave(S)}return}
   if(S.wave==0&&!S.t&&!hold)return;   // the first swell waits for you
+  if(S.phase=='wave'&&!S.under)hold=0;  // awake: everyone runs home, touch only steers
   S.t+=dt;v*=ground(S,S.x,S.y);
   let vx=Math.max(-.75*v,Math.min(.75*v,(tx-S.x)*7)),vy=Math.sqrt(v*v-vx*vx);
   if(S.ride)S.y=S.F;
@@ -82,7 +83,7 @@ function step(S,hold,tx){
     if(S.margin<0&&S.y<=L+.3&&!S.ride){S.margin=S.delay+Math.max(0,S.F-L)/S.c;S.ev|=16}
     if(S.F<S.y-.8&&S.y>L+.3&&!S.ride&&!S.under){
       if(S.kit=='stilts'&&S.W<STILT){S.under=1;S.ev|=64}
-      else if(S.kit=='board'&&hold&&!S.rode){S.ride=S.rode=1;S.ev|=32}
+      else if(S.kit=='board'&&S.y>=SURF&&!S.rode){S.ride=S.rode=1;S.ev|=32}
       else{S.over=1;S.ev|=8;S.log.push([S.deep,0]);return}
     }
     if(S.F<=L){S.under=0;S.score+=S.haul;S.log.push([S.deep,S.haul]);S.phase='done';S.delay=.9;S.ev|=2;return}
@@ -102,7 +103,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t;
 let sv={best:{},daily:{},days:[],kits:[],kit:'none',mute:0,calm:matchMedia('(prefers-reduced-motion:reduce)').matches?1:0,seen:0,caught:0};
 try{Object.assign(sv,JSON.parse(localStorage.outrunTide||'{}'))}catch(e){}
 const save=()=>{try{localStorage.outrunTide=JSON.stringify(sv)}catch(e){}};
-const KITS=[['none','Bare hands','',''],['bucket','Bucket','Six, weightless','Reach 40 m'],['net','Net','Grabs everything','25 in one'],['board','Board','Face it, ride','Caught 5 times'],['stilts','Stilts','Small waves pass','Five waves'],['flippers','Flippers','Swim past edge','Save a crown'],['moon','Moon','Turning is safe','Ten waves']];
+const KITS=[['none','Bare hands','',''],['bucket','Bucket','Six, weightless','Reach 40 m'],['net','Net','Grabs everything','25 in one'],['board','Board','Ride from 40 m','Caught 5 times'],['stilts','Stilts','Small waves pass','Five waves'],['flippers','Flippers','Swim past edge','Save a crown'],['moon','Moon','Turning is safe','Ten waves']];
 const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
 let daily=0,S,hold=0,tx=0,paused=0,ready=0,fresh=0,overT=0,shown=0;
 // ---------- view
@@ -244,7 +245,7 @@ function draw(al){
   g.strokeStyle=INK;g.globalAlpha=.16;g.lineWidth=Math.max(2,k*.24);g.beginPath();const gap=9,o=flow%gap;for(let m=Math.floor(-15/gap)*gap+o;m<F+gap;m+=gap){const y=Y(m);if(y<-30||y>h+30||m<L)continue;const id=Math.round((m-flow)/gap);for(let j=0;j<4;j++){const x=X(((id*37+j*53)%90+90)%90-45+(j%2)*3);g.moveTo(x-k*1.6,y);g.quadraticCurveTo(x,y-k*.8,x+k*1.6,y)}}g.stroke();g.globalAlpha=1;
   if(S.lane<90){const x=X(S.lane),a=k*zoom*2.4;g.fillStyle=SAND;g.globalAlpha=.75;g.fillRect(x-a,-9,a*2,Y(0)+9);g.globalAlpha=1;g.strokeStyle=FOAM;g.lineWidth=k*.3;g.beginPath();for(let m=6;m<150;m+=8){const y=Y(m);if(y<-20||y>h+20)continue;g.moveTo(x-a*.5,y-k);g.lineTo(x,y);g.lineTo(x+a*.5,y-k)}g.stroke()}
   for(const p of S.pools){if(p.y>F+6)continue;g.fillStyle=SEA;g.globalAlpha=.9;g.beginPath();g.ellipse(X(p.x),Y(p.y),p.r*k*zoom,p.r/1.3*k*.8*zoom,0,0,TAU);g.fill();g.globalAlpha=1;g.strokeStyle=FOAM;g.lineWidth=k*.25;g.stroke();g.beginPath();g.ellipse(X(p.x),Y(p.y),p.r*.5*k*zoom,p.r*.3*k*zoom,0,.4+Math.sin(T*2)*.3,2.2+Math.sin(T*2)*.3);g.stroke()}
-  if(S.kit=='stilts'){g.strokeStyle=INK;g.lineWidth=2;g.setLineDash([4,8]);g.beginPath();g.moveTo(0,Y(STILT));g.lineTo(w,Y(STILT));g.stroke();g.setLineDash([])}
+  const mark=S.kit=='stilts'?STILT:S.kit=='board'&&!S.rode?SURF:0;if(mark){g.strokeStyle=INK;g.lineWidth=2;g.setLineDash([4,8]);g.beginPath();g.moveTo(0,Y(mark));g.lineTo(w,Y(mark));g.stroke();g.setLineDash([])}
   // the beach
   const ly=Y(L);scallop(ly,k*.35,k*5,0,0);g.fillStyle=SAND;g.fill();
   if(ly<h+90){const u=k*zoom,by=Y(-9.5),bx=X(-11);g.fillStyle=FOAM;g.fillRect(bx-u*2,by-u,u*5,u*3.6);g.fillStyle=SEA;for(let i=0;i<3;i++)g.fillRect(bx-u*2+u*(i*2),by-u,u,u*3.6);
@@ -259,13 +260,13 @@ function draw(al){
   // sea
   const yb=Math.max(Y(F),S.phase=='pull'?h*.13:-1e4);if(yb>-h)seaFace(yb,S.phase=='done'?0:rise,eye);
   if(S.kit=='flippers'&&S.phase=='pull'){g.globalAlpha=.55;for(const i of S.items)if(!i.got&&i.y>F&&i.y<lim)spr(i.k,X(i.x),Y(i.y),2.8);g.globalAlpha=1}
-  // the last spot from which you'd have made it
-  if(S.over&&!S.won&&S.lastOk>1&&S.turnY>S.lastOk+.7){const u=k*zoom,x=X(S.okX),y=Y(S.lastOk);g.strokeStyle=INK;g.lineWidth=u*.4;g.setLineDash([6,6]);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();g.setLineDash([]);const s=Math.max(13,k*1.5);g.font='900 '+s+'px system-ui';g.textAlign='center';const bx=clamp(x,70,w-70);g.fillStyle=FOAM;g.beginPath();g.roundRect(bx-s*3.6,y-s*.95,s*7.2,s*1.8,s*.6);g.fill();g.lineWidth=2.5;g.stroke();g.textBaseline='middle';txt('turn here',bx,y+1,s,INK,0)}
   // player
   const back=S.over&&!S.won?2:!hold&&S.out&&S.phase!='done'?1:0,run=S.over||(S.y<=L-2.4&&!hold)?0:T*(20-S.load*.06);let hy=0;
   g.save();if(S.over&&!S.won){g.translate(X(sx),Y(sy)-k*2);g.rotate(Math.sin(T*3)*.12+.5);g.translate(-X(sx),-Y(sy)+k*2)}
   if(S.ride){g.fillStyle=FOAM;g.strokeStyle=INK;g.lineWidth=k*.3;g.beginPath();g.ellipse(X(sx),Y(sy),k*3.4,k*.9,0,0,TAU);g.fill();g.stroke()}
   hy=runner(X(sx),Y(sy),back,run,1);g.restore();
+  // the last spot from which you'd have made it
+  if(S.over&&!S.won&&S.lastOk>1&&S.turnY>S.lastOk+.7){const u=k*zoom,x=X(S.okX),y=Y(S.lastOk);g.strokeStyle=INK;g.lineWidth=u*.4;g.setLineDash([6,6]);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();g.setLineDash([]);const s=Math.max(13,k*1.5);g.font='900 '+s+'px system-ui';g.textAlign='center';const bx=clamp(x,70,w-70);g.fillStyle=FOAM;g.beginPath();g.roundRect(bx-s*3.6,y-s*.95,s*7.2,s*1.8,s*.6);g.fill();g.lineWidth=2.5;g.stroke();g.textBaseline='middle';txt('turn here',bx,y+1,s,INK,0)}
   for(const p of P)if(p.t>0){g.globalAlpha=Math.min(1,p.t*3);g.fillStyle=p.c?SAND:FOAM;g.beginPath();g.arc(X(p.x),Y(p.y),p.r*k*zoom,0,TAU);g.fill()}g.globalAlpha=1;
   // words, all of them short
   g.textAlign='center';g.textBaseline='middle';
@@ -274,7 +275,7 @@ function draw(al){
   if(ly>h-6&&!S.over){const m=Math.round(S.y-L),bx=clamp(X(sx),50,w-50);g.fillStyle=RED;g.beginPath();g.moveTo(bx-13,h-34);g.lineTo(bx+13,h-34);g.lineTo(bx,h-14);g.fill();txt(m+' m',bx,h-50,22,FOAM)}
   if(popT<1.1&&popV){const s=clamp(24+Math.sqrt(popV)*5,24,72),a=Math.min(1,popT*7);txt('+'+popV,w/2,h*.36-popT*26,s*(a<1?.5+a*.7:1.2-.2*Math.min(1,(popT-.14)*6)),FOAM)}
   if(closeT<1)txt('close!',w/2,h*.36+46,26,SAND);
-  g.textAlign='left';g.fillStyle=FOAM;txt(S.score,14,34,40,FOAM);
+  g.textAlign='left';g.fillStyle=FOAM;if(!S.over)txt(S.score,14,34,40,FOAM);
   for(let i=0;i<WAVES;i++){const l=S.log[i],x=15+i*11,b=l?6+clamp(l[0],0,100)*.16:4;g.fillStyle=INK;g.fillRect(x-1.5,82-b-1.5,10,b+3);g.fillStyle=l?l[1]||i<S.log.length-1||S.won?FOAM:RED:i==S.wave?SAND:SEA;g.fillRect(x,82-b,7,b)}
   if(daily)txt('today',15,100,15,FOAM);
   // a thumb, for the very first wave only
@@ -289,7 +290,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/1e3
       if(Math.abs(S.y-lastFoot)>1.6&&S.y>lineOf(S.W)){fx[fn%N]=S.x;fy[fn%N]=S.y;fn++;lastFoot=S.y}
       if(S.over)finish()}}}
   const f=1-Math.exp(-dt*7),L=lineOf(S.W);let ty=S.y,ts=S.phase=='pull'&&S.y>-4?.7:S.phase=='wave'?.52:.62,tz=1;
-  if(S.over&&!S.won){const span=S.y+16-L;tz=Math.min(1,h*.5/(span*k*.8));ty=L;ts=.56}else if(S.over){ty=-6;ts=.5}
+  if(S.over&&!S.won){const ph=$('panel').offsetHeight||330,room=Math.max(120,h-ph-150);tz=Math.min(1,room/((Math.max(S.turnY,S.y)-L)*k*.8));ty=L;ts=(h-ph-28)/h}else if(S.over){ty=-6;ts=.5}
   cy+=(ty-cy)*(S.over?f:1-Math.exp(-dt*16));cs+=(ts-cs)*(1-Math.exp(-dt*3.5));zoom+=(tz-zoom)*f;
   const wake=S.phase=='wave'?1:S.phase=='pull'?clamp((S.W/S.max-.72)*1.6,0,.45):0;eye+=(wake-eye)*(1-Math.exp(-dt*14));if(S.phase=='wave')rise+=(1-rise)*(1-Math.exp(-dt*6));else rise=0;
   lean+=(clamp((S.x-px)/DT/10,-1.6,1.6)*-1-lean)*f;pop=Math.max(0,pop-dt*6);popT+=dt;closeT+=dt;shake=Math.max(0,shake-dt*2);
