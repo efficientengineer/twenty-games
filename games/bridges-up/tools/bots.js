@@ -1,8 +1,8 @@
-const { Sim, predict, topAngle, need, VEH, SHIP, MAXA, EDGE } = require('../src/sim.js')
+const { Sim, predict, topAngle, need, VEH, SHIP, MAXA, EDGE, CEIL } = require('../src/sim.js')
 if (process.argv[3]) globalThis.OPT = JSON.parse(process.argv[3])
 const N = +process.argv[2] || 1000, DT = 1 / 60, D = 180 / Math.PI
 const nextCar = s => s.cars.find(c => c.mode < 2)
-const nextShip = s => s.ships.find(c => !c.done)
+const nextShip = s => s.ships.find(c => !c.done && c.k !== 'blimp')
 const seek = (s, a) => s.a + s.w * 0.08 < a
 // best static angle per speed: highest apex with margin
 const bestA = {}; for (const m of [0.02, 0.06, 0.12]) { bestA[m] = {}; for (const k in VEH) { let b = 0, ba = 0; for (let a = 0.12; a < MAXA; a += 0.01) { const o = predict(VEH[k].v, a - m).ok && predict(VEH[k].v, a + m).ok, p = predict(VEH[k].v, a); if (o && p.apex > b) { b = p.apex; ba = a } } bestA[m][k] = ba } }
@@ -36,6 +36,7 @@ function human(f, o = {}) { const LAG = o.lag ?? 0.16, NO = (o.noise ?? 3) / D, 
     if (c) { if (s.aimFor !== c.id) { s.aimFor = c.id; const g = () => Math.random() + Math.random() + Math.random() - 1.5; s.noise = g() * NO * 1.4 } const [x, y] = limit[c.k]; want = (o.flat ? 0 : x + (y - x) * f) + s.noise }
     if (h && !o.blind) { const tt = h.T - 0.28 - s.t, req = h.need + 0.07; if (tt < Math.max(0, req - s.a) / 0.75 + 0.3) lo = req }
     if (lo > want) { if (c) { const tip = c.mode ? s.t + (10 - c.s) / c.u : c.T + 0.9; if (!(okAt(c, lo + 0.02)) && tip < h.T - 0.28) lo = 0 } want = Math.max(want, lo) }
+    const bl = s.ships.find(q => q.k === 'blimp' && !q.done); if (bl && bl.T - s.t < 0.9) want = Math.min(want, CEIL - 0.06)
     const est = s.hq[i] + s.hq[i + 1] * (LAG + 0.1)
     s.hh = (s.hh || 0) + DT; const d = est < want; if (d !== s.hold && s.hh > MIN) { s.hh = 0; return d } return s.hold } }
 for (const f of [0, 0.15, 0.3, 0.45, 0.6, 0.7, 0.8, 0.9, 1]) bots['human' + f] = human(f)

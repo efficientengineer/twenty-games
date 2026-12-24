@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bridges Up</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Raise the bridge for the ships. The cars aren't stopping.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff3d6;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;font:800 16px/1.2 "Arial Rounded MT Bold",ui-rounded,"Nunito",system-ui,sans-serif;color:#17325c}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);text-align:center}
+#sc{font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+#sc.pop{animation:pop .25s}@keyframes pop{30%{transform:scale(1.25)}}
+#ch{height:40px;color:#17325c;line-height:40px}
+#wr{position:absolute;left:14px;top:4px;display:flex;gap:6px}
+#wr b{width:24px;height:24px;border:3px solid #17325c;border-radius:7px;position:relative}
+#wr b.x{background:#ff2f4e;transform:rotate(-8deg)}#wr b.x:after{content:"×";position:absolute;inset:0;color:#fff;font-size:26px;line-height:17px;text-align:center}
+#bt{position:absolute;right:10px;top:0;display:flex;gap:6px}
+button{pointer-events:auto;font:inherit;color:#17325c;background:#fff;border:3px solid #17325c;border-radius:14px;min-width:44px;min-height:44px;padding:0 12px;cursor:pointer}
+button:active{transform:translateY(2px)}button:focus-visible{outline:4px solid #18b4c9}
+#bt button{padding:0;font-size:16px}#ca.off{opacity:.45}
+.fl{position:absolute;left:0;top:0;opacity:0;font-size:26px;white-space:nowrap;will-change:transform;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 4px #fff}
+.fl.big{font-size:38px}.fl.bad{color:#fff;background:#ff2f4e;border-radius:10px;padding:6px 12px;font-size:22px;text-shadow:none}
+#tip{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);background:#17325c;color:#fff;border-radius:99px;padding:14px 30px;font-size:26px;animation:tip 1s infinite alternate;transition:opacity .3s}#tip.off{opacity:0}
+@keyframes tip{to{transform:translateX(-50%) scale(1.1)}}
+#end{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(360px,calc(100% - 24px));transform:translate(-50%,130%);transition:transform .25s cubic-bezier(.2,1.3,.4,1);background:#fff;border:4px solid #17325c;border-radius:24px;padding:14px;text-align:center}
+#end.on{transform:translate(-50%,0)}#why{color:#ff2f4e;font-size:18px}#fs{font-size:52px;line-height:1.05}#fb{opacity:.75;font-size:15px}
+#un{margin:10px 0;font-size:15px}#un b{display:block;background:#ffc21a;border-radius:10px;padding:7px;margin-top:5px}#un i{display:block;height:10px;border-radius:9px;margin-bottom:5px;background:linear-gradient(90deg,#ffc21a var(--p),#e3e8ef 0)}
+#row{display:flex;gap:8px;justify-content:center}#br{display:flex;gap:6px}#br:empty{display:none}#br .on{background:#ffc21a}
+#go{margin-top:10px;font-size:18px}
+#end:not(.on) button{pointer-events:none}
+#pz{position:absolute;inset:0;background:#fff3d6cc;display:none;align-items:center;justify-content:center;font-size:40px}#pz.on{display:flex}
+@media(max-height:480px){#sc{font-size:38px}#end{left:auto;right:10px;transform:translate(0,130%);width:300px;padding:8px}#end.on{transform:none}#fs{font-size:34px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui"><div id="pz">Paused</div>
+<div id="top"><div id="sc">0</div><div id="ch"></div><div id="wr"><b id="w0"></b><b id="w1"></b><b id="w2"></b></div>
+<div id="bt"><button id="ca" aria-label="Toggle screen shake">≋</button><button id="mu" aria-label="Mute">🔊</button><button id="pa" aria-label="Pause">II</button></div></div>
+<div id="tip">Hold</div>
+<div id="end"><div id="why"></div><div id="fs"></div><div id="fb"></div><div id="un"></div><div id="row"><button id="day">Daily</button><div id="br"></div><button id="sh">Share</button></div><div id="go">Tap anywhere to go again</div></div></div>
+<script>/*BUNDLE*/</script></body></html>
