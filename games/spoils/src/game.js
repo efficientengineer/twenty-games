@@ -78,7 +78,7 @@ function die() {
   endT = setTimeout(() => {
     if (no !== runNo) return;
     const k = sim.felled, wet = lost.filter(o => o.moat).length; $('e1').textContent = k + (k === 1 ? ' king' : ' kings') + (newBest && k ? ' · best!' : '');
-    $('e2').textContent = 'Out of spoils. ' + (wet ? 'The moat ate ' + wet + '.' : 'None came back.');
+    $('e2').textContent = sim.shots + ' fired, ' + (sim.gained || 0) + ' came back' + (wet ? ', ' + wet + ' sank' : '');
     const i = NEED.findIndex(n => save.kings < n); $('e3').innerHTML = mode === 'day' ? 'Days played: ' + save.days : i < 0 ? '' : 'New piece in ' + (NEED[i] - save.kings) + (NEED[i] - save.kings === 1 ? ' king' : ' kings') + '<div class="bar"><i style="width:' + 100 * (save.kings - (NEED[i - 1] || 0)) / (NEED[i] - (NEED[i - 1] || 0)) + '%"></i></div>';
     $('mode').textContent = mode === 'day' ? 'Endless' : 'Daily'; $('txt').style.display = 'none'; $('share').textContent = 'Share'; $('end').className = 'card on'; hud();
   }, 900);
@@ -93,14 +93,15 @@ async function share() {
 // ---------- view
 let W, H, R, Z = 30, tz = 30, ox = 0, oy = 0, slotS, slotY, slotX;
 function size() { R = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R; if (sim) view(1); }
+const BOT = () => H > W ? clamp(H * .24, 120, 230) : clamp(H * .22, 84, 210);
 function view(snap) {
-  const p = sim.plan, right = BX + p.bw + .5, top = Math.max(...p.items.map(i => i[2] + i[4] / 2)) + 1.6, bot = clamp(H * .19, 74, 170);
-  tz = Math.min(W / (right + 2.7), (H - bot - (H > W ? 90 : 14)) / Math.max(top, 9.5)); if (snap) Z = tz;
-  slotS = clamp(Math.min(W / 7.2, bot * .62), 40, 66);
+  const p = sim.plan, right = BX + p.bw + .1, top = Math.max(...p.items.map(i => i[2] + i[4] / 2)) + 1.6, bot = BOT();
+  tz = Math.min(W / (right + 1.95), (H - bot - (H > W ? 90 : 14)) / Math.max(top, 9.5)); if (snap) Z = tz;
+  slotS = H > W ? clamp((W - 20) / 6.45, 44, 84) : clamp(bot * .52, 40, 74);
 }
 function cam(dt) {
-  Z = lerp(Z, tz, 1 - Math.exp(-dt * 6)); const bot = clamp(H * .19, 74, 170), ww = (BX + sim.plan.bw + 3.2) * Z;
-  ox = Math.max(2.7 * Z, (W - ww) / 2 + 2.7 * Z); oy = H - bot; slotX = Math.max(10, Math.min(ox - 2.4 * Z, W - slotS * 6.4 - 10)); slotY = oy + (bot - slotS) * .45 + 6;
+  Z = lerp(Z, tz, 1 - Math.exp(-dt * 6)); const bot = BOT(), ww = (BX + sim.plan.bw + 2.05) * Z;
+  ox = Math.max(1.95 * Z, (W - ww) / 2 + 1.95 * Z); oy = H - bot; slotX = H > W ? (W - slotS * 6.4) / 2 : Math.max(10, ox - 1.7 * Z); slotY = oy + Z * 1.5 + (bot - Z * 1.5 - slotS) * .3;
 }
 const X = x => ox + x * Z, Y = y => oy - y * Z;
 
@@ -226,16 +227,17 @@ function ground() {
   // hills
   c.fillStyle = C.far; c.beginPath(); c.moveTo(0, H); const hy = Y(3.2);
   for (let i = 0; i <= 24; i++) c.lineTo(W * i / 24, hy - Math.sin(i * .55 + 1) * Z * 1.1 - Math.sin(i * 1.3) * Z * .4); c.lineTo(W, H); c.fill();
-  c.fillStyle = C.cream; c.beginPath(); c.arc(W * .3, Math.min(H * .2, Y(9)), Z * 1.1, 0, TAU); c.fill();
+  c.fillStyle = C.cream; c.beginPath(); c.arc(W * .3, clamp(Y(9), H * .16, H * .3), Z * 1.1, 0, TAU); c.fill();
+  c.fillStyle = '#C9F1FB'; for (let i = 0; i < 4; i++) { const w = Z * (2.2 + i % 2), x = ((i * .37 + clock * .004 * (1 + i % 2)) % 1.3 - .15) * W, y = H > W ? 110 + i * (oy - 420 > 0 ? (oy - 420) / 4 + 20 : 20) : H * (.12 + .13 * i); c.beginPath(); c.roundRect(x, y, w, Z * .55, Z * .28); c.roundRect(x + w * .22, y - Z * .35, w * .5, Z * .7, Z * .35); c.fill(); }
   // cliff behind the keep
   const L = BX + p.bw; c.fillStyle = C.cliff; c.beginPath(); c.moveTo(X(BX + p.gx), H); c.lineTo(X(BX + p.gx), Y(BY + p.ph)); c.lineTo(X(L), Y(BY + p.ph)); c.lineTo(X(L + .25), Y(p.top)); c.lineTo(X(L + 1.4), Y(p.top + .2)); c.lineTo(X(L + 2), Y(p.top + 1.1)); c.lineTo(X(L + 5), Y(p.top + 1.6)); c.lineTo(W + X(L + 30), Y(p.top + 3)); c.lineTo(W + X(L + 30), H); c.fill();
   c.strokeStyle = C.ink; c.lineWidth = 2; c.globalAlpha = .35; c.beginPath(); for (let y = BY + p.ph + 1; y < p.top; y += 1.1) { c.moveTo(X(L + .3), Y(y)); c.lineTo(X(L + .9), Y(y + .3)); } c.stroke(); c.globalAlpha = 1;
   // moat
-  c.fillStyle = C.sea; c.fillRect(X(ML) - 1, Y(-.4), (MR - ML) * Z + 2, d); c.strokeStyle = C.cream; c.lineWidth = 3; c.beginPath();
+  c.fillStyle = C.sea; c.fillRect(X(ML) - 1, Y(-.4), (MR - ML) * Z + 2, Z * 1.1); c.strokeStyle = C.cream; c.lineWidth = 3; c.beginPath();
   for (let i = 0; i <= 10; i++) c.lineTo(X(lerp(ML, MR, i / 10)), Y(-.4 + Math.sin(i * 1.2 + clock * 3) * .06)); c.stroke();
 }
 function front() {
-  const p = sim.plan; c.fillStyle = C.ink; c.fillRect(0, Y(0), X(ML), H);
+  const p = sim.plan; c.fillStyle = C.ink; c.fillRect(0, Y(0), X(ML), H); c.fillRect(0, Y(-1.35), W, H);
   c.beginPath(); c.moveTo(X(MR), H); c.lineTo(X(MR), Y(.35)); c.lineTo(X(MR + .9), Y(.6)); c.lineTo(X(BX), Y(BY)); c.lineTo(X(BX + p.gx), Y(BY)); c.lineTo(X(BX + p.gx), Y(BY + p.ph)); c.lineTo(X(BX + p.gx) + 5, Y(BY + p.ph)); c.lineTo(X(BX + p.gx) + 5, Y(BY) + 6); c.lineTo(W, Y(BY) + 6); c.lineTo(W, H); c.fill();
 }
 function sling(px, py, pulling) {
@@ -249,7 +251,7 @@ function sling(px, py, pulling) {
 function icon(m, x, y, s, mood) { const w = m.w, h = m.h, k = s / Math.max(w, h * (m.mat === 'crown' ? 1.5 : 1), .8), z = Z; c.save(); c.translate(x, y + (m.mat === 'crown' ? s * .14 : 0)); Z = k; c.scale(k, k); if (h > w * 1.5 || w > h * 1.5) c.rotate(h > w ? .6 : -.6); if (m.mat === 'crown') king(w, mood || 'fear', .6, -.5, clock); else piece(m.mat, w, h); c.restore(); Z = z; }
 function cart() {
   for (let i = 0; i < CAP; i++) {
-    const x = slotX + i * slotS * 1.08, y = slotY, m = sim.cart[i], danger = last1() && i === 0;
+    const x = slotX + i * slotS * 1.08, y = slotY, m = sim.cart[i], danger = i === 0 && (last1() || state === 'dead');
     c.globalAlpha = m || danger ? 1 : .35; c.lineWidth = i ? 2 : 4; c.strokeStyle = danger ? C.red : i ? C.cliff : C.amber; if (danger) c.lineWidth = 4 + Math.sin(clock * 9) * 2;
     c.strokeRect(x + 3, y + 3, slotS - 6, slotS - 6); c.globalAlpha = 1;
     if (m && !pend.some(p => p.c === m)) icon(m, x + slotS / 2, y + slotS / 2, slotS * .66 * (1 + slotPop[i] * .3));
@@ -271,15 +273,15 @@ function draw(dt) {
   }
   front();
   if (state === 'dead') {   // what the moat took, in red
-    let n = 0; c.lineWidth = 3; c.strokeStyle = C.red; for (const l of lost) if (l.moat && n < 9) { const s = Z * .42, x = X(ML + .35 + (n % 3) * .42), y = Y(-.8 - (n / 3 | 0) * .55 + Math.sin(clock * 3 + n) * .05); c.strokeRect(x - s / 2, y - s / 2, s, s); c.beginPath(); c.moveTo(x - s / 4, y - s / 4); c.lineTo(x + s / 4, y + s / 4); c.moveTo(x + s / 4, y - s / 4); c.lineTo(x - s / 4, y + s / 4); c.stroke(); n++; }
+    let n = 0; c.lineWidth = 3; c.strokeStyle = C.red; for (const l of lost) if (l.moat && n < 9) { const s = Z * .42, x = X(ML + .35 + (n % 3) * .42), y = Y(-.65 - (n / 3 | 0) * .5 + Math.sin(clock * 3 + n) * .05); c.strokeRect(x - s / 2, y - s / 2, s, s); c.beginPath(); c.moveTo(x - s / 4, y - s / 4); c.lineTo(x + s / 4, y + s / 4); c.moveTo(x + s / 4, y - s / 4); c.lineTo(x - s / 4, y + s / 4); c.stroke(); n++; }
     if (!sim.crown.dead && deadT > .4) { const p = sim.crown.b.getPosition(); c.fillStyle = C.ink; c.font = '900 ' + Z * .7 + 'px ui-rounded,"Trebuchet MS",sans-serif'; c.textAlign = 'center'; c.save(); c.translate(X(p.x) - Z * 1.5, Y(p.y + 1.5 + Math.abs(Math.sin(clock * 8)) * .15)); c.rotate(-.15); c.fillText('HA HA', 0, 0); c.restore(); }
   }
   // sling and aim
-  const reach = 1.5 * Z * aim.p, px = X(SX) - (pull ? Math.cos(aim.a) * reach : 0) + kick * Z * .5 * Math.sin(kick * 14), py = Y(SY) + (pull ? Math.sin(aim.a) * reach : 0); kick = Math.max(0, kick - dt * 3.5);
+  const reach = 1.25 * Z * aim.p, px = X(SX) - (pull ? Math.cos(aim.a) * reach : 0) + kick * Z * .5 * Math.sin(kick * 14), py = Y(SY) + (pull ? Math.sin(aim.a) * reach : 0); kick = Math.max(0, kick - dt * 3.5);
   aim.hit = null;
   if (pull && sim.cart.length && !sim.won && state !== 'dead' && (aim.key || Math.hypot(aim.dx, aim.dy) >= 16)) {
     const [vx, vy] = vel(); aim.path.length = 0; const t = sim.trace(vx, vy, Math.min(sim.cart[0].w, sim.cart[0].h) / 2, aim.path); aim.hit = t.o;
-    c.fillStyle = C.cream; c.strokeStyle = C.ink; c.lineWidth = 1.5; for (let i = 8, n = 0; i < aim.path.length; i += 8, n++) { const r = Math.max(2.2, 4.6 - n * .06); c.beginPath(); c.arc(X(aim.path[i]), Y(aim.path[i + 1]), r, 0, TAU); c.fill(); c.stroke(); }
+    c.fillStyle = C.cream; c.strokeStyle = C.ink; c.lineWidth = 1.5; for (let i = 8, n = 0; i < aim.path.length; i += 6, n++) { const r = Math.max(2.2, 4.6 - n * .06); c.beginPath(); c.arc(X(aim.path[i]), Y(aim.path[i + 1]), r, 0, TAU); c.fill(); c.stroke(); }
     c.lineWidth = 7; c.strokeStyle = C.ink; c.beginPath(); c.arc(X(t.x), Y(t.y), Z * .36, 0, TAU); c.stroke(); c.lineWidth = 3.5; c.strokeStyle = C.cream; c.stroke();
   }
   sling(px, py, pull);
@@ -287,7 +289,7 @@ function draw(dt) {
   cart();
   for (const p of FX) if (p.t > 0) { p.t -= dt; p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const s = p.s * Z * Math.min(1, p.t / p.l * 1.6); c.fillStyle = p.c; c.fillRect(X(p.x) - s / 2, Y(p.y) - s / 2, s, s); }
   for (const p of pend) {   // spoils hop into the cart
-    p.t += dt * 2.6; const i = sim.cart.indexOf(p.c), t = Math.min(1, p.t), e = t * t * (3 - 2 * t), tx = slotX + (i < 0 ? 0 : i) * slotS * 1.08 + slotS / 2, ty = slotY + slotS / 2;
+    p.t += dt * 2.6; const i = sim.cart.indexOf(p.c), t = Math.min(1, p.t), e = t * t * (3 - 2 * t), tx = slotX + Math.max(i, 0) * slotS * 1.08 + slotS / 2, ty = slotY + slotS / 2;
     c.save(); c.translate(lerp(X(p.x), tx, e), lerp(Y(p.y), ty, e) - Math.sin(t * Math.PI) * Z * 2.2); c.rotate(-p.a + t * 6); const k = Z * (1 + Math.sin(t * Math.PI) * .4); c.scale(k, k); c.lineWidth = .2; c.strokeStyle = C.cream; c.strokeRect(-p.o.w / 2, -p.o.h / 2, p.o.w, p.o.h); if (p.o.mat === 'crown') king(p.o.w, 'scream', 0, 0, clock); else piece(p.o.mat, p.o.w, p.o.h); c.restore(); if (p.t >= 1 && i >= 0) slotPop[i] = 1;
   }
   pend = pend.length && pend.some(p => p.t >= 1) ? pend.filter(p => p.t < 1) : pend;

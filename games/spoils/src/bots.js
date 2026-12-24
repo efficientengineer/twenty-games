@@ -51,12 +51,12 @@ if (require.main === module) for (const [name, f] of Object.entries(BOTS)) {
     const s = new Sim(1000 + i, { parts: process.env.P ? PARTS : [] }), R = rng(i * 77 + 5);
     if (name !== 'never') while (!s.over && s.felled < KC && s.shots < SC) {
       const c = f(s, R); if (!c) break;
-      const g = s.gained || 0; s.fire(c.vx, c.vy); settle(s); for (let z = 0; z < 600 && !s.cart.length && !s.over; z++) s.step(); if (!s.over && !s.cart.length) { s.over = 1; stuck++; }
-      if (c.o) { const o = c.o, r = o.mat === 'crown' ? 'crown' : o.h > o.w * 1.3 ? 'pillar' : o.w > o.h * 1.3 ? 'slab' : 'block'; roles[r + (c.hi ? '^' : '')] = (roles[r + (c.hi ? '^' : '')] || 0) + 1; choices++; }
+      const g = s.gained || 0; if (c.o) c.gx = P(c.o).x < BX + 2.7; s.fire(c.vx, c.vy); settle(s); for (let z = 0; z < 600 && !s.cart.length && !s.over; z++) s.step(); if (!s.over && !s.cart.length) { s.over = 1; stuck++; }
+      if (c.o) { const o = c.o, r = (c.gx ? 'gallery ' : 'keep ') + (o.mat === 'crown' ? 'crown' : o.h > o.w * 1.3 ? 'pillar' : o.w > o.h * 1.3 ? 'slab' : 'block'); roles[r + (c.hi ? '^' : '')] = (roles[r + (c.hi ? '^' : '')] || 0) + 1; choices++; }
     }
     ks.push(s.felled); sh.push(s.shots); gain += s.gained || 0; simT += s.t; if (s.over && s.shots <= 3) dry3++; if (!s.over && name !== 'never') cap++;
   }
   ks.sort((a, b) => a - b); const S = a => a.reduce((x, y) => x + y, 0);
-  console.log(name.padEnd(12), 'mean', (S(ks) / n).toFixed(2), 'med', ks[n >> 1], 'p90', ks[n * .9 | 0], 'shots', (S(sh) / n).toFixed(1), 'dry<=3', (dry3 / n * 100 | 0) + '%', 'capped', cap, 'stuck', stuck, 'gain/shot', (gain / S(sh)).toFixed(2), 'simT', (simT / n).toFixed(0), Object.entries(roles).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + ' ' + (v / choices * 100 | 0)).join(' '), ((Date.now() - t0) / 1000).toFixed(0) + 's');
+  console.log(name.padEnd(12), 'mean', (S(ks) / n).toFixed(2), 'med', ks[n >> 1], 'p90', ks[n * .9 | 0], 'shots', (S(sh) / n).toFixed(1), 'dry<=3', (dry3 / n * 100 | 0) + '%', 'capped', cap, 'stuck', stuck, 'gain/shot', (gain / S(sh)).toFixed(2), 'simT', (simT / n).toFixed(0), Object.entries(roles).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + (v / choices * 100 | 0)).join(' '), ((Date.now() - t0) / 1000).toFixed(0) + 's');
 }
 module.exports = { BOTS, arcs, reach, settle };

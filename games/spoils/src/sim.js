@@ -1,5 +1,5 @@
 // Rules and physics. No drawing in here, so bots can run it in node.
-const T = Object.assign({ shot: 1.35, pw0: .34, pwL: .055, gap: 3.1, cage: .6, ph: 1.8, cliff: 1.4, cd: 2.4, start: 2 }, globalThis.TUNE);
+const T = Object.assign({ shot: 1.35, pw0: .34, pwL: .075, gap: 3.1, cage: .6, ph: 1.8, cliff: 1.4, cd: 2.4, start: 2, king: .7 }, globalThis.TUNE);
 const G = 18, VMAX = 25, DT = 1 / 60;
 const ML = 2.6, MR = 4.1;            // moat left / right
 const BX = 6.2, BY = 1.7;            // castle base left edge / height
@@ -57,7 +57,7 @@ class Sim {
   }
   add(mat, x, y, w, h, o = {}) {
     const m = MAT[mat], b = this.w.createBody({ type: 'dynamic', position: { x, y }, angle: o.a || 0, bullet: !!o.shot, angularDamping: .3 });
-    b.createFixture(o.ball ? new planck.Circle(w / 2) : new planck.Box(w / 2, h / 2), { density: m.d * (o.shot ? SHOT : 1), friction: m.f, restitution: m.r });
+    b.createFixture(o.ball ? new planck.Circle(w / 2) : new planck.Box(w / 2, h / 2), { density: m.d * (o.shot ? mat === 'crown' ? T.king : SHOT : 1), friction: m.f, restitution: m.r });
     const p = Object.assign({ mat, w, h, b, imp: 0, hit: 0, age: 0 }, o); b.o = p; this.objs.push(p);
     if (o.v) b.setLinearVelocity(o.v);
     if (mat === 'balloon' && (o.shot || o.loose)) b.setGravityScale(0);
