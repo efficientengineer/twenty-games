@@ -27,7 +27,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <div id="end" class="hide" role="dialog" aria-label="Run over"><div id="why"></div><div id="sc"></div><div id="best"></div><div id="row"></div><div id="tag"></div><div id="acts"><button id="bd"></button><button id="sh">Copy</button><button id="go">Ride again</button></div></div>
 <script>
 /*SIM*/
-const DT=1/60, PH=.5, START=7, MMAX=9;
+const DT=1/60, PH=.5, START=9, MMAX=9;
 const LOADS=[
   {name:'Cardboard',tag:'Plain old parcels',need:0,air:.56,hop:1.35,spill:3},
   {name:'Rubber',tag:'Bounces next door',need:10,air:.56,hop:1.35,spill:4,bounce:5},
@@ -59,11 +59,11 @@ function newSim(seed,load=0){
   while(s.gx<45)gen(s);return s;
 }
 function add(s,k,x,w,c){s.ents.push({k,x,w,c:c||0,done:0,jump:0})}
-function put(s,name,v){const p=PATS[name],d=Math.min(1,s.gt/120);let end=0;
+function put(s,name,v){const p=PATS[name],d=Math.min(1,Math.max(0,s.gt-15)/120);let end=0;
   for(const[k,o]of p){end=Math.max(end,o);const x=s.gx+o*v;
-    if(k=='D')add(s,k,x,(.19-.04*d)*v);else if(k=='P')add(s,k,x,(.07+.03*d)*v);else add(s,k,x,.1*v,s.gt>70?3:s.gt<25?5:4)}
+    if(k=='D')add(s,k,x,(.19-.04*d)*v);else if(k=='P')add(s,k,x,(.07+.03*d)*v);else add(s,k,x,.1*v,s.gt>70?3:s.gt<45?5:4)}
   s.gx+=end*v;s.gt+=end;if(p.some(e=>e[0]=='B'))s.sinceB=0;else s.sinceB+=1;}
-function gen(s){const v=baseV(s.gt),d=Math.min(1,s.gt/120),r=s.r;
+function gen(s){const v=baseV(s.gt),d=Math.min(1,Math.max(0,s.gt-15)/120),r=s.r;
   if(s.pc<4){put(s,['door','oneTwo','doorGrab','hole'][s.pc],v);s.gx+=v*.95;s.gt+=.95}
   else if(s.gt>s.nextBridge){
     const c=Math.max(2,Math.round(7-3.2*d+(r()*4-2))),w=.32*v;
@@ -72,8 +72,8 @@ function gen(s){const v=baseV(s.gt),d=Math.min(1,s.gt/120),r=s.r;
     if(r()<.5*d)add(s,'P',s.gx+w,.07*v);
     s.gx+=2*w+.75*v;s.gt+=1.4;s.nextBridge=s.gt+5+r()*4;
   }else{
-    const need=s.sinceB>=2+Math.floor(d*2.5)||(s.sinceB>1&&r()<.2), pool=need?BUN:(r()>d+.15?EASY:HARD);
-    put(s,pool[r()*pool.length|0],v);const g=.95-.38*d+r()*.25;s.gx+=g*v;s.gt+=g}
+    const need=s.sinceB>=1+Math.ceil(d*3)||(s.sinceB>1&&r()<.2), pool=need?BUN:(r()>d+.15?EASY:HARD);
+    put(s,pool[r()*pool.length|0],v);const g=1.05-.48*d+r()*.25;s.gx+=g*v;s.gt+=g}
   s.pc++;}
 function lose(s,k,cause,e){k=Math.min(k,s.n);s.n-=k;if(s.fx)s.fx(cause,k,e);if(s.n<=0){s.cause=cause}}
 function tap(s){
@@ -231,7 +231,7 @@ function draw(al){
   // text, in pixels
   g.setTransform(dpr,0,0,dpr,0,0);
   for(const p of pops)if(p.on){const u=p.t;T(p.txt,(p.x-cam)*K,G+(p.y-u*1.4)*K,(.72+p.z*.22)*K*(u<.1?.6+u*4:1),p.c,'center',p.c==RED?CREAM:INK)}
-  if(x<9){T('Parcel Hop',(4.6-cam)*K,G+1.85*K,K*1.05,CREAM);T('Every hop throws a parcel',(4.6-cam)*K,G+(W>H?2.75:3.1)*K,K*.44,SUN)}
+  if(x<9){T('Parcel Hop',(4.6-cam)*K,G+(W>H?1.55:1.85)*K,K*(W>H?.8:1.05),CREAM);T('Every hop throws a parcel',(4.6-cam)*K,G+(W>H?2.2:3.1)*K,K*(W>H?.36:.44),SUN)}
   for(const e of E){if(e.x>xr)break;if(e.k=='R')T(e.c,(e.x+.55-cam)*K,G-lift-(1.15+e.c*PH+1.08)*K,K*1,CREAM)}
   const cx=W>H?W/2:W*.55,yy=H*(W>H?.13:.15),z=Math.min(W*.2,H*.15,110);
   if(!shown){T(s.score,cx,yy,z*(1+sPulse*.12),INK);const mz=z*.5*(1+mPulse*.35);if(s.m>1||missT>0){g.globalAlpha=missT>0&&s.m==1?missT*2:1;g.save();g.translate(cx,yy+z*.92);g.rotate(-.05);const ww=mz*1.7;g.fillStyle=s.m>1?SUN:CREAM;g.beginPath();g.roundRect(-ww/2,-mz*.62,ww,mz*1.24,mz*.35);g.fill();g.lineWidth=3;g.strokeStyle=INK;g.stroke();T('×'+s.m,0,mz*.04,mz,INK);g.restore();g.globalAlpha=1}}

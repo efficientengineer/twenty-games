@@ -27,6 +27,8 @@ function mk(name){let k=0,j=-1;return({
   'doors+bundles':s=>doorNow(s)||bunSoon(s),
   greedy:s=>doorNow(s)||holeSoon(s)||bunSoon(s),
   'greedy-bridge':s=>(doorNow(s)||holeSoon(s)||bunSoon(s))&&!underR(s),
+  // greedy with up to 130 ms lag and one chance in five of not reacting
+  novice:s=>{if(j>=0)return j--==0;const w=doorNow(s)||holeSoon(s)||bunSoon(s);if(!w){k=0;return 0}if(k)return 0;k=1;if(rr()<.2)return 0;j=rr()*8|0;return 0},
   planner:s=>{if(k++%4)return 0;const[a,b]=plan(s,+(process.env.W||12),4,1.5);return a>b},
   // same planner, late or early by up to 50 ms, like a hand
   shaky:s=>{if(j>=0)return j--==0;if(k++%4)return 0;const[a,b]=plan(s,+(process.env.W||12),4,1.5);if(a>=b-1e-6){j=rr()*4|0}return 0},
