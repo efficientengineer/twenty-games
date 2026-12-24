@@ -1,16 +1,16 @@
 // Playwright play-through: node shot.js outDir
 const{chromium}=require('playwright');const out=process.argv[2]||'/tmp/o';require('fs').mkdirSync(out,{recursive:true});
-(async()=>{const br=await chromium.launch();for(const[nm,w,h,touch]of[['phone',390,844,1],['desk',1440,900,0],['small',360,640,1]]){
+(async()=>{const br=await chromium.launch();for(const[nm,w,h,touch]of (process.argv[3]?[process.argv.slice(3).map(v=>+v||v)]:[['phone',390,844,1],['desk',1440,900,0],['small',360,640,1]])){
  const cx=await br.newContext({viewport:{width:w,height:h},hasTouch:!!touch,isMobile:!!touch});const p=await cx.newPage();const errs=[];p.on('console',m=>m.type()==='error'&&errs.push(m.text()));p.on('pageerror',e=>errs.push(e.message));p.on('request',r=>/^http/.test(r.url())&&errs.push('NET '+r.url()));
  await p.goto('file://'+__dirname+'/index.html');await p.waitForTimeout(500);await p.screenshot({path:`${out}/${nm}0.png`});
  const cdp=await cx.newCDPSession(p);let n=0;
- const st=()=>p.evaluate(()=>({mode,turn:g.turn,score:g.score,cx:[...g.nodes].filter(n=>n.mum).map(n=>{const c=g.nodes.filter(k=>k.m===n).length;return[ox+n.x*S,oy+n.y*S,c,preview(g,0).x]}).sort((a,b)=>b[2]-a[2])[0],S}));
+ const st=()=>p.evaluate(()=>{const r={mode,turn:g.turn,score:g.score,S,cx:null};if(mode!=='aim')return r;let b=-1;for(let a=-1.3;a<1.31;a+=.05){const q=preview(g,a);if(!q.n)continue;let c=0,t=600;for(const k of g.nodes)if(carries(q.n,k)){c++;t=Math.min(t,k.y)}const v=(q.n.mum?c+10:c*.3)+Math.max(0,(330-t)/60)**2*3;if(v>b){b=v;r.cx=[ox+q.x*S,oy+q.y*S]}}return r});
  for(;n<200;){const s=await st();if(s.mode==='over')break;if(s.mode!=='aim'){await p.waitForTimeout(60);continue}
-  const t=s.cx||[w/2,h/2];const off=touch?52*s.S:0,X=t[0]+(Math.random()-.5)*20,Y=Math.min(h-3,t[1]+off);
-  if(touch){const T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});await T('touchStart',w/2,h-100);await T('touchMove',X,Y);await p.waitForTimeout(120);if(n===3||n===14)await p.screenshot({path:`${out}/${nm}aim${n}.png`});await T('touchEnd')}
+  const t=s.cx||[w/2,h/2];const off=touch?52*s.S:0,X=t[0]+(Math.random()-.5)*6,Y=Math.min(h-3,t[1]+off);
+  if(touch){const T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});await T('touchStart',w/2,h-100);await T('touchMove',X,Y);await p.waitForTimeout(120);if(n===3||n===14||n===28)await p.screenshot({path:`${out}/${nm}aim${n}.png`});await T('touchEnd')}
   else if(n%4===3){await p.keyboard.down('ArrowLeft');await p.waitForTimeout(150);await p.keyboard.up('ArrowLeft');await p.keyboard.press(' ')}
-  else{await p.mouse.move(X,Y);await p.waitForTimeout(120);if(n===4||n===14)await p.screenshot({path:`${out}/${nm}aim${n}.png`});await p.mouse.down();await p.mouse.up()}
-  n++;if(n===5||n===12){await p.waitForTimeout(620);await p.screenshot({path:`${out}/${nm}fly${n}.png`})}}
+  else{await p.mouse.move(X,Y);await p.waitForTimeout(120);if(n===4||n===14||n===28)await p.screenshot({path:`${out}/${nm}aim${n}.png`});await p.mouse.down();await p.mouse.up()}
+  n++;if(n===2||n===5||n===12){await p.waitForTimeout(430);await p.screenshot({path:`${out}/${nm}fly${n}.png`})}}
  await p.waitForTimeout(400);await p.screenshot({path:`${out}/${nm}dead.png`});await p.waitForTimeout(1300);await p.screenshot({path:`${out}/${nm}over.png`});
  const s=await st();console.log(nm,'shots',n,'turn',s.turn,'score',s.score,'errors',errs);
  const ft=await p.evaluate(()=>new Promise(r=>{let a=performance.now();for(let i=0;i<200;i++)draw();x.getImageData(0,0,1,1);r((performance.now()-a)/200)}));console.log(' draw ms',ft.toFixed(2));
