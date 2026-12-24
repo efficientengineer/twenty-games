@@ -20,7 +20,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #row button{min-width:0;padding:2px 0;border-width:2px;border-radius:10px;font-size:12px}#row canvas{position:static;width:30px;height:30px;margin:auto;pointer-events:none}
 #row .on{background:var(--sun)}#row .lock{border-style:dashed}#row .lock canvas{display:none}
 #tag{font-size:14px;min-height:17px}
-#acts{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:6px;margin-top:8px}#go{background:var(--sun)}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#go{background:var(--sun);grid-column:1/3;min-height:58px;font-size:20px}
 </style></head><body><canvas id="c"></canvas>
 <div id="bar"><button id="bs" aria-label="Screen shake"><svg viewBox="0 0 24 24"><path d="M2 12l4-6 4 12 4-12 4 12 4-6"/></svg></button><button id="bm" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></button><button id="bp" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
 <div id="end" class="hide" role="dialog" aria-label="Run over"><div id="why"></div><div id="sc"></div><div id="best"></div><div id="row"></div><div id="tag"></div><div id="acts"><button id="bd"></button><button id="sh">Copy</button><button id="go">Ride again</button></div></div>
@@ -36,7 +36,7 @@ const LOADS=[
   {name:'Boomerangs',tag:'Misses fly back',need:120,air:.56,hop:1.35,spill:3,back:1},
   {name:'Pizza',tag:'Fresh pays double',need:170,air:.56,hop:1.35,spill:3,hot:4}];
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const baseV=t=>Math.min(12.5,6+t*.04);
+const baseV=t=>Math.min(12,6+t*.04);
 // Patterns: [kind, offset in seconds]. D door, P pothole, B hanging bundle
 const PATS={
   door:[['D',0]],
@@ -156,7 +156,7 @@ function start(){lifeAtStart=sv.life;const L=daily?today%LOADS.length:sv.load;s=
   if(sv.day!=today){sv.day=today;sv.days++;sv.dbest=0;save()}}
 function press(){audio();if(paused){setPause(0);return}if(s.dead){if(deadT>.75)start();return}if(!tap(s))s.queue=.13}
 // ---------- draw ----------
-function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;K=Math.min(W/11.5,H/14);G=Math.round(H*(H>W?.72:.8))}
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;K=Math.min(W/10.8,H/14);G=Math.round(H*(H>W?.68:.8))}
 const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
 function O(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 function box(x,y,w,a,L,red){ // one parcel centred on x,y in world units
@@ -195,18 +195,18 @@ function draw(al){
   g.setTransform(dpr,0,0,dpr,0,0);R(0,0,W,H,SKY);
   // sunburst behind the tower grows with the multiplier
   const bx=(x-cam)*K,by=G-(1.2+Math.min(s.n,14)*PH*.6)*K;
-  if(ray>.02){const r=ray*Math.max(W,H)*1.2,a0=sv.calm?0:time*.12;g.fillStyle=SUN;g.globalAlpha=.55;g.beginPath();for(let i=0;i<12;i++){const a=a0+i*Math.PI/6;g.moveTo(bx,by);g.lineTo(bx+Math.cos(a)*r,by+Math.sin(a)*r);g.lineTo(bx+Math.cos(a+.26)*r,by+Math.sin(a+.26)*r)}g.fill();g.globalAlpha=1}
+  if(ray>.02){const r=ray*Math.max(W,H)*1.2,a0=sv.calm?0:time*.12;g.fillStyle=SUN;g.globalAlpha=.35+.65*ray;g.beginPath();for(let i=0;i<12;i++){const a=a0+i*Math.PI/6;g.moveTo(bx,by);g.lineTo(bx+Math.cos(a)*r,by+Math.sin(a)*r);g.lineTo(bx+Math.cos(a+.26)*r,by+Math.sin(a+.26)*r)}g.fill();g.globalAlpha=1}
   const set=(px,py)=>g.setTransform(dpr*K,0,0,dpr*K,px*dpr,py*dpr);
   // far skyline
-  set(0,oy);g.fillStyle=INK;g.globalAlpha=.13;const p1=cam*.25,i0=Math.floor(p1/2.2);for(let i=i0;i*2.2-p1<W/K;i++){const h=3+hash(i+900)*5.5;g.fillRect(i*2.2-p1,-h,2.21,h)}
-  g.globalAlpha=.24;const p2=cam*.6,j0=Math.floor(p2/2.6);for(let i=j0;i*2.6-p2<W/K;i++){const h=1.6+hash(i+77)*2.6;g.fillRect(i*2.6-p2,-h,2.3,h)}g.globalAlpha=1;
+  set(0,oy);g.fillStyle='#6BC8C3';const p1=cam*.25,i0=Math.floor(p1/2.2);for(let i=i0;i*2.2-p1<W/K;i++){const h=3+hash(i+900)*5.5;g.fillRect(i*2.2-p1,-h,2.21,h)}
+  g.fillStyle='#59ADB3';const p2=cam*.6,j0=Math.floor(p2/2.6);for(let i=j0;i*2.6-p2<W/K;i++){const h=1.6+hash(i+77)*2.6;g.fillRect(i*2.6-p2,-h,2.3,h)}
   set(ox,oy);const xr=cam+W/K+3,bot=(H-G)/K+1;
   R(cam-2,-.5,W/K+5,.52,CREAM);
   const E=s.ents;
   for(const e of E){if(e.x>xr)break;if(e.k=='D')house(e)}
   for(const e of E){if(e.x-e.w>xr)break;if(e.k=='R'){R(e.x-e.w,-1.3-e.c*PH,.35,1.3+e.c*PH-.3,INK);R(e.x+e.w-.35,-1.3-e.c*PH,.35,1.3+e.c*PH-.3,INK)}}
   R(cam-2,0,W/K+5,bot,INK);
-  for(let i=Math.floor(cam/2);i*2<xr;i++)R(i*2,.95,1.1,.13,CREAM);
+  for(let i=Math.floor(cam/2);i*2<xr;i++){R(i*2,.95,1.1,.13,CREAM);R(i*2+.6,2.6,1.4,.17,'#59ADB3');}
   for(const e of E){if(e.x-e.w>xr)break;const w=e.w;
     if(e.k=='P'){g.fillStyle=RED;g.beginPath();g.moveTo(e.x-w-.12,-.03);g.lineTo(e.x-w*.7,.42);g.lineTo(e.x-w*.1,.3);g.lineTo(e.x+w*.5,.5);g.lineTo(e.x+w+.12,-.03);g.fill();ln(.08,CREAM,e.x-w-.14,-.02,e.x-w*.7,.42,e.x-w*.1,.3,e.x+w*.5,.5,e.x+w+.14,-.02)}
     else if(e.k=='B'){R(e.x-.06,-1.75,.12,1.4,INK);R(e.x-.7,-1.85,1.4,.14,INK);if(!e.done)for(let i=0;i<e.c;i++)box(e.x+(i%2-.5)*.9*(e.c>1&&!(i==e.c-1&&e.c%2)?1:0),-2.12-(i>>1)*PH,.86,0,s.load);
@@ -227,7 +227,7 @@ function draw(al){
   for(const b of bits)if(b.on){g.globalAlpha=Math.max(0,1-b.t/b.l);O(b.x,b.y,b.r,b.c)}g.globalAlpha=1;
   if(s.dead&&freeze>0){g.lineWidth=.14;g.strokeStyle=RED;g.beginPath();g.arc(s.cause=='bridge'?s.x:causeX,s.cause=='bridge'?-tip():-.3,1+freeze*5,0,7);g.stroke()}
   // coach: a tap ring for a rider who has never delivered
-  if(sv.life+s.del<3&&!s.dead&&s.at<0)for(const e of E)if(e.k=='D'&&!e.done&&e.x>x-.6&&e.x-x<4){const q=Math.max(0,(e.x-x)/4);g.lineWidth=.12;g.strokeStyle=INK;g.beginPath();g.arc(x,-.5,1.3+q*2.6,0,7);g.stroke();if(q<.12)O(x,-.5,1.3,'rgba(255,45,85,.35)');break}
+  if(sv.life+s.del<3&&!s.dead&&s.at<0)for(const e of E)if(e.k=='D'&&!e.done&&e.x>x-.6&&e.x-x<4){const q=Math.max(0,(e.x-x)/4);g.beginPath();g.arc(x,-.6,1.3+q*2.6,0,7);g.lineWidth=.26;g.strokeStyle=INK;g.stroke();g.lineWidth=.13;g.strokeStyle=CREAM;g.stroke();if(q<.12){g.globalAlpha=.5;O(x,-.6,1.3,CREAM);g.globalAlpha=1};break}
   // text, in pixels
   g.setTransform(dpr,0,0,dpr,0,0);
   for(const p of pops)if(p.on){const u=p.t;T(p.txt,(p.x-cam)*K,G+(p.y-u*1.4)*K,(26+p.z*8)*(u<.1?.6+u*4:1),p.c,'center',p.c==RED?CREAM:INK)}
