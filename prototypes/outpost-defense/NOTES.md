@@ -4,7 +4,7 @@
 
 ## Controls
 - WASD and mouse to move, drive and shoot. `F` gets in, gets out, or uses what you look at
-- `Tab` or Esc opens the menu, and the game waits. Buying, turrets, upgrades, selling, gates, starting waves, sound and help are all buttons there
+- `Tab` opens the menu, and the game waits. Buying, turrets, upgrades, selling, gates, starting waves, sound and help are all buttons there
 - Driving keys show at the bottom of the screen when you get in. Flipped or sunk vehicles recover by themselves
 - `~` tuning
 
@@ -54,6 +54,7 @@ Bugs these drives found and fixed: bike tyres that never turned the bike, front 
 Three simple bots with rough travel times: gun-heavy, tower-heavy, vehicle-heavy. They teleport, so they don't test driving. After the last change each won every match it played (gun 6, vehicle 6, tower 1), in about 16 to 17 minutes. Gun and vehicle bots finished with about 1 outpost of 4, the tower bot with 3. In an earlier set of 8 each the tower bot also kept slightly more. Doing nothing loses in wave 3.
 
 ## Known problems
+- Esc is not a game key: the browser uses it to free the mouse, and the app around the game may close the page on it.
 - Nobody has felt this with real hands. Feel was judged from numbers and still pictures.
 - The workspace has no graphics chip: 2 to 3 frames a second at 1440x900. A real one is untested. One view was 71 draw calls and 205,000 triangles, and the rules took 0.2 ms a step with 60 enemies. Shadows and resolution drop by themselves when it runs slow.
 - The bots never lost, so it may be too easy for a good player and is probably tight for a new one.
