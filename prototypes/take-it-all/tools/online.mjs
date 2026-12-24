@@ -14,8 +14,7 @@ await X.click('#online');await X.fill('#nick','Ann');await sleep(600);await Y.cl
 await X.click('#lgo');await sleep(4000);
 const inf=p=>p.evaluate(()=>S?`seat${S.me} auth${S.auth} t${S.t.toFixed(1)} got${S.players.map(p=>p.got)} k${S.ob.k} live${S.ob.live.map(l=>l.s+l.pz+l.hp.toFixed(2))} w${S.ob.w.on}${S.ob.w.who}:${S.ob.w.p.toFixed(1)} crate${S.ob.crate.on} r${S.players.map(p=>p.r.join(''))} tr${S.players.map(p=>p.tr.join(''))} bot${S.players.map(p=>+p.bot)} n${S.players.map(p=>p.name)} u${S.players.map(p=>S.count(p.i))} hp${S.cores.map(c=>c.hp|0)} tw${S.towers.length} v${S.vehicles.map(v=>v.type+v.o+(v.remote?'r':'')+':'+v.pos.x.toFixed(0)+','+v.pos.z.toFixed(0))} pend${S.pend.length} size${window.BIG} toobig${window.TOOBIG||0}`:'none');
 const both=async l=>{console.log(l,'\n  A',await inf(X),'\n  B',await inf(Y))};await both('start');
-await Y.click('[data-a="bike"]');await sleep(1500);await both('B bike');
-await Y.click('#resume').catch(()=>{});await sleep(500);
+await Y.click('#paused small',{timeout:2000}).catch(()=>{});await Y.evaluate(()=>bbike.click());await sleep(1500);await both('B bike');
 await Y.evaluate(()=>{S.enter(S.mine()[0])});await Y.keyboard.down('w');await sleep(6000);await Y.keyboard.up('w');await both('B drove');
 // prizes: the host page awards, the other page gets the ride, the gun part and the turrets on it
 await X.evaluate(()=>{for(const z of ['truck','rapid','attack','strike'])S.award(1,z)});await sleep(2500);await both('B truck');console.log('B gun',await Y.evaluate(()=>S.gun.rapid),'A sees mounts',await X.evaluate(()=>S.vehicles.filter(v=>v.type==='truck'&&v.remote).map(v=>v.mounts.map(m=>m.tower?.type))));
@@ -25,6 +24,6 @@ await X.evaluate(()=>{S.t=Math.max(S.t,21)});await sleep(1500);console.log('B se
 await Y.evaluate(()=>{const v=S.vehicles.find(v=>v.remote&&v.o===0);S.strikeAt('v',v,40);S.strikeAt('p',0,30)});await sleep(1500);console.log('A bike hp',await X.evaluate(()=>S.vehicles.filter(v=>v.o===0).map(v=>v.hp)),'A hp',await X.evaluate(()=>S.player.hp));
 await sleep(12000);await X.evaluate(()=>{const f=(o,t,n)=>{for(let i=0;i<n;i++)S.spawn(t,o)};for(let o=0;o<4;o++){f(o,'runner',18);f(o,'brute',8);for(let k=0;k<8;k++)S.award(o,'repeater')}});await sleep(3000);await both('full load');
 const err=await Promise.all([X,Y].map(p=>p.evaluate(()=>S.enemies.slice(0,200).map(e=>[e.id,e.x,e.z]))));const m=new Map(err[0].map(e=>[e[0],e]));let s=0,n=0,mx=0;for(const e of err[1]){const q=m.get(e[0]);if(q){const d=Math.hypot(e[1]-q[1],e[2]-q[2]);s+=d;n++;mx=Math.max(mx,d)}}console.log('unit position gap avg',(s/n).toFixed(2),'max',mx.toFixed(2),'matched',n,'of',err[0].length);
-await Y.keyboard.press('Tab');await sleep(400);await shot(Y,'o2');await shot(X,'o3');
+await shot(Y,'o2');await shot(X,'o3');
 // host leaves: B takes over
 await X.close();await sleep(11000);console.log('after host left',await inf(Y));console.log(errs.slice(0,5));await b.close();

@@ -12,7 +12,7 @@ Continued on branch `claude/funny-darwin-s34iqf`, which contains `proto/take-it-
 ## What the owner asked for (24 December 2026)
 "we need objectives like league of legends. we should aim for a ~20 minute match length, and we need things to do during it." Then: "perhaps we have an objective that awards you a turret, players fight over it and then it spawns on your base, whoever kills it. Same thing with units. Maybe we can do a version where we dont buy, rather everyone starts with 1 turret, 3 runners, and a big unit. Everything else is acquired with objectives -- vehicles, upgrades, everything".
 
-Standing wishes from earlier: driving like GTA San Andreas (grippy, easy to turn, drift only on the handbrake, mild off-road penalty). Helicopter: W and S tilt, A and D roll, Q up, E down. Sound off by default and quiet. Buttons in a menu, not shortcuts. Esc must not be a game key. Fair for all four. Quick and rough first.
+Standing wishes from earlier: driving like GTA San Andreas (grippy, easy to turn, drift only on the handbrake, mild off-road penalty). Helicopter: W and S tilt, A and D roll, Q up, E down. Sound off by default and quiet. No menu: buttons on the main screen with a key each (changed after the first playtest). Esc must not be a game key. Fair for all four. Quick and rough first.
 
 ## Rules that work now
 - Each player starts with one repeater, and squads of 3 runners and 1 brute. Every 38 s the same squad leaves for each rival still standing.
@@ -25,10 +25,11 @@ Standing wishes from earlier: driving like GTA San Andreas (grippy, easy to turn
 - Bots ride for prizes and fight over them.
 
 ## Done since the first handoff
-- Screens, world and wording match the rules. `targets()` and `nextUp()` feed the panel, compass, map, menu and light beams.
+- Screens, world and wording match the rules. `targets()` and `nextUp()` feed the panel, compass, map and light beams.
 - Snowballing was mostly a bot bug: bots rolled into the quarry keeper and died, or stuck beside their own base. They now keep their distance and free themselves. At 10 minutes eight bot matches ranged from 0 to 9 prizes, most between 2 and 7. The winner still pulls away once bases fall, with 7 to 18 at the end.
 - Length: eight bot matches took 16:57 to 20:57, first base out between 11:10 and 20:30.
 - Online ran between two pages with a fake network: prizes, rides, gun parts and a host leaving all work. Largest snapshot seen about 3 KB of 4.
+- The menu is gone at the owner's wish. On screen: Q brings a bike, T aims an air strike, P pauses (sound and help). The grenade launcher moved to G.
 
 ## To do
 1. Play it. All balance numbers come from bots, not people. Not yet tried with real people online.
