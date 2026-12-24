@@ -35,8 +35,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <script id="sim">
 // Pure simulation. No drawing in here, so bots.js can run it.
 const W=360,H=600,LX=180,LY=66,LINE=92,GY=582,DT=1/120,GAP=28;
-const T={mr:16,mb:4,bite:3,kick:540,life:6,first:4,seed0:.6,seed1:.05,buds:.2,ramp:7,branch:.3,grav:900,v0:430,rest:.55,ball:7,grow:.9,rmin:5,rmax:10,odd:.4,burst:50,twin:1,twb:3,plow:7,plb:7,rbite:2,rbb:1,rub:430};
-const VINE=1,PUFF=2,THORN=3,TWIN=1,PLOW=2,RUBBER=3,MAXA=1.4;
+const T={ts:3,mr:16,mb:5,bite:3,kick:540,life:6,first:8,pre:5,seed0:1.4,seed1:.03,buds:.2,ramp:10,branch:.3,grav:900,v0:430,rest:.55,ball:7,grow:.9,rmin:5,rmax:10,odd:.05,sk:1,light:.3,burst:50,twin:1,twb:3,plow:7,plb:7,rbite:2,rbb:1,rub:430};
+const VINE=1,PUFF=2,THORN=3,TWIN=1,PLOW=2,RUBBER=3,FEATHER=4,MAXA=1.4;const G=k=>k===FEATHER?T.grav*T.light:T.grav;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function newGame(seed,kinds,kit){
   let g;for(let i=0;i<30;i++){g=seedGame(seed+i*101|0,kinds,kit);let c=0;for(let a=-20;a<=20;a++){const n=preview(g,a*.06).n;if(n&&n.mum)c++}if(c>=6)break}
@@ -44,22 +44,23 @@ function newGame(seed,kinds,kit){
 }
 function seedGame(seed,kinds,kit){
   const g={R:rng(seed),nodes:[],buds:[],nextMum:[],kinds:kinds||[],kit:kit||0,turn:0,score:0,cut:0,mums:0,over:null,balls:[],seedIn:0,ev:[],id:0,shot:null,chain:0};
-  for(let i=0;i<T.first;i++)addMum(g,findSpot(g));
-  for(let i=0;i<4;i++){plan(g);growBuds(g)}
+  for(let i=0;i<T.first;i++){const s=findSpot(g);s.kind=i<g.kinds.length*T.sk?g.kinds[i%g.kinds.length]:0;addMum(g,s)}
+  for(let i=0;i<T.pre;i++){plan(g);growBuds(g)}
   g.seedIn=0;plan(g);return g;
 }
 function mk(g,x,y,p,k){const n={x,y,p,m:null,mum:!p,kind:p?p.kind:k,age:0,r:p?T.rmin:T.mr,id:g.id++,depth:p?p.depth+1:0,dead:false};n.m=p?p.m:n;g.nodes.push(n);return n}
 function near(g,x,y,d,skip){for(const n of g.nodes)if(n!==skip&&(n.x-x)**2+(n.y-y)**2<d*d)return true;for(const b of g.buds)if((b.x-x)**2+(b.y-y)**2<d*d)return true;return false}
 function findSpot(g){
   let b=null,bd=-1;
-  for(let i=0;i<24;i++){const x=30+g.R()*300,y=430+g.R()*130;let d=1e9;for(const n of g.nodes)d=Math.min(d,Math.sqrt((n.x-x)**2+(n.y-y)**2)*(n.mum?.5:1));if(d>bd){bd=d;b={x,y}}if(!g.nodes.length)break}
-  const q=g.R(),w=g.R();b.kind=g.kinds.length&&q<T.odd&&g.turn>1?g.kinds[w*g.kinds.length|0]:0;return b;
+  for(let i=0;i<24;i++){const x=30+g.R()*300,y=430+g.R()*130;let d=1e9;for(const n of g.nodes)d=Math.min(d,Math.sqrt((n.x-x)**2+(n.y-y)**2)*(n.mum?.5:1));for(const n of g.nextMum)d=Math.min(d,Math.sqrt((n.x-x)**2+(n.y-y)**2)*.4);if(d>bd){bd=d;b={x,y}}if(!g.nodes.length)break}
+  const q=g.R(),w=g.R();b.kind=g.kinds.length&&g.turn>2&&q<T.odd+.15*g.kinds.length?g.kinds[w*g.kinds.length|0]:0;return b;
 }
 function addMum(g,s){g.mums++;return mk(g,s.x,s.y,null,s.kind)}
 function kids(g,n){for(const k of g.nodes)if(k.p===n)return true;return false}
 function plan(g){
   g.buds.length=0;const nb=T.buds+g.turn/T.ramp;
   for(const m of g.nodes)if(m.mum){
+    if(m.kind===THORN&&(m.age%T.ts))continue; // thorns are slow
     const own=g.nodes.filter(n=>n.m===m),tips=own.filter(n=>!kids(g,n)),v=m.kind===VINE;
     const k=(v?0:Math.floor(nb)+(g.R()<nb%1?1:0))+tips.length;
     for(let i=0;i<k;i++)for(let tr=0;tr<10;tr++){
@@ -102,7 +103,7 @@ function walls(b){if(b.x<T.ball){b.x=T.ball;b.vx=Math.abs(b.vx)*.85;return 1}if(
 function stepBall(g){
   let live=0;
   for(const b of g.balls){if(b.done)continue;
-    b.t+=DT;b.vy+=T.grav*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;walls(b);
+    b.t+=DT;b.vy+=G(g.kit)*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;walls(b);
     const n=b.bite>0?hitTest(g,b):null;
     if(n){
       let nx=b.x-n.x,ny=b.y-n.y;const l=Math.sqrt(nx*nx+ny*ny)||1;nx/=l;ny/=l;
@@ -112,7 +113,7 @@ function stepBall(g){
         if(plow){b.vx*=.9;b.vy*=.9}
         else{if(v<0){b.vx-=(1+T.rest)*v*nx;b.vy-=(1+T.rest)*v*ny}b.x=n.x+nx*(n.r+T.ball);b.y=n.y+ny*(n.r+T.ball)}
         b.bite--;
-        if(n.mum){b.bite=[T.mb,T.twb,T.plb,T.rbb][g.kit];if(!plow){b.vx=nx*T.kick*.8;b.vy=-T.kick*(.75-.25*ny)}}
+        if(n.mum){b.bite=[T.mb,T.twb,T.plb,T.rbb,T.mb][g.kit];if(!plow){b.vx=nx*T.kick*.8;b.vy=-T.kick*(.75-.25*ny)}}
         cutAt(g,n);
       }}
     if(b.y>GY-T.ball){if(b.floor&&b.bite>0){b.floor--;b.y=GY-T.ball;b.vy=-T.rub;g.ev.push({floor:b})}else b.done=true}
@@ -121,11 +122,11 @@ function stepBall(g){
   }
   return !live;
 }
-const PV={x:0,y:0,vx:0,vy:0,n:null,len:0,pts:new Float32Array(400)};
+const PV={x:0,y:0,vx:0,vy:0,n:null,len:0,pts:new Float32Array(600)};
 function preview(g,a,draw){
   const b=PV;b.x=LX;b.y=LY;b.vx=Math.sin(a)*T.v0;b.vy=Math.cos(a)*T.v0;b.len=0;b.n=null;
-  for(let i=0;i<450;i++){b.vy+=T.grav*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;const w=walls(b);
-    if(draw&&i%4===3&&b.len<398){b.pts[b.len++]=b.x;b.pts[b.len++]=b.y}
+  for(let i=0;i<700;i++){b.vy+=G(g.kit)*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;const w=walls(b);
+    if(draw&&i%4===3&&b.len<598){b.pts[b.len++]=b.x;b.pts[b.len++]=b.y}
     b.n=hitTest(g,b);if(b.n||b.y>GY-T.ball)break}
   return b;
 }
@@ -137,9 +138,9 @@ const INK='#0B4F4A',SUN='#FFC21A',LEAF='#2BB673',PAPER='#FFF1C9',RED='#FF3D2E',W
 let store={best:0,life:0,kit:0,mute:0,calm:0,days:[],daily:{}};
 try{Object.assign(store,JSON.parse(localStorage.getItem('overgrowth')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('overgrowth',JSON.stringify(store))}catch(e){}};
-const UN=[[40,'k',VINE,'Vine','climbs fast'],[110,'s',TWIN,'Twin stone','splits both ways'],[220,'k',PUFF,'Puffball','bursts neighbours'],[360,'s',PLOW,'Plow stone','never bounces'],[550,'k',THORN,'Thorn','blocks, pays double'],[800,'s',RUBBER,'Rubber stone','bounces off soil']];
+const UN=[[40,'k',VINE,'Vine','climbs fast'],[110,'s',TWIN,'Twin stone','splits both ways'],[220,'k',PUFF,'Puffball','bursts neighbours'],[360,'s',PLOW,'Plow stone','never bounces'],[550,'s',FEATHER,'Feather stone','flies almost straight'],[800,'s',RUBBER,'Rubber stone','bounces off soil']];
 const has=(t,v)=>UN.some(u=>u[1]===t&&u[2]===v&&store.life>=u[0]);
-const KIT=['Stone','Twin','Plow','Rubber'];
+const KIT=['Stone','Twin','Plow','Rubber','Feather'];
 
 let vw,vh,S,ox,oy,dpr;
 function size(){dpr=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr;S=Math.min(vw/W,vh/632);ox=(vw-W*S)/2;oy=Math.max(0,Math.min(60,(vh-H*S)*.3));$('hud').style.width=Math.min(vw,W*S+(vw>W*S+120?100:0))+'px';bgDirty=true}
@@ -147,7 +148,7 @@ addEventListener('resize',size);
 
 // ---- state
 let g,mode='aim',aim=0,aimT=0,held=false,touched=false,keyDir=0,tm=0,paused=false,daily=false,seedDay='';
-let hitStop=0,shake=0,slow=0,acc=0,phaseT=0,overT=0,first=true,shots=0,hist=[],shownScore=0,birdSq=0,blink=0,alarm=0,bestBefore=0,lethal=new Set(),bgDirty=true,firstN=null,growPop=0,squeal=0;
+let idle=0,hitStop=0,shake=0,slow=0,acc=0,phaseT=0,overT=0,first=true,shots=0,hist=[],shownScore=0,birdSq=0,blink=0,alarm=0,bestBefore=0,lethal=new Set(),bgDirty=true,firstN=null,growPop=0,squeal=0;
 const DN=260,deb=Array.from({length:DN},()=>({on:0,x:0,y:0,vx:0,vy:0,r:0,a:0,va:0,k:0,d:0,mum:0,t:0}));let di=0;
 const TN=12,txt=Array.from({length:TN},()=>({t:9,s:'',m:'',x:0,y:0,z:1}));let ti=0;
 const trail=[new Float32Array(1600),new Float32Array(1600)],tl=[0,0];let trailA=0;
@@ -156,9 +157,10 @@ function start(isDaily){
   if(g&&!first)for(const n of g.nodes)if(n.vs>.1)drop(n,n.x,n.y,(H-n.y)*.0007,0);
   daily=!!isDaily;const d=new Date();seedDay=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   let seed=Math.random()*1e9|0;if(daily){seed=7;for(const c of seedDay)seed=Math.imul(seed,31)+c.charCodeAt(0)|0}
-  const kinds=daily?[1,2,3]:[1,2,3].filter(k=>has('k',k));
+  const kinds=daily?[1,2,3]:[3,1,2].filter(k=>k===3||has('k',k));
   g=newGame(seed,kinds,daily?0:store.kit);
   for(const n of g.nodes)n.vs=-.2-n.depth*.12;
+  {let b=0;for(let a=-16;a<=16;a++){const n=preview(g,a*.06).n;if(n&&n.mum){let c=0;for(const k of g.nodes)if(k.m===n)c++;if(c>b){b=c;idle=a*.06}}}aim=idle}
   mode='aim';shots=0;hist=[];shownScore=0;phaseT=0;overT=0;trailA=0;held=false;slow=0;hitStop=0;alarm=0;touched=false;bestBefore=daily?(store.daily[seedDay]||0):store.best;
   $('card').classList.remove('on');paused=false;hud();danger();cv.focus({preventScroll:true});
 }
@@ -169,7 +171,7 @@ function danger(){lethal.clear();let top=H;for(const n of g.nodes){if(!n.mum){to
 // ---- input
 function setAim(cx,cy,touch){
   let dx=(cx-ox)/S-LX,dy=(cy-oy)/S-LY-(touch?52:0),a;
-  const k=T.grav*dx*dx/(2*T.v0*T.v0),D=dx*dx+4*k*(dy-k),s=Math.sign(dx)||1;
+  const k=G(g.kit)*dx*dx/(2*T.v0*T.v0),D=dx*dx+4*k*(dy-k),s=Math.sign(dx)||1;
   if(Math.abs(dx)<2)a=0;else if(dy<=k+1||D<0)a=s*MAXA;else{const u=(Math.abs(dx)+Math.sqrt(D))/(2*(dy-k));a=s*Math.atan(u)}
   aimT=Math.max(-MAXA,Math.min(MAXA,a));touched=true;
 }
@@ -209,9 +211,9 @@ function events(){
 }
 
 // ---- card
-const icon=k=>{const c='<circle cx="13" cy="10" r="6.5" fill="#fff" stroke="#0B4F4A" stroke-width="2.4"/>';return '<svg viewBox="0 0 26 20" aria-hidden="true">'+(k===0?c:k===1?'<g transform="translate(-6)">'+c+'</g><g transform="translate(6)">'+c+'</g>':k===2?'<path d="M13 19 5 9 8 2h10l3 7z" fill="#fff" stroke="#0B4F4A" stroke-width="2.4" stroke-linejoin="round"/>':c+'<path d="M8 10q5-6 10 0" fill="none" stroke="#0B4F4A" stroke-width="2.4"/>')+'</svg>'};
+const icon=k=>{const c='<circle cx="13" cy="10" r="6.5" fill="#fff" stroke="#0B4F4A" stroke-width="2.4"/>';return '<svg viewBox="0 0 26 20" aria-hidden="true">'+(k===0?c:k===1?'<g transform="translate(-6)">'+c+'</g><g transform="translate(6)">'+c+'</g>':k===2?'<path d="M13 19 5 9 8 2h10l3 7z" fill="#fff" stroke="#0B4F4A" stroke-width="2.4" stroke-linejoin="round"/>':k===4?'<path d="M4 18Q6 4 22 2 20 15 8 15M4 18 15 8" fill="#fff" stroke="#0B4F4A" stroke-width="2.4" stroke-linejoin="round"/>':c+'<path d="M8 10q5-6 10 0" fill="none" stroke="#0B4F4A" stroke-width="2.4"/>')+'</svg>'};
 function kitsUI(){
-  const el=$('kits');el.innerHTML='';for(let k=0;k<4;k++){const b=document.createElement('button'),ok=!k||has('s',k);b.innerHTML=icon(k)+(ok?KIT[k]:'Locked');b.disabled=!ok;b.setAttribute('aria-pressed',store.kit===k);b.onclick=()=>{store.kit=k;save();if(paused&&!shots&&!daily){start(false);return}kitsUI()};el.appendChild(b)}
+  const el=$('kits');el.innerHTML='';for(let k=0;k<5;k++){const b=document.createElement('button'),ok=!k||has('s',k);b.innerHTML=icon(k)+(ok?KIT[k]:'Locked');b.disabled=!ok;b.setAttribute('aria-pressed',store.kit===k);b.onclick=()=>{store.kit=k;save();if(paused&&!shots&&!daily){start(false);return}kitsUI()};el.appendChild(b)}
   el.style.display=store.life>=110?'flex':'none';
 }
 function nextUI(){const i=UN.findIndex(u=>store.life<u[0]);if(i<0){$('next').textContent='Everything unlocked';$('bar').firstChild.style.width='100%';return}
@@ -265,7 +267,7 @@ const snd=(()=>{
 // ---- update
 function step(dt){
   tm+=dt;if(keyDir)aimT=Math.max(-MAXA,Math.min(MAXA,aimT+keyDir*dt*1.1));
-  if(!touched&&mode==='aim')aimT=Math.sin(tm*1.5)*.75;
+  if(!touched&&mode==='aim')aimT=idle+Math.sin(tm*1.7)*.22;
   aim+=(aimT-aim)*Math.min(1,dt*28);
   birdSq*=Math.exp(-dt*9);shake*=Math.exp(-dt*9);squeal*=Math.exp(-dt*3);if(shake<.2)shake=0;
   shownScore+=(g.score-shownScore)*Math.min(1,dt*9);if(g.score-shownScore<.4)shownScore=g.score;
@@ -343,7 +345,7 @@ function bird(){
 function ballAt(b,k){
   const dull=b.bite<=0;x.globalAlpha=dull?.45:1;
   if(k===PLOW){const a=Math.atan2(b.vy,b.vx);x.save();x.translate(b.x,b.y);x.rotate(a);x.fillStyle=WHITE;x.strokeStyle=INK;x.lineWidth=2.6;x.beginPath();x.moveTo(11,0);x.lineTo(1,-8);x.lineTo(-8,-5);x.lineTo(-8,5);x.lineTo(1,8);x.closePath();x.fill();x.stroke();x.restore()}
-  else{C(b.x,b.y,T.ball,dull?PAPER:WHITE);x.strokeStyle=INK;x.lineWidth=2.6;x.stroke();if(k===RUBBER){x.beginPath();x.arc(b.x,b.y+3,5,Math.PI*1.15,Math.PI*1.85);x.stroke()}}
+  else{C(b.x,b.y,T.ball,dull?PAPER:WHITE);x.strokeStyle=INK;x.lineWidth=2.6;x.stroke();if(k===FEATHER){const a=Math.atan2(-b.vy,-b.vx);leaf(b.x+Math.cos(a)*6,b.y+Math.sin(a)*6,a+.35,17,WHITE);leaf(b.x+Math.cos(a)*6,b.y+Math.sin(a)*6,a-.35,17,INK)}if(k===RUBBER){x.beginPath();x.arc(b.x,b.y+3,5,Math.PI*1.15,Math.PI*1.85);x.stroke()}}
   if(!dull)for(let i=0;i<b.bite;i++){const t=tm*7+i*PI2/b.bite;C(b.x+Math.cos(t)*12.5,b.y+Math.sin(t)*12.5,2.3,INK)}
   x.globalAlpha=1;
 }
@@ -401,5 +403,5 @@ function frame(t){
   requestAnimationFrame(frame);let dt=Math.min(.04,(t-last)/1000||0);last=t;if(!paused)step(dt);snd.music();
   const h=Math.round(shownScore)+g.turn*1e5;if(h!==lastHud){lastHud=h;hud()}draw();
 }
-size();muteUI();$('shk').textContent='';start(false);aim=.3;requestAnimationFrame(frame);
+size();muteUI();$('shk').textContent='';start(false);requestAnimationFrame(frame);
 </script></body></html>
