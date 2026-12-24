@@ -53,7 +53,7 @@ const bots={
 const quiet=(s,m)=>argmax(h=>s.vals[h]-(R.stackAt(s,h)>m?1e3:0)),hotc=s=>{const m=R.hot(s).k;return argmax(h=>R.stackAt(s,h)===m?-s.vals[h]:-1e3)};
 for(const K of [2,3,4,5])for(const z of [1,2,3])if(z<K)for(const q of [0,1])bots[`build ${K}, cash to ${z}, on <=${q}`]=s=>{const m=R.hot(s).k;if(s.b===undefined)s.b=true;if(m>=K)s.b=false;if(m<=z)s.b=true;return s.b?hotc(s):quiet(s,q)};
 for(const [d,L] of [[1,8],[2,8],[3,8],[4,8]])bots[`plan d${d} ball${L}`]=s=>look(lay(s),d,L)[1];
-function play(f){const s=R.newRun(rnd,+KEEP);let g=0,bait=0;while(!s.over&&g++<250){const c=f(s);const inst=Array.isArray(c),h=inst?c[0]:c;
+function play(f){const s=R.newRun(rnd,+KEEP,rnd()*6|0);let g=0,bait=0;while(!s.over&&g++<250){const c=f(s);const inst=Array.isArray(c),h=inst?c[0]:c;
     const pay=s.vals[h]*R.mult(s,h);let mxp=0;for(const q of H)if(R.stackAt(s,q)===0)mxp=Math.max(mxp,s.vals[q]*R.mult(s,q));if(R.stackAt(s,h)>0&&pay<mxp)bait++;
     throwAt(s,h,inst)}return[s.score,s.n,bait]}
 if(process.env.TRACE){calibrate();const s=R.newRun(rnd,+KEEP);let g=0;while(!s.over&&g++<45){const st=H.map(h=>R.stackAt(s,h)+'/'+s.vals[h]).join(' '),h=look(lay(s),4,8)[1],k=R.stackAt(s,h);throwAt(s,h);console.log(st,'-> hole',h,'stack',k,s.last.ok?'+'+s.last.gain+' x'+s.last.m:'GRAB','balls',s.lives)}process.exit()}
