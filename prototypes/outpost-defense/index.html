@@ -74,7 +74,7 @@ const TUNE_RANGE = {
 };
 const VEH = {
   bike:  { name:'Motorbike', unlock:0, cost:60, mass:240, half:[.22,.38,.85], hub:.02, com:-.22, r:.34, rest:.42, track:0, axles:[-.72,.72], drive:[0,1], force:2800, power:62000, hp:90, mounts:['light'], mountPos:[[0,.54,.75]], lean:true, seat:[0,.75,.15], surf:{asphalt:1,dirt:.95,trail:.95,grass:.86}, drag:{asphalt:0,dirt:.01,trail:.01,grass:.045}, grip:1.25, steer:26, ramK:1, hz:1.2, cam:[4.8,1.9] },
-  car:   { name:'Sporty car', unlock:150, cost:200, mass:1200, half:[.95,.34,2.1], hub:-.05, com:-.32, r:.36, rest:.36, track:.86, axles:[-1.35,1.3], drive:[.25,.75], force:11500, power:330000, hp:240, mounts:['light'], mountPos:[[0,.77,.5]], seat:[-.4,.4,0], surf:{asphalt:1,dirt:.72,trail:.68,grass:.56}, drag:{asphalt:0,dirt:.05,trail:.06,grass:.13}, grip:1, steer:33, ramK:1, hz:1, cam:[6.6,2.3] },
+  car:   { name:'Sporty car', unlock:150, cost:200, mass:1200, half:[.95,.34,2.1], hub:-.05, com:-.32, r:.36, rest:.36, track:.86, axles:[-1.35,1.3], drive:[.25,.75], force:11500, power:330000, hp:240, mounts:['light'], mountPos:[[0,.77,.5]], seat:[-.4,.4,0], surf:{asphalt:1,dirt:.68,trail:.6,grass:.52}, drag:{asphalt:0,dirt:.1,trail:.14,grass:.2}, grip:1, steer:33, ramK:1, hz:1, cam:[6.6,2.3] },
   truck: { name:'Armored truck', unlock:250, cost:350, mass:5200, half:[1.35,.75,3.1], hub:-.3, com:-.85, r:.62, rest:.55, track:1.2, axles:[-2.1,.6,2.1], drive:[.34,.33,.33], force:29000, power:560000, hp:1000, mounts:['any','any','any'], mountPos:[[0,1.44,-1.5],[0,.82,.7],[0,.82,2.3]], seat:[-.6,1,-1.6], surf:{asphalt:.95,dirt:.93,trail:.9,grass:.88}, drag:{asphalt:0,dirt:.005,trail:.01,grass:.02}, grip:.86, steer:33, ramK:1, hz:.85, cam:[10.5,4] },
   heli:  { name:'Helicopter', unlock:600, cost:700, mass:1800, half:[.95,.8,1.9], hp:240, mounts:['light','light'], mountPos:[[-1.25,-.75,0],[1.25,-.75,0]], seat:[-.4,.2,-.8], heli:true, com:-.3, cam:[11,3.6] }
 };
@@ -773,7 +773,7 @@ function enemyModel(t){const g=new Group();g.legs=[];const mk=(w,h,d,c,x,y,z,p=g
   if(t==='flyer'){mk(.6,.4,1.3,0xf08a1c,0,0,0);mk(.3,.2,.1,0xffffff,0,.05,-.68);const L=new Group(),R=new Group();mk(1.5,.07,.7,0xffc24a,.85,0,0,L);mk(1.5,.07,.7,0xffc24a,-.85,0,0,R);g.add(L,R);g.wings=[L,R]}
   if(t==='hunter'){mk(1.1,.7,2.2,0xe31d8c,0,.95,0);mk(.7,.5,.8,0xff6cc0,0,1.2,-1.2);mk(.5,.1,.05,0xffffff,0,1.3,-1.62);for(const z of [-.8,.8])for(const x of [-.5,.5])leg(.24,.85,.28,0x7a0f4c,x,.85,z)}
   if(t==='boss'){mk(6,5.5,4.5,0x8c2320,0,9,0);mk(6.6,3,1,0x9aa2a9,0,9.4,-2.3);mk(3,2.4,2.8,0xb8352f,0,13,-.6);const e=mk(1.8,.5,.1,0xfff27a,0,13.2,-2.05);e.material=new THREE.MeshBasicMaterial({color:0xffef7a});leg(1.9,6.4,2.2,0x57110f,1.8,6.4,0);leg(1.9,6.4,2.2,0x57110f,-1.8,6.4,0);g.arms=[mk(1.6,6,1.8,0x8c2320,4,8,-.6),mk(1.6,6,1.8,0x8c2320,-4,8,-.6)]}
-  if(t!=='runner'&&t!=='flyer'){const c=document.createElement('canvas');c.width=64;c.height=8;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:true}));s.scale.set(t==='boss'?9:2.4,t==='boss'?.8:.28,1);s.position.y=t==='boss'?16.5:t==='brute'?4.2:2.4;g.add(s);g.bar=(f)=>{const q=Math.round(f*62);if(g.q===q)return;g.q=q;const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,64,8);x.fillStyle='#ff6a55';x.fillRect(1,1,q,6);s.material.map.needsUpdate=true}}
+  if(t!=='runner'&&t!=='flyer'){const c=document.createElement('canvas');c.width=64;c.height=8;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:Object.assign(new THREE.CanvasTexture(c),{colorSpace:THREE.SRGBColorSpace}),toneMapped:false,fog:false}));s.scale.set(t==='boss'?9:2.4,t==='boss'?.8:.28,1);s.position.y=t==='boss'?16.5:t==='brute'?4.2:2.4;g.add(s);g.bar=(f)=>{const q=Math.round(f*62);if(g.q===q)return;g.q=q;const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,64,8);x.fillStyle='#ff6a55';x.fillRect(1,1,q,6);s.material.map.needsUpdate=true}}
   return g}
 // ---- effects
 const PN=1600,pp={i:0,pos:new Float32Array(PN*3),vel:new Float32Array(PN*3),life:new Float32Array(PN),max:new Float32Array(PN),size:new Float32Array(PN),grow:new Float32Array(PN),grav:new Float32Array(PN),col:new Float32Array(PN*3),a:new Float32Array(PN)};
@@ -893,7 +893,8 @@ let bob=0,camPos=V(),wasVeh=null,fpsN=0,fpsT=0;window.FPS=0;
 function readInput(){const I=S.input,P=S.player,on=(locked||dragMode)&&$('tune').style.display!=='block',k=c=>on&&K[c]?1:0,v=P.vehicle,h=v?.d.heli;
   I.f=k('KeyW');I.b=k('KeyS');I.l=k('KeyA');I.r=k('KeyD');I.up=k('ArrowUp');I.down=k('ArrowDown');if(!h){I.l=I.l||k('ArrowLeft');I.r=I.r||k('ArrowRight')}if(!v){I.f=I.f||k('ArrowUp');I.b=I.b||k('ArrowDown')}
   I.q=k('KeyQ');I.e=k('KeyE');I.jump=k('Space');I.shift=k('ShiftLeft')||k('ShiftRight');I.fire=on&&mouse.l&&!placing?1:0;I.aim=on&&mouse.r?1:0}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,last?(now-last)/1000:.016);last=now;
+function frame(now){requestAnimationFrame(frame);if(!window.HOLD)tick(now)}
+window.CAM=cam;window.INFO=()=>JSON.stringify(renderer.info.render);window.TICK=tick;function tick(now){const dt=clamp(last?(now-last)/1000:.016,0,.1);last=now;
   fpsN++;fpsT+=(now-(frame.l??now))/1000;frame.l=now;if(fpsT>1){window.FPS=fpsN/fpsT;fpsN=fpsT=0}
   if(!S){idle(now);return}
   const paused=running&&!ended&&!(locked||dragMode)&&$('tune').style.display!=='block';let a=1;
@@ -941,7 +942,7 @@ function camera(dt,al,paused){const P=S.player,v=P.vehicle;shake=Math.max(0,shak
     if(wasVeh!==v){camYaw=yaw;camY=p.y;camD=cd;wasVeh=v;fov=70}
     camYaw+=angDiff(want,camYaw)*(1-Math.exp(-dt*rate));camY=lerp(camY,p.y,1-Math.exp(-dt*(v.air>.2?9:11)));
     camD=lerp(camD,(cd+spd*.045+(v.boosting?1.1:0))*TUNE.camDist,1-Math.exp(-dt*2.6));fov=lerp(fov,(62+Math.min(spd,50)*.5+(v.boosting?7:0))*TUNE.camFov,1-Math.exp(-dt*3));
-    const y=camYaw+orbit.y,pi=clamp(.26+orbit.p,-.1,1.3),hd=camD*Math.cos(pi)*1.02,cp=V(p.x+Math.sin(y)*hd,camY+ch*.45+Math.sin(pi)*camD*.85,p.z+Math.cos(y)*hd);
+    const y=camYaw+orbit.y,pi=clamp(.26+(d.heli?Math.min(.3,(v.alt||0)/110):0)+orbit.p,-.1,1.3),hd=camD*Math.cos(pi)*1.02,cp=V(p.x+Math.sin(y)*hd,camY+ch*.45+Math.sin(pi)*camD*.85,p.z+Math.cos(y)*hd);
     const gy=map.height(cp.x,cp.z)+.7;if(cp.y<gy)cp.y=gy;cam.position.set(cp.x+(Math.random()-.5)*sh,cp.y+(Math.random()-.5)*sh,cp.z+(Math.random()-.5)*sh);
     lk.set(p.x+v.vel.x*.05,camY+ch*.42,p.z+v.vel.z*.05);cam.lookAt(lk);cam.rotateZ(clamp(angDiff(want,camYaw)*(d.lean?.12:.05),-.08,.08));cam.fov=fov;gunG.visible=false
   }else{wasVeh=null;const p=li(P.prev||P.pos,P.curp||P.pos,al),sp=Math.hypot(P.vel.x,P.vel.z);if(P.onGround)bob+=sp*dt;const by=Math.sin(bob*1.5)*.035*clamp(sp/6,0,1);
