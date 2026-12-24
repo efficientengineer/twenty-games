@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Early Hand</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e8e8e8;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;width:100vw;height:100dvh}</style>
+</head><body><canvas id="c"></canvas>
+<script id="core">
+// signs: 0 rock, 1 paper, 2 scissors. (me - them + 3) % 3: 0 tie, 1 win, 2 lose
+const RIVALS = [
+  { id: 'glove', name: 'OPEN HAND', bluff: 0 },
+  { id: 'twice', name: 'NEVER TWICE', bluff: 0 },
+  { id: 'bluff', name: 'THE BLUFFER', bluff: .6 },
+  { id: 'copy', name: 'THE COPYCAT', bluff: .1 },
+  { id: 'stuck', name: 'STUCK RECORD', bluff: .1 },
+  { id: 'grudge', name: 'THE GRUDGE', bluff: .2 },
+]
+function rng(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+function newRun(seed, fixed) {
+  const r = rng(seed), order = [1, 2, 3, 4, 5]
+  if (!fixed) for (let i = 4; i > 0; i--) { const j = r() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]] }
+  return { r, order: [0, ...order], n: 0, k: 0, L: .5, score: 0, mine: -1, theirs: -1, throws: 0 }
+}
+const rival = run => RIVALS[run.n < 6 ? run.order[run.n] : run.order[1 + (run.n - 6) % 5]]
+const late = run => Math.min(.7, .12 + .05 * run.n + .008 * run.k)
+const fallMs = run => Math.max(1150, 2500 * Math.pow(.91, run.n)) * (1.15 - .3 * run.L)
+function prior(run) {
+  const p = [1, 1, 1], id = rival(run).id
+  if (id == 'twice' && run.theirs >= 0) p[run.theirs] = 0
+  if (id == 'copy' && run.mine >= 0) p[run.mine] = 4
+  if (id == 'stuck' && run.theirs >= 0) p[run.theirs] = 4
+  if (id == 'grudge' && run.mine >= 0) p[(run.mine + 1) % 3] = 4
+  const s = p[0] + p[1] + p[2]
+  return p.map(x => x / s)
+}
+const A0 = .08, A1 = .5, G0 = .06, G1 = .34, REV = .2
+function makeHand(run) {
+  const r = run.r, p = prior(run), x = r(), sign = x < p[0] ? 0 : x < p[0] + p[1] ? 1 : 2
+  let a = A0 + r() * (A1 - A0), g = G0 + r() * (G1 - G0)
+  const rev = r() < REV, bl = r() < rival(run).bluff + (run.n > 5 ? .2 : 0), b0 = .04 + r() * .2, kind = r() < .5 ? 0 : 1
+  if (bl) a = Math.max(a, b0 + .2)
+  return { sign, a: sign ? a : 9, b: sign == 1 ? (rev ? a : a + g) : 9, rev: rev && sign == 1, bluff: bl ? b0 : 9, kind, T: fallMs(run) }
+}
+const gainOf = (run, me, res, e) => {
+  const l = late(run)
+  return res == 1 ? .42 * (e - l) : res == 0 ? -.2 * l : e ? -.08 - .34 * e : -.24
+}
+function resolve(run, h, me, u) {
+  const e = Math.max(0, 1 - u), res = me < 0 ? 2 : (me - h.sign + 3) % 3, d = gainOf(run, me, res, e)
+  run.L += d; run.throws++; run.k++
+  const pts = Math.max(0, Math.round(d * 200))
+  run.score += pts
+  run.theirs = h.sign; if (me >= 0) run.mine = me
+  const ko = run.L >= 1, dead = run.L <= 0
+  if (ko) { run.n++; run.k = 0; run.L = .5; run.theirs = -1 }
+  return { res, e, d, pts, ko, dead }
+}
+</script>
+<script>
+const cv = document.getElementById('c'), g = cv.getContext('2d')
+const INK = '#222', MID = '#9a9a9a', PALE = '#cfcfcf', RED = '#d92b1c'
+let W, H, X, PW, run, h, u, mode, t, out, me, best = 0, held = false, shown = .5, from
+try { best = +localStorage.eh_best || 0 } catch (e) {}
+function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); PW = Math.min(W, H * .7); X = W / 2 }
+addEventListener('resize', size); size()
+let first = true
+function start() { run = newRun(first ? 7 : Math.random() * 1e9 | 0, first); first = false; shown = .5; next() }
+function next() { h = makeHand(run); u = 0; mode = 'fall'; me = -1; out = null }
+function answer(s) {
+  if (mode == 'dead') { if (t > .35) start(); return }
+  if (mode != 'fall') return
+  me = s; settle()
+}
+function settle() {
+  const name = rival(run).name
+  out = resolve(run, h, me, Math.min(1, u)); out.name = name; mode = 'hit'; t = 0
+  if (out.dead && run.score > best) { best = run.score; try { localStorage.eh_best = best } catch (e) {} }
+}
+const bh = () => Math.max(84, H * .17)
+addEventListener('pointerdown', e => { if (!e.isPrimary) return; if (mode == 'dead') return answer(0); if (e.clientY > H - bh() - 20) answer(Math.max(0, Math.min(2, (e.clientX - (X - PW / 2)) / PW * 3 | 0))) })
+addEventListener('keydown', e => { if (e.repeat) return; if (mode == 'dead') return answer(0); const i = ['1', '2', '3'].indexOf(e.key); if (i >= 0) answer(i); if (e.key == 'p' || e.key == 'Escape') held = !held })
+document.addEventListener('visibilitychange', () => { if (document.hidden) held = true })
+addEventListener('pointerdown', () => { held = false }, true)
+
+const POSE = [[0, 0, 0, 0, 0], [1, 1, 1, 1, 1], [0, 1, 1, 0, 0]] // thumb, index, middle, ring, pinky
+const F = [0, 0, 0, 0, 0], cl = x => x < 0 ? 0 : x > 1 ? 1 : x
+function fingers(u, now) { // the visible evidence at u
+  const mid = cl((u - h.a) / .1), rest = cl((u - h.b) / .1)
+  F[1] = F[2] = mid; F[0] = F[3] = F[4] = rest
+  const q = (u - h.bluff) / .16
+  if (q > 0 && q < 1) { const v = Math.sin(q * Math.PI) * .45 + Math.sin(now * .09) * .07; if (h.kind) F[0] = F[3] = F[4] = v; else F[1] = F[2] = v }
+  return F
+}
+function cap(x0, y0, x1, y1, w, c) { g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineWidth = w + 6; g.strokeStyle = INK; g.stroke(); g.lineWidth = w; g.strokeStyle = c; g.stroke() }
+// tip of the fist at (x, y); dir 1 points down, -1 up
+function hand(x, y, s, dir, f, c, arm) {
+  g.save(); g.translate(x, y); g.scale(s, s * dir)
+  cap(0, -1.5 * 60, 0, -1.5 * 60 - arm / s, 52, c)
+  cap(-44, -62, -44 - 40 * f[0], -62 + 34 * f[0] + 14, 22, c)
+  for (let i = 1; i < 5; i++) { const bx = -33 + (i - 1) * 22, sp = (i - 2.5) * 9 * f[i]; cap(bx, -30, bx + sp, -12 + 74 * f[i], 19, c) }
+  g.beginPath(); g.roundRect(-46, -104, 92, 82, 20); g.fillStyle = c; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke()
+  g.restore()
+}
+function txt(s, x, y, z, c, a) { g.font = '800 ' + z + 'px system-ui,sans-serif'; g.textAlign = a || 'center'; g.fillStyle = c; g.fillText(s, x, y) }
+let last = 0
+function frame(now) {
+  requestAnimationFrame(frame)
+  const dt = Math.min(.05, (now - last) / 1000); last = now
+  if (!held) {
+    if (mode == 'fall') { u += dt * 1000 / h.T; if (u >= 1.04) settle() }
+    else { t += dt; if (mode == 'hit' && t > (out.res == 2 ? 1 : .75)) { if (out.dead) { mode = 'dead'; t = 0 } else next() } }
+    if (mode == 'hit' && t > .15) shown += ((out.ko ? 1 : cl(run.L)) - shown) * Math.min(1, dt * 12)
+    if (mode == 'fall') shown += (run.L - shown) * Math.min(1, dt * 12)
+  }
+  const s = Math.min(PW / 390, H / 844) * 1.15, B = bh(), floor = H - B - 14, top = 60 + 125 * s
+  const lineOf = L => floor - 10 - L * (floor - top) * .5, Y = lineOf(shown), yAt = v => top + (Y - top) * v
+  g.fillStyle = '#e8e8e8'; g.fillRect(0, 0, W, H)
+  g.fillStyle = PALE; g.fillRect(X - PW / 2, Y, PW, H - Y)
+  const ly = yAt(1 - late(run)) // meeting below this loses ground
+  g.save(); g.beginPath(); g.rect(X - PW / 2, ly, PW, Y - ly); g.clip(); g.strokeStyle = RED; g.globalAlpha = .4; g.lineWidth = 4
+  g.beginPath(); for (let i = -H; i < PW; i += 18) { g.moveTo(X - PW / 2 + i, Y); g.lineTo(X - PW / 2 + i + H, Y - H) } g.stroke(); g.restore()
+  g.fillStyle = RED; g.fillRect(X - PW / 2, ly - 2, PW, 4); g.fillStyle = INK; g.fillRect(X - PW / 2, Y - 2, PW, 4)
+  const hit = mode != 'fall', up = hit ? cl(t / .09) : 0
+  const hu = Math.min(1, u), f = hit && up == 1 ? POSE[h.sign] : fingers(hu, held ? 0 : now), ry = yAt(hu)
+  let push = 0; if (hit && t > .15) push = cl((t - .15) * 5) * 46
+  const mine = me < 0 ? POSE[0] : POSE[me], my = Y + 30 * s + (ry + 12 * s - Y - 30 * s) * (me < 0 ? 0 : up)
+  const lost = hit && out.res == 2, won = hit && out.res == 1
+  if (hit && me >= 0) { hand(X + 66 * s, my + (lost ? push : 0) + 40 * s, s, -1, mine, '#fff', H); hand(X - 60 * s, ry - 40 * s - (won ? push * 1.6 : 0), s, 1, f, MID, H) }
+  else { hand(X + 66 * s, Math.min(floor + 30, my + 20 * s), s, -1, POSE[0], '#fff', H); hand(X - 60 * s, ry - 40 * s, s, 1, f, MID, H) }
+  if (lost && !out.ko) { // where the hand gave itself away
+    const g0 = h.sign == 0 ? .5 : h.sign == 1 ? h.b : Math.min(1, h.a + G1), gy = yAt(Math.min(1, g0)), rx = X + PW / 2 - 8
+    g.beginPath(); g.moveTo(rx - 26, gy); g.lineTo(rx, gy - 11); g.lineTo(rx, gy + 11); g.fillStyle = INK; g.fill(); txt('SURE HERE', rx - 32, gy + 5, 13, INK, 'right')
+  }
+  g.fillStyle = '#e8e8e8'; g.fillRect(X - PW / 2, 0, PW, 54)
+  txt(hit ? out.name : rival(run).name, X - PW / 2 + 14, 35, 20, INK, 'left'); txt(run.score, X + PW / 2 - 14, 37, 26, INK, 'right')
+  if (hit && t > .1) txt(out.res == 1 ? (out.pts ? '+' + out.pts : 'WIN, TOO LATE') : out.res == 0 ? 'TIE' : me < 0 ? 'NO ANSWER' : 'WRONG', X + PW / 2 - 14, 88, 26, out.res == 2 ? RED : INK, 'right')
+  if (hit && out.ko && t > .3) txt('RIVAL BEATEN', X + PW / 2 - 14, 116, 18, INK, 'right')
+  g.fillStyle = '#e8e8e8'; g.fillRect(0, H - B, W, B)
+  for (let i = 0; i < 3; i++) {
+    const w = PW / 3, x = X - PW / 2 + i * w; g.beginPath(); g.roundRect(x + 5, H - B + 5, w - 10, B - 10, 14); g.fillStyle = hit && me == i ? INK : '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke()
+    hand(x + w / 2, H - B + 12 + 62 * B / 235, B / 235, -1, POSE[i], PALE, 0)
+  }
+  if (mode == 'dead') { g.fillStyle = '#fff'; g.fillRect(X - PW / 2 + 30, H * .3, PW - 60, 130); g.strokeStyle = INK; g.strokeRect(X - PW / 2 + 30, H * .3, PW - 60, 130); txt(run.score, X, H * .3 + 58, 48, INK); txt('BEST ' + best, X, H * .3 + 86, 16, INK); txt('TAP TO PLAY', X, H * .3 + 114, 16, INK) }
+  if (held) txt('PAUSED', X, H * .45, 34, INK)
+}
+start(); requestAnimationFrame(frame)
+</script></body></html>
