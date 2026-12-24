@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Burnt Pocket</title>
+<meta name="claude:search" content="Burnt Pocket, a one-screen pool game for phone and desktop. Pull back to shoot; the only pocket burns open wherever the cue ball stops, so each shot also places the next target. Teal cloth, violet balls, scorch marks. Score attack with a daily table and seven cues.">
 <meta name="description" content="Pool with one pocket. It burns open wherever your cue ball stops.">
 <style>
 :root{--teal:#19bfa9;--ink:#1d1538;--cream:#fff3d8;--amber:#ffa01c;--violet:#6b3cf0;--red:#ff2e4d}
@@ -121,7 +122,7 @@ const NOTE=k=>262*Math.pow(2,[0,3,5,7,10,12,15,17,19,22][Math.min(9,k)]/12);
 let beat=0,bi=0;const BASS=[65.4,0,65.4,77.8,0,87.3,98,0,58.3,0,58.3,65.4,0,77.8,49,0];
 function music(){if(!A||D.mute||paused||A.state!='running')return;if(beat<now()-.3)beat=now()+.05;while(beat<now()+.12){const f=BASS[bi%16],at=beat-now();if(f)tone(f*2,.075,.24,'triangle',at);if(bi%4==2)hiss(.018,.05,7000,1,at);if(s&&fill()>=s.mode.cap-3&&bi%2==0)tone(131,.03,.08,'square',at);beat+=.21;bi++}}
 // ---- run state
-const pv=mk(),fu=mk();let s=null,mov=false,q=null,aim=null,over=0,paused=false,score=0,shotsN=0,shotK=0,acc=0,last=0,hold=0,shake=0,shx=0,shy=0,T=0,daily=false,seed=0,firstRun=!D.runs,futOK=false,newly=[],hint=null;
+const pv=mk(),fu=mk();let picked=false,s=null,mov=false,q=null,aim=null,over=0,paused=false,score=0,shotsN=0,shotK=0,acc=0,last=0,hold=0,shake=0,shx=0,shy=0,T=0,daily=false,seed=0,firstRun=!D.runs,futOK=false,newly=[],hint=null;
 const fx=[...Array(40)].map(()=>({t:0,l:0,x:0,y:0,vx:0,vy:0,r:0,k:0,c:'',s:''}));let fi=0;
 const spot=new Float32Array(MAXN*3),land0=new Float32Array(MAXN);const trail=new Float32Array(60);let trN=0;
 const an={t:9,ox:0,oy:0,or:0,swap:false};const sink=[...Array(12)].map(()=>({t:9,x:0,y:0,tx:0,ty:0,c:0}));let si=0;
@@ -133,7 +134,7 @@ function drop(i,x,y,tx,ty){const k=sink[si++%12];k.t=0;k.x=x;k.y=y;k.tx=tx;k.ty=
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 function easy(z){ // is there a clean first pot
  for(let i=1;i<z.n;i++){const bx=z.hx-z.x[i],by=z.hy-z.y[i],d=Math.hypot(bx,by),a=Math.atan2(z.y[i]-by/d*2*R-z.y[0],z.x[i]-bx/d*2*R-z.x[0]);for(const p of[.55,.7,.85]){cp(z,pv);shoot(pv,a,p);let n=0;while(step(pv)&&++n<2000);if(pv.pots&&!pv.scr)return[a,p]}}return null}
-function neu(day){document.activeElement&&document.activeElement.blur();daily=day;let m=MODES.find(m=>m.id==D.cue)||MODES[0];if(day){const t=today();seed=t;m=MODES[t%7];while(!easy(start(seed,m)))seed+=1000}else{seed=firstRun?3044:Math.random()*1e6|0;while(!easy(start(seed,m)))seed++}
+function neu(day){picked=false;document.activeElement&&document.activeElement.blur();daily=day;let m=MODES.find(m=>m.id==D.cue)||MODES[0];if(day){const t=today();seed=t;m=MODES[t%7];while(!easy(start(seed,m)))seed+=1000}else{seed=firstRun?3044:Math.random()*1e6|0;while(!easy(start(seed,m)))seed++}
  s=start(seed,m);hint=firstRun&&!day?[-1.814,.7]:null;s.ev=ev;score=0;shotsN=0;shotK=0;over=0;mov=false;q=null;aim=null;trN=0;swN=0;futOK=false;newly=[];holesLog=[];burnN=0;burns.length=0;cloth();an.t=9;kb.p=.6;kb.a=hint?hint[0]:-Math.PI/2;kb.on=false;
  for(let i=0;i<MAXN;i++){rs(i);land0[i]=i?T+i*.05:0}paused=false;ui()}
 function rs(i){const a=WOB[i%24]*6.28,z=.75;spot[i*3]=Math.cos(a)*.66;spot[i*3+1]=Math.sin(a)*.66;spot[i*3+2]=z}
@@ -160,16 +161,16 @@ function rest(){mov=false;const hx=s.hx,hy=s.hy,px=s.x[0],py=s.y[0],scr=s.scr;se
 let swN=0;const ev0=ev;ev=function(k,i,v,j){if(k=='swallow')swN++;ev0(k,i,v,j)};
 function un(id,ok){if(ok&&!D.open.includes(id)){D.open.push(id);newly.push(id);save();tone(NOTE(5),.14,.3,'triangle',.3);tone(NOTE(7),.14,.5,'triangle',.42)}}
 // ---- interface
-let shown='';
+const curCue=()=>picked?D.cue:s.mode.id,again=()=>neu(daily&&!picked);
 function ui(){$('score').textContent=score;const b=daily?D.dayBest:D.best[s.mode.id]||0;$('best').textContent=(daily?'Today ':'Best ')+Math.max(b,score);$('best').style.left=String(score).length*28+14+'px';
  $('bm').innerHTML=svg('<path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/>'+(D.mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 8c2 2 2 6 0 8"/>'));
  $('bp').innerHTML=svg(paused?'<path d="M7 4l13 8-13 8z" fill="currentColor"/>':'<path d="M8 5v14M16 5v14"/>');
  const e=!!(over&&T-over>.6)||paused;$('end').classList.toggle('hide',!e);$('brand').classList.toggle('hide',e&&(!rot||VH<480));
- $('go').textContent=paused?'Resume':'Again';$('sh').textContent=paused?(D.calm?'Shake off':'Shake on'):'Share';$('day').textContent=daily&&!paused?'Free play':'Today';
- if(e){const cu=$('cues');cu.innerHTML='';for(const m of MODES){const o=D.open.includes(m.id),b=document.createElement('button');b.innerHTML=svg(IC[m.id]);b.setAttribute('aria-label',o?CUES[m.id][0]:'Locked: '+CUES[m.id][1]);b.className=(m.id==D.cue?'sel ':'')+(o?'':'no ')+(newly.includes(m.id)?'new':'');b.onclick=()=>{if(o){D.cue=m.id;save();newly=newly.filter(z=>z!=m.id);ui()}else cap('Locked: '+CUES[m.id][1])};cu.append(b)}
-  cap(newly.length?'New: '+CUES[newly[newly.length-1]][0]:CUES[D.cue][0]+(D.best[D.cue]?', best '+D.best[D.cue]:''))}}
+ $('go').textContent=paused&&!picked?'Resume':paused?'New run':'Again';$('sh').textContent=paused?(D.calm?'Shake off':'Shake on'):'Share';$('day').textContent=daily&&!paused?'Free play':'Today';
+ if(e){const cu=$('cues');cu.innerHTML='';for(const m of MODES){const o=D.open.includes(m.id),b=document.createElement('button');b.innerHTML=svg(IC[m.id]);b.setAttribute('aria-label',o?CUES[m.id][0]:'Locked: '+CUES[m.id][1]);b.className=(m.id==curCue()?'sel ':'')+(o?'':'no ')+(newly.includes(m.id)?'new':'');b.onclick=()=>{if(o){D.cue=m.id;picked=m.id!=s.mode.id;save();newly=newly.filter(z=>z!=m.id);ui()}else cap('Locked: '+CUES[m.id][1])};cu.append(b)}
+  cap(newly.length?'New: '+CUES[newly[newly.length-1]][0]:CUES[curCue()][0]+(D.best[curCue()]?', best '+D.best[curCue()]:''))}}
 const cap=t=>$('cap').textContent=t;
-$('go').onclick=()=>{wake();if(paused&&s.mode.id==D.cue){paused=false;ui()}else if(paused&&!daily)neu(false);else if(paused){paused=false;ui()}else neu(daily&&s.mode.id==D.cue)};
+$('go').onclick=()=>{wake();if(paused&&!picked){paused=false;ui()}else again()};
 $('day').onclick=()=>{wake();neu(paused?true:!daily)};
 $('sh').onclick=()=>{if(paused){D.calm=!D.calm;save();ui();return}share()};
 $('bm').onclick=()=>{wake();D.mute=!D.mute;if(A)mas.gain.value=D.mute?0:.8;save();ui()};
@@ -178,18 +179,18 @@ function pause(){if(over)return;paused=!paused;aim=null;ui()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!over&&!paused&&shotsN)pause();if(A)document.hidden?A.suspend():A.resume()});
 function card(){const w=6,h=9,m=Array(w*h).fill(0);for(const b of holesLog){const i=Math.min(h-1,b.y/H*h|0)*w+Math.min(w-1,b.x/W*w|0);m[i]=Math.max(m[i],b.k?2:1)}let r='';for(let y=0;y<h;y++){for(let x=0;x<w;x++)r+=['🟩','⬛','🟧'][m[y*w+x]];r+='\n'}
  const d=new Date();return 'Burnt Pocket '+(daily?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'free play')+', '+CUES[s.mode.id][0].toLowerCase()+'\n'+score+' points, '+shotsN+' shots\n'+r+'🟧 burned after a pot'+(D.days>1?'\nDays played: '+D.days:'')}
-function share(){const t=card(),ok=()=>cap('Copied');const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};
- if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(e=>{if(e.name!='AbortError')old()});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,old);else old()}
+function share(){const t=card(),ok=()=>cap('Copied');const clip=()=>navigator.clipboard?navigator.clipboard.writeText(t).then(ok,old):old();const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let y=false;try{y=document.execCommand('copy')}catch(e){}cap(y?'Copied':'Copy blocked here');a.remove()};
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(e=>{if(e.name!='AbortError')clip()});else clip()}
 // ---- input: pull back anywhere, let go
 const kb={a:-Math.PI/2,p:.6,on:false},keys={};
 const toSim=a=>rot?a+Math.PI/2:a; // screen angle to table angle
 function setAim(e){const dx=aim.x-e.clientX,dy=aim.y-e.clientY,l=Math.hypot(dx,dy);aim.p=l<14?0:Math.min(1,.12+(l-14)/Math.min(170,VH*.24)*.88);if(l>4)aim.a=toSim(Math.atan2(dy,dx));aim.d=true}
-c.addEventListener('pointerdown',e=>{wake();if(over){if(T-over>.7)neu(daily);return}if(paused){pause();return}if(aim)return;kb.on=false;aim={id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,a:0,p:0,d:true};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+c.addEventListener('pointerdown',e=>{wake();if(over){if(T-over>.7)again();return}if(paused){pause();return}if(aim)return;kb.on=false;aim={id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,a:0,p:0,d:true};try{c.setPointerCapture(e.pointerId)}catch(_){}});
 c.addEventListener('pointermove',e=>{if(aim&&e.pointerId==aim.id){aim.cx=e.clientX;aim.cy=e.clientY;setAim(e)}});
 c.addEventListener('pointerup',e=>{if(aim&&e.pointerId==aim.id){const a=aim;aim=null;if(a.p>0)fire(a.a,a.p)}});
 c.addEventListener('pointercancel',()=>aim=null);c.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.target.tagName=='BUTTON'&&(k==' '||k=='enter'||k=='tab'))return;if(k.startsWith('arrow')||k==' ')e.preventDefault();keys[k]=1;if(e.repeat)return;
- if(k=='m')$('bm').click();else if(k=='p'||k=='escape')pause();else if(k==' '||k=='enter'){wake();if(over){if(T-over>.5)neu(daily)}else if(paused)pause();else if(kb.on||hint)fire(kb.a,kb.p);else kb.on=true}else if(k=='r')neu(daily);else if(k.startsWith('arrow')||'wasd'.includes(k)){kb.on=true}});
+ if(k=='m')$('bm').click();else if(k=='p'||k=='escape')pause();else if(k==' '||k=='enter'){wake();if(over){if(T-over>.5)again()}else if(paused)pause();else if(kb.on||hint)fire(kb.a,kb.p);else kb.on=true}else if(k=='r')neu(daily);else if(k.startsWith('arrow')||'wasd'.includes(k)){kb.on=true}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 let kt=0;function kbd(dt){const l=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),u=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0);kt=l||u?kt+dt:0;const v=keys.shift?.12:Math.min(2.4,.18+kt*kt*3);if(l)kb.a+=l*v*dt;if(u)kb.p=Math.max(.14,Math.min(1,kb.p+u*dt*(keys.shift?.1:.5)))}
 addEventListener('resize',size);
