@@ -118,7 +118,7 @@ Counts are VaporLens's for two games: [Sker Ritual](https://vaporlens.app/app/14
 |---|---|---|---|
 | Call of Duty: World at War's mode | Guns, movement, assets of the parent game | Endless rounds, points, a box | Made ["at lunchtime"](https://gamespot.com/articles/call-of-duty-zombies-an-oral-history-of-the-unlike/1100-6442252/) with "no budget"; the stumbling walk began as a burning animation |
 | Its fourth map | Rounds and points | Weapon upgrading and a teleporter; ["people were shouting heresy at me"](https://gamespot.com/articles/call-of-duty-zombies-an-oral-history-of-the-unlike/1100-6442252/) | After release |
-| Sker Ritual | The formula, almost whole | Welsh folklore, blind enemies, random round rewards | Not known |
+| Sker Ritual | The formula, almost whole | Folklore enemies in place of zombies; blind enemies and random rewards **[from memory]** | Not known |
 | [Devil Daggers](https://en.wikipedia.org/wiki/Devil_Daggers) | Shooting and strafing | One arena, one weapon, global replays, a unique constant noise per enemy | Not known |
 | Boomerang X | Arena waves | You [launch yourself after your weapon](https://gamerswithglasses.com/gwgpodcast/dang-interview) | Began as a student project and a game jam |
 | CULTIC | 1990s shooter campaign | Modern movement; survival as a second mode | Not known |
@@ -366,7 +366,7 @@ All sit on the plain version. Each must beat it in a blind A/B by the owner: sam
 - **Changes:** every lamp pulls coats, and so does your torch. Shoot lamps out, switch rows on, or throw a flare to move the crowd. Power is now a purchase with a cost: it lights perks and traps, and everything hunts better.
 - **Leaves alone:** rounds, points, doors, hatch, guns.
 - **From:** the loop was solved in my test once the room was large enough, so late rounds need a second way to steer the crowd. Repetition was Sker Ritual's second-largest complaint. Side effect: moths and light explain themselves.
-- **Closest:** thrown decoys in this genre **[from memory]**; DEVOUR's UV torch, used to repel. Here it is the whole station.
+- **Closest:** thrown decoys in this genre **[from memory]**; DEVOUR's UV flashlight, which drives enemies off **[from memory]**. Here it is the whole station.
 - **Compare:** lamps as decoration against lamps that pull. Keep it if players touch lamps at least once a round without being told.
 
 ### 2. The coat you wear
