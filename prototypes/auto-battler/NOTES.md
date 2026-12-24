@@ -38,14 +38,14 @@
 | Rival | Average place | Wins | What the bots really do |
 |---|---|---|---|
 | Steady | 4.05 | 16% | |
-| Climber | 4.45 | 15% | Tier 3 by round 4. Wins about 41% of fights in rounds 3 to 7, 63% after round 10 |
-| Brawler | 4.77 | 9% | Still tier 1 at round 4. Wins 62% early, 50% late. Most triples |
+| Climber | 4.45 | 15% | Tier 3 by round 4. Wins about 42% of fights in rounds 3 to 7, 62% from round 10 |
+| Brawler | 4.77 | 9% | Still tier 1 at round 4. Wins 62% early, 52% late. Most triples |
 | Loyalist | 4.26 | 20% | Six of one tribe at round 10. Others have about four |
 | Magpie | 4.30 | 9% | Largest tribe is three |
-| Watcher | 4.08 | 13% | Changes plan 0.8 times a match, others up to 0.4 |
+| Watcher | 4.08 | 13% | Changes plan once a match, others up to 0.4 |
 | Beginner | 5.63 | 4% | Meant to be weak |
 
-The "really do" column comes from 600 lobbies, run just before the last small change to the Watcher and Black Knight.
+The "really do" column comes from 600 lobbies.
 
 | Tribe | Place, spec's numbers | Place now | Share of wins now |
 |---|---|---|---|
@@ -56,14 +56,14 @@ The "really do" column comes from 600 lobbies, run just before the last small ch
 
 - With my drafters the outlier was weak Fossils (6% of wins), not strong Armour. Black Knight was still on 62% of winning boards; now 49%.
 - Committed boards average 4.09, mixed ones 4.91.
-- Salvage does not upset the rivals: all but the Beginner stay between 4.0 and 4.5. The leader after round 8 wins 32%, against 33% without it. Measured just before that same last change.
+- Salvage does not upset the rivals: all but the Beginner stay between 3.98 and 4.48. The leader after round 8 wins 33%, the same as without it.
 - Matches last 16 rounds. Fights from round 5 on take about 11 to 13 seconds at 1x, 19 at most in 95% of cases.
 
 ## Numbers I changed
 
 | What | Spec | Now | Why |
 |---|---|---|---|
-| Copies per unit by tier | 10, 8, 7, 5 | 6, 5, 4, 3 | Crowding a rival did nothing (0.13 places with three others on her tribe). Now 0.45 |
+| Copies per unit by tier | 10, 8, 7, 5 | 6, 5, 4, 3 | Crowding a rival did nothing (0.13 places with three others on her tribe). Now 0.46 |
 | Trilobite | 2/1 | 3/1 | Fossils too weak |
 | Raptor's break | +1 attack | +2 | Same |
 | Dire Wolf | 3/2 | 4/2 | Same |
