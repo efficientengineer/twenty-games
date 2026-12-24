@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Rattle</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="claude:search" content="Rattle, an arcade brick breaker in bright yellow and dark purple. Hold to squeeze a ball between two walls, drag to aim, let go to fire it through blocks, then move to catch it. Every rattle adds power and cracks the walls. Has a daily run and seven wall types.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>html,body{margin:0;height:100%;background:#1C1238;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}</style>
 </head><body><canvas id="c" aria-label="Rattle. Hold to squeeze the ball, drag to aim, release to fire, then move to catch it."></canvas><script>
 /*SIM*/
@@ -172,8 +173,8 @@ function jaw(i){const hp=S.wall[i],f=clamp(1-hp/S.cap,0,1),d=i?1:-1,p=pits[i];le
   g.save();g.translate(d*q+jolt[i],0);const low=hp<=3;if(low&&!sv.calm)g.translate(sin(time*60+i)*1.2,0);
   g.beginPath();g.moveTo(d*w,-JH/2);for(let k=0;k<=9;k++){const e=(p[min(k,8)]/m)*f*(w-3)*(k===0||k===9?.4:1);g.lineTo(d*(k%2?e:e*.75),-JH/2+k*JH/9)}g.lineTo(d*w,JH/2);g.closePath();
   g.fillStyle=low?D:P;g.fill();g.lineWidth=4;g.strokeStyle=I;g.lineJoin='round';g.stroke();
-  if(f>.15){let k0=0;for(let k=0;k<9;k++)if(p[k]===m)k0=k;const y=-JH/2+(k0+.5)*JH/9;g.lineWidth=2.5;for(let c=-1;c<2;c++){let X=f*(w-4),Y_=y;const L=w*f*1.1;g.beginPath();g.moveTo(d*X*.8,Y_);for(let u=1;u<4;u++){Y_+=c*L*.33+(u%2?4:-4)*(c?.4:1);X=min(w-1,X+L*.16);g.lineTo(d*X,clamp(Y_,-JH/2,JH/2))}g.stroke()}}
-  g.restore();text(max(0,hp),d*(q+w/2)+jolt[i],JH/2+21,18,low?D:I)}
+  if(f>.15){let k0=0;for(let k=0;k<9;k++)if(p[k]===m)k0=k;const y=-JH/2+(k0+.5)*JH/9;g.lineWidth=3.5;for(let c=-1;c<2;c++){let X=f*(w-4),Y_=y;const L=w*f*1.1;g.beginPath();g.moveTo(d*X*.8,Y_);for(let u=1;u<4;u++){Y_+=c*L*.33+(u%2?4:-4)*(c?.4:1);X=min(w-1,X+L*.16);g.lineTo(d*X,clamp(Y_,-JH/2,JH/2))}g.stroke()}}
+  g.restore();text(max(0,hp),d*(q+w/2)+jolt[i],JH/2+22,22,low?D:I)}
 function icon(t,x,y,k,c){g.save();g.translate(x,y);g.scale(k,k);g.strokeStyle=g.fillStyle=c;g.lineWidth=4;g.lineCap=g.lineJoin='round';g.beginPath();
   if(t===0){g.strokeRect(-10,-9,20,18);g.moveTo(-10,0);g.lineTo(10,0);g.moveTo(0,-9);g.lineTo(0,0);g.moveTo(-4,0);g.lineTo(-4,9)}
   if(t===1){g.moveTo(-10,9);g.lineTo(10,4);g.lineTo(-10,-1);g.lineTo(10,-6);g.lineTo(-4,-10)}
@@ -205,7 +206,8 @@ function over(){const k=min(1,overT*4),y0=(1-k*(2-k))*-460;g.save();g.translate(
   if(overT>.35)thumb(W/2,JY-44,(sin(time*6)+1)/2,1)}
 function thumb(x,y,k){g.lineWidth=5;g.strokeStyle=I;g.fillStyle=P;g.beginPath();g.arc(x,y,15-k*4,0,7);g.fill();g.stroke();g.lineWidth=3;g.beginPath();g.arc(x,y,20+k*8,0,7);g.stroke()}
 function share(){const m=v=>v?v>11?'🔥':v>7?'🟧':v>3?'🟨':'🟦':'❌',L=S.log.map(m);let t='RATTLE '+(mode==='daily'?sv.day:NAMES[S.type])+'\n';for(let i=0;i<L.length;i+=8)t+=L.slice(i,i+8).join('')+'\n';t+=(S.crushed?'🧱':'💥')+' '+S.score+' · day '+sv.days;
-  const ok=()=>copied=time+1.6;if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>old(t,ok));else old(t,ok)}
+  const ok=()=>copied=time+1.6;if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(e=>{if(e.name!=='AbortError')clip(t,ok)});else clip(t,ok)}
+function clip(t,ok){if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>old(t,ok));else old(t,ok)}
 function old(t,ok){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
 function togMute(){sv.mute^=1;save();if(out)out.gain.value=sv.mute?0:.8}
 function togCalm(){sv.calm^=1;save()}
@@ -227,7 +229,7 @@ function draw(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=I;g.fillRect(0,0,vw,
   for(let j=0;j<2;j++)if(pn[j]>6){const n=pn[j],p=pv[j];line(p,n,11,I);line(p,n,5,P);g.beginPath();g.arc(p[n-2],p[n-1],R+1+sin(time*20),0,7);g.fillStyle=P;g.fill();g.lineWidth=4;g.strokeStyle=I;g.stroke()}
   // jaws
   g.save();g.translate(jx,JY+JH/2);const lean=st==='hold'?ang*.22:0;g.rotate(lean);
-  g.fillStyle=I;if(st==='idle'||st==='hold')g.fillRect(-q-6,-JH/2+2,q*2+12,JH-4);
+  g.fillStyle=I;if(st==='idle'||st==='hold')g.fillRect(-q-27,-JH/2+1,q*2+54,JH-2);
   if(st==='hold'&&zn){const n=min(zn,6),wd=4+min(S.nr,16)*.16,e=q-3;g.beginPath();for(let k=n;k>0;k--){const i=((zn-k)%12)*2;const X=zz[i]*e,Y_=(zz[i+1]-.5)*JH;k===n?g.moveTo(X,Y_):g.lineTo(X,Y_)}
     const f=1-clamp(rt/max(.062,.27*Math.pow(.9,S.nr)),0,1),i=((zn-1)%12)*2,nyy=zy(S.nr);bx=zz[i]*e*(1-2*f);by=((zz[i+1]*(1-f)+nyy*f)-.5)*JH;g.lineTo(bx,by);g.lineWidth=wd+4;g.strokeStyle=S.wall[0]<=2||S.wall[1]<=2?D:Y;g.stroke();g.lineWidth=wd;g.strokeStyle=P;g.stroke();g.fillStyle=P;g.beginPath();g.arc(bx,by,R-1+min(S.nr,14)*.2,0,7);g.fill();bx+=jx;by+=JY+JH/2}
   jaw(0);jaw(1);g.restore();
