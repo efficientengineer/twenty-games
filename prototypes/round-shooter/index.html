@@ -190,7 +190,7 @@ class Sim{
  rayEnemy(e,ox,oy,oz,dx,dy,dz){ // returns [distance, head?]
   const sph=(cx,cy,cz,r)=>{const lx=cx-ox,ly=cy-oy,lz=cz-oz,b=lx*dx+ly*dy+lz*dz,q=lx*lx+ly*ly+lz*lz-b*b;if(q>r*r)return-1;const t=b-Math.sqrt(r*r-q);return t>0?t:-1};
   if(e.type==='moth'){const t=sph(e.x,e.y,e.z,.34);return t<0?null:[t,false]}
-  const fx=-Math.sin(e.yaw),fz=-Math.cos(e.yaw),k=e.gait==='run'?.32:.16;
+  const fx=-Math.sin(e.yaw),fz=-Math.cos(e.yaw),k=(e.gait==='run'?.32:.16)*clamp((hyp(e.x-ox,e.z-oz)-.8)/1.6,.1,1);
   const h=sph(e.x+fx*k,e.y+1.69,e.z+fz*k,.2);if(h>0)return[h,true];
   let b=1e9;for(let i=0;i<5;i++){const y=.35+i*.27,q=k*Math.max(0,(y-.9)/.8),t=sph(e.x+fx*q,e.y+y,e.z+fz*q,i<2?.3:.31);if(t>0&&t<b)b=t}
   return b<1e9?[b,false]:null}
@@ -223,10 +223,10 @@ class Sim{
   p.hp-=d;this.lastHit={why,behind:Math.abs(rel)>1.7,near,room:rn};this.emit('hurt',{d,rel,hp:p.hp});
   if(p.hp<=0){p.hp=0;this.over=true;this.emit('over',{})}}
  // ---- buying
- target(){const p=this.p,fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw);let best=null,bs=2.5;
+ target(){const p=this.p,fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw);let best=null,bs=3;
   const test=(x,z,o,r)=>{const dx=x-p.x,dz=z-p.z,d=hyp(dx,dz);if(d>r)return;const dot=(dx*fx+dz*fz)/(d||1);if(dot<.35&&d>.9)return;const s=d+(1-dot)*.8+(o.low||0);if(s<bs){bs=s;best=o}};
-  for(const d of this.doors)if(!d.open)test(clamp(p.x,d.r[0]+.4,d.r[2]-.4),(d.r[1]+d.r[3])/2,{k:'door',door:d},2.3);
-  for(const b of BUYS){if(b.k==='hatch'&&b.spot!==this.hatch.spot)continue;test(b.x,b.z,{k:b.k,b},2.1)}
+  for(const d of this.doors)if(!d.open)test(clamp(p.x,d.r[0]+.4,d.r[2]-.4),(d.r[1]+d.r[3])/2,{k:'door',door:d},2.6);
+  for(const b of BUYS){if(b.k==='hatch'&&b.spot!==this.hatch.spot)continue;test(b.x,b.z,{k:b.k,b},2.5)}
   for(const w of this.windows)if(w.boards<5&&this.open[w.room])test(w.x+w.nx*.5,w.z+w.nz*.5,{k:'board',w,low:.3},1.9);
   if(this.twist)for(const l of this.lamps)if(!l.lit){const d=hyp(l.x-p.x,l.z-p.z);if(d<2.2&&!best)best={k:'lamp',l}}
   return best}
@@ -240,19 +240,19 @@ class Sim{
   if(b.k==='gun'){const h=p.guns.find(g=>g.id===b.gun);return h?o(GUNS[b.gun].name+' ammunition',b.price/2*(1+h.tier),'',h.res<GUNS[b.gun].res||h.ammo<GUNS[b.gun].mag):o('Buy '+GUNS[b.gun].name,b.price,p.guns.length>1?`replaces your ${GUNS[G.id].name}`:'')}
   if(b.k==='perk'){const q=PERKS[b.perk];return p.perks[b.perk]?{text:q.name+': you have it',ok:false}:o(q.name,q.price,q.text)}
   if(b.k==='ammo')return o('Fill the gun you hold',G.id==='pistol'?300:b.price*(1+G.tier),GUNS[G.id].name+' ammunition',G.res<GUNS[G.id].res||G.ammo<GUNS[G.id].mag);
-  if(b.k==='hatch'){const h=this.hatch;if(h.state==='roll')return{text:'The hatch is choosing...',ok:false};if(h.state==='offer')return o('Take the '+GUNS[h.offer].name,null,`closes in ${Math.ceil(h.offerT)} s`+(p.guns.length>1?`, replaces your ${GUNS[G.id].name}`:''));
+  if(b.k==='hatch'){const h=this.hatch;if(h.lock>this.time)return null;if(h.state==='roll')return{text:'The hatch is choosing...',ok:false};if(h.state==='offer')return o('Take the '+GUNS[h.offer].name,null,`closes in ${Math.ceil(h.offerT)} s`+(p.guns.length>1?`, replaces your ${GUNS[G.id].name}`:''));
    const W=this.odds();return o('Random gun from the hatch',900,Object.keys(W).map(k=>`${GUNS[k].name} ${Math.round(W[k]*100)}%`).join('  '))}
   if(b.k==='bench'){if(this.bench)return this.bench.t>0?{text:`Working: ${Math.ceil(this.bench.t)} s`,ok:false}:o(`Take back the ${GUNS[this.bench.gun.id].name}`,null,'');if(G.tier>2)return{text:GUNS[G.id].name+' is fully upgraded',ok:false};if(p.guns.length<2)return{text:'Bench: needs a second gun to hold while you wait',ok:false};return o(`Upgrade ${GUNS[G.id].name} to mark ${G.tier+2}`,UP[G.tier],`damage x${UPM[G.tier+1]}, takes 5 s`)}
   if(b.k==='trap'){const q=this.traps[b.trap];if(q.state!=='idle')return{text:b.trap==='express'?'The express is coming':'Steam is on',ok:false};if(q.cool>0)return{text:`Ready again in ${Math.ceil(q.cool)} s`,ok:false};
    return b.trap==='express'?o('Call the express',q.price,'6 s warning, then kills everything on the track, you too'):o('Open the steam vents',q.price,'scalds the east side of the yard for 8 s')}}
- use(){const p=this.p,t=this.target(),d=this.describe(t);if(!t||t.k==='board')return;if(!d.ok){this.emit('deny',{});return}
+ use(){const p=this.p,t=this.target(),d=this.describe(t);if(!t||!d||t.k==='board')return;if(!d.ok){this.emit('deny',{});return}
   if(t.k==='door'){this.spend(t.door.price,t.door.id);t.door.open=true;this.fill(t.door.r,0);for(const r of t.door.rooms)this.open[r]=true;this.penalty();this.fieldT=0;this.emit('door',{d:t.door});return}
   if(t.k==='lamp'){this.spend(100,'lamp');t.l.lit=true;this.rec.lampTouches++;this.emit('lamp',{l:t.l,lit:true});return}
   const b=t.b,G=p.guns[p.cur],fillG=g=>{g.ammo=GUNS[g.id].mag;g.res=GUNS[g.id].res};
   if(b.k==='gun'){const h=p.guns.find(g=>g.id===b.gun);this.spend(d.price,(h?'ammo ':'')+b.gun);if(h)fillG(h);else this.give(this.mk(b.gun));this.emit('buy',{})}
   else if(b.k==='perk'){this.spend(d.price,b.perk);p.perks[b.perk]=true;if(b.perk==='lining')p.shield=true;this.emit('perk',{perk:b.perk})}
   else if(b.k==='ammo'){this.spend(d.price,'ammo');fillG(G);this.emit('buy',{})}
-  else if(b.k==='hatch'){const h=this.hatch;if(h.state==='offer'){this.give(this.mk(h.offer));h.state='idle';h.offer=null;this.emit('buy',{})}
+  else if(b.k==='hatch'){const h=this.hatch;if(h.state==='offer'){this.give(this.mk(h.offer));h.state='idle';h.offer=null;h.lock=this.time+1.2;this.emit('buy',{})}
    else{this.spend(900,'hatch');h.pulls++;h.state='roll';h.t=3;let r=this.rnd();const W=this.odds();for(const k in W){h.offer=k;if((r-=W[k])<0)break}h.shut=h.pulls>5&&this.rnd()<.2;this.emit('roll',{})}}
   else if(b.k==='bench'){if(this.bench){this.bench.gun.tier++;fillG(this.bench.gun);this.give(this.bench.gun);this.bench=null;this.emit('buy',{})}else{this.spend(d.price,'upgrade '+G.id);this.bench={gun:G,t:5};p.guns.splice(p.cur,1);p.cur=0;p.reload=0;p.swap=.35;this.emit('swap',{});this.emit('bench',{})}}
   else if(b.k==='trap'){const q=this.traps[b.trap];this.spend(q.price,b.trap);q.price+=250;q.state='warn';q.t=b.trap==='express'?6:.6;this.emit('trap',{trap:b.trap})}}
@@ -270,7 +270,7 @@ class Sim{
   p.noSprint-=dt;const fwd=I.mz>0;p.sprint=!!(I.sprint&&fwd&&p.noSprint<=0&&!I.ads&&p.melee<=0);
   let l=hyp(I.mx,I.mz)||1,mx=I.mx/l,mz=I.mz/l,sp=(p.sprint?T.sprint:T.walk*(1-p.ads*.4))*g.move;const s=Math.sin(p.yaw),c=Math.cos(p.yaw),wx=(mx*c-mz*s)*sp,wz=(-mx*s-mz*c)*sp;
   const mv=I.mx||I.mz,a=(p.ground?1:.35)*T.sprint/(mv?.09:.07)*dt;let dx=wx-p.vx,dz=wz-p.vz,d=hyp(dx,dz);if(d>a){dx*=a/d;dz*=a/d}p.vx+=dx;p.vz+=dz;const ox=p.x,oz=p.z;p.x+=p.vx*dt;p.z+=p.vz*dt;
-  for(const e of this.enemies){if(e.st!=='in'||e.type==='moth')continue;const ex=p.x-e.x,ez=p.z-e.z,q=hyp(ex,ez);if(q<.62&&q>.01){const k=(.62-q)*.5;p.x+=ex/q*k;p.z+=ez/q*k;e.x-=ex/q*k;e.z-=ez/q*k}}
+  for(const e of this.enemies){if(e.st!=='in'||e.type==='moth')continue;const ex=p.x-e.x,ez=p.z-e.z,q=hyp(ex,ez);if(q<.85&&q>.01){const k=(.85-q)*.5;p.x+=ex/q*k;p.z+=ez/q*k;e.x-=ex/q*k;e.z-=ez/q*k}}
   this.collide(p,.36);
   if(I.jump&&p.ground){p.vy=4.9;p.ground=false;this.emit('jump',{})}if(!p.ground){p.vy-=12*dt;p.y+=p.vy*dt;if(p.y<=0){p.y=0;p.ground=true;this.emit('land',{v:-p.vy});p.vy=0}}
   // aim, swap, reload, fire
@@ -312,7 +312,7 @@ class Sim{
     if(e.lampT){const m=e.lampT,a=e.seedv*TAU+this.time*.5*(e.id%2?1:-1),r=1+e.seedv*1.2,tx=m.x+Math.cos(a)*r,tz=m.z+Math.sin(a)*r;o.x=tx-e.x;o.z=tz-e.z;const l=hyp(o.x,o.z)||1;o.x/=l;o.z/=l;if(l<.6)sp*=.35}
     else if(e.see){const ld=e.lead&&d>2.2&&ps>1?Math.min(e.lead,d*.6)/ps:0;o.x=dx+p.vx*ld;o.z=dz+p.vz*ld;const l=hyp(o.x,o.z)||1;o.x/=l;o.z/=l}
     else this.dirTo(this.dist,e.x,e.z,o);
-    if(d<.8&&!e.lampT)sp*=.1;
+    if(d<1.05&&!e.lampT)sp*=.1;
     let sx=0,sz=0;for(let j=0;j<E.length;j++){if(j===i||E[j].st!=='in')continue;const q=E[j],ax=e.x-q.x,az=e.z-q.z,r=ax*ax+az*az;if(r<.72&&r>1e-6){const l=Math.sqrt(r),f=(.85-l)/.85;sx+=ax/l*f;sz+=az/l*f;if(l<.5){const k=(.5-l)*.25;e.x+=ax/l*k;e.z+=az/l*k}}}
     const wx=(o.x+sx*1.1)*sp,wz=(o.z+sz*1.1)*sp,a=1-Math.exp(-dt*(fly?5:9));e.vx+=(wx-e.vx)*a;e.vz+=(wz-e.vz)*a;let v=hyp(e.vx,e.vz);if(v>sp&&v>0){e.vx*=sp/v;e.vz*=sp/v;v=sp}
     e.x+=e.vx*dt+kx;e.z+=e.vz*dt+kz;this.collide(e,.33);e.ph+=v*dt*(e.gait==='run'?2.1:2.7);e.v=v;
@@ -341,7 +341,7 @@ let ren;const cv=$('c');try{ren=new THREE.WebGLRenderer({canvas:cv,antialias:tru
 const V3=THREE.Vector3,M4=THREE.Matrix4,Col=THREE.Color;
 ren.outputEncoding=THREE.sRGBEncoding;ren.autoClear=false;
 const hex=h=>new Col(h).convertSRGBToLinear();
-const scene=new THREE.Scene();scene.background=hex(0x2b2f2e);scene.fog=new THREE.Fog(hex(0x2b2f2e),16,60);
+const scene=new THREE.Scene();scene.background=new Col(0x343a38);scene.fog=new THREE.Fog(hex(0x343a38),16,60);
 const cam=new THREE.PerspectiveCamera(58,1,.05,120);cam.rotation.order='YXZ';
 const vs=new THREE.Scene(),vcam=new THREE.PerspectiveCamera(46,1,.01,10);
 const hemi=new THREE.HemisphereLight(hex(0xcfc6ae),hex(0x4d4335),.62);scene.add(hemi);
@@ -374,7 +374,8 @@ scene.add(B.mesh(matW));
 const Ce=builder();for(const r of ROOMS)if(r.id!=='yard')for(const q of r.r)Ce.box(q[0]-.5,4,q[1]-.5,q[2]+.5,4.2,q[3]+.5,0x6d6247,2);for(let x=2;x<21;x+=4)Ce.box(x,3.75,0,x+.25,4,19,0x3f6a50);for(let x=15;x<45;x+=4)Ce.box(x,3.75,20,x+.25,4,29,0x3f6a50);scene.add(Ce.mesh(matW));
 const snow=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshLambertMaterial({color:hex(0xa3aaa4)}));snow.rotation.x=-PI/2;snow.position.set(20,-.32,4);scene.add(snow);
 // lamps
-const lampL=[],lampM=[];for(const l of LAMPS){const y=roomAt(l[0],l[1]).id==='yard'?3.3:3.3,p=new THREE.PointLight(hex(0xffd9a0),1.05,17,1.4);p.position.set(l[0],y-.15,l[1]);scene.add(p);lampL.push(p);const m=new THREE.Mesh(new THREE.SphereGeometry(.19,12,8),new THREE.MeshBasicMaterial({color:0xffd98a}));m.position.set(l[0],y,l[1]);scene.add(m);lampM.push(m);const s=new THREE.Mesh(new THREE.ConeGeometry(.42,.25,14,1,true),new THREE.MeshLambertMaterial({color:hex(0x3f6a50),side:2}));s.position.set(l[0],y+.2,l[1]);scene.add(s);const k=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1),s.material);k.position.set(l[0],y+.6,l[1]);scene.add(k)}
+const lampL=[],lampM=[];for(let i=0;i<4;i++){const p=new THREE.PointLight(hex(0xffd9a0),0,17,1.4);scene.add(p);lampL.push(p)} // four real lights, moved to the nearest lamps
+for(const l of LAMPS){const y=3.3;const m=new THREE.Mesh(new THREE.SphereGeometry(.19,12,8),new THREE.MeshBasicMaterial({color:0xffd98a}));m.position.set(l[0],y,l[1]);scene.add(m);lampM.push(m);const s=new THREE.Mesh(new THREE.ConeGeometry(.42,.25,14,1,true),new THREE.MeshLambertMaterial({color:hex(0x3f6a50),side:2}));s.position.set(l[0],y+.2,l[1]);scene.add(s);const k=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1),s.material);k.position.set(l[0],y+.6,l[1]);scene.add(k)}
 const flash=new THREE.PointLight(hex(0xffb050),0,14,1.5);scene.add(flash);
 const torch=new THREE.SpotLight(hex(0xfff0c8),0,26,.5,.5,1);scene.add(torch,torch.target);
 // signs
@@ -382,8 +383,8 @@ function sign(lines,w,h,bg,x,y,z,ry,glow){const t=texC(512,512*h/w|0,(g,W,Hh)=>{
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,color:glow?0xffffff:0xd8d0c0,fog:true}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m}
 const doorSigns={};for(const d of DOORS){const x=(d.r[0]+d.r[2])/2,L=n=>[[n,64],[String(d.price),92,'#ffd860'],['+ '+d.gain,34],['- '+d.cost,34,'#ffb08a']];const nm=i=>ROOMS.find(r=>r.id===d.rooms[i]).name.toUpperCase();
  const S1=d.r[3],N1=d.r[1],south=d.id==='D1'?nm(1):d.id==='D2'?nm(0):d.id==='D3'?nm(1):'BACK STAIR',north=d.id==='D1'?nm(0):d.id==='D2'?nm(1):d.id==='D3'?nm(0):nm(0);
- doorSigns[d.id]=[sign(L(south),1.9,1.15,'#24382c',x,1.85,S1-.17,0,1),sign(L(north),1.9,1.15,'#24382c',x,1.85,N1+.17,PI,1)]}
-const cols={rifle:0,smg:0};const beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,4,16,1,true),new THREE.MeshBasicMaterial({color:0xffc850,transparent:true,opacity:.16,side:2,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(beam);
+ doorSigns[d.id]=[sign(L(south),2.3,1.4,'#24382c',x,1.85,S1-.17,0,1),sign(L(north),2.3,1.4,'#24382c',x,1.85,N1+.17,PI,1)]}
+const cols={rifle:0,smg:0};const beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,4,16,1,true),new THREE.MeshBasicMaterial({color:0xffc850,transparent:true,opacity:.08,side:2,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(beam);
 const hatchG=[],spin={};let benchLight,crate;
 for(const b of BUYS){const ry=Math.atan2(b.nx,b.nz),at=(o,y)=>[b.x+b.nx*o,y,b.z+b.nz*o];const box=(w,h,d,y,c,o=d/2)=>{const q=builder();q.box(-w/2,0,-d/2,w/2,h,d/2,c,1);const m=q.mesh(matW);m.position.set(...at(o,y));m.rotation.y=ry;scene.add(m);return m};
  if(b.k==='gun'){box(1.9,.95,.08,1.25,0x2b2a24);sign([[GUNS[b.gun].name.toUpperCase()+'  '+b.price,60,'#ffd860'],['ammunition '+b.price/2,40]],1.5,.4,'#7c2c22',...at(.1,2.45),ry,1)}
@@ -426,11 +427,11 @@ const PAL=[0x8a4038,0x6d6a62,0x9a7446,0x55705a,0x7b5a4a].map(hex),MACK=hex(0xc9a
 const root_=new M4(),A=new M4(),Bm=new M4(),Cm=new M4(),W=new M4(),cc=new Col();
 const X=(m,x,y,z,rx,ry,rz,sx=1,sy=1,sz=1)=>m.compose(tp.set(x,y,z),tq.setFromEuler(te.set(rx,ry,rz)),ts.set(sx,sy,sz));
 let corpses=[],hats=[],nMoth=0;const now=()=>performance.now()/1000;
-function moth(x,y,z,s,f,yaw,tilt=0){for(const k of[1,-1]){if(nMoth>=600)return;X(W,x,y,z,tilt,yaw,0,k*s,s,s);W.multiply(Cm.makeRotationZ(f));mw.setMatrixAt(nMoth++,W)}}
+function moth(x,y,z,s,f,yaw,tilt=0){const nd=H(x-sim.p.x,z-sim.p.z);if(nd<2)s*=clamp((nd-.35)/1.65,0,1);for(const k of[1,-1]){if(nMoth>=600)return;X(W,x,y,z,tilt,yaw,0,k*s,s,s);W.multiply(Cm.makeRotationZ(f));mw.setMatrixAt(nMoth++,W)}}
 function coat(i,o,t,dead){ // o: x,y,z,yaw,ph,type,col,gait
- const thin=o.type==='mack',sx=thin?.8:1.04,sy=(thin?1.07:.97)+(o.seedv-.5)*.07,run=o.gait==='run'||thin,amp=dead?.1:clamp((o.v??1.5)/3.2,.25,1),sw=Math.sin(o.ph);let lean=-(run?.34:.17),roll=sw*.07,tilt=0,tr=0,down=0,flat=1,al=.55,ar=.55,sp=.16,neck=0,gs=1;
+ const thin=o.type==='mack',sx=thin?.8:1.04,sy=(thin?1.07:.97)+(o.seedv-.5)*.07,run=o.gait==='run'||thin,amp=dead?.1:clamp((o.v??1.5)/3.2,.25,1),sw=Math.sin(o.ph);const near=dead?1:clamp((H(o.x-sim.p.x,o.z-sim.p.z)-.8)/1.6,.1,1);let lean=-(run?.34:.17)*near,roll=sw*.07,tilt=0,tr=0,down=0,flat=1,al=.55,ar=.55,sp=.16,neck=0,gs=1;
  if(run){al=1.25+sw*.35;ar=1.25-sw*.35}else{al=.35+sw*.4;ar=.35-sw*.4}
- if(!dead){if(o.wind>0){const w=o.wind;if(w<1){const k=Math.min(1,w*1.8);al=ar=al+(2.75-al)*k;lean+=.42*k;gs=1+k*1.05;sp=.16+.25*k}else{const k=Math.min(1,(w-1)*5);al=ar=2.75-2.1*k;lean=lean+.42-.95*k*(w>1.5?1-(w-1.5)*2.4:1);gs=1.6}}
+ if(!dead){if(o.wind>0){const w=o.wind;if(w<1){const k=Math.min(1,w*1.8);al=ar=al+(2.75-al)*k;lean+=.42*k;gs=1+k*.55;sp=.16+.25*k}else{const k=Math.min(1,(w-1)*5);al=ar=2.75-2.1*k;lean=lean+.42-.95*k*(w>1.5?1-(w-1.5)*2.4:1);gs=1.3}}
   if(o.tug){al=1.4+o.tug*.5;ar=1.4-o.tug*.3}else if(o.st==='out'&&o.first){al=1.35+Math.sin(t*5+o.id)*.2;ar=1.35-Math.sin(t*5+o.id)*.2}if(o.st==='climb'){lean=-.8;al=ar=1.8}
   const f=o.flinch;if(f>0){const q=f*f;lean+=.42*q;roll+=clamp(o.fside*3,-1,1)*.4*q;al+=q*.7;ar+=q*.5}if(o.stag>0){roll+=Math.sin(o.stag*16)*.2;lean+=.25;al+=.5}}
  else{const k=Math.min(1,o.dt/.26),e=k*k*(2.2-1.2*k),b=o.dt>.26?Math.sin(Math.min(1,(o.dt-.26)/.2)*PI)*.05:0;lean*=1-e;gs=0;
@@ -443,7 +444,7 @@ function coat(i,o,t,dead){ // o: x,y,z,yaw,ph,type,col,gait
  for(const[m,f,s]of[[cA,cF,1],[cB,cG,-1]]){const g=dead?(o.fall===0?0:s*.25):leg*s;Bm.multiplyMatrices(root_,X(Cm,0,hip,0,g*.62,0,dead&&o.fall===0?s*.5*Math.min(1,o.dt*4):0,1,Math.max(.2,flat),1));m.setMatrixAt(i,Bm);Bm.multiplyMatrices(root_,X(Cm,s*.12,hip+(g<0?0:Math.min(.12,g*.16)),0,g,0,0,1,Math.max(.25,flat),1));f.setMatrixAt(i,Bm)}
  cL.setMatrixAt(i,Bm.multiplyMatrices(A,X(Cm,-.31,.5,0,al,0,-sp)));cR.setMatrixAt(i,W.multiplyMatrices(A,X(Cm,.31,.5,0,ar,0,sp)));
  if(!dead){const fl=.85+Math.sin(t*31+o.id*7)*.15;
-  let n=gl.count;gl.setMatrixAt(n++,Cm.multiplyMatrices(A,X(new_,0,.66,0,0,0,0,1.05*gs*fl,.75*gs,.9*gs*fl)));Cm.multiplyMatrices(Bm,X(new_,0,-.54,0,0,0,0,.75*gs,.5*gs,.75*gs));gl.setMatrixAt(n++,Cm);Cm.multiplyMatrices(W,X(new_,0,-.54,0,0,0,0,.75*gs,.5*gs,.75*gs));gl.setMatrixAt(n++,Cm);gl.count=n;
+  let n=gl.count;gl.setMatrixAt(n++,Cm.multiplyMatrices(A,X(new_,0,.66,0,0,0,0,1.05*gs*fl,.75*gs,.9*gs*fl)));Cm.multiplyMatrices(Bm,X(new_,0,-.54,0,0,0,0,.68*gs,.4*gs,.68*gs));gl.setMatrixAt(n++,Cm);Cm.multiplyMatrices(W,X(new_,0,-.54,0,0,0,0,.68*gs,.4*gs,.68*gs));gl.setMatrixAt(n++,Cm);gl.count=n;
   if(o.hat){(thin?cK:cH).setMatrixAt((thin?cK:cH).count,Cm.multiplyMatrices(A,X(new_,0,.8+(gs-1)*.05,-.02,-.06,0,sw*.06)));const q=thin?cK:cH;q.setColorAt(q.count,cc.copy(o.c).multiplyScalar(.72));q.count++}
   const nm=o.hat?2:4;for(let k=0;k<nm;k++){const a=t*(2.2+k*.7)*(k%2?1:-1)+o.id*2+k*2.4,r=.2+.1*Math.sin(t*3+k)+(gs-1)*.22;moth(o.x-Math.sin(o.yaw)*.3+Math.cos(a)*r,o.y+1.72*sy+Math.sin(t*4+k*2+o.id)*.12,o.z-Math.cos(o.yaw)*.3+Math.sin(a)*r,.55,Math.sin(t*38+k)*1,a)}}
  cc.copy(o.c);if(!dead&&o.flinch>.45)cc.lerp(FLASH,.55);else if(!dead&&o.hp<o.max*.4)cc.multiplyScalar(.8);for(const p of parts)p.setColorAt(i,cc);
@@ -473,7 +474,7 @@ const holes=im(new THREE.CircleGeometry(.045,7),new THREE.MeshBasicMaterial({col
 const gm={};const mat=(c,m)=>gm[c]||(gm[c]=new THREE.MeshPhongMaterial({color:hex(c),shininess:m||30,specular:0x3a362e}));
 const ST=0x3a3c3b,DK=0x222321,WD=0x7a4526,BR=0xc2933c,GR=0x35604a,RD=0x8a2f22;
 const DEF={ // b=box w,h,d,x,y,z,col  c=tube r,len,x,y,z,col ; group name last
- pistol:{sight:.083,muz:[0,.05,-.27],left:[-.035,-.04,.0],eject:[.02,.06,-.05],p:[['b',.034,.046,.27,0,.052,-.12,ST,'slide'],['b',.03,.03,.22,0,.018,-.1,DK],['b',.03,.12,.05,0,-.05,.0,WD],['c',.009,.04,0,.052,-.262,DK],['b',.006,.012,.008,0,.08,-.25,BR,'slide'],['b',.03,.012,.01,0,.079,.005,DK,'slide'],['b',.024,.12,.036,0,-.055,0,DK,'mag'],['b',.008,.035,.04,0,-.012,-.05,DK]]},
+ pistol:{sight:.083,muz:[0,.05,-.27],left:[-.035,-.04,.0],eject:[.02,.06,-.05],p:[['b',.034,.046,.27,0,.052,-.12,ST,'slide'],['b',.03,.03,.22,0,.018,-.1,DK],['b',.03,.12,.05,0,-.05,.0,WD],['c',.009,.04,0,.052,-.262,DK],['b',.006,.012,.008,0,.08,-.25,BR,'slide'],['b',.009,.014,.01,-.0125,.081,.005,DK,'slide'],['b',.009,.014,.01,.0125,.081,.005,DK,'slide'],['b',.024,.12,.036,0,-.055,0,DK,'mag'],['b',.008,.035,.04,0,-.012,-.05,DK]]},
  smg:{sight:.115,muz:[0,.05,-.52],left:[0,-.03,-.3],eject:[.03,.07,-.12],p:[['b',.05,.075,.36,0,.045,-.12,ST],['c',.017,.24,0,.05,-.4,DK],['c',.027,.14,0,.05,-.37,ST],['b',.036,.12,.05,0,-.05,0,WD],['b',.03,.23,.055,0,-.09,-.19,DK,'mag'],['b',.012,.02,.05,.034,.06,-.1,BR,'slide'],['b',.045,.1,.05,0,.02,.12,WD],['b',.03,.02,.2,0,.05,.16,DK],['b',.006,.045,.01,0,.095,-.47,DK],['b',.012,.03,.012,-.014,.1,.02,DK],['b',.012,.03,.012,.014,.1,.02,DK]]},
  rifle:{sight:.12,muz:[0,.05,-.72],left:[0,-.005,-.36],eject:[.035,.07,-.08],p:[['b',.052,.085,.3,0,.04,-.06,ST],['b',.056,.06,.3,0,.035,-.34,WD],['c',.014,.36,0,.055,-.55,DK],['c',.02,.06,0,.055,-.7,ST],['b',.038,.12,.055,0,-.05,.01,WD],['b',.034,.17,.08,0,-.08,-.13,DK,'mag'],['b',.05,.1,.22,0,.0,.2,WD],['b',.016,.02,.06,.036,.065,-.06,BR,'slide'],['b',.006,.06,.01,0,.09,-.66,DK],['b',.011,.028,.012,-.014,.106,-.0,DK],['b',.011,.028,.012,.014,.106,-.0,DK]]},
  shotgun:{sight:.105,muz:[0,.06,-.72],left:[0,-.005,-.38],eject:[.035,.06,-.06],p:[['b',.056,.085,.24,0,.04,-.04,ST],['c',.021,.58,0,.065,-.44,DK],['c',.019,.5,0,.022,-.4,ST],['b',.062,.055,.17,0,.018,-.38,WD,'slide'],['b',.04,.11,.055,0,-.05,.03,WD],['b',.05,.1,.22,0,0,.2,WD],['b',.008,.014,.012,0,.094,-.71,BR],['b',.02,.018,.012,0,.093,.0,DK]]},
@@ -495,7 +496,7 @@ let bob=0,lagX=0,lagY=0,mzT=0,sprintK=0,dropK=0,meleeT=0,landK=0,stepT=0,reloadC
 function viewmodel(dt,t){const p=sim.p,G=p.guns[p.cur],g=GUNS[G.id],d=DEF[G.id],mvv=H(p.vx,p.vz);for(const s of all)spr(s,dt);
  for(const id in VG)VG[id].visible=id===G.id;const P=VG[G.id].userData;
  bob+=mvv*dt*(p.sprint?1.55:1.75);const bk=T.bob*Math.min(1,mvv/4)*(p.ground?1:.1),a=p.ads,e=a*a*(3-2*a);sprintK+=((p.sprint?1:0)-sprintK)*(1-Math.exp(-dt*(p.sprint?11:26)));lagX*=Math.exp(-dt*14);lagY*=Math.exp(-dt*14);
- let x=.19*(1-e),y=-.165*(1-e)-d.sight*e,z=-.60*(1-e)-.42*e,rx=0,ry=.035*(1-e),rz=0;
+ let x=.19*(1-e),y=-.165*(1-e)-d.sight*e,z=-.60*(1-e)-(G.id==='pistol'?.62:.46)*e,rx=0,ry=.035*(1-e),rz=0;
  const bs=(1-e*.88);x+=Math.sin(bob)*.012*bk*bs;y+=-Math.abs(Math.cos(bob))*.013*bk*bs+Math.sin(t*1.6)*.0018*bs;x+=clamp(lagX,-.05,.05)*bs;y+=clamp(lagY,-.04,.04)*bs;ry+=clamp(lagX,-.05,.05)*1.4*bs;rz+=clamp(lagX,-.05,.05)*2.2*bs;
  y-=sprintK*.075;x-=sprintK*.03;ry+=sprintK*.62;rx-=sprintK*.32;rz+=sprintK*.12+Math.sin(bob)*.05*sprintK;y-=landK*.05;landK*=Math.exp(-dt*9);
  // reload: the gun dips out of view and sound does the rest
@@ -565,7 +566,7 @@ function hud(dt){const s=sim,p=s.p,G=p.guns[p.cur],g=GUNS[G.id];dispPts+=(p.poin
 let heartT=0;function arc(rel){const a=document.createElement('div');a.className='arc';a.style.transform=`rotate(${-rel}rad)`;E.hud.append(a);a.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],900);setTimeout(()=>a.remove(),880)}
 
 // ---- events from the rules
-const fwd=new V3();function events(){const p=sim.p;for(const e of sim.ev.splice(0))switch(e.k){
+const fwd=new V3();let gain=0,gainT=0;function events(){const p=sim.p;for(const e of sim.ev.splice(0))switch(e.k){
  case'shot':{const g=GUNS[e.gun];snd.shot(e.gun,e.last);mzT=.035;const d=DEF[e.gun];mz.position.set(...d.muz);mz.rotation.z=R()*6;mz.scale.setScalar((e.ads>.5?.55:1)*(.8+R()*.5)*(e.gun==='shotgun'||e.gun==='lance'?1.5:1));mz.material.opacity=e.ads>.5?.55:.95;
   const k=T.kick;sz.v+=g.vk[0]*k*38;sr.v+=g.vk[1]*PI/180*k*34;sl.v+=(R()-.5)*1.6*k;sx.v+=(R()-.5)*.25*k;cr.v+=(shotN++%2?1:-1)*.12*T.shake*Math.min(1.5,g.vk[1]/5);cp.v+=.16*T.shake*g.vk[1]/8;fvS.v+=(g.vk[0]*900)*T.shake*.35;
   flash.position.set(p.x-Math.sin(p.yaw)*.8,1.6+p.y,p.z-Math.cos(p.yaw)*.8);const rx=Math.cos(p.yaw),rz=-Math.sin(p.yaw);const ox=p.x+rx*.13*(1-e.ads)-Math.sin(p.yaw)*.7,oy=p.y+1.62-.1,oz=p.z+rz*.13*(1-e.ads)-Math.cos(p.yaw)*.7;
@@ -578,7 +579,7 @@ const fwd=new V3();function events(){const p=sim.p;for(const e of sim.ev.splice(
   for(let i=0;i<(kill?14:6);i++)puff(e.x,e.y,e.z,i%3?q.c:WH,.035+R()*.05,-e.dx*1.4+(R()-.5)*3.4+(kill?e.dx*4:0),1+R()*2.4,-e.dz*1.4+(R()-.5)*3.4+(kill?e.dz*4:0),.5+R()*.5,7,1.6,.35,1);burst(e.x,e.y,e.z,kill?(e.head?15:11):2,kill?1.7:.8,e.dx*.5,e.dz*.5);
   if(e.hatOff||kill){dropHat(q,e.dx*(e.head?3.4:1)+(R()-.5)*2,e.head?4.4:2.2,e.dz*(e.head?3.4:1)+(R()-.5)*2);if(kill&&q.hat===undefined);}
   if(kill){if(corpses.length>=60)corpses.shift();const f=trap?1:e.how==='melee'?2:R()<.45?0:1+(R()*2|0),l=H(e.dx,e.dz)||1;corpses.push({...q,y:0,dt:0,fall:f,fx:e.dx/l,fz:e.dz/l,life:22+R()*14,v:0});if(trap&&e.dx>.5){const c=corpses[corpses.length-1];c.z-=R()*2.2;c.x+=R()*3}}break}
- case'pts':pop(e.n);break;
+ case'pts':if(e.n<0)pop(e.n);else gain+=e.n;break;
  case'wind':snd.wind(e.e.x,e.e.z);break;case'strike':snd.swing(e.e.x,e.e.z);break;
  case'hurt':snd.hurt();arc(e.rel);cr.v+=Math.sin(e.rel)*2.2*T.shake;cp.v-=1.5*T.shake;break;case'shield':snd.shield();arc(e.rel);shieldT=.7;cr.v+=Math.sin(e.rel)*1.2*T.shake;break;case'shieldUp':shieldT=.35;snd.click();break;
  case'rip':snd.rip(e.w.x,e.w.z);drawBoards();for(let i=0;i<5;i++)puff(e.w.x,1.6,e.w.z,cWood,.1,-e.w.nx*2+(R()-.5)*2,R()*2,-e.w.nz*2+(R()-.5)*2,.8,9,2.2,.4,.3);break;
@@ -639,11 +640,13 @@ function frame(n){requestAnimationFrame(frame);let dt=Math.min(.2,(n-last)/1000)
  events();if(paused&&!sim.over)dt=0;if(sim.over)overT+=dt;
  // world bits
  for(const id in doorMesh){const d=doorMesh[id];if(d.go&&d.y<3.1){d.y+=dt*3.2;d.m.position.y=d.y;if(d.y>=3.1)d.m.visible=false}else if(!d.go)d.m.position.y=0}
- sim.lamps.forEach((l,i)=>{lampL[i].intensity=l.lit?1.05:0;lampM[i].material.color.setHex(l.lit?0xffd98a:0x2a2620)});
+ sim.lamps.forEach((l,i)=>{l.d=H(l.x-p.x-Math.sin(p.yaw)*-5,l.z-p.z-Math.cos(p.yaw)*-5);lampM[i].material.color.setHex(l.lit?0xffd98a:0x2a2620)});
+ {const L=sim.lamps.filter(l=>l.lit).sort((a,b)=>a.d-b.d),cut=Math.min(L[4]?L[4].d:40,40);for(let i=0;i<4;i++){const l=L[i];lampL[i].intensity=l?1.05*clamp((cut-l.d)/3,0,1):0;if(l)lampL[i].position.set(l.x,3.15,l.z)}}
  const hg=sim.hatch,hb=hatchG[hg.spot].b;beam.position.set(hb.x+hb.nx*.35,2,hb.z+hb.nz*.35);let sid=null;if(hg.state==='roll')sid=Object.keys(DEF)[1+Math.floor(t*(3+hg.t*4))%5];else if(hg.state==='offer')sid=hg.offer;for(const id in show){const g=show[id];g.visible=id===sid;if(g.visible){g.position.set(hb.x+hb.nx*.4,1.5+(hg.state==='roll'?.15*(1-hg.t/3):.2),hb.z+hb.nz*.4);g.rotation.y=Math.atan2(hb.nx,hb.nz)+PI/2}}
  const Q=sim.traps.express;train.visible=Q.state==='run';if(train.visible){train.position.x=Q.x;cr.v+=(R()-.5)*.5*T.shake;cp.v+=(R()-.5)*.4*T.shake}for(const m of warnM)m.material.color.setHex(Q.state!=='idle'&&(now()*4|0)%2?0xff4a20:0x4a1a10);
  for(const k in spin)spin[k].rotation.x=sim.traps[k].state!=='idle'||sim.traps[k].cool>0?1.2:0;
  if(sim.traps.steam.state==='run'&&dt)for(let i=0;i<4;i++)puff(STEAM[0]+R()*(STEAM[2]-STEAM[0]),.1,STEAM[1]+R()*(STEAM[3]-STEAM[1]),cSteam,.5,(R()-.5)*.6,2.4+R()*2,(R()-.5)*.6,.9,-.4);
+ gainT-=dt;if(gain&&gainT<=0){pop(gain);gain=0;gainT=.07}
  const nC=crowd(dt,t);fx(dt,t);for(const q of[...parts,cH,cK,blob,gl]){q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true}mw.count=nMoth;mw.instanceMatrix.needsUpdate=true;
  let n2=0;for(let i=tl.length-1;i>=0;i--){const q=tl[i];if((q.t-=dt)<0){tl.splice(i,1);continue}if(n2>=40)continue;tlp.set(...q.a);tlq.set(...q.b);const L=tlp.distanceTo(tlq);fwd.copy(tlq).sub(tlp).normalize();tq.setFromUnitVectors(new V3(0,0,1),fwd);tr.setMatrixAt(n2++,tm.compose(tlp.add(tlq).multiplyScalar(.5),tq,ts.set(q.w,q.w,L)))}tr.count=n2;tr.instanceMatrix.needsUpdate=true;
  viewmodel(dt,t);
