@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After Closing</title>
+<meta name="claude:search" content="A rough 3D auto battler prototype for one player. You draft museum exhibits from a shop shared with seven computer rivals, line them up in a row, and watch the rows fight one clash at a time. Three copies merge into a gold unit. Autochess, tavern-style drafting, eight seats.">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#1d2b33;color:#fff;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;display:block;touch-action:none}#ov{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:10px;background:#3b5561;padding:9px 14px}button:hover{filter:brightness(1.18)}button:active{transform:translateY(2px)}button[disabled]{opacity:.38;cursor:default;filter:none}
+kbd{font:600 11px/1 system-ui;background:#0005;border-radius:4px;padding:3px 5px;margin-left:5px}
+.lb{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.lb>div{position:absolute;transform:translate(-50%,0);text-align:center;white-space:nowrap}
+.st{display:flex;align-items:center;gap:4px}.st i{font:800 19px/27px system-ui;min-width:29px;height:28px;padding:0 5px;border-radius:7px;background:#f2b632;color:#2b1c00}.st i+i,.st .h{background:#e2483d;color:#fff}.st i.up{background:#7be07b;color:#062b06}.st i.dn{background:#7a1812;color:#ffd9d4}
+.st em{font-style:normal;color:#d9b8ff;font-size:10px}.st span{font-weight:700;font-size:12px;background:#10191ecc;border-radius:5px;padding:4px 6px}
+.lb.gold .st span{background:#ffd84a;color:#3a2600}.tags{display:flex;gap:3px;justify-content:center;margin-top:2px}.tags b{font-size:10px;line-height:15px;padding:0 5px;border-radius:4px;background:#9fe8ff;color:#083040}.tags b.g{background:#d5dbe0;color:#1c262c}.tags b.m{background:#ff9d5c;color:#2d1200}
+.shop .card{white-space:normal;width:158px;background:#10191ee0;border-radius:9px;padding:6px 7px 7px;font-size:12px;line-height:1.28;border-top:4px solid var(--c);margin-top:4px}.shop .card em{font-style:normal;opacity:.75;font-size:11px}
+.shop.more .card{outline:3px solid #ffd84a;animation:pu 0.7s infinite alternate}@keyframes pu{to{outline-color:#fff6c0;box-shadow:0 0 26px #ffd84a}}
+.shop .one{background:#ffd84a;color:#3a2600;font-weight:800;border-radius:6px;padding:2px 7px;display:inline-block;margin-bottom:2px}.shop .want{display:flex;gap:3px;justify-content:center;margin-top:3px;font-size:11px;font-weight:700}.want b{border-radius:5px;padding:1px 5px;color:#14202a}
+.shop.frozen .card{background:#1e5d7ee8}
+.pop{position:absolute;left:0;top:0;font-weight:800;white-space:nowrap;text-shadow:0 2px 0 #0009,0 0 6px #000a}
+.bub{position:absolute;left:0;top:0}.bub div{position:absolute;bottom:0;transform:translateX(-50%);background:#fff;color:#16222a;font-weight:600;font-size:14px;border-radius:12px;padding:7px 11px;width:max-content;max-width:215px;box-shadow:0 3px 0 #0005}.bub.big div{background:#ffe9a6}.bub u{text-decoration:none;font-size:11px;opacity:.65;display:block}
+.nm{position:absolute;left:0;top:0;font-weight:700;font-size:12px}.nm div{position:absolute;transform:translateX(-50%);white-space:nowrap;background:#10191eb8;border-radius:6px;padding:2px 7px;text-align:center}.nm small{display:block;font-size:11px;font-weight:600;opacity:.9}
+.p{position:fixed;background:#14212aeb;border-radius:14px;padding:12px}
+#left{left:10px;top:10px;width:206px;padding:7px;height:476px}#left .r{position:absolute;left:7px;right:7px;height:55px;border-radius:9px;padding:5px 7px 5px 40px;background:#22343f;transition:top .5s;cursor:help}
+#left .r.next{outline:3px solid #ff7b5c}#left .r.me{background:#2f5a52}#left .r.out{opacity:.35}#left .r>b.f{position:absolute;left:6px;top:9px;width:28px;height:36px;border-radius:14px 14px 6px 6px;color:#14202a;text-align:center;line-height:36px;font-size:16px}
+.bar{height:7px;background:#0007;border-radius:4px;margin:3px 0;overflow:hidden}.bar i{display:block;height:100%;background:#e2483d;transition:width .5s}#left .t{display:flex;justify-content:space-between;font-size:12px}#left .hp{font-weight:800}
+#top{left:228px;right:12px;top:10px;padding:8px 14px;display:flex;gap:18px;align-items:center;font-size:15px}#top b{font-size:17px}#hint{flex:1;color:#ffe08a;font-weight:600;text-align:right}
+#bot{left:228px;right:12px;bottom:10px;display:flex;gap:9px;align-items:center;padding:9px 12px;height:64px}#coins{display:flex;gap:3px;min-width:172px;align-items:center;font-weight:800;font-size:20px}#coins i{width:13px;height:21px;border-radius:7px;background:#ffd84a;box-shadow:inset -3px 0 #d79b16}#coins i.o{background:#3a4c56;box-shadow:none}
+#fight{margin-left:auto;background:#e2583d;font-weight:800;font-size:18px;padding:11px 22px}#roll{background:#3f8f5f;font-weight:700}#up{background:#7a58b8;font-weight:700}.on{outline:3px solid #9fe8ff}
+#sets{display:flex;gap:14px}#sets div{display:flex;gap:5px;align-items:center}#sets s{text-decoration:none;display:flex;gap:2px}#sets s i{width:7px;height:13px;border-radius:2px;background:#ffffff22}
+#feed{left:10px;bottom:10px;width:206px;height:152px;overflow:hidden;font-size:12px;position:fixed;pointer-events:none}#feed div{background:#14212ad0;border-left:4px solid var(--c);border-radius:6px;padding:4px 7px;margin-bottom:4px;transition:opacity .4s}
+#tip{z-index:20;width:262px;pointer-events:none;display:none;border:1px solid #ffffff30}#tip h4{font-size:17px}#tip p{margin-top:5px}#tip .mini{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-top:6px;font-size:13px}
+#res{right:12px;top:62px;width:330px;display:none}#res h2{font-size:23px;line-height:1.1}#res li{margin:8px 0 0 16px}#res .od{display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700;text-align:center;line-height:22px;margin:9px 0 2px;color:#0d1a14}#next{width:100%;margin-top:12px;background:#e2583d;font-weight:800;font-size:17px}
+#tape{left:228px;right:12px;bottom:10px;height:96px;display:none}#tape .ln{position:relative;height:42px;margin:2px 12px 0}#tape .ln:before{content:"";position:absolute;left:0;right:0;top:20px;height:3px;background:#ffffff35}#tape .k{position:absolute;width:20px;height:20px;border-radius:5px;margin-left:-10px;font-size:11px;line-height:20px;text-align:center;font-weight:800;color:#14202a;cursor:pointer;padding:0}#tape .k.th{top:0}#tape .k.my{top:23px;outline:2px solid #e2483d}#head{position:absolute;top:-2px;bottom:-2px;width:3px;background:#fff;margin-left:-1px}#say{font-size:13px;min-height:18px;color:#ffe08a}
+#tape .c{display:flex;gap:6px;align-items:center}#tape .c button{padding:4px 10px;font-size:13px}#tape .c #say{flex:1;padding-left:8px}
+#vs{left:50%;top:62px;transform:translateX(-30%);display:none;text-align:center;width:440px;padding:9px 14px}#vs .od{display:flex;height:21px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700;line-height:21px;color:#0d1a14;margin-top:5px}
+#dim{position:fixed;inset:0;background:#05080acc;opacity:0;transition:opacity .25s;pointer-events:none}#red{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 160px 50px #d3271a}
+#jack{position:fixed;left:0;right:0;top:12%;text-align:center;font:900 76px/1 system-ui;color:#ffd84a;text-shadow:0 5px 0 #8a5200;pointer-events:none;opacity:0}#jack small{display:block;font-size:21px;color:#fff;text-shadow:0 2px 0 #000;margin-top:8px}
+.pick{position:absolute;left:0;top:0;pointer-events:auto;z-index:6}.pick button{position:absolute;transform:translateX(-50%);width:226px;background:#1c2f3a;border-top:6px solid var(--c);text-align:left;padding:11px 13px;box-shadow:0 0 0 2px #ffd84a}.pick h3{font-size:18px}
+#salv{left:50%;top:70px;transform:translateX(-38%);display:none;text-align:center;width:560px;z-index:5}#salv .o{display:flex;gap:8px;margin:9px 0;justify-content:center}#salv .o button{flex:1;background:#ff9d5c;color:#2d1200;font-weight:700}#salv .o button.on{background:#fff}
+#start,#over{position:fixed;inset:0;background:#132028f2;overflow:auto;z-index:30;padding:26px}#start>div,#over>div{max-width:940px;margin:auto}h1{font-size:46px;line-height:1.05}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}.box{background:#22343f;border-radius:14px;padding:14px 16px}.box h3{margin-bottom:6px}.ctl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.ctl b{color:#ffe08a}
+.cur{display:block;width:100%;text-align:left;margin-top:8px;background:#2f4a57}.cur.on{background:#3f8f5f}label.sw{display:flex;gap:10px;align-items:flex-start;margin:9px 0;cursor:pointer}label.sw input{width:20px;height:20px;flex:none}.go{background:#e2583d;font-size:21px;font-weight:800;padding:14px 30px}
+#over{display:none}#over .d{background:#22343f;border-radius:11px;padding:10px 13px;border-left:7px solid var(--c)}#over .g{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
+#tune{right:10px;top:10px;width:330px;max-height:94vh;overflow:auto;z-index:40;display:none;font-size:12px}#tune label{display:grid;grid-template-columns:150px 1fr 38px;gap:6px;align-items:center;margin:2px 0}#tune input{width:100%}
+#fail{position:fixed;inset:0;display:none;place-items:center;background:#132028;z-index:99;font-size:20px;text-align:center;padding:40px}
+.ic{width:15px;height:15px;vertical-align:-3px;fill:var(--c)}
+</style></head><body>
+<div id="ov"></div><div id="dim"></div><div id="red"></div><div id="jack"></div>
+<div id="left" class="p"></div>
+<div id="top" class="p"><span id="rnd"></span><span id="vsn"></span><div id="sets"></div><span id="hint"></span></div>
+<div id="feed"></div>
+<div id="vs" class="p"></div><div id="salv" class="p"></div>
+<div id="bot" class="p"><div id="coins"></div><button id="roll">Reroll 1<kbd>D</kbd></button><button id="frz">Freeze<kbd>F</kbd></button><button id="up"></button><button id="pow"></button><button id="undo">Undo<kbd>Z</kbd></button><button id="fight">Fight<kbd>Space</kbd></button></div>
+<div id="res" class="p"></div>
+<div id="tape" class="p"></div><div id="tip" class="p"></div><div id="tune" class="p"></div>
+<div id="start"><div><h1>After Closing</h1><p style="font-size:18px;margin-top:6px">Collect exhibits by day. They fight at night. Eight collectors share one shop; be the last one standing.</p>
+<div class="cols"><div class="box"><h3>How to play</h3><div class="ctl"><b>Click a crate, or 1 to 5</b><span>Buy it for 3 coins</span><b>Drag along your row</b><span>Reorder. The left end strikes first</span><b>Drag to the red door, or X</b><span>Sell for 1 coin</span><b>D / F / E</b><span>Reroll, freeze, better units</span><b>Q</b><span>Your curator's power</span><b>Z</b><span>Undo, until you reroll</span><b>Space</b><span>Fight, then change speed</span><b>Hover</b><span>Read any unit or rival</span><b>~ and M</b><span>Tuning panel, mute</span></div></div>
+<div class="box"><h3>Three things to know</h3><p><b style="color:#ffd84a">Three of a kind</b> merge into one gold unit, and you pick a better one free.</p><p style="margin-top:7px"><b style="color:#ffd84a">Four of one tribe</b> grow every round. Six grow twice as fast.</p><p style="margin-top:7px"><b style="color:#ffd84a">Copies are shared.</b> What a rival takes, you can't get. What you take, they can't.</p>
+<h3 style="margin-top:14px">Switches</h3><label class="sw"><input type="checkbox" id="oSal"><span><b>Salvage.</b> From round 3, tear a piece off something you broke and bolt it onto your own exhibit.</span></label><label class="sw"><input type="checkbox" id="oBlind"><span><b>Blind test.</b> The rivals may be seven people, or seven copies of one. Guess at the end.</span></label></div></div>
+<div class="box"><h3>Choose your curator</h3><div id="curs"></div></div><p style="margin-top:16px"><button class="go" id="go" disabled>Loading…</button></p></div></div>
+<div id="over"><div id="overIn"></div></div><div id="fail"></div>
+<script id="rules">
+// RULES: no drawing in here, so bots can run it (see sim.js)
+const TUNE = {
+  hp: 30, coinStart: 3, coinMax: 10, buy: 3, sell: 1, roll: 1,
+  up: [0, 5, 7, 9], shopSize: [0, 3, 4, 4, 5], pool: [0, 10, 8, 7, 5],
+  set4: 1, set6: 2, armourSet: 1, cap1: 5, cap2: 10, cap3: 15, salvageFrom: 3, salvageAtk: 0.5,
+};
+const TRIBES = {
+  fos: { n: 'Fossils', one: 'Fossil', c: '#efe6cf', ico: '🦴' }, arm: { n: 'Armour', one: 'Armour', c: '#6fa8dc', ico: '🛡' },
+  tax: { n: 'Taxidermy', one: 'Taxidermy', c: '#e0783c', ico: '🐾' }, clk: { n: 'Clockwork', one: 'Clockwork', c: '#e3b341', ico: '⚙' },
+  neu: { n: 'Neutral', one: 'Neutral', c: '#b9a7d6', ico: '◆' },
+};
+const TK = ['fos', 'arm', 'tax', 'clk'];
+// a attack, h health, s shield, g guard, ev how much a bot values the effect, x x2 = effect sizes
+const U = {
+  trilobite: { n: 'Trilobite', t: 'fos', r: 1, a: 3, h: 1, ev: 1, txt: g => `Break: leaves a ${g}/${g} bone` },
+  raptor: { n: 'Raptor', t: 'fos', r: 1, a: 3, h: 2, ev: 0, x: 2, txt: (g, u) => `Break: your Fossils get +${u.x * g} attack` },
+  squire: { n: 'Squire', t: 'arm', r: 1, a: 1, h: 3, s: 1, ev: 0.1, txt: () => `Shield` },
+  halberd: { n: 'Halberd', t: 'arm', r: 1, a: 2, h: 4, g: 1, ev: 1.2, txt: () => `Guard` },
+  fox: { n: 'Fox', t: 'tax', r: 1, a: 1, h: 1, ev: 0.8, x: 2, txt: (g, u) => `Arrive: your best Taxidermy gets +${u.x * g}/+${u.x * g}` },
+  badger: { n: 'Badger', t: 'tax', r: 1, a: 3, h: 2, ev: 0.7, txt: () => `Just bites` },
+  musicbox: { n: 'Music Box', t: 'clk', r: 1, a: 1, h: 3, ev: 0.8, x: 1, txt: (g, u) => `Round end: +${u.x * g} health` },
+  tin: { n: 'Tin Soldier', t: 'clk', r: 1, a: 2, h: 2, ev: 0.7, txt: g => `Sells for ${2 * g}` },
+  bust: { n: 'Bust', t: 'neu', r: 1, a: 3, h: 3, g: 1, ev: 1.2, txt: () => `Guard` },
+  direwolf: { n: 'Dire Wolf', t: 'fos', r: 2, a: 4, h: 2, ev: 1.8, txt: g => `Break: leaves two ${g}/${g} bones` },
+  jouster: { n: 'Jouster', t: 'arm', r: 2, a: 3, h: 2, s: 1, ev: 2, x: 2, txt: (g, u) => `Shield. When it's lost, neighbours get +${u.x * g} attack` },
+  wolf: { n: 'Wolf', t: 'tax', r: 2, a: 3, h: 1, ev: 2, x: 2, txt: (g, u) => `Fight start: your Taxidermy get +${u.x * g} attack` },
+  automaton: { n: 'Automaton', t: 'clk', r: 2, a: 1, h: 5, ev: 3, x: 2, txt: (g, u) => `Round end: the unit on its left gets +${u.x * g}/+${u.x * g}` },
+  plinth: { n: 'Plinth', t: 'neu', r: 2, a: 2, h: 2, ev: 0, x: 3, txt: (g, u) => `Arrive: your best unit gets Shield and +${u.x * g}/+${u.x * g}` },
+  stegosaur: { n: 'Stegosaur', t: 'fos', r: 3, a: 5, h: 4, g: 1, ev: 4, x: 3, x2: 3, k: 2, txt: (g, u) => `Guard. When a Fossil breaks: +${u.x * g}/+${u.x2 * g}, and +${u.k * g}/+${u.k * g} of it stays` },
+  armourer: { n: 'Armourer', t: 'arm', r: 3, a: 3, h: 4, ev: 1.1, x: 2, txt: (g, u) => `Round end: another Armour gets +${u.x * g}/+${u.x * g}` },
+  stag: { n: 'Stag', t: 'tax', r: 3, a: 2, h: 3, ev: 3.5, x: 3, txt: (g, u) => `Arrive: your other Taxidermy get +${u.x * g}/+${u.x * g}` },
+  orrery: { n: 'Orrery', t: 'clk', r: 3, a: 4, h: 5, ev: 2.3, x: 1, txt: (g, u) => `Your first 3 rerolls each round: a random Clockwork gets +${u.x * g}/+${u.x * g}` },
+  cart: { n: 'Repair Cart', t: 'neu', r: 3, a: 3, h: 5, ev: 3.9, x: 3, txt: (g, u) => `Arrive: your best unit of each tribe gets +${u.x * g}/+${u.x * g}` },
+  tyrant: { n: 'Tyrant', t: 'fos', r: 4, a: 6, h: 7, ev: 2.9, txt: g => `Your break effects happen ${g > 1 ? 'three times' : 'twice'}` },
+  blackknight: { n: 'Black Knight', t: 'arm', r: 4, a: 5, h: 4, s: 1, g: 1, ev: 6, x: 1, txt: (g, u) => `Shield, Guard. The first ${u.x * g} Armour shields lost each fight return` },
+  bear: { n: 'Bear', t: 'tax', r: 4, a: 4, h: 8, ev: 5, txt: () => `Also hits the target's neighbours` },
+  greatclock: { n: 'Great Clock', t: 'clk', r: 4, a: 4, h: 6, ev: 6.4, txt: g => `Your round-end effects happen ${g > 1 ? 'three times' : 'twice'}` },
+  mirror: { n: 'Mirror', t: 'neu', r: 4, a: 5, h: 3, ev: 3.4, txt: g => `Your arrive effects happen ${g > 1 ? 'three times' : 'twice'}` },
+  bone: { n: 'Bone', t: 'fos', r: 1, a: 1, h: 1, ev: 0, tok: 1, txt: () => `Counts as a Fossil` },
+};
+for (const k in U) U[k].id = k;
+const POOLIDS = Object.keys(U).filter(k => !U[k].tok);
+
+const CURATORS = {
+  auctioneer: { n: 'The Auctioneer', cost: 1, txt: 'Once a round, 1 coin: swap one crate for another of the same tier.', aim: 'crate' },
+  restorer: { n: 'The Restorer', cost: 2, txt: 'Once a round, 2 coins: give one unit +1/+2 for good.', aim: 'unit' },
+  smuggler: { n: 'The Smuggler', cost: 0, txt: 'Every third round, your first purchase is free. Nothing to press.' },
+  nightguard: { n: 'The Night Guard', cost: 0, txt: 'Your leftmost unit starts every fight with a Shield. Nothing to press.' },
+};
+
+// loy: per matching unit · fav: favourite tribe · tri: triples · up: first round it pays for tiers 2,3,4 · cheap: always upgrades at this cost
+const RIVALS = {
+  steady: { n: 'Edda', role: 'The Steady', habit: 'Does the sensible thing. Usually near the top.', c: '#8fbf8f', loy: 0.4, fav: 2.7, tri: 4.4, noise: 2.5, up: [2, 5, 7], cheap: 2, crowd: 0, bar: 1.6 },
+  climber: { n: 'Vesper', role: 'The Climber', habit: 'Rushes to better wings. Weak early, frightening late.', c: '#b48ce0', loy: 0.8, fav: 1.7, tri: 3, noise: .7, up: [2, 4, 7], cheap: 3, crowd: 0, bar: 1.3 },
+  brawler: { n: 'Bruno', role: 'The Brawler', habit: 'Stays low and chases triples. Hurts early.', c: '#e06666', loy: 0.6, fav: 0.7, tri: 3, noise: 1.2, up: [5, 7, 10], cheap: 0, crowd: 0, bar: 1.3 },
+  loyalist: { n: 'Odile', role: 'The Loyalist', habit: 'One tribe, whatever comes. You can starve her.', c: '#f0c0d8', loy: 1.6, fav: 4, tri: 1.4, noise: 3, up: [3, 6, 9], cheap: 2, crowd: 0, bar: 1.3, only: 5 },
+  magpie: { n: 'Pip', role: 'The Magpie', habit: 'Ignores tribes. Grabs whatever shines.', c: '#5ad1c8', loy: 0, fav: 0, tri: 0.8, noise: 1.5, up: [2, 5, 8], cheap: 2, crowd: 0, bar: 2.2 },
+  watcher: { n: 'Sabine', role: 'The Watcher', habit: 'Avoids what others collect. Changes plan aloud.', c: '#7fa7ff', loy: 0.4, fav: 2.7, tri: 1.4, noise: 4, up: [2, 5, 8], cheap: 2, crowd: .25, bar: 1.8 },
+  beginner: { n: 'Toby', role: 'The Beginner', habit: 'Buys on a whim and upgrades late.', c: '#ffd27f', loy: 0.4, fav: 1.2, tri: 3.8, noise: 7, up: [3, 7, 12], cheap: 2, crowd: 0, bar: 2.2 },
+};
+
+function RNG(seed) { let s = seed >>> 0; const f = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.int = n => f() * n | 0; f.pick = a => a[f() * a.length | 0]; return f; }
+
+let UID = 1;
+const mk = (id, gold) => { const u = U[id], k = gold ? 2 : 1; return { uid: UID++, id, a: u.a * k, h: u.h * k, gold: gold ? 1 : 0, s: u.s ? 1 : 0, g: u.g ? 1 : 0, m: [] }; };
+const tribeCount = (board, t) => { let n = 0; for (const u of board) if (U[u.id].t === t) n++; return n; };
+const mainTribe = board => { let b = null, n = 0; for (const t of TK) { const c = tribeCount(board, t); if (c > n) { n = c; b = t; } } return [b, n]; };
+const plainCopies = (board, id) => board.reduce((n, u) => n + (u.id === id && !u.gold ? 1 : 0), 0);
+const power = u => u.a + u.h + (u.s ? u.a : 0);
+
+// ---------- fight ----------
+function fight(A, B, rng, o = {}) {
+  const rec = o.rec, ev = [];
+  const cl = (u, side) => ({ uid: u.uid, id: u.id, a: u.a, h: u.h, gold: u.gold, s: u.s, g: u.g, m: u.m, side, acted: 0, dead: 0, by: 0 });
+  const rows = [A.map(u => cl(u, 0)), B.map(u => cl(u, 1))];
+  const ret = [0, 0], keep = {}, broke = [[], []], stat = {};
+  const nm = u => U[u.id].n, tr = u => U[u.id].t;
+  const snap = () => rows.map(r => r.map(u => ({ uid: u.uid, id: u.id, a: u.a, h: u.h, gold: u.gold, s: u.s, g: u.g, m: u.m })));
+  const E = rec ? (t, d) => { ev.push({ t, ...d, rows: snap() }); } : () => { };
+  const st = u => stat[u.uid] || (stat[u.uid] = { uid: u.uid, id: u.id, side: u.side, dealt: 0, kills: 0, blocked: 0 });
+  if (o.nightA && rows[0][0]) rows[0][0].s = 1;
+  if (o.nightB && rows[1][0]) rows[1][0].s = 1;
+  E('start', {});
+  let turn = A.length > B.length ? 0 : B.length > A.length ? 1 : rng() < .5 ? 0 : 1;
+  for (const side of [turn, 1 - turn]) for (const u of [...rows[side]]) if (u.id === 'wolf') {
+    const k = U.wolf.x * (u.gold + 1), to = rows[side].filter(v => tr(v) === 'tax'); to.forEach(v => v.a += k);
+    E('buff', { src: u.uid, to: to.map(v => v.uid), a: k, h: 0, name: 'Pack leader' });
+  }
+  const first = turn;
+  function hit(v, dmg, src) {
+    if (dmg <= 0) return;
+    if (v.s) {
+      v.s = 0; if (rec) st(v).blocked += dmg; E('shield', { uid: v.uid, src: src.uid });
+      const row = rows[v.side], i = row.indexOf(v);
+      if (v.id === 'jouster') { const k = U.jouster.x * (v.gold + 1), to = [row[i - 1], row[i + 1]].filter(Boolean); to.forEach(w => w.a += k); if (to.length) E('buff', { src: v.uid, to: to.map(w => w.uid), a: k, h: 0, name: 'Charge!' }); }
+      if (tr(v) === 'arm') { const bk = row.find(w => w.id === 'blackknight' && w.h > 0); if (bk && ret[v.side] < U.blackknight.x * (bk.gold + 1)) { ret[v.side]++; v.s = 1; E('reshield', { src: bk.uid, uid: v.uid, name: 'Oath' }); } }
+      return;
+    }
+    v.h -= dmg; v.by = src.uid; v.byId = src.id; v.byAtk = dmg; if (rec) { st(src).dealt += dmg; }
+    E('hurt', { uid: v.uid, dmg, src: src.uid });
+    if (v.h <= 0 && rec) st(src).kills++;
+  }
+  function sweep(sideFirst) {
+    for (let n = 0; n < 60; n++) {
+      let v = null; for (const s of [sideFirst, 1 - sideFirst]) { v = rows[s].find(u => u.h <= 0); if (v) break; }
+      if (!v) return;
+      const row = rows[v.side], i = row.indexOf(v); row.splice(i, 1); if (!U[v.id].tok) broke[v.side].push(v);
+      E('break', { uid: v.uid, id: v.id, side: v.side, gold: v.gold, by: v.by, byId: v.byId, dmg: v.byAtk });
+      const ty = row.reduce((m, u) => u.id === 'tyrant' && u.h > 0 ? Math.max(m, u.gold + 1) : m, 0), times = 1 + ty, g = v.gold + 1;
+      if (v.id === 'trilobite' || v.id === 'direwolf') {
+        let at = i; for (let k = 0; k < (v.id === 'direwolf' ? 2 : 1) * times; k++) if (row.length < 7) { const b = cl(mk('bone'), v.side); b.a = b.h = g; row.splice(at++, 0, b); E('summon', { uid: b.uid, src: v.uid, name: ty && k ? 'Tyrant doubles it' : 'Bones' }); }
+      }
+      if (v.id === 'raptor') for (let k = 0; k < times; k++) { const to = row.filter(u => tr(u) === 'fos' && u.h > 0); if (to.length) { to.forEach(u => u.a += U.raptor.x * g); E('buff', { src: v.uid, to: to.map(u => u.uid), a: U.raptor.x * g, h: 0, name: k ? 'Tyrant doubles it' : 'Last screech' }); } }
+      if (tr(v) === 'fos') for (const u of row) if (u.id === 'stegosaur' && u.h > 0) {
+        const q = u.gold + 1; u.a += U.stegosaur.x * q; u.h += U.stegosaur.x2 * q; const w = keep[u.uid] || (keep[u.uid] = { a: 0, h: 0 }); w.a += U.stegosaur.k * q; w.h += U.stegosaur.k * q;
+        E('buff', { src: u.uid, to: [u.uid], a: U.stegosaur.x * q, h: U.stegosaur.x2 * q, name: 'Grief' });
+      }
+    }
+  }
+  let skips = 0;
+  for (let n = 0; n < 300 && rows[0].length && rows[1].length; n++) {
+    const me = rows[turn], op = rows[1 - turn];
+    let at = me.find(u => !u.acted && u.a > 0); if (!at) { me.forEach(u => u.acted = 0); at = me.find(u => u.a > 0); }
+    if (!at) { if (++skips > 1) break; turn = 1 - turn; continue; } skips = 0; at.acted = 1;
+    const gs = op.filter(u => u.g), tg = rng.pick(gs.length ? gs : op), i = op.indexOf(tg);
+    E('strike', { uid: at.uid, to: tg.uid, n, guard: gs.length > 0 });
+    const more = at.id === 'bear' ? [op[i - 1], op[i + 1]].filter(Boolean) : [], back = tg.a, atk = at.a;
+    hit(tg, atk, at); hit(at, back, tg);
+    if (more.length) { E('note', { src: at.uid, name: 'Swipe' }); for (const w of more) hit(w, atk, at); }
+    sweep(turn); turn = 1 - turn;
+  }
+  const win = rows[0].length && !rows[1].length ? 0 : rows[1].length && !rows[0].length ? 1 : -1;
+  E('end', { win });
+  return { win, left: win < 0 ? [] : rows[win], ev, keep, broke, stat, first };
+}
+function odds(A, B, n, o = {}, seed = 7) { const r = RNG(seed); let w = 0, d = 0; for (let i = 0; i < n; i++) { const f = fight(A, B, r, { ...o, rec: 0 }); if (f.win === 0) w++; else if (f.win < 0) d++; } return { w: w / n, d: d / n, l: 1 - (w + d) / n }; }
+
+// ---------- match ----------
+function newMatch(seed, ais, o = {}) {
+  const m = { rng: RNG(seed), seed, round: 0, pool: {}, seats: [], ghost: null, dead: 0, salvage: !!o.salvage, stats: { triples: 0 } };
+  for (const id of POOLIDS) m.pool[id] = TUNE.pool[U[id].r];
+  ais.forEach((ai, i) => m.seats.push({ i, ai: ai ? { ...ai } : null, hp: TUNE.hp, tier: 1, coins: 0, upCost: TUNE.up[1], board: [], shop: [], frozen: false, rolls: 0, fav: ai && ai.fix || null, place: 0, pend: [], cur: null, curUsed: false, freeBuy: false, met: [], diary: [], last: null, pieces: null, planned: 0 }));
+  return m;
+}
+const alive = m => m.seats.filter(s => !s.place);
+function draw(m, tier, exact) {
+  let n = 0; for (const id of POOLIDS) { const r = U[id].r; if (exact ? r === tier : r <= tier) n += Math.max(0, m.pool[id]); }
+  if (!n) return null; let k = m.rng() * n;
+  for (const id of POOLIDS) { const r = U[id].r; if (exact ? r === tier : r <= tier) { k -= Math.max(0, m.pool[id]); if (k < 0) { m.pool[id]--; return id; } } }
+  return null;
+}
+const giveBack = (m, id, n = 1) => { if (id && !U[id].tok) m.pool[id] += n; };
+function fillShop(m, s) { const size = TUNE.shopSize[s.tier]; while (s.shop.length < size) s.shop.push(null); for (let i = 0; i < size; i++) if (!s.shop[i]) s.shop[i] = draw(m, s.tier); }
+function clearShop(m, s) { s.shop.forEach(id => giveBack(m, id)); s.shop = []; }
+function startRound(m) {
+  m.round++;
+  for (const s of alive(m)) {
+    s.coins = Math.min(TUNE.coinMax, TUNE.coinStart + m.round - 1); if (m.round > 1 && s.tier < 4) s.upCost = Math.max(0, s.upCost - 1);
+    if (!s.frozen) clearShop(m, s); s.frozen = false; fillShop(m, s); s.rolls = 0; s.curUsed = false; s.freeBuy = s.cur === 'smuggler' && m.round % 3 === 0; s.done = false; s.acts = 0;
+  }
+  pair(m);
+}
+function pair(m) {
+  const L = alive(m); let best = null, bs = 1e9;
+  for (let t = 0; t < 30 && bs > 0; t++) {
+    const a = [...L]; for (let i = a.length - 1; i > 0; i--) { const j = m.rng.int(i + 1);[a[i], a[j]] = [a[j], a[i]]; }
+    const ps = []; let sc = 0; for (let i = 0; i < a.length; i += 2) { const x = a[i], y = a[i + 1] || null; ps.push([x.i, y ? y.i : -1]); if (y && x.met.slice(-Math.min(3, L.length - 2)).includes(y.i)) sc++; if (!y && x.met[x.met.length - 1] === -1) sc++; }
+    if (sc < bs) { bs = sc; best = ps; }
+  }
+  m.pairs = best;
+}
+const foe = (m, i) => { const p = m.pairs.find(p => p.includes(i)); return p ? (p[0] === i ? p[1] : p[0]) : -1; };
+const plus = (u, a, h) => { u.a += a; u.h += h; };
+const bestOf = (L) => L.reduce((b, u) => !b || power(u) > power(b) ? u : b, null);
+const mult = (s, id) => 1 + s.board.reduce((k, u) => u.id === id ? Math.max(k, u.gold + 1) : k, 0);
+function arrive(m, s, u, log) {
+  const U0 = U[u.id], g = u.gold + 1, B = s.board, x = (U0.x || 0) * g, others = B.filter(v => v !== u);
+  const n = u.id === 'mirror' ? 1 : mult(s, 'mirror');
+  for (let k = 0; k < n; k++) {
+    let to = [];
+    if (u.id === 'fox') to = [bestOf(others.filter(v => U[v.id].t === 'tax'))];
+    if (u.id === 'stag') to = others.filter(v => U[v.id].t === 'tax');
+    if (u.id === 'plinth') { to = [bestOf(others)]; if (to[0]) to[0].s = 1; }
+    if (u.id === 'cart') to = TK.map(t => bestOf(others.filter(v => U[v.id].t === t)));
+    to = to.filter(Boolean); to.forEach(v => plus(v, x, x)); if (to.length) log.push({ t: 'buff', src: u.uid, to: to.map(v => v.uid), a: x, h: x });
+  }
+}
+// place a unit, merge a triple if there is one. Returns a log for the view
+function place(m, s, u, at, log) {
+  s.board.splice(at == null ? s.board.length : Math.max(0, Math.min(at, s.board.length)), 0, u); log.push({ t: 'place', uid: u.uid });
+  arrive(m, s, u, log); return triple(m, s, u.id, log);
+}
+function triple(m, s, id, log) {
+  const c = s.board.filter(v => v.id === id && !v.gold); if (c.length < 3) return null;
+  const k = c.slice(0, 3), d = U[id], g = mk(id, 1), at = Math.min(...k.map(v => s.board.indexOf(v)));
+  g.a += k.reduce((n, v) => n + v.a - d.a, 0); g.h += k.reduce((n, v) => n + v.h - d.h, 0); g.s = k.some(v => v.s) ? 1 : 0; g.g = k.some(v => v.g) ? 1 : 0;
+  g.m = k.flatMap(v => v.m).slice(0, 2);
+  s.board = s.board.filter(v => !k.includes(v)); s.board.splice(Math.min(at, s.board.length), 0, g);
+  const ids = [], tier = Math.min(4, s.tier + 1);
+  for (let n = 0; n < 40 && ids.length < 3; n++) { const x = draw(m, tier, true); if (!x) break; if (ids.includes(x)) { giveBack(m, x); } else ids.push(x); }
+  s.pend.push(ids); m.stats.triples++; s.triples = (s.triples || 0) + 1; log.push({ t: 'triple', uid: g.uid, from: k.map(v => v.uid), id, pick: ids }); return g;
+}
+const buyCost = s => s.freeBuy ? 0 : TUNE.buy;
+const canBuy = (s, i) => s.shop[i] && s.coins >= buyCost(s) && (s.board.length < 7 || plainCopies(s.board, s.shop[i]) >= 2);
+function buy(m, s, i, at) { if (!canBuy(s, i)) return null; const log = [], id = s.shop[i]; s.coins -= buyCost(s); s.freeBuy = false; s.shop[i] = null; const u = mk(id); place(m, s, u, at, log); log.unit = u; return log; }
+function sell(m, s, uid) { const i = s.board.findIndex(u => u.uid === uid); if (i < 0) return null; const u = s.board.splice(i, 1)[0]; s.coins += u.id === 'tin' ? 2 * (u.gold + 1) : TUNE.sell; giveBack(m, u.id, u.gold ? 3 : 1); return u; }
+function reroll(m, s) {
+  if (s.coins < TUNE.roll) return null; s.coins -= TUNE.roll; s.frozen = false; clearShop(m, s); fillShop(m, s); s.rolls++; const log = [];
+  if (s.rolls <= 3) for (const o of s.board) if (o.id === 'orrery') { const v = m.rng.pick(s.board.filter(u => U[u.id].t === 'clk')), x = U.orrery.x * (o.gold + 1); plus(v, x, x); log.push({ t: 'buff', src: o.uid, to: [v.uid], a: x, h: x }); }
+  return log;
+}
+function upgrade(m, s) { if (s.tier >= 4 || s.coins < s.upCost) return false; s.coins -= s.upCost; s.tier++; s.upCost = TUNE.up[s.tier] || 0; fillShop(m, s); return true; }
+function discover(m, s, k, at) { const ids = s.pend.shift(), log = []; ids.forEach((id, j) => { if (j !== k) giveBack(m, id); }); if (ids[k]) { const u = mk(ids[k]); if (s.board.length < 7) place(m, s, u, at, log); else giveBack(m, ids[k]); log.unit = u; } return log; }
+function useCurator(m, s, x) {
+  if (s.curUsed) return null; const log = [];
+  if (s.cur === 'auctioneer' && s.coins >= 1 && s.shop[x]) { const r = U[s.shop[x]].r, old = s.shop[x], id = draw(m, r, true); if (!id) return null; giveBack(m, old); s.shop[x] = id; s.coins--; s.curUsed = true; return log; }
+  if (s.cur === 'restorer' && s.coins >= 2) { const u = s.board.find(v => v.uid === x); if (!u) return null; plus(u, 1, 2); s.coins -= 2; s.curUsed = true; log.push({ t: 'buff', src: u.uid, to: [u.uid], a: 1, h: 2 }); return log; }
+  return null;
+}
+function roundEnd(m, s) {
+  const log = [], B = s.board, n = mult(s, 'greatclock');
+  for (let k = 0; k < n; k++) B.forEach((u, i) => {
+    const x = (U[u.id].x || 0) * (u.gold + 1); let v = null, a = x, h = x;
+    if (u.id === 'musicbox') { v = u; a = 0; } if (u.id === 'automaton') v = B[i - 1]; if (u.id === 'armourer') { const c = B.filter(w => w !== u && U[w.id].t === 'arm'); v = c.length ? m.rng.pick(c) : null; }
+    if (v) { plus(v, a, h); log.push({ t: 'buff', src: u.uid, to: [v.uid], a, h, name: k ? 'Great Clock repeats' : U[u.id].n }); }
+  });
+  for (const t of TK) { const c = tribeCount(B, t); let k = c >= 6 ? TUNE.set6 : c >= 4 ? TUNE.set4 : 0; if (!k) continue; const to = B.filter(u => U[u.id].t === t), h = t === 'arm' ? Math.round(k * TUNE.armourSet) : k; to.forEach(u => plus(u, k, h)); log.push({ t: 'set', to: to.map(u => u.uid), a: k, h, name: `${TRIBES[t].n} set of ${c >= 6 ? 6 : 4}` }); }
+  return log;
+}
+const PIECE = { s: 'Shield', g: 'Guard', a: 'attack' };
+function pieces(m, broken) { // what you may take from the units you broke
+  const out = [], seen = {}; for (const u of [...broken].sort((x, y) => U[y.id].r - U[x.id].r)) { const d = U[u.id]; const ks = [d.s && 's', d.g && 'g', 'a'].filter(Boolean); for (const k of ks) { const n = Math.max(1, Math.round(d.a * TUNE.salvageAtk)), key = k === 'a' ? 'a' : k; if (seen[key] || out.length >= 3) continue; seen[key] = 1; out.push({ k, from: u.id, n }); } }
+  return out;
+}
+function bolt(u, p) { if (u.m.length >= 2) return false; u.m = [...u.m, p]; if (p.k === 's') u.s = 1; if (p.k === 'g') u.g = 1; if (p.k === 'a') u.a += p.n; return true; }
+function damageOf(m, s, left) { const d = s.tier + left.reduce((n, u) => n + U[u.id].r, 0), r = m.round; return Math.min(d, r <= 3 ? TUNE.cap1 : r <= 7 ? TUNE.cap2 : TUNE.cap3); }
+// runs every fight of the round; `watch` seat gets a full recording
+function fights(m, watch = -1) {
+  const out = []; for (const s of alive(m)) s.ends = roundEnd(m, s);
+  const saved = {}; for (const s of alive(m)) { s.last = s.board.map(u => ({ ...u })); s.lastTier = s.tier; s.lastRound = m.round; }
+  for (const [ai, bi] of m.pairs) {
+    let a = m.seats[ai], b = bi < 0 ? null : m.seats[bi]; if (b && b.i === watch) [a, b] = [b, a];
+    const gb = b || m.ghost || { board: [], tier: 1, i: -1, name: 'nobody' };
+    const o = { rec: a.i === watch, nightA: a.cur === 'nightguard', nightB: gb.cur === 'nightguard' };
+    const f = fight(a.board, gb.board, m.rng, o); f.a = a.i; f.b = b ? b.i : -1; f.A = a.board.map(u => ({ ...u })); f.B = gb.board.map(u => ({ ...u })); f.o = o; f.ghost = !b; f.ghostName = gb.i; f.dmg = 0;
+    if (f.win >= 0) { const w = f.win ? gb : a, l = f.win ? a : b; f.dmg = damageOf(m, w, f.left); if (l) { l.hp -= f.dmg; l.lastHurt = f.dmg; l.streak = Math.min(0, l.streak || 0) - 1; } if (!f.win || b) w.streak = Math.max(0, w.streak || 0) + 1; }
+    for (const s of b ? [a, b] : [a]) for (const u of s.board) if (f.keep[u.uid]) plus(u, f.keep[u.uid].a, f.keep[u.uid].h);
+    a.met.push(f.b); if (b) b.met.push(a.i);
+    if (m.salvage && m.round >= TUNE.salvageFrom) { a.pieces = pieces(m, f.broke[1]); if (b) b.pieces = pieces(m, f.broke[0]); }
+    out.push(f);
+  }
+  const L = alive(m), dead = L.filter(s => s.hp <= 0).sort((x, y) => x.hp - y.hp); let left = L.length;
+  if (dead.length === L.length) dead.pop();
+  for (const s of dead) { s.place = left--; s.outRound = m.round; m.ghost = { board: s.board.map(u => ({ ...u })), tier: s.tier, i: s.i, cur: s.cur }; s.board.forEach(u => giveBack(m, u.id, u.gold ? 3 : 1)); clearShop(m, s); }
+  m.fell = dead.map(s => s.i); const rest = alive(m); if (rest.length === 1) { rest[0].place = 1; m.over = true; }
+  return out;
+}
+
+// ---------- bots ----------
+function heldBy(m, t, but) { let n = 0; for (const s of m.seats) if (!s.place && s !== but) n += tribeCount(s.board, t); return n; }
+const CTX = { tyrant: ['trilobite', 'raptor', 'direwolf'], greatclock: ['musicbox', 'automaton', 'armourer'], stegosaur: ['trilobite', 'raptor', 'direwolf'] };
+function effect(s, id) { const c = CTX[id]; if (!c) return U[id].ev; const n = s.board.filter(u => c.includes(u.id)).length; return U[id].ev * Math.min(1.3, .45 + .28 * n); }
+function score(m, s, id) {
+  const u = U[id], p = s.ai; let v = (u.a + u.h) / 2 + .8 * effect(s, id) + .7 * u.r + (u.s ? u.a * .4 : 0);
+  if (u.t !== 'neu') { v += p.loy * tribeCount(s.board, u.t) + (s.fav === u.t ? p.fav : 0); if (p.crowd) v -= p.crowd * heldBy(m, u.t, s); if (p.only && s.fav !== u.t) v -= p.only; }
+  const c = plainCopies(s.board, id); if (c === 1) v += .5 * p.tri; if (c >= 2) v += 2.5 * p.tri;
+  return v + p.noise * (m.rng() * 2 - 1);
+}
+function worth(m, s, u) { const d = U[u.id], p = s.ai; let v = (u.a + u.h) / 2 + .8 * effect(s, u.id) * (u.gold + 1) * (['fox', 'stag', 'plinth', 'cart'].includes(u.id) ? 0 : 1) + (u.s ? u.a * .4 : 0); if (d.t !== 'neu') v += p.loy * (tribeCount(s.board, d.t) - 1) + (s.fav === d.t ? p.fav : 0); if (!u.gold && plainCopies(s.board, u.id) >= 2) v += .8 * p.tri; return v; }
+function replan(m, s) { // returns {from,to,why} when a plan is named or changed
+  const p = s.ai; if (p.fix || !p.fav || s.planned === m.round) return null;
+  const val = t => s.board.reduce((n, u) => n + (U[u.id].t === t ? U[u.id].r + power(u) * .15 + (u.gold ? 3 : 0) : 0), 0) - p.crowd * 10 * heldBy(m, t, s);
+  let due = m.round === 3 || m.round === 7; if (p.fav >= 4) due = m.round === 2; if (p.crowd) due = m.round >= 3 && m.round % 2 === 1;
+  if (!due) return null; s.planned = m.round;
+  const L = TK.map(t => [val(t), t]).sort((a, b) => b[0] - a[0]), from = s.fav, to = L[0][1];
+  if (to === from) return null; if (from && L[0][0] < val(from) * (p.crowd ? .97 : 1.05) + .2) return null;
+  s.fav = to; return { t: 'plan', from, to, crowd: heldBy(m, from || to, s) };
+}
+function arrange(s) {
+  const rk = u => ({ raptor: -30, direwolf: -20, trilobite: -25, jouster: -8 }[u.id] || 0) - u.a * .5 + (u.id === 'tyrant' || u.id === 'wolf' ? 14 : 0) + (u.id === 'greatclock' || u.id === 'musicbox' || u.id === 'armourer' ? 6 : 0);
+  s.board.sort((x, y) => rk(x) - rk(y));
+  const au = s.board.filter(u => u.id === 'automaton'); if (au.length && au.length < s.board.length) { const r = s.board.filter(u => u.id !== 'automaton'), b = bestOf(r); r.splice(r.indexOf(b) + 1, 0, ...au); s.board = r; }
+}
+// one visible decision at a time
+function botStep(m, s) {
+  const p = s.ai, r = m.round; if (s.done || s.place) return { t: 'done' };
+  if (++s.acts > 40) { s.done = true; return { t: 'done' }; }
+  if (s.pieces) { let bp = null, bv = -1, bu = null; for (const q of s.pieces) for (const u of s.board) if (u.m.length < 2) { const v = q.k === 'a' ? q.n * 1.2 : q.k === 's' ? (u.s ? -1 : u.a * .9 + 1) : (u.g ? -1 : u.h * .25 - u.a * .1); if (v > bv) { bv = v; bp = q; bu = u; } } s.pieces = null; if (bu) { bolt(bu, bp); return { t: 'bolt', uid: bu.uid, piece: bp }; } }
+  if (s.pend.length) { const ids = s.pend[0]; if (!ids.length) { s.pend.shift(); } else { let k = 0, bv = -1e9; ids.forEach((id, i) => { const v = score(m, s, id); if (v > bv) { bv = v; k = i; } }); const id = ids[k], log = discover(m, s, k); return { t: 'pick', id, log }; } }
+  const pl = replan(m, s); if (pl) return pl;
+  if (s.tier < 4 && s.coins >= s.upCost && (r >= p.up[s.tier - 1] || s.upCost <= p.cheap)) { if (upgrade(m, s)) return { t: 'up', tier: s.tier }; }
+  let bi = -1, bv = -1e9; s.shop.forEach((id, i) => { if (id) { const v = score(m, s, id); if (v > bv) { bv = v; bi = i; } } });
+  if (bi >= 0 && bv > (p.bar || 1.6) * s.tier) {
+    const id = s.shop[bi], full = s.board.length >= 7 && plainCopies(s.board, id) < 2;
+    if (full) { let w = null, wv = 1e9; for (const u of s.board) { const v = worth(m, s, u); if (v < wv) { wv = v; w = u; } } if (bv > wv + .5 && s.coins + (w.id === 'tin' ? 2 : 1) >= 3) { sell(m, s, w.uid); const log = buy(m, s, bi); return { t: 'buy', id, sold: w.id, log }; } }
+    else if (s.coins >= 3) { const log = buy(m, s, bi); return { t: 'buy', id, log }; }
+  }
+  const or = s.board.some(u => u.id === 'orrery') && s.rolls < 3;
+  if (s.coins >= (s.board.length >= 7 ? 3 : 4) || (or && s.coins >= 1)) { reroll(m, s); return { t: 'roll' }; }
+  arrange(s); s.done = true; return { t: 'done' };
+}
+function botShop(m, s) { while (botStep(m, s).t !== 'done'); }
+function playMatch(seed, ais, o) {
+  const m = newMatch(seed, ais, o); while (!m.over && m.round < 60) { startRound(m); for (const s of alive(m)) botShop(m, s); if (m.onRound) m.onRound(m); fights(m); if (o && o.each) o.each(m); }
+  return m;
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), HTML = (t, c, p = $('ov')) => { const e = document.createElement(t); if (c) e.className = c; p.appendChild(e); return e; };
+const V = { clash: .9, shrink: .96, minClash: .42, stop: .06, effect: .4, chain: .85, buy: .18, drop: .35, triple: 1.4, thinkMin: 1, thinkMax: 3, talk: 1, shake: 1, grow: 1, zoom: 1, odds: 1 };
+const fail = t => { $('fail').style.display = 'grid'; $('fail').textContent = t; };
+const ICO = { fos: 'M3 5a2.5 2.5 0 1 1 4-1l5 5a2.5 2.5 0 1 1-1 4 2.5 2.5 0 1 1-4-1L4 9A2.5 2.5 0 1 1 3 5z', arm: 'M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z', tax: 'M4 9c1-3 7-3 8 0 2 5-2 5-4 5s-6 0-4-5zM1 6a2 2 0 1 1 4 0 2 2 0 1 1-4 0zM4 2.500a2 2 0 1 1 4 0 2 2 0 1 1-4 0zM8.500 2.500a2 2 0 1 1 4 0 2 2 0 1 1-4 0zM11.500 6a2 2 0 1 1 4 0 2 2 0 1 1-4 0z', clk: 'M7 0h2v3h-2zM7 13h2v3h-2zM0 7h3v2h-3zM13 7h3v2h-3zM2 3l1-1 2 2-1 1zM11 12l1-1 2 2-1 1zM2 13l2-2 1 1-2 2zM11 4l2-2 1 1-2 2zM8 3a5 5 0 1 0 .01 0zM8 6a2 2 0 1 1-.01 0z', neu: 'M8 1l6 7-6 7-6-7z' };
+const ico = t => `<svg class="ic" viewBox="0 0 16 16" style="--c:${TRIBES[t].c}"><path fill-rule="evenodd" d="${ICO[t]}"/></svg>`;
+const pick = a => a[Math.random() * a.length | 0], clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+let THREE, scene, cam, ren, keyL, hemi, M = null, G = { phase: 'start', speed: 1, past: null, cur: null };
+import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js').then(t => { THREE = t; try { boot(); } catch (e) { console.error(e); fail('This browser could not start 3D graphics (WebGL). Try another browser or turn on hardware acceleration.'); } }, () => fail('The 3D library did not load. Check your connection and reload the page.'));
+
+// ---------- sound ----------
+let AC, master, muted = false;
+function audio() { if (AC) return AC.resume(); try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .32; const c = AC.createDynamicsCompressor(); master.connect(c); c.connect(AC.destination); } catch (e) { } }
+function tone(f, d = .12, o = {}) { if (!AC || muted) return; const t = AC.currentTime + (o.at || 0), a = AC.createOscillator(), g = AC.createGain(); a.type = o.type || 'triangle'; a.frequency.setValueAtTime(f, t); if (o.to) a.frequency.exponentialRampToValueAtTime(o.to, t + d); g.gain.setValueAtTime(o.v || .3, t); g.gain.exponentialRampToValueAtTime(.001, t + d); a.connect(g); g.connect(master); a.start(t); a.stop(t + d + .02); }
+let NB; function noise(d = .15, f = 900, v = .4, at = 0, q = .8) { if (!AC || muted) return; if (!NB) { NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const a = NB.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; } const t = AC.currentTime + at, s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NB; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(b); b.connect(g); g.connect(master); s.start(t, Math.random() * .5, d + .02); }
+const MAT = { fos: () => { noise(.09, 2200, .5); tone(520, .06, { type: 'square', v: .1 }); }, arm: () => { tone(1450, .3, { v: .14 }); tone(2170, .22, { v: .09 }); noise(.05, 3500, .4); }, tax: () => { tone(150, .16, { to: 70, v: .5 }); noise(.1, 500, .4); }, clk: () => { tone(980, .1, { type: 'square', v: .07 }); tone(1310, .16, { type: 'square', v: .06, at: .06 }); }, neu: () => { noise(.13, 300, .8); tone(110, .14, { to: 60, v: .4 }); } };
+const SND = {
+  buy: t => { tone(180, .13, { to: 80, v: .6 }); tone(1500, .07, { v: .12, at: .03 }); tone(2000, .1, { v: .12, at: .08 }); MAT[t](); }, sell: () => { [1700, 1350].forEach((f, i) => tone(f, .1, { at: i * .05, v: .18 })); noise(.15, 250, .5); },
+  crate: i => { noise(.07, 260 + i * 60, .7, i * V.drop / 7); tone(130 + i * 14, .08, { at: i * V.drop / 7, v: .3 }); }, up: () => [330, 415, 495, 660].forEach((f, i) => tone(f, .5, { at: i * .09, v: .22 })), no: () => tone(140, .13, { type: 'square', v: .1, to: 100 }),
+  buff: k => tone(620 * Math.pow(1.06, k % 12), .12, { v: .13 }), hit: (d, t) => { tone(170 - Math.min(80, d * 3), .2, { to: 45, v: Math.min(.9, .35 + d * .03) }); noise(.1, 700, Math.min(.8, .3 + d * .03)); MAT[t](); },
+  shield: () => { tone(1900, .35, { v: .16 }); tone(2850, .28, { v: .1 }); }, brk: r => { for (let i = 0; i < 3 + r; i++) noise(.09, 500 + Math.random() * 1500, .4, i * .035); tone(95, .3, { to: 38, v: .6 }); }, freeze: () => [2400, 3100, 2800].forEach((f, i) => tone(f, .16, { at: i * .04, v: .08, type: 'sine' })),
+  swish: () => noise(.13, 1300, .16), win: () => [392, 494, 587, 784].forEach((f, i) => tone(f, .35, { at: i * .09, v: .22 })), lose: () => [330, 294, 220].forEach((f, i) => tone(f, .4, { at: i * .14, v: .22 })), talk: p => { for (let i = 0; i < 3; i++) tone(p * (1 + Math.random() * .25), .05, { at: i * .07, v: .05, type: 'square' }); },
+  jack: d => { [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .2, { at: i * d * .09, v: .2 })); [523, 659, 784, 1047, 1568].forEach(f => tone(f, 1.3, { at: d * .72, v: .17 })); tone(90, .6, { at: d * .72, to: 35, v: 1 }); noise(.5, 5000, .3, d * .72); },
+};
+
+// ---------- shapes: every exhibit is a few primitives merged into one flat-coloured mesh ----------
+const GEO = {};
+function build(parts) {
+  const P = [], N = [], C = [], col = new THREE.Color(), mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  for (const [k, d, c, p, r = [0, 0, 0], s = [1, 1, 1]] of parts) {
+    let g = k === 'b' ? new THREE.BoxGeometry(...d) : k === 'c' ? new THREE.CylinderGeometry(d[0], d[1], d[2], d[3] || 8) : k === 's' ? new THREE.IcosahedronGeometry(d[0], d[1] ?? 1) : k === 'o' ? new THREE.ConeGeometry(d[0], d[1], d[2] || 6) : new THREE.TorusGeometry(d[0], d[1], 5, d[2] || 18, d[3] || Math.PI * 2);
+    if (g.index) g = g.toNonIndexed(); mx.compose(new THREE.Vector3(...p), q.setFromEuler(e.set(...r)), new THREE.Vector3(...s)); g.applyMatrix4(mx); g.computeVertexNormals();
+    P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); col.set(c); for (let i = 0; i < g.attributes.position.count; i++) C.push(col.r, col.g, col.b);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeBoundingBox(); return g;
+}
+const legs = (c, w, l, h, r = .09) => [[-w, l], [w, l], [-w, -l], [w, -l]].map(([x, z]) => ['c', [r, r * .8, h, 6], c, [x, h / 2, z]]);
+const SHAPES = {
+  trilobite() { const c = '#efe0b8', a = [['s', [.55, 1], c, [0, .2, .35], , [1, .5, .8]]]; for (let i = 0; i < 5; i++) a.push(['b', [1.15 - i * .17, .22 - i * .02, .16], i % 2 ? c : '#cdb884', [0, .2, .02 - i * .19]]); a.push(['s', [.09], '#322', [-.25, .42, .5]], ['s', [.09], '#322', [.25, .42, .5]], ['c', [.02, .03, .6], c, [-.3, .3, .95], [1.2, 0, .4]], ['c', [.02, .03, .6], c, [.3, .3, .95], [1.2, 0, -.4]]); return a; },
+  raptor: () => dino(1, 0), tyrant: () => dino(1.35, 1),
+  stegosaur() { const c = '#efe6cf', a = [...legs(c, .3, .42, .55, .08), ['b', [.12, .12, 1.7], c, [0, .8, -.05]]]; for (let i = 0; i < 6; i++) { const z = .6 - i * .26, s = 1 - Math.abs(i - 2.3) * .2; a.push(['t', [.32 * s, .045, 10], c, [0, .66, z], , [1, 1, 1.4]], ['o', [.3 * s, .62 * s, 4], '#d98f5a', [0, 1.05 + .2 * s, z], [0, 0, 0], [.35, 1, 1]]); } a.push(['b', [.24, .22, .5], c, [0, .55, 1.05]], ['o', [.05, .4], c, [-.18, .85, -1], [-.5, 0, .7]], ['o', [.05, .4], c, [.18, .85, -1], [-.5, 0, -.7]]); return a; },
+  direwolf() { const c = '#efe6cf', a = [...legs(c, .22, .4, .7, .055), ['b', [.1, .1, 1.1], c, [0, .95, 0]]]; for (let i = 0; i < 4; i++) a.push(['t', [.22, .04, 10], c, [0, .8, .35 - i * .2]]); a.push(['b', [.3, .28, .32], c, [0, 1.15, .7]], ['b', [.16, .13, .34], c, [0, 1.08, .98]], ['s', [.06], '#322', [-.12, 1.2, .86]], ['s', [.06], '#322', [.12, 1.2, .86]], ['o', [.07, .2, 4], c, [-.12, 1.38, .62]], ['o', [.07, .2, 4], c, [.12, 1.38, .62]], ['c', [.02, .05, .6], c, [0, 1.05, -.8], [-1.1, 0, 0]]); return a; },
+  bone: () => [['c', [.08, .08, .7], '#efe6cf', [0, .35, 0], [0, 0, 1.1]], ...[[-.36, .12], [-.28, .26], [.36, .58], [.28, .46]].map(([x, y]) => ['s', [.13], '#efe6cf', [x, y + .02, 0]])],
+  squire: () => [...man('#8fb8dc', '#4d7fb3', .85), ['c', [.42, .42, .09, 20], '#e8f0f7', [.28, .62, .42], [1.57, 0, 0]], ['s', [.12], '#c43c3c', [.28, .62, .48]]],
+  halberd: () => [...man('#9db2c4', '#5d7690', 1), ['c', [.04, .04, 2.1], '#7a5233', [.45, 1.05, .25]], ['b', [.42, .34, .05], '#dfe9f1', [.6, 1.75, .25]], ['o', [.08, .35, 4], '#dfe9f1', [.45, 2.2, .25]], ['b', [.55, .8, .07], '#3f6796', [-.36, .65, .38]]],
+  jouster: () => [...legs('#5a4a48', .2, .42, .6, .09), ['b', [.5, .5, 1.25], '#4d7fb3', [0, .82, 0]], ['b', [.24, .6, .3], '#5a4a48', [0, 1.2, .65], [.5, 0, 0]], ['b', [.24, .24, .5], '#5a4a48', [0, 1.45, .92]], ['c', [.24, .26, .6, 8], '#a9c7e2', [0, 1.35, -.1]], ['s', [.21], '#dfe9f1', [0, 1.82, -.1]], ['o', [.08, .4], '#c43c3c', [0, 2.12, -.15]], ['o', [.12, 2.2, 8], '#e8d9a0', [.38, 1.4, .8], [1.57, 0, 0]]],
+  armourer: () => [...man('#a9b7c4', '#7a5233', 1.05), ['b', [.55, .2, .3], '#3a4650', [-.4, .55, .5]], ['b', [.25, .4, .25], '#3a4650', [-.4, .25, .5]], ['c', [.04, .04, .7], '#7a5233', [.5, 1, .3], [.6, 0, 0]], ['b', [.2, .2, .42], '#dfe9f1', [.5, 1.3, .5]]],
+  blackknight: () => [...man('#4a5a78', '#333f55', 1.35), ['o', [.09, .5], '#dfe9f1', [-.27, 1.95, 0], [0, 0, .5]], ['o', [.09, .5], '#dfe9f1', [.27, 1.95, 0], [0, 0, -.5]], ['b', [.6, .95, .09], '#6fa8dc', [-.5, .85, .45]], ['b', [.1, .95, .11], '#dfe9f1', [-.5, .85, .46]], ['b', [.12, 1.7, .05], '#dfe9f1', [.62, 1.25, .4], [.35, 0, 0]], ['b', [.45, .1, .1], '#e3b341', [.62, .55, .15]], ['b', [.34, .07, .06], '#ff5b4a', [0, 1.63, .3]]],
+  fox: () => beast({ c: '#e0783c', b: '#fff1e0', w: .3, h: .32, l: .8, leg: .4, head: .34, ear: 'o', tail: [.2, .75, '#e0783c', '#fff1e0'] }),
+  badger: () => [...beast({ c: '#4b4644', b: '#cfc8c0', w: .5, h: .36, l: .85, leg: .22, head: .36, ear: 's', tail: [.1, .25, '#4b4644'] }), ['b', [.12, .05, .5], '#fff', [0, .74, .72], [.25, 0, 0]], ['b', [.36, .06, .8], '#cfc8c0', [0, .6, 0]]],
+  wolf: () => beast({ c: '#a5673f', b: '#e9c9a4', w: .38, h: .42, l: 1, leg: .55, head: .4, ear: 'o', tail: [.14, .7, '#8a5230'] }),
+  stag: () => [...beast({ c: '#b5713d', b: '#f0dcc0', w: .38, h: .44, l: 1, leg: .75, head: .32, ear: 's', up: .45, tail: [.08, .2, '#fff'] }), ...[-1, 1].flatMap(s => [['c', [.035, .05, .75], '#f0dcc0', [s * .28, 2.05, .62], [0, 0, -s * .55]], ['c', [.03, .035, .4], '#f0dcc0', [s * .52, 2.2, .75], [.7, 0, s * .2]], ['c', [.03, .035, .4], '#f0dcc0', [s * .3, 2.3, .6], [-.2, 0, s * .3]]])],
+  bear: () => [['s', [.62, 1], '#8a4f2c', [0, .95, 0], , [1, 1.25, .85]], ['s', [.4, 1], '#e8c49a', [0, .9, .28], , [.9, 1.2, .7]], ['s', [.38, 1], '#8a4f2c', [0, 1.85, .08]], ['b', [.24, .18, .25], '#e8c49a', [0, 1.77, .42]], ['s', [.06], '#211', [0, 1.84, .56]], ['s', [.13], '#8a4f2c', [-.28, 2.17, 0]], ['s', [.13], '#8a4f2c', [.28, 2.17, 0]], ['c', [.17, .15, .8], '#8a4f2c', [-.66, 1.4, .3], [1, 0, -.6]], ['c', [.17, .15, .8], '#8a4f2c', [.66, 1.4, .3], [1, 0, .6]], ['c', [.22, .25, .45], '#7a4322', [-.3, .22, .05]], ['c', [.22, .25, .45], '#7a4322', [.3, .22, .05]]],
+  musicbox: () => [['b', [.95, .5, .75], '#c9862b', [0, .3, 0]], ['b', [.95, .07, .75], '#e3b341', [0, .72, -.42], [-1.1, 0, 0]], ['c', [.12, .04, .3], '#ffe7a8', [0, .75, 0]], ['s', [.1], '#fff3d0', [0, .98, 0]], ['c', [.02, .3, .16], '#f7a3b5', [0, .72, 0]], ['t', [.17, .04, 12], '#ffe7a8', [.62, .35, 0], [0, 1.57, 0]], ['c', [.3, .3, .06, 10], '#8d5a1c', [0, .3, .39], [1.57, 0, 0]]],
+  tin: () => [['c', [.1, .12, .5], '#2f3f7a', [-.14, .25, 0]], ['c', [.1, .12, .5], '#2f3f7a', [.14, .25, 0]], ['c', [.27, .25, .6, 10], '#d2453a', [0, .8, 0]], ['b', [.5, .07, .5], '#ffe7a8', [0, .68, 0], [0, .78, 0]], ['s', [.2], '#f6cfa5', [0, 1.24, 0]], ['c', [.22, .2, .42, 10], '#22283a', [0, 1.55, 0]], ['c', [.05, .05, 1.2], '#e3b341', [.38, .95, .1]], ['t', [.14, .045, 10], '#e3b341', [0, .85, -.42], [0, 1.57, 0]]],
+  automaton: () => [['b', [.7, .75, .5], '#e3b341', [0, .95, 0]], ['b', [.42, .36, .4], '#ffe08a', [0, 1.55, 0]], ['s', [.07], '#2b7', [-.1, 1.58, .21]], ['s', [.07], '#2b7', [.1, 1.58, .21]], ['c', [.2, .2, .08, 8], '#8d5a1c', [0, 1, .28], [1.57, 0, 0]], ['c', [.09, .09, .6], '#a86f22', [-.2, .3, 0]], ['c', [.09, .09, .6], '#a86f22', [.2, .3, 0]], ['c', [.08, .08, .8], '#a86f22', [-.46, .95, .15], [.6, 0, 0]], ['c', [.08, .08, .8], '#a86f22', [.46, .95, .15], [.6, 0, 0]], ['t', [.2, .05, 10], '#fff0b0', [-.16, 1.05, -.45], [0, 1.57, 0]], ['t', [.2, .05, 10], '#fff0b0', [.16, 1.05, -.45], [0, 1.57, 0]]],
+  orrery: () => [['c', [.12, .4, .5], '#8d5a1c', [0, .25, 0]], ['s', [.3, 1], '#ffd34d', [0, 1.15, 0]], ['t', [.6, .035, 28], '#e3b341', [0, 1.15, 0], [1.3, .2, 0]], ['t', [.85, .035, 32], '#c9862b', [0, 1.15, 0], [1.75, -.3, 0]], ['s', [.13], '#5ad1c8', [.6, 1.18, .1]], ['s', [.17], '#e0634a', [-.78, 1.32, .25]], ['s', [.1], '#fff', [.15, .98, .82]]],
+  greatclock: () => [['b', [.85, 1.35, .6], '#7a4322', [0, .85, 0]], ['b', [1.05, .2, .75], '#5a2f16', [0, .1, 0]], ['b', [1.05, .8, .72], '#8d5229', [0, 1.9, 0]], ['o', [.8, .4, 4], '#5a2f16', [0, 2.5, 0], [0, .785, 0]], ['c', [.33, .33, .08, 20], '#fff6dc', [0, 1.9, .38], [1.57, 0, 0]], ['b', [.04, .25, .04], '#222', [0, 2, .44]], ['b', [.18, .04, .04], '#222', [.08, 1.9, .44]], ['b', [.5, .95, .05], '#2b1a10', [0, .9, .3]], ['c', [.02, .02, .7], '#ffd34d', [.06, 1, .35], [0, 0, .15]], ['c', [.15, .15, .06, 14], '#ffd34d', [.12, .65, .36], [1.57, 0, 0]]],
+  bust: () => [['b', [.6, .55, .5], '#8d7fae', [0, .28, 0]], ['c', [.2, .42, .4, 8], '#e6def5', [0, .75, 0]], ['s', [.32, 1], '#e6def5', [0, 1.2, .02], , [.85, 1.1, .95]], ['b', [.09, .16, .13], '#e6def5', [0, 1.18, .33]], ['s', [.33, 1], '#c9bce4', [0, 1.3, -.07], , [.95, .9, .95]]],
+  plinth: () => [['b', [.95, .2, .95], '#b9a7d6', [0, .1, 0]], ['c', [.3, .34, .95, 10], '#e6def5', [0, .65, 0]], ['b', [.8, .16, .8], '#b9a7d6', [0, 1.2, 0]], ['s', [.24, 0], '#9fe8ff', [0, 1.55, 0]]],
+  cart: () => [['b', [.8, .42, 1.15], '#9a7fc4', [0, .62, 0]], ['b', [.7, .3, .4], '#e6def5', [0, .95, -.3]], ['c', [.1, .1, .5, 8], '#5ad1c8', [-.15, 1.02, .25]], ['c', [.1, .1, .35, 8], '#ff9d5c', [.15, .97, .3]], ...[[-.45, .38], [.45, .38], [-.45, -.38], [.45, -.38]].map(([x, z]) => ['c', [.26, .26, .09, 12], '#5d4a80', [x, .26, z], [0, 0, 1.57]]), ['t', [.35, .035, 12, 3.14], '#5d4a80', [0, .8, -.6], [-.4, 0, 0]]],
+  mirror: () => [['b', [.8, .12, .5], '#6a5494', [0, .06, 0]], ['c', [.06, .06, .5], '#6a5494', [0, .3, 0]], ['c', [.62, .62, .1, 24], '#b9a7d6', [0, 1.35, 0], [1.57, 0, 0], [.8, 1, 1.25]], ['c', [.52, .52, .12, 24], '#dff6ff', [0, 1.35, .02], [1.57, 0, 0], [.8, 1, 1.25]], ['b', [.08, .75, .02], '#fff', [-.1, 1.4, .1], [0, 0, -.4]]],
+};
+function man(c, c2, k) { return [['c', [.12, .14, .5], c2, [-.16, .25, 0]], ['c', [.12, .14, .5], c2, [.16, .25, 0]], ['c', [.34, .24, .65, 8], c, [0, .78, 0]], ['s', [.16], c, [-.38, 1, 0]], ['s', [.16], c, [.38, 1, 0]], ['c', [.21, .23, .4, 8], c, [0, 1.3, 0]], ['b', [.3, .06, .1], '#14202a', [0, 1.33, .19]], ['o', [.09, .42], '#c43c3c', [0, 1.65, -.05], [-.3, 0, 0]]].map(p => { p = [...p]; p[3] = p[3].map(v => v * k); p[5] = [k, k, k]; return p; }); }
+function beast(o) {
+  const y = o.leg + o.h / 2, up = o.up || .16, hy = y + up + .16, hz = o.l / 2 + .14, a = [...legs(o.c, o.w / 2 - .03, o.l / 2 - .1, o.leg + .05, .08), ['b', [o.w, o.h, o.l], o.c, [0, y, 0]], ['b', [o.w * .8, .07, o.l * .8], o.b, [0, o.leg, 0]], ['b', [.2, up + .35, .24], o.c, [0, y + up / 2 + .05, o.l / 2 - .02], [.45, 0, 0]], ['b', [o.head, o.head * .85, o.head], o.c, [0, hy, hz]], ['b', [o.head * .5, o.head * .42, o.head * .9], o.b, [0, hy - .06, hz + o.head * .7]], ['s', [.055], '#211', [0, hy, hz + o.head * 1.18]], ['s', [.05], '#211', [-o.head * .32, hy + .08, hz + o.head * .5]], ['s', [.05], '#211', [o.head * .32, hy + .08, hz + o.head * .5]]];
+  for (const s of [-1, 1]) a.push(o.ear === 'o' ? ['o', [.1, .28, 4], o.c, [s * o.head * .35, hy + o.head * .6, hz - .05]] : ['s', [.09], o.c, [s * o.head * .5, hy + o.head * .4, hz - .08]]);
+  const [r, l, c, tip] = o.tail; a.push(['o', [r, l, 6], c, [0, y + .12 + l * .25, -o.l / 2 - l * .35], [-1.0, 0, 0]]); if (tip) a.push(['s', [r * .7], tip, [0, y + .12 + l * .5, -o.l / 2 - l * .72]]);
+  a.push(['c', [.75, .8, .08, 16], '#7a4a2a', [0, -.02, 0], , [.75, 1, 1.05]]); return a;
+}
+function dino(k, big) {
+  const c = big ? '#f4e4bd' : '#efe6cf', a = [], hs = big ? 1.5 : 1;
+  for (const s of [-1, 1]) a.push(['c', [.09, .07, .5], c, [s * .2, .72, -.05], [-.5, 0, 0]], ['c', [.07, .05, .5], c, [s * .2, .32, -.05], [.5, 0, 0]], ['b', [.17, .07, .36], c, [s * .2, .05, .08]], ['c', [.035, .03, .3], c, [s * .16, .92, .5], [1, 0, 0]]);
+  a.push(['b', [.12, .12, .8], c, [0, 1.08, .12], [-.25, 0, 0]]); for (let i = 0; i < 4; i++) a.push(['t', [.21 - i * .015, .038, 10], c, [0, 1, .42 - i * .17]]);
+  for (let i = 0; i < 5; i++) a.push(['b', [.13 - i * .02, .13 - i * .02, .26], c, [0, .98 + i * .03, -.35 - i * .24]]);
+  a.push(['c', [.07, .09, .42], c, [0, 1.35, .58], [.5, 0, 0]], ['b', [.28 * hs, .24 * hs, .34 * hs], c, [0, 1.6, .72]], ['b', [.2 * hs, .14 * hs, .42 * hs], c, [0, 1.58, .72 + .33 * hs]], ['b', [.18 * hs, .06, .5 * hs], '#d8c999', [0, 1.6 - .2 * hs, .72 + .22 * hs], [.25, 0, 0]], ['s', [.075 * hs], big ? '#e2483d' : '#322', [-.14 * hs, 1.64, .82]], ['s', [.075 * hs], big ? '#e2483d' : '#322', [.14 * hs, 1.64, .82]]);
+  return a.map(p => { p = [...p]; p[3] = p[3].map(v => v * k); p[5] = [k, k, k]; return p; });
+}
+const geo = id => GEO[id] || (GEO[id] = build(SHAPES[id]()));
+function unitMat(gold) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.userData.g = { value: gold ? 9 : -1 };
+  m.onBeforeCompile = s => { s.uniforms.uG = m.userData.g; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vYY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYY=position.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vYY;uniform float uG;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat lu=dot(diffuseColor.rgb,vec3(.3,.6,.1));float gk=step(vYY,uG);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.66,.07)*(.45+lu*.95),gk);diffuseColor.rgb+=vec3(1.,.9,.5)*gk*smoothstep(uG-.18,uG,vYY);'); };
+  m.customProgramCacheKey = () => 'unit'; return m;
+}
+let miniMat, miniGold, baseGeo = {}, shieldGeo, shieldMat, guardGeo, hitGeo, crateGeo, crateMat, iceMat, hitMat;
+
+// ---------- clock, tweens ----------
+let now = 0, real = 0, stopT = 0; const TW = [], WAIT = [];
+const ease = { out: t => 1 - (1 - t) ** 3, in: t => t * t * t, io: t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, back: t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2, lin: t => t };
+function tween(d, f, e = 'out', delay = 0) { return new Promise(r => TW.push({ s: now + delay, d: Math.max(d, .001), f, e: ease[e], r })); }
+const wait = t => new Promise(r => WAIT.push({ at: now + t, r }));
+
+// ---------- unit views ----------
+const views = new Map(); let shopV = [];
+const sizeOf = u => clamp(.74 + .085 * V.grow * Math.log2(Math.max(2, power(u))) + (u.gold ? .06 : 0), .75, 1.42);
+function makeView(u, kind = 'board') {
+  const g = new THREE.Group(), body = new THREE.Group(), d = U[u.id], mat = unitMat(u.gold), mesh = new THREE.Mesh(geo(u.id), mat); mesh.castShadow = true; body.add(mesh); g.add(body);
+  const v = { u, g, body, mat, mesh, kind, home: new THREE.Vector3(), off: new THREE.Vector3(), rot: 0, sc: sizeOf(u), pop: 1, minis: 0 };
+  if (kind === 'board') { const b = new THREE.Mesh(baseGeo[d.t], new THREE.MeshLambertMaterial({ color: u.gold ? '#ffc93a' : TRIBES[d.t].c })); b.receiveShadow = true; b.position.y = .12; g.add(b); v.base = b; body.position.y = .24; }
+  v.sh = new THREE.Mesh(shieldGeo, shieldMat); v.sh.position.y = 1.05; v.sh.visible = false; g.add(v.sh); v.gd = new THREE.Mesh(guardGeo, miniMat); v.gd.visible = false; v.gd.position.y = .2; g.add(v.gd);
+  const hb = new THREE.Mesh(hitGeo, hitMat); hb.position.y = .9; hb.userData.v = v; g.add(hb); v.hb = hb;
+  v.el = HTML('div', 'lb' + (kind === 'shop' ? ' shop' : '')); scene.add(g); paint(v, u); return v;
+}
+function paint(v, u, from) {
+  const d = U[u.id], o = v.shown || u; v.u = u; v.shown = { a: u.a, h: u.h }; v.sc = sizeOf(u); v.sh.visible = !!u.s; v.gd.visible = !!u.g;
+  while (v.minis < u.m.length) { const p = u.m[v.minis], x = new THREE.Mesh(geo(p.from), miniMat), s = v.minis ? -1 : 1; x.scale.setScalar(.42); x.position.set(.52 * s, v.mesh.geometry.boundingBox.max.y * .62, -.1); x.rotation.set(0, .3 * s, -.35 * s); v.body.add(x); v.minis++; }
+  if (v.kind !== 'board') return;
+  const cls = (n, p) => n > p ? 'up' : n < p ? 'dn' : '';
+  const tg = (u.s ? '<b>Shield</b>' : '') + (u.g ? '<b class="g">Guard</b>' : '') + u.m.map(p => `<b class="m">${U[p.from].n.split(' ').pop()} ${p.k === 'a' ? '+' + p.n : PIECE[p.k].toLowerCase()}</b>`).join('');
+  v.el.className = 'lb' + (u.gold ? ' gold' : ''); v.el.innerHTML = `<div><div class="st"><i class="${from ? cls(u.a, o.a) : ''}">${u.a}</i><span>${ico(d.t)} ${d.n}</span><i class="h ${from ? cls(u.h, o.h) : ''}">${Math.max(0, u.h)}</i></div><div class="tags">${tg}</div></div>`;
+  if (from && (u.a !== o.a || u.h !== o.h)) { clearTimeout(v.tm); v.tm = setTimeout(() => v.el.querySelectorAll('.up,.dn').forEach(e => e.classList.remove('up', 'dn')), 500); }
+}
+function kill(v) { scene.remove(v.g); v.el.remove(); v.mat.dispose(); v.dead = true; clearTimeout(v.tm); }
+const ZME = 4.75, ZFOE = -1.1, ZSHOP = -.95, GAP = 2.24;
+function layout(row, side, insert = -1) { const n = row.length + (insert >= 0 ? 1 : 0); return row.map((_, i) => { const k = insert >= 0 && i >= insert ? i + 1 : i; return [(k - (n - 1) / 2) * GAP, side ? ZFOE : ZME]; }); }
+function syncRows(rows, o = {}) {
+  const seen = new Set();
+  rows.forEach((row, side) => { const L = layout(row, side, side === 0 ? o.insert ?? -1 : -1); row.forEach((u, i) => { seen.add(u.uid); let v = views.get(u.uid); if (!v) { v = makeView(u); views.set(u.uid, v); v.g.position.set(L[i][0], 0, L[i][1] - (side && o.slide ? 9 : 0)); if (!o.slide && !o.quiet) { v.pop = .2; tween(.2, t => v.pop = .2 + .8 * t, 'back'); } } else paint(v, u, true); v.side = side; v.home.set(L[i][0], 0, L[i][1]); if (o.snap) v.g.position.copy(v.home); }); });
+  if (!o.keep) for (const [k, v] of views) if (!seen.has(k)) { kill(v); views.delete(k); }
+}
+const boardOf = () => M.seats[0].board;
+const syncBoard = (o = {}) => syncRows([boardOf()], o);
+
+// ---------- popups, debris, beams ----------
+const POPS = [];
+function pop(at, text, c = '#fff', s = 22, life = .9, vy = 1.3) { const e = HTML('div', 'pop'); e.textContent = text; e.style.color = c; e.style.fontSize = s + 'px'; POPS.push({ e, p: at.clone(), t: life, l: life, vy }); }
+const head = (v, y = 2.3) => v.g.position.clone().add(new THREE.Vector3(0, y * v.sc, 0));
+let DB, dbN = 0; const DP = [];
+function debris(p, cols, n, force = 1) { for (let i = 0; i < n; i++) { const k = dbN++ % 400; DP[k] = { p: p.clone().add(new THREE.Vector3((Math.random() - .5) * .8, .3 + Math.random() * 1.3, (Math.random() - .5) * .8)), v: new THREE.Vector3((Math.random() - .5) * 7 * force, 2 + Math.random() * 5 * force, (Math.random() - .5) * 6 * force), r: new THREE.Euler(Math.random() * 6, Math.random() * 6, 0), w: (Math.random() - .5) * 14, s: .1 + Math.random() * .2, l: .6 + Math.random() * 1.6 }; DB.setColorAt(k, new THREE.Color(pick(cols))); } DB.instanceColor.needsUpdate = true; }
+function clearDebris() { DP.length = 0; dbN = 0; const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < 400; i++) DB.setMatrixAt(i, z); DB.instanceMatrix.needsUpdate = true; }
+let beam, shakeA = 0, push = { x: 0, z: 0, k: 0 }, pushTo = { x: 0, z: 0, k: 0 };
+const shake = a => shakeA = Math.max(shakeA, a * V.shake);
+function orb(a, b, c, d = .22) { const m = new THREE.Mesh(shieldGeo, new THREE.MeshBasicMaterial({ color: c })); m.scale.setScalar(.14); scene.add(m); const A = a.clone(), B = b.clone(); return tween(d, t => { m.position.lerpVectors(A, B, t); m.position.y += Math.sin(t * Math.PI) * 1.3; }, 'io').then(() => { scene.remove(m); m.material.dispose(); }); }
+
+// ---------- rivals in the room ----------
+const RV = []; // station per seat
+function flag(r, t) { r.flag.material.color.set(t ? TRIBES[t].c : '#5b6b74'); }
+function makeRivals() {
+  RV.forEach(r => { scene.remove(r.g, r.shelf); r.nm.remove(); }); RV.length = 0;
+  M.seats.forEach((s, i) => {
+    if (!i) { RV.push(null); return; } const x = (i - 4) * 3.12, g = new THREE.Group(), c = new THREE.Color(s.ai.c), mat = new THREE.MeshLambertMaterial({ color: c });
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(.42, .85, 4, 12), mat), skin = new THREE.MeshLambertMaterial({ color: '#f4d3b0' }), h = new THREE.Mesh(new THREE.SphereGeometry(.34, 14, 10), skin), eye = new THREE.MeshBasicMaterial({ color: '#14202a' }); b.position.y = .85; h.position.y = 1.85; b.castShadow = h.castShadow = true;
+    const eyes = [-1, 1].map(q => { const e = new THREE.Mesh(new THREE.SphereGeometry(.055, 6, 6), eye); e.position.set(q * .13, 1.9, .31); g.add(e); return e; });
+    const hats = { steady: ['c', [.3, .36, .16, 12]], climber: ['o', [.3, .7, 10]], brawler: ['b', [.75, .16, .4]], loyalist: ['c', [.5, .5, .07, 16]], magpie: ['s', [.24, 0]], watcher: ['t', [.17, .04, 14]], beginner: ['o', [.2, .3, 4]] }[s.key], hat = new THREE.Mesh(build([[hats[0], hats[1], '#ffffff', [0, 0, 0]]]), mat); hat.position.set(s.key === 'watcher' ? .13 : 0, s.key === 'watcher' ? 1.9 : 2.2 + (s.key === 'climber' ? .2 : 0), s.key === 'watcher' ? .34 : 0);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 2.6), new THREE.MeshLambertMaterial({ color: '#c8b27a' })), fl = new THREE.Mesh(new THREE.BoxGeometry(.75, .95, .05), new THREE.MeshLambertMaterial({ color: '#5b6b74' })); 
+    g.add(b, h, hat); const shelf = new THREE.Group(), tb = new THREE.Mesh(new THREE.BoxGeometry(2.85, .5, .75), new THREE.MeshLambertMaterial({ color: '#5d4038' })); tb.position.y = .25; tb.receiveShadow = true; pole.position.set(1.15, 1.3, -1); fl.position.set(1.15, 2.2, -.95); const ring = new THREE.Mesh(new THREE.BoxGeometry(3, .06, 2.7), new THREE.MeshBasicMaterial({ color: '#ff7b5c' })); ring.position.set(0, .01, -.7); ring.visible = false;
+    shelf.add(tb, pole, fl, ring); shelf.position.set(x, 0, -6.7); g.position.set(x, 0, -7.9); scene.add(g, shelf);
+    const nm = HTML('div', 'nm'); RV.push({ i, s, g, shelf, flag: fl, ring, mat, home: new THREE.Vector3(x, 0, -7.9), nm, minis: new Map(), next: 0, off: 0, hop: 0, face: 0, eyes, mood: 0, x });
+  });
+}
+function syncShelf(r, quiet) {
+  const B = r.s.place ? [] : r.s.board, seen = new Set(); B.forEach((u, i) => { seen.add(u.uid); let m = r.minis.get(u.uid); if (!m) { m = new THREE.Mesh(geo(u.id), u.gold ? miniGold : miniMat); m.rotation.y = .5; m.userData.fly = 0; m.position.set((i - (B.length - 1) / 2) * .4, .5, .08); r.shelf.add(m); r.minis.set(u.uid, m); if (!quiet) { const from = new THREE.Vector3(-r.x, 1.6, 5.4); m.userData.fly = 1; tween(.55, t => { const tx = m.userData.tx ?? m.position.x; m.position.set(from.x + (tx - from.x) * t, from.y + (.5 - from.y) * t + Math.sin(t * Math.PI) * 2.4, from.z + (.08 - from.z) * t); m.scale.setScalar(.3 + .45 * Math.sin(t * Math.PI)); if (t >= 1) m.userData.fly = 0; }, 'io'); } } m.userData.tx = (i - (B.length - 1) / 2) * .4; m.userData.sc = .3 * clamp(sizeOf(u), .85, 1.35); });
+  for (const [k, m] of r.minis) if (!seen.has(k)) { r.shelf.remove(m); r.minis.delete(k); }
+}
+const BUB = []; let lastTalk = -9;
+function say(i, text, prio = 0) { const r = RV[i]; if (!r || r.s.place && prio < 3) return; if (prio < 2 && (real - lastTalk < 2.2 / Math.max(.1, V.talk) || BUB.length > 1 || V.talk === 0)) return; for (const b of [...BUB]) if (b.r === r) { b.e.remove(); BUB.splice(BUB.indexOf(b), 1); } const e = HTML('div', 'bub' + (prio > 1 ? ' big' : '')); e.innerHTML = `<div><u>${r.s.ai.n}, ${r.s.ai.role.toLowerCase()}</u>${text}</div>`; BUB.push({ r, e, t: 2.2 + text.length * .035 }); lastTalk = real; r.hop = 1; SND.talk(260 + i * 55); }
+function feed(i, text) { const e = document.createElement('div'); e.style.setProperty('--c', i ? M.seats[i].ai.c : '#ffd84a'); e.textContent = text; $('feed').prepend(e); while ($('feed').children.length > 5) $('feed').lastChild.remove(); setTimeout(() => { e.style.opacity = 0; setTimeout(() => e.remove(), 400); }, 9000); }
+const note = (s, w, text) => s.diary.push({ r: M.round, w, text });
+const plural = n => /[xf]$/.test(n) ? n.replace(/f$/, 've').replace(/x$/, 'xe') + 's' : n + 's';
+const one = t => TRIBES[t].one, many = t => TRIBES[t].n;
+const LINES = {
+  plan: { steady: t => `${many(t)}, I think. Sensible.`, climber: t => `${many(t)}, but only the grand ones.`, brawler: t => `${many(t)}! Lots of them!`, loyalist: t => `${many(t)}. Only ${many(t)}. Forever.`, watcher: t => `Nobody is guarding the ${many(t)}. Mine.`, beginner: t => `Ooh, ${many(t)} look fun!` },
+  change: { steady: (f, t) => `${many(f)} aren't coming. ${many(t)} it is.`, climber: (f, t) => `I've outgrown ${many(f)}. ${many(t)} now.`, brawler: (f, t) => `Enough ${many(f)}. ${many(t)} hit harder!`, loyalist: (f, t) => `Forgive me, ${many(f)}. ${many(t)}...`, watcher: (f, t, n) => `${n} ${many(f)} in other hands. I'm switching to ${many(t)}.`, beginner: (f, t) => `Wait, were ${many(f)} bad? ${many(t)}, then!` },
+  up: { steady: 'A new wing. On schedule.', climber: 'Next wing. Try to keep up.', brawler: 'Fine, I\'ll go upstairs.', loyalist: 'Perhaps they keep the good ones upstairs.', magpie: 'Shinier things upstairs!', watcher: 'You all stay down there.', beginner: 'What does this lever do?' },
+  buy: { steady: n => `A solid ${n}.`, climber: n => `${n}. It will do for now.`, brawler: n => `${n}! Get in the row!`, loyalist: n => `Come here, ${n}.`, magpie: n => `Ooh. ${n}!`, watcher: n => `${n}. Nobody saw that.`, beginner: n => `${n}? Sure, why not.` },
+  took: ['That %s? Mine now.', 'Were you waiting for that %s?', 'One %s fewer for you.'],
+  mine: { loyalist: ['I was collecting those.', 'You don\'t even like %t!', 'Put the %u back.'], watcher: ['So you want %t too. Noted.', 'Crowded, those %t.'], brawler: ['Hey! I had plans for that %u!'], beginner: ['Oh. I wanted that %u.'], steady: ['That %u was on my list.'], climber: ['Keep the %u. I\'ll find better.'], magpie: ['Shiny %u! Lucky you.'] },
+  visit: ['%t again?', 'So it\'s %t for you.', 'Your %b is getting big.', 'Is that all you have?'], beatme: ['You broke my %b last time. I remember.', 'I still owe you for round %r.'], beatyou: ['How are the repairs coming?', 'I enjoyed round %r.'],
+};
+function rivalAct(r, quiet) {
+  const s = r.s, a = botStep(M, s), me = M.seats[0], k = s.key; if (a.t === 'done') return a;
+  if (a.t === 'plan') { flag(r, a.to); if (!quiet) { r.wave = 1; } if (a.from) { note(s, 3, `Gave up on ${many(a.from)} and went for ${many(a.to)}.`); feed(r.i, `${s.ai.n} drops ${many(a.from)} for ${many(a.to)}`); say(r.i, LINES.change[k](a.from, a.to, a.crowd), 2); } else { note(s, 1, `Settled on ${many(a.to)}.`); feed(r.i, `${s.ai.n} is collecting ${many(a.to)}`); say(r.i, LINES.plan[k](a.to), 2); } }
+  if (a.t === 'buy' || a.t === 'pick') {
+    const n = U[a.id].n, mine = plainCopies(me.board, a.id); syncShelf(r, quiet);
+    if (a.log.some(e => e.t === 'triple')) { note(s, 2, `Three ${plural(n)}. Gold!`); feed(r.i, `${s.ai.n} made a gold ${n}`); say(r.i, `Three of them. Look at that gold ${n}!`, 2); r.gold = 1; if (!quiet) SND.jackLite?.(); }
+    else if (mine === 2) { feed(r.i, `${s.ai.n} took a ${n} you need. ${M.pool[a.id]} left`); say(r.i, pick(LINES.took).replace('%s', n), 2); note(s, 2, `Took a ${n}. You wanted it, I could tell.`); }
+    else { if (mine === 1) feed(r.i, `${s.ai.n} took a ${n}. ${M.pool[a.id]} left`); if (Math.random() < .16) say(r.i, LINES.buy[k](n)); }
+  }
+  if (a.t === 'up') { note(s, 0, `Opened wing ${a.tier}.`); if (!quiet) { r.wave = 1; pop(r.g.position.clone().setY(3), '★'.repeat(a.tier), '#d9b8ff', 20, 1.2); } if (a.tier > me.tier || Math.random() < .3) say(r.i, LINES.up[k], a.tier > me.tier + 1 ? 2 : 0); }
+  if (a.t === 'roll' && !quiet) r.spin = 1; if (a.t === 'bolt') syncShelf(r, quiet); return a;
+}
+function flush() { for (const r of RV) if (r && !r.s.place) { let n = 0; while (rivalAct(r, true).t !== 'done' && n++ < 60); syncShelf(r, true); } }
+function visit() { // a rival walks over and comments on your row
+  const me = M.seats[0]; if (!me.board.length || M.round < 3) return; const L = RV.filter(r => r && !r.s.place), nx = foe(M, 0), r = RV[nx] && Math.random() < .5 ? RV[nx] : pick(L); if (!r) return;
+  const [t] = mainTribe(me.board), b = bestOf(me.board), h = r.s.hist; let L2 = LINES.visit; if (h && h.r >= M.round - 4) L2 = h.won ? LINES.beatyou : LINES.beatme;
+  const x = r.x < 0 ? -8.3 : 8.3; r.visit = 1; const A = r.home.clone(), B = new THREE.Vector3(x, 0, 1.7);
+  tween(1.6, t => r.walk = [A, B, t], 'io').then(() => { if (G.phase === 'shop') say(r.i, pick(L2).replace('%t', t ? many(t) : 'Odds and ends').replace('%b', h && !h.won && L2 !== LINES.visit ? (h.b || 'row') : U[b.id].n).replace('%r', h ? h.r : ''), 1); return wait(2.6); }).then(() => tween(1.5, t => r.walk = [B, A, t], 'io')).then(() => { r.walk = null; r.visit = 0; });
+}
+
+// ---------- scene ----------
+let DOORL, floorPlane, ray, mouse, walls, door, runner, W = 1, H = 1;
+const CAM = { y: 13.6, z: 18, ty: .2, tz: -.75, fov: 38 };
+function boot() {
+  ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; document.body.prepend(ren.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#1d2b33'); cam = new THREE.PerspectiveCamera(CAM.fov, 1, .1, 100);
+  hemi = new THREE.HemisphereLight('#fff4e4', '#5a6f86', 1.9); keyL = new THREE.DirectionalLight('#fff1d8', 2.3); keyL.position.set(-6, 14, 9); keyL.castShadow = true; keyL.shadow.mapSize.set(2048, 2048); Object.assign(keyL.shadow.camera, { left: -14, right: 14, top: 12, bottom: -12, far: 40 }); keyL.shadow.bias = -.0008; keyL.shadow.normalBias = .03; scene.add(hemi, keyL);
+  const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m; };
+  box(60, .2, 40, '#55757d', 0, -.1, 0); runner = box(18.4, .04, 3, '#a8503f', 0, .02, ZME); box(18.4, .04, 3.4, '#3f5a63', 0, .015, ZSHOP - .3); box(60, 9, .4, '#2d6066', 0, 4.5, -9.8); box(60, .5, .5, '#d9c48f', 0, .3, -9.5); for (let i = -4; i < 5; i++) box(1, 9, .5, '#255055', i * 3.12 + 1.56, 4.5, -9.6);
+  door = box(1.5, 2.3, .3, '#c23b30', -9.5, 1.15, ZME - .1); door.rotation.y = .5; box(.16, .16, .5, '#ffd84a', -9.0, 1.1, ZME - .1); DOORL = HTML('div', 'nm'); DOORL.innerHTML = '<div style="background:#c23b30">Sell here</div>';
+  miniMat = new THREE.MeshLambertMaterial({ vertexColors: true }); miniGold = unitMat(1); shieldGeo = new THREE.IcosahedronGeometry(1, 2); shieldMat = new THREE.MeshLambertMaterial({ color: '#8fe6ff', transparent: true, opacity: .26, depthWrite: false, emissive: '#2a7f9f' });
+  guardGeo = build([['b', [1.7, .16, .1], '#d5dbe0', [0, .45, .92]], ['b', [1.7, .16, .1], '#d5dbe0', [0, .12, .92]], ...[-.8, -.27, .27, .8].map(x => ['b', [.12, .75, .12], '#8fa0ab', [x, .28, .92]])]);
+  const cyl = n => { const g = new THREE.CylinderGeometry(.95, 1.02, .24, n); if (n < 9) g.rotateY(Math.PI / n); return g; }; baseGeo = { fos: cyl(6), arm: cyl(4), tax: cyl(28), clk: cyl(12), neu: cyl(5) };
+  hitGeo = new THREE.BoxGeometry(2, 2.4, 1.9); hitMat = new THREE.MeshBasicMaterial({ visible: false }); crateGeo = build([['b', [2.1, .7, 1.6], '#b07f4a', [0, .35, 0]], ['b', [2.2, .12, 1.7], '#8d6236', [0, .1, 0]], ['b', [2.2, .12, 1.7], '#8d6236', [0, .62, 0]], ['b', [.14, .7, 1.7], '#8d6236', [-.6, .35, 0]], ['b', [.14, .7, 1.7], '#8d6236', [.6, .35, 0]]]);
+  crateMat = new THREE.MeshLambertMaterial({ vertexColors: true }); iceMat = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#7fd0ff', emissive: '#1f6f95' });
+  DB = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), 400); DB.frustumCulled = false; DB.setColorAt(0, new THREE.Color('#fff')); clearDebris(); scene.add(DB);
+  beam = new THREE.Mesh(new THREE.BoxGeometry(.13, .05, 1), new THREE.MeshBasicMaterial({ color: '#fff1a8' })); beam.visible = false; scene.add(beam);
+  ray = new THREE.Raycaster(); mouse = new THREE.Vector2(); floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.7);
+  addEventListener('resize', size); size(); bind(); tuning(); offerCurators(); $('go').textContent = 'Open the shop'; $('go').disabled = false; requestAnimationFrame(loop);
+  demoRow();
+}
+function size() { W = innerWidth; H = innerHeight; ren.setSize(W, H); cam.aspect = W / H; cam.fov = CAM.fov * Math.max(1, 1.55 / cam.aspect); cam.setViewOffset(W, H, W > 900 ? -100 : 0, 0, W, H); cam.updateProjectionMatrix(); }
+function demoRow() { }
+const PV = { }; let last = 0, fps = 60;
+function toScreen(p) { const v = PV.v || (PV.v = new THREE.Vector3()); v.copy(p).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }
+const place2 = (e, x, y) => e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+let hover = null, drag = null;
+function loop(t) {
+  requestAnimationFrame(loop); t /= 1000; const raw = t - last; last = t; if (raw > 0 && raw < 1) fps += (1 / raw - fps) * .05; const dt = Math.min(raw, .1); if (!(dt > 0)) return; real += dt;
+  const ts = stopT > 0 ? 0 : (G.phase === 'fight' ? G.speed * (G.slow || 1) : 1) * (G.skip ? 8 : 1); stopT -= dt; const g = dt * ts; now += g;
+  for (let i = TW.length - 1; i >= 0; i--) { const w = TW[i], k = (now - w.s) / w.d; if (k < 0) continue; w.f(w.e(Math.min(1, k))); if (k >= 1) { TW.splice(i, 1); w.r(); } }
+  for (let i = WAIT.length - 1; i >= 0; i--) if (now >= WAIT[i].at) WAIT.splice(i, 1)[0].r();
+  const fol = 1 - Math.exp(-dt * 4.2 / Math.max(.03, V.buy)), fight = G.phase === 'fight' || G.phase === 'result', lk = 1 - Math.exp(-dt * 5);
+  hemi.intensity += ((G.phase === 'triple' || G.phase === 'pick' ? .5 : fight ? 1.15 : 1.9) - hemi.intensity) * lk; keyL.intensity += ((G.phase === 'triple' || G.phase === 'pick' ? 1.1 : fight ? 2.7 : 2.3) - keyL.intensity) * lk;
+  for (const v of views.values()) unitFrame(v, dt, fol, fight); for (const s of shopV) if (s) { unitFrame(s.v, dt, 1, false); s.crate.position.copy(s.v.g.position).add(s.v.off); s.crate.material = M.seats[0].frozen ? iceMat : crateMat; }
+  if (G.opts) G.opts.forEach((o, i) => { o.v.body.rotation.y = .35 + Math.sin(real * 1.6 + i) * .55; const [x, y] = toScreen(o.v.g.position.clone().setY(o.v.g.position.y - .3)); place2(o.el, x, y); });
+  if (M) rivalsFrame(dt); { const [x, y] = toScreen(new THREE.Vector3(-9.5, 0, ZME + .5)); place2(DOORL, x, y); DOORL.style.display = G.phase === 'shop' ? '' : 'none'; }
+  // debris
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); for (let i = 0; i < DP.length; i++) { const d = DP[i]; if (!d) continue; if (g && (d.v.lengthSq() > .02 || d.p.y > .2)) { d.v.y -= 19 * g; d.p.addScaledVector(d.v, g); d.r.x += d.w * g; d.r.z += d.w * g * .6; if (d.p.y < d.s * .5) { d.p.y = d.s * .5; d.v.y *= -.35; d.v.x *= .62; d.v.z *= .62; d.w *= .5; if (Math.abs(d.v.y) < .6) d.v.set(0, 0, 0); } } m4.compose(d.p, q.setFromEuler(d.r), sc.set(d.s * d.l, d.s, d.s)); DB.setMatrixAt(i, m4); } if (DP.length) DB.instanceMatrix.needsUpdate = true;
+  for (let i = POPS.length - 1; i >= 0; i--) { const p = POPS[i]; p.t -= dt * Math.max(1, G.phase === 'fight' ? Math.sqrt(G.speed) : 1); p.p.y += p.vy * dt; const [x, y] = toScreen(p.p); place2(p.e, x - p.e.offsetWidth / 2, y); p.e.style.opacity = Math.min(1, p.t * 4); if (p.t <= 0) { p.e.remove(); POPS.splice(i, 1); } }
+  shakeA *= Math.exp(-dt * 9); for (const k of ['x', 'z', 'k']) push[k] += (pushTo[k] - push[k]) * (1 - Math.exp(-dt * 6));
+  const k = push.k * V.zoom, sx = (Math.random() - .5) * shakeA, sy = (Math.random() - .5) * shakeA; cam.position.set(push.x * k + sx, CAM.y - k * 4 + sy, CAM.z - k * 5.4); cam.lookAt(push.x * k + sx, CAM.ty, CAM.tz + (push.z - CAM.tz) * k * .5); cam.updateMatrixWorld();
+  ren.render(scene, cam);
+}
+function unitFrame(v, dt, fol, fight) {
+  if (drag && drag.v === v && drag.on) v.g.position.lerp(drag.p, 1 - Math.exp(-dt * 30)); else if (v.kind === 'board') v.g.position.lerp(v.home, fol);
+  v.body.position.set(v.off.x, (v.kind === 'board' ? .24 : .7) + v.off.y, v.off.z); const s = v.sc * v.pop; v.body.scale.setScalar(s); v.body.position.y -= 0;
+  const yaw = v.yaw ?? (v.kind !== 'board' ? .5 : fight ? (v.side ? .55 : Math.PI - .75) : .5); if (v.kind !== 'opt') v.body.rotation.y += (yaw - v.body.rotation.y) * (1 - Math.exp(-dt * 9)); v.body.rotation.z = v.rot;
+  v.sh.scale.set(1.02 * s, 1.18 * s, 1.02 * s); v.sh.position.set(v.off.x, 1.1 * s + .2 + v.off.y, v.off.z); v.gd.scale.setScalar(Math.max(.9, s * .95)); v.gd.rotation.y = fight && !v.side ? Math.PI : 0; v.gd.position.set(v.off.x, .2, v.off.z); if (v.flash > 0) { v.flash -= dt * 5; v.mat.emissive.setScalar(Math.max(0, v.flash)); }
+  if (v.kind === 'opt') return; const p = PV.p || (PV.p = new THREE.Vector3()); p.copy(v.g.position); if (v.kind === 'shop') { p.add(v.off); p.y -= .1; p.z += 1; } else { p.x += v.off.x * .5; p.z += 1.05; p.y -= .05; } const [x, y] = toScreen(p); place2(v.el, x, y);
+}
+function rivalsFrame(dt) {
+  const opp = G.phase === 'fight' || G.phase === 'result' ? G.f && G.f.b : -1, sp = 1 - Math.exp(-dt * 5), A = new THREE.Vector3();
+  for (const r of RV) if (r) {
+    const out = !!r.s.place && !(G.phase === 'fight'); if (r.walk) { const [a, b, t] = r.walk; r.g.position.lerpVectors(a, b, t); r.g.position.y = Math.abs(Math.sin(t * 18)) * .16; r.g.rotation.y = t < 1 && t > 0 ? Math.atan2(b.x - a.x, b.z - a.z) : Math.atan2(-r.g.position.x, 3); }
+    else { A.copy(r.home); if (r.i === opp && !out) A.set(0, 0, -4.1); r.hop = Math.max(0, r.hop - dt * 1.6); r.wave = Math.max(0, (r.wave || 0) - dt * .8); r.g.position.lerp(A, sp); r.g.position.y = Math.abs(Math.sin((r.hop + r.wave) * 9)) * .3 * Math.min(1, (r.hop + r.wave) * 3); r.spin = Math.max(0, (r.spin || 0) - dt * 2.2); r.g.rotation.y = r.spin * 6.28; }
+    r.g.rotation.z += ((out ? 1.45 : 0) - r.g.rotation.z) * sp; if (out && !r.grey) { r.grey = 1; r.mat.color.set('#66757c'); flag(r, null); syncShelf(r, true); }
+    r.flag.position.x = 1.15 + (r.wave ? Math.sin(r.wave * 25) * .12 : 0); r.flag.scale.setScalar(1 + (r.wave || 0) * .5); r.gold = Math.max(0, (r.gold || 0) - dt * .7); r.mat.emissive.set('#ffb300').multiplyScalar(r.gold);
+    r.ring.visible = G.phase !== 'result' && foe(M, 0) === r.i && !out;
+    for (const m of r.minis.values()) if (!m.userData.fly) { m.position.x += (m.userData.tx - m.position.x) * sp; m.scale.setScalar(m.scale.x + (m.userData.sc - m.scale.x) * sp); }
+    const [x, y] = toScreen(A.copy(r.shelf.position).setY(0).add({ x: 0, y: 0, z: .55 })); place2(r.nm, x, y); r.nm.style.opacity = fightDim(r) ? .25 : 1;
+  }
+  for (let i = BUB.length - 1; i >= 0; i--) { const b = BUB[i]; b.t -= dt; const [x, y] = toScreen(A.copy(b.r.g.position).setY(2.75)); place2(b.e, clamp(x, W > 900 ? 335 : 110, W - 120), Math.max(y, 118)); if (b.t <= 0) { b.e.remove(); BUB.splice(i, 1); } }
+  if (G.phase === 'shop') for (const r of RV) if (r && !r.s.place && !r.s.done && real >= r.next && !r.visit) { const a = rivalAct(r), th = V.thinkMin + Math.random() * (V.thinkMax - V.thinkMin); r.next = real + (a.t === 'roll' ? .8 : a.t === 'plan' ? th + 1.5 : th); if (a.t === 'buy' || a.t === 'plan' || a.t === 'pick') { hudShopWants(); hud(); } }
+}
+const fightDim = r => (G.phase === 'fight') && G.f && r.i !== G.f.b;
+
+// ---------- shop ----------
+const me = () => M.seats[0];
+function newGame() {
+  const keys = Object.keys(RIVALS), same = $('oBlind').checked && Math.random() < .5; G.blind = $('oBlind').checked; G.same = same;
+  M = newMatch(G.seed || Math.random() * 1e9 | 0, [null, ...keys.map(k => same ? { ...RIVALS.steady, n: RIVALS[k].n, role: RIVALS[k].role, habit: RIVALS[k].habit, c: RIVALS[k].c } : RIVALS[k])], { salvage: $('oSal').checked });
+  M.seats.forEach((s, i) => { s.key = keys[i - 1]; }); me().cur = G.cur; G.hp = M.seats.map(s => s.hp); makeRivals(); RV.forEach(r => r && (r.nm.innerHTML = `<div>${r.s.ai.n}<small>${r.s.ai.role}</small></div>`));
+  $('start').style.display = $('over').style.display = 'none'; $('feed').innerHTML = ''; startShop();
+}
+function startShop() {
+  startRound(M); G.phase = 'shop'; G.f = null; G.undo = []; G.aim = null; G.piece = null; G.skip = false; G.slow = 1; G.warned = false; pushTo.k = 0; clearDebris(); beam.visible = false; $('res').style.display = $('tape').style.display = $('vs').style.display = 'none'; $('bot').style.display = 'flex'; $('sets').style.display = 'flex'; $('feed').style.display = 'block'; $('hint').style.display = '';
+  syncBoard({ quiet: true }); syncShop(true); RV.forEach((r, i) => { if (!r) return; r.next = real + .7 + Math.random() * 2.2 + i * .1; syncShelf(r, true); if (r.s.fav) flag(r, r.s.fav); }); hud(); salvageUI();
+  const rd = M.round; if (rd === 1 && G.past) setTimeout(() => M && say(G.past.winner || 4, G.past.winner ? `I won last night. You came ${ord(G.past.place)}.` : 'You won last night. Enjoy it while it lasts.', 2), 900);
+  if (rd >= 3 && (rd % 2 || Math.random() < .3)) wait(3 + Math.random() * 4).then(() => G.phase === 'shop' && M.round === rd && visit());
+  SND.crate && me().shop.forEach((_, i) => SND.crate(i));
+}
+const ord = n => n + (['th', 'st', 'nd', 'rd'][n] || 'th');
+function syncShop(all) {
+  const s = me(), n = s.shop.length; while (shopV.length > n) { const o = shopV.pop(); if (o) { kill(o.v); scene.remove(o.crate); } }
+  for (let i = 0; i < n; i++) {
+    const id = s.shop[i], o = shopV[i], x = (i - (n - 1) / 2) * 3.02;
+    if (o && (all || o.id !== id)) { kill(o.v); scene.remove(o.crate); shopV[i] = null; }
+    if (!id) continue; if (!shopV[i]) { const u = mk(id), v = makeView(u, 'shop'), crate = new THREE.Mesh(crateGeo, crateMat); crate.castShadow = crate.receiveShadow = true; scene.add(crate); v.slot = i; v.off.y = 9; v.sc = .92; tween(.13, t => v.off.y = 9 * (1 - t), 'in', all ? i * V.drop / 7 : 0).then(() => { debris(new THREE.Vector3(x, -.3, ZSHOP), ['#8d6236'], 0); tween(.1, t => v.pop = 1 + .12 * Math.sin(t * Math.PI), 'lin'); }); shopV[i] = { id, v, crate }; }
+    const v = shopV[i].v; v.g.position.set(x, 0, ZSHOP); v.x = x;
+  }
+  hudShopWants();
+}
+function hudShopWants() {
+  if (!M) return; const s = me(); shopV.forEach((o, i) => {
+    if (!o) return; const d = U[o.id], c = plainCopies(s.board, o.id), w = d.t === 'neu' ? [] : RV.filter(r => r && !r.s.place && r.s.fav === d.t), h = o.id + c + w.map(r => r.i) + s.frozen + (canBuy(s, i) ? 1 : 0); if (o.h === h) return; o.h = h;
+    o.v.el.className = 'lb shop' + (c === 2 ? ' more' : '') + (s.frozen ? ' frozen' : ''); o.v.el.style.setProperty('--c', TRIBES[d.t].c); o.v.el.style.filter = canBuy(s, i) ? '' : 'brightness(.62)';
+    o.v.el.innerHTML = `<div>${c === 2 ? '<span class="one">TRIPLE!</span>' : c === 1 ? '<span class="one" style="background:#fff">You have one</span>' : ''}<div class="st" style="justify-content:center"><i>${d.a}</i><span>${ico(d.t)} ${d.n} <em>${'★'.repeat(d.r)}</em></span><i class="h">${d.h}</i></div><div class="card">${d.txt(1, d)}${w.length ? `<div class="want">Wanted by ${w.map(r => `<b style="background:${r.s.ai.c}">${r.s.ai.n}</b>`).slice(0, 2).join('')}${w.length > 2 ? '+' + (w.length - 2) : ''}</div>` : ''}</div></div>`;
+  });
+}
+function act(f, keepUndo = true) { // run one player action, remember how to undo it
+  const s = me(), before = JSON.stringify(s), pool = { ...M.pool }, r = f(); if (!r) { SND.no(); return null; }
+  if (keepUndo) { const d = {}; for (const k in pool) if (M.pool[k] !== pool[k]) d[k] = M.pool[k] - pool[k]; G.undo.push({ before, d }); } else G.undo = []; return r;
+}
+function undo() { if (G.phase !== 'shop' || !G.undo.length) return SND.no(); const u = G.undo.pop(), o = JSON.parse(u.before), s = me(); for (const k of ['board', 'shop', 'coins', 'tier', 'upCost', 'rolls', 'curUsed', 'freeBuy', 'frozen', 'pieces']) s[k] = o[k]; for (const k in u.d) M.pool[k] -= u.d[k]; syncBoard(); syncShop(); hud(); salvageUI(); SND.swish(); }
+function showLog(log) { let k = 0; for (const e of log || []) if (e.t === 'buff' || e.t === 'set') { const a = views.get(e.src), txt = `+${e.a}/+${e.h}`; e.to.forEach(id => { const v = views.get(id); if (!v) return; const kk = k++; const go = () => { if (v.dead) return; pop(head(v), txt, '#a7ff9a', 24); v.flash = .5; tween(.22, t => v.pop = 1 + .22 * Math.sin(t * Math.PI), 'lin'); SND.buff(kk); }; wait(kk * .05).then(() => a && a !== v ? orb(head(a, 1.2), head(v, 1.2), '#a7ff9a').then(go) : go()); }); } return k; }
+function doBuy(i, at) {
+  if (G.phase !== 'shop') return; const s = me(); if (!s.shop[i]) return; const id = s.shop[i];
+  if (!canBuy(s, i)) { SND.no(); const o = shopV[i]; if (o) { tween(.25, t => o.v.rot = Math.sin(t * 19) * .12 * (1 - t), 'lin'); pop(head(o.v, 2.6), s.coins < buyCost(s) ? 'Not enough coins' : 'Row is full: sell one', '#ffb3a8', 17); } return; }
+  let trip = null; const o = shopV[i], from = o.v.g.position.clone(), prev = JSON.stringify(s.board), log = act(() => buy(M, s, i, at)); trip = log.find(e => e.t === 'triple'); if (trip) G.undo = [];
+  reactToMe(id); const nv = makeView({ ...log.unit }); nv.g.position.copy(from).setY(.7); views.set(log.unit.uid, nv); nv.body.rotation.y = .5; kill(o.v); const cr = o.crate; tween(.16, t => cr.scale.set(1 - t * .3, 1 - t, 1 - t * .3), 'in').then(() => scene.remove(cr)); shopV[i] = null; SND.buy(U[id].t);
+  if (trip) return jackpot(trip, log); tween(V.buy, t => nv.off.y = Math.sin(t * Math.PI) * 1.1, 'lin').then(() => { shake(.06); tween(.12, t => nv.pop = 1 - .14 * Math.sin(t * Math.PI), 'lin'); }); syncBoard(); showLog(log); hudShopWants(); hud();
+}
+function reactToMe(id) { // rivals notice what you take
+  const d = U[id]; for (const r of RV) if (r && !r.s.place) { const c = plainCopies(r.s.board, id); if (c === 2) { note(r.s, 4, `I needed one more ${d.n}. You bought it.`); say(r.i, `I needed that ${d.n}!`, 2); return; } }
+  if (d.t === 'neu') return; const L = RV.filter(r => r && !r.s.place && r.s.fav === d.t); if (!L.length) return; const r = L.find(r => r.s.key === 'loyalist') || pick(L); r.s.robbed = (r.s.robbed || 0) + 1; if (r.s.robbed === 3) note(r.s, 2, `You keep buying my ${many(d.t)}.`); if (Math.random() < (r.s.key === 'loyalist' ? .55 : .25)) say(r.i, pick(LINES.mine[r.s.key]).replace('%u', d.n).replace('%t', many(d.t)), 1);
+}
+async function jackpot(e, log) {
+  G.phase = 'triple'; G.skip = false; hud(); const T = V.triple, vs = e.from.map(id => views.get(id)).filter(Boolean), C = new THREE.Vector3(0, 2.1, 4.6); $('dim').style.opacity = 0; SND.jack(T); $('jack').innerHTML = `TRIPLE!<small>Gold ${U[e.id].n}: double stats, double effect</small>`;
+  syncRows([boardOf().filter(u => u.uid !== e.uid)], { keep: true }); vs.forEach(v => v.el.style.display = 'none'); const st = vs.map(v => v.g.position.clone()); vs.forEach(v => v.home.copy(v.g.position));
+  await tween(T * .42, t => vs.forEach((v, i) => { const a = t * 7 + i * 2.09, r = (1 - t) * 2.4; v.g.position.lerpVectors(st[i], new THREE.Vector3(C.x + Math.cos(a) * r, C.y, C.z + Math.sin(a) * r * .5), Math.min(1, t * 1.6)); v.home.copy(v.g.position); v.body.rotation.y += .25; }), 'in');
+  vs.forEach(v => { for (const [k, x] of views) if (x === v) views.delete(k); kill(v); }); const u = boardOf().find(x => x.uid === e.uid), g = makeView({ ...u }); g.mat.userData.g.value = 0; views.set(u.uid, g); g.g.position.copy(C); g.home.copy(C); g.yaw = .3; g.el.style.display = 'none'; g.flash = 1.5; shake(.25); const top = g.mesh.geometry.boundingBox.max.y + .3;
+  $('jack').style.opacity = 1; debris(C, ['#ffd84a', '#ffb300', '#fff3b8'], 46, 1.5); tween(.25, t => $('jack').style.transform = `scale(${1.9 - .9 * t})`, 'back');
+  await tween(T * .38, t => { g.mat.userData.g.value = top * t; g.pop = 1.35 + .1 * t; }, 'io'); g.mat.userData.g.value = 9; g.yaw = undefined; const y0 = C.y, i = boardOf().indexOf(u), hx = layout(boardOf(), 0)[i][0]; await tween(T * .2, t => { g.g.position.set(hx * t, y0 * (1 - t), C.z + (ZME - C.z) * t); g.home.copy(g.g.position); g.pop = 1.45 - .45 * t; }, 'in');
+  g.el.style.display = ''; shake(.5); debris(new THREE.Vector3(hx, 0, ZME), ['#ffd84a', '#ffb300'], 24, 1); noise(.2, 200, 1); syncBoard(); showLog(log); tween(.5, t => $('jack').style.opacity = 1 - t, 'in'); G.skip = false; hudShopWants();
+  const L = RV.filter(r => r && !r.s.place); say(pick(L).i, pick(['Gold? Already?', 'I heard that from here.', 'Show-off.', `A gold ${U[e.id].n}. Wonderful. For you.`]), 1); choose();
+}
+function choose() { // the prize: one of three from the next tier
+  const s = me(), ids = s.pend[0]; if (!ids) { G.phase = 'shop'; hud(); return; } if (!ids.length) { s.pend.shift(); return choose(); }
+  G.phase = 'pick'; $('dim').style.opacity = 0; hud(); G.opts = ids.map((id, i) => { const d = U[id], v = makeView(mk(id), 'opt'), x = (i - (ids.length - 1) / 2) * 3.4; v.g.position.set(x, 3.1, 3.4); v.sc = 1.15; v.el.remove(); v.sh.visible = v.gd.visible = false; v.pop = 0; tween(.3, t => v.pop = t, 'back', i * .08); const el = HTML('div', 'pick'); el.style.transform = 'translate(-999px,0)'; el.style.setProperty('--c', TRIBES[d.t].c); const c = plainCopies(s.board, id); el.innerHTML = `<button><h3>${d.n}<kbd>${i + 1}</kbd></h3><div style="opacity:.8;font-size:12px">${'★'.repeat(d.r)} ${TRIBES[d.t].one} · ${d.a}/${d.h}${c ? ` · you have ${c}` : ''}</div><div style="margin-top:5px">${d.txt(1, d)}</div></button>`; el.firstChild.onclick = () => take(i); return { v, el }; });
+}
+function take(i) {
+  if (G.phase !== 'pick' || !G.opts || !G.opts[i]) return; const s = me(), o = G.opts[i], from = o.v.g.position.clone(); G.opts.forEach(x => { kill(x.v); x.el.remove(); }); G.opts = null; const log = discover(M, s, i); G.phase = 'shop'; if (log.unit) { const nv = makeView({ ...log.unit }); nv.g.position.copy(from); views.set(log.unit.uid, nv); SND.buy(U[log.unit.id].t); const t = log.find(e => e.t === 'triple'); if (t) return jackpot(t, log); } G.undo = []; syncBoard(); showLog(log); hudShopWants(); if (s.pend.length) return choose(); hud();
+}
+function doSell(uid) { if (G.phase !== 'shop') return; const v = views.get(uid), u = act(() => sell(M, me(), uid)); if (!u) return; SND.sell(); pop(head(v), u.id === 'tin' ? `+${2 * (u.gold + 1)} coins` : '+1 coin', '#ffd84a', 22); views.delete(uid); v.el.style.display = 'none'; const a = v.g.position.clone(); v.home.copy(a); tween(.25, t => { v.g.position.lerpVectors(a, new THREE.Vector3(-9.5, .4, ZME - .3), t); v.pop = 1 - t * .7; v.body.scale.setScalar(v.sc * v.pop); }, 'in').then(() => kill(v)); syncBoard({ }); hudShopWants(); hud(); }
+function doRoll() { if (G.phase !== 'shop') return; const s = me(); if (s.coins < TUNE.roll) { SND.no(); return; } const log = act(() => reroll(M, s), false); syncBoard(); syncShop(true); s.shop.forEach((_, i) => SND.crate(i)); showLog(log); hud(); }
+function doFreeze() { if (G.phase !== 'shop') return; me().frozen = !me().frozen; SND.freeze(); hudShopWants(); hud(); }
+function doUp() { if (G.phase !== 'shop') return; const s = me(); if (!act(() => upgrade(M, s))) return; SND.up(); syncShop(); hud(); shake(.12); $('jack').innerHTML = `WING ${s.tier}<small>${'★'.repeat(s.tier)} exhibits can now appear</small>`; $('jack').style.transform = ''; tween(.8, t => $('jack').style.opacity = t < .15 ? t / .15 : t > .7 ? (1 - t) / .3 : 1, 'lin'); hemi.intensity = 4; }
+function doPower() { if (G.phase !== 'shop') return; const s = me(), c = CURATORS[s.cur]; if (!c.aim || s.curUsed || s.coins < c.cost) return SND.no(); G.aim = G.aim ? null : c.aim; hud(); }
+function aimAt(v) { const s = me(), x = G.aim === 'crate' ? v.slot : v.u.uid; if (G.aim === 'crate' ? v.kind !== 'shop' : v.kind !== 'board') return; const l = act(() => useCurator(M, s, x), s.cur === 'restorer'); G.aim = null; if (l) { syncBoard(); syncShop(); showLog(l); if (s.cur === 'auctioneer') SND.crate(2); } hud(); }
+function salvageUI() {
+  const s = me(), e = $('salv'); if (!M.salvage || !s.pieces || !s.pieces.length || G.phase !== 'shop') { e.style.display = 'none'; return; } e.style.display = 'block';
+  const nm = p => p.k === 'a' ? `+${p.n} attack` : p.k === 's' ? 'Shield every fight' : 'Guard'; e.innerHTML = `<b style="font-size:17px">Salvage: ${G.piece == null ? 'take one piece of what you broke' : 'now click the exhibit to bolt it onto'}</b><div class="o">${s.pieces.map((p, i) => `<button class="${G.piece === i ? 'on' : ''}" data-i="${i}">${nm(p)}<br><small>from ${U[p.from].n}</small></button>`).join('')}</div><button data-i="-1" style="padding:4px 10px;font-size:12px">Leave it</button>`;
+  e.querySelectorAll('button').forEach(b => b.onclick = () => { b.blur(); const i = +b.dataset.i; if (i < 0) { s.pieces = null; G.piece = null; } else G.piece = i; salvageUI(); hud(); });
+}
+function boltOn(v) { const s = me(), u = s.board.find(x => x.uid === v.u.uid); if (!u) return; const p = s.pieces[G.piece]; if (!act(() => bolt(u, p))) { pop(head(v), 'Only two pieces each', '#ffb3a8', 17); return; } s.pieces = null; G.piece = null; tone(300, .1, { type: 'square', v: .2 }); [0, .09, .18].forEach(a => tone(1700, .05, { at: a, v: .15 })); syncBoard(); debris(head(v, 1), ['#ffd27f', '#fff'], 12, .6); shake(.12); salvageUI(); hud(); }
+
+// ---------- HUD ----------
+function hud() {
+  if (!M) return; const s = me(), sh = G.phase === 'shop', nx = foe(M, 0), c = CURATORS[s.cur];
+  $('rnd').innerHTML = `Round <b>${M.round}</b>`; $('vsn').innerHTML = nx > 0 ? `Tonight: <b style="color:${M.seats[nx].ai.c}">${M.seats[nx].ai.n}</b>, ${M.seats[nx].ai.role.toLowerCase()}` : `Tonight: <b>the ghost of a fallen collection</b>`;
+  const pr = s.board.some(u => plainCopies(s.board, u.id) === 2); let h = '';
+  if (G.phase === 'pick') h = 'Your prize: choose one'; else if (G.aim) h = G.aim === 'crate' ? 'Click the crate to swap' : 'Click the unit to restore'; else if (M.round === 1) h = s.board.length ? 'Press Space: your row fights Edda\'s by itself'.replace("Edda's", nx > 0 ? M.seats[nx].ai.n + "'s" : 'the ghost\'s') : 'Click a crate to buy your first exhibit'; else if (M.round === 2) h = s.coins >= s.upCost ? 'Upgrade for better exhibits, or buy one more' : ''; else if (sh && s.coins >= 3 && s.board.length < 7) h = pr ? 'You hold a pair. A third copy makes gold' : M.round < 5 ? 'Four of one tribe grow every round' : ''; else if (sh && s.board.length >= 7 && s.coins >= 3 && M.round < 12) h = 'Row full. Drag a weak one to the red door'; else if (sh && s.coins < 3 && M.round < 5) h = 'Drag along the row to reorder, then Space';
+  $('hint').textContent = h; let cc = `${s.coins}&nbsp;`; for (let i = 0; i < Math.max(s.coins, Math.min(10, M.round + 2)); i++) cc += `<i class="${i < s.coins ? '' : 'o'}"></i>`; $('coins').innerHTML = cc;
+  $('roll').disabled = !sh || s.coins < TUNE.roll; $('frz').className = s.frozen ? 'on' : ''; $('up').innerHTML = s.tier >= 4 ? 'Top wing ★★★★' : `${'★'.repeat(s.tier)} Upgrade ${s.upCost}<kbd>E</kbd>`; $('up').disabled = !sh || s.tier >= 4 || s.coins < s.upCost;
+  $('pow').innerHTML = `${c.n.replace('The ', '')}${c.aim ? ` ${c.cost}<kbd>Q</kbd>` : s.cur === 'smuggler' ? (s.freeBuy ? ': next is FREE' : `: free in ${3 - M.round % 3}`) : ''}`; $('pow').title = c.txt; $('pow').disabled = !sh || !c.aim || s.curUsed || s.coins < c.cost; $('pow').className = G.aim ? 'on' : ''; $('undo').disabled = !sh || !G.undo.length; $('fight').disabled = !sh;
+  $('sets').innerHTML = TK.map(t => { const n = tribeCount(s.board, t); return `<div style="opacity:${n ? 1 : .5}" title="4 ${many(t)}: +${TUNE.set4}/+${TUNE.set4} each, every round. 6: +${TUNE.set6}/+${TUNE.set6}">${ico(t)}<s>${[0, 1, 2, 3, 4, 5].map(i => `<i style="${i < n ? 'background:' + TRIBES[t].c : ''};${i === 4 ? 'margin-left:5px' : ''}"></i>`).join('')}</s>${n >= 4 ? `<b style="color:#a7ff9a;font-size:13px">+${n >= 6 ? TUNE.set6 : TUNE.set4}</b>` : ''}</div>`; }).join(''); portraits();
+}
+function portraits() {
+  const L = [...M.seats].sort((a, b) => (G.hp[b.i] > 0) - (G.hp[a.i] > 0) || (G.hp[a.i] > 0 ? G.hp[b.i] - G.hp[a.i] : a.place - b.place) || a.i - b.i), nx = foe(M, 0);
+  L.forEach((s, k) => { let e = $('left').querySelector(`[data-i="${s.i}"]`); if (!e) { e = HTML('div', 'r', $('left')); e.dataset.i = s.i; e.onmouseenter = () => tipRival(s.i, e); e.onmouseleave = () => $('tip').style.display = 'none'; } const hp = Math.max(0, G.hp[s.i]), n = s.i ? s.ai.n : 'You', c = s.i ? s.ai.c : '#ffd84a', [t, q] = mainTribe(s.place ? s.last || [] : s.board); e.className = 'r' + (s.i === 0 ? ' me' : s.i === nx && hp > 0 ? ' next' : '') + (hp <= 0 ? ' out' : ''); e.style.top = 7 + k * 58 + 'px'; e.innerHTML = `<b class="f" style="background:${c}">${n[0]}</b><div class="t"><b>${n}</b><span class="hp">${hp > 0 ? hp : ord(s.place || 8)}</span></div><div class="bar"><i style="width:${hp / TUNE.hp * 100}%"></i></div><div class="t"><span style="color:#d9b8ff">${'★'.repeat(s.tier)}</span><span>${s.i && s.fav ? 'wants ' + ico(s.fav) : ''} ${t ? ico(t) + q : ''}</span></div>`; });
+}
+function tipRival(i, el) { const s = M.seats[i], L = s.last || [], t = $('tip'); if (!i) return; t.innerHTML = `<h4 style="color:${s.ai.c}">${s.ai.n}, ${s.ai.role.toLowerCase()}</h4><p>${s.ai.habit}</p><p><b>${s.fav ? 'Collecting ' + many(s.fav) + ' ' + ico(s.fav) : s.ai.fav || s.key !== 'magpie' ? 'No plan yet' : 'Never settles on a tribe'}</b></p>${L.length ? `<p style="opacity:.8">Row in round ${s.lastRound}:</p><div class="mini">${L.map(u => `<span>${ico(U[u.id].t)} ${u.gold ? '<b style="color:#ffd84a">Gold</b> ' : ''}${U[u.id].n}</span><b>${u.a}/${u.h}</b>`).join('')}</div>` : ''}${s.hist ? `<p>You last fought in round ${s.hist.r}: ${s.hist.won ? 'they won' : 'you won'}.</p>` : ''}`; t.style.display = 'block'; t.style.left = '226px'; const r = el.getBoundingClientRect(); t.style.top = Math.min(r.top, H - t.offsetHeight - 12) + 'px'; }
+function tipUnit(v, x, y) { const u = v.u, d = U[u.id], t = $('tip'), held = d.tok ? 0 : M.seats.filter(s => s.i && !s.place).reduce((n, s) => n + s.board.reduce((k, b) => k + (b.id === u.id ? b.gold ? 3 : 1 : 0), 0), 0); t.innerHTML = `<h4 style="color:${TRIBES[d.t].c}">${u.gold ? 'Gold ' : ''}${d.n}</h4><div style="opacity:.8">${'★'.repeat(d.r)} ${TRIBES[d.t].one} · ${u.a} attack, ${u.h} health</div><p>${d.txt(u.gold + 1, d)}</p>${u.m.map(p => `<p style="color:#ffb27f">Bolted on: ${p.k === 'a' ? '+' + p.n + ' attack' : PIECE[p.k]} from ${U[p.from].n}</p>`).join('')}${d.tok || G.phase !== 'shop' ? '' : `<p style="opacity:.85">${Math.max(0, M.pool[u.id])} of ${TUNE.pool[d.r]} copies unclaimed${held ? `, rivals hold ${held}` : ''}</p>`}`; t.style.display = 'block'; t.style.left = clamp(x + 22, 0, W - 280) + 'px'; t.style.top = clamp(y - t.offsetHeight - 14, 8, H - t.offsetHeight - 8) + 'px'; }
+
+// ---------- fight ----------
+async function startFight() {
+  if (G.phase !== 'shop') return; const s = me();
+  if (!G.warned && ((M.round <= 3 && s.coins >= 3 && s.shop.some((x, i) => canBuy(s, i))) || (s.pieces && s.pieces.length))) { G.warned = true; $('hint').textContent = s.pieces && s.pieces.length ? 'You can still take a piece. Space again to skip it' : `You still have ${s.coins} coins. Space again to fight anyway`; SND.no(); return; }
+  if (s.pieces) { s.pieces = null; } G.piece = G.aim = null; $('salv').style.display = 'none'; $('tip').style.display = 'none'; drag = null; flush(); G.phase = 'fight'; G.max = 0; G.speed = G.lastSpeed || 1; const tok = G.tok = {}; for (const b of BUB) b.t = Math.min(b.t, .8);
+  G.hpOld = [...G.hp]; const fs = fights(M, 0), f = fs.find(x => x.a === 0); G.f = f; G.fs = fs; hud(); shopV.forEach(o => { if (!o) return; const y0 = 0; tween(.3, t => o.v.off.y = -3 * t + y0, 'in').then(() => { kill(o.v); scene.remove(o.crate); }); o.v.el.style.display = 'none'; }); shopV = []; $('bot').style.display = $('sets').style.display = $('feed').style.display = 'none'; $('hint').style.display = 'none';
+  const L = s.ends || []; if (L.length) { syncRows([f.A]); pop(new THREE.Vector3(0, 3, 2), 'Closing time', '#ffe08a', 26, 1.1); showLog(L); L.filter(e => e.name && e.t === 'set').forEach((e, i) => pop(new THREE.Vector3(0, 2.2 - i * .7, 2), `${e.name}: +${e.a}/+${e.h}`, '#a7ff9a', 21, 1.3)); await wait(.75 + Math.min(.8, L.length * .05)); if (G.tok !== tok) return; }
+  tone(110, .8, { to: 55, v: .5 }); syncRows([f.A, f.B], { slide: true }); f.odds = odds(f.A, f.B, 400, f.o); const nm = f.b > 0 ? M.seats[f.b].ai : null;
+  $('vs').style.display = 'block'; $('vs').innerHTML = `<b style="font-size:18px">You against <span style="color:${nm ? nm.c : '#cfe'}">${nm ? nm.n : f.ghostName > 0 ? M.seats[f.ghostName].ai.n + "'s ghost" : 'an empty hall'}</span></b>${oddsBar(f.odds)}`; if (nm && Math.random() < .6) say(f.b, s.hist && 0 ? '' : pick(['Shall we?', 'After you.', 'I polished them specially.', 'No touching the exhibits.']), 1);
+  await wait(.85); if (G.tok !== tok) return; tape(); play(tok, 0);
+}
+const oddsBar = o => { const p = x => Math.round(x * 100), b = (x, c, t) => x > .005 ? `<div style="width:${x * 100}%;background:${c}">${x > .14 ? `${t} ${p(x)}%` : x > .06 ? p(x) : ''}</div>` : ''; return `<div class="od">${b(o.w, '#7be07b', 'win')}${b(o.d, '#c9d3d8', 'draw')}${b(o.l, '#ff8d80', 'lose')}</div>`; };
+async function play(tok, i0, stopAt = 1e9) {
+  const ev = G.f.ev; let n = 0, chain = 0; const lastS = ev.reduce((b, e, i) => e.t === 'strike' ? i : b, 0); for (let i = 0; i < i0; i++) if (ev[i].t === 'strike') n++; G.phase = 'fight';
+  for (let i = i0; i < ev.length && i < stopAt; i++) {
+    if (G.tok !== tok) return; const e = ev[i], T = Math.max(V.minClash, V.clash * Math.pow(V.shrink, n)), ef = Math.max(.09, V.effect * Math.pow(V.chain, chain)); G.at = i; G.max = Math.max(G.max, i); tapeHead();
+    if (e.t === 'strike') {
+      chain = 0; n++; const a = views.get(e.uid), b = views.get(e.to); if (!a || !b) continue; syncRows(e.rows, { keep: true }); const d = b.home.clone().sub(a.home), L = d.length(), last = i === lastS && G.max === i; G.slow = last ? .55 : 1; if (last || a.u.gold) { pushTo.k = last ? .9 : .35; pushTo.x = (a.home.x + b.home.x) / 2; pushTo.z = 1.5; } else pushTo.k = 0;
+      beam.visible = true; beam.position.copy(a.home).add(b.home).multiplyScalar(.5).setY(.35); beam.lookAt(b.home.x, .35, b.home.z); beam.scale.z = L - 1.6; b.flash = .35; if (e.guard) pop(head(b, 2.5), 'Guard', '#d5dbe0', 17, .7); SND.swish();
+      await tween(T * .39, t => { a.off.copy(d).multiplyScalar(-.13 * t); a.off.y = .35 * t; a.rot = .12 * t; }, 'out'); if (G.tok !== tok) return; beam.visible = false; const s0 = a.off.clone(), to = d.clone().multiplyScalar(1 - 1.35 / L); await tween(.09, t => { a.off.lerpVectors(s0, to, t); a.rot = .12 * (1 - t); }, 'in'); if (G.tok !== tok) return; stopT = V.stop / G.speed; const D = Math.max(1, ...ev.slice(i + 1, i + 6).filter(x => x.t === 'hurt').map(x => x.dmg)); shake(Math.min(.55, .07 + D * .028)); SND.hit(D, U[a.u.id].t); b.kick = d.normalize(); tween(T * .33, t => { b.off.copy(b.kick).multiplyScalar(Math.sin(t * Math.PI) * Math.min(1, .25 + D * .05)); }, 'lin'); tween(T * .3, t => a.off.lerpVectors(to, new THREE.Vector3(), t), 'io', .05); a.back = T * .2; continue;
+    }
+    if (e.t === 'hurt') { const v = views.get(e.uid); syncRows(e.rows, { keep: true }); if (v) { pop(head(v, 1.7), '-' + e.dmg, '#ff6a5a', 24 + Math.min(26, e.dmg * 1.6), 1, 1.7); v.flash = 1; debris(head(v, .9), COLS(v.u.id), 3 + Math.min(6, e.dmg / 3 | 0), .7); } if (!['hurt', 'shield'].includes((ev[i + 1] || {}).t)) await wait(T * .3); continue; }
+    if (e.t === 'shield') { const v = views.get(e.uid); syncRows(e.rows, { keep: true }); if (v) { pop(head(v, 1.9), 'Shield!', '#9fe8ff', 22); debris(head(v, 1), ['#9fe8ff', '#e8fbff'], 10, .9); } SND.shield(); await wait(['hurt', 'shield'].includes((ev[i + 1] || {}).t) ? .04 : T * .25); continue; }
+    if (e.t === 'reshield') { chain++; const v = views.get(e.uid), a = views.get(e.src); syncRows(e.rows, { keep: true }); if (a) pop(head(a), 'Oath', '#9fe8ff', 20, .8); if (a && v && a !== v) orb(head(a, 1), head(v, 1), '#9fe8ff', ef * .6); SND.shield(); await wait(ef); continue; }
+    if (e.t === 'buff' || e.t === 'note') { chain++; const a = views.get(e.src) || G.ghostAt && { g: { position: G.ghostAt }, sc: 1 }; if (a) pop(head(a, 2.5), e.name, '#ffe08a', 20, Math.max(.6, ef * 2), .7); if (e.to) { e.to.forEach(id => { const v = views.get(id); if (!v) return; if (a && a !== v) orb(head(a, 1), head(v, 1), '#ffe08a', ef * .5); pop(head(v, 1.6), e.h ? `+${e.a}/+${e.h}` : `+${e.a} attack`, '#a7ff9a', 20, .8); tween(ef * .8, t => v.pop = 1 + .2 * Math.sin(t * Math.PI), 'lin'); }); SND.buff(chain); } syncRows(e.rows, { keep: true }); await wait(ef); continue; }
+    if (e.t === 'break') { const v = views.get(e.uid); if (v) { const p = v.g.position.clone(); G.ghostAt = p; debris(p, COLS(e.id, e.gold), 13 + U[e.id].r * 4, .8 + U[e.id].r * .15); SND.brk(U[e.id].r); shake(.12 + U[e.id].r * .06); if (U[e.id].r > 2) { pushTo.k = Math.max(pushTo.k, .3); pushTo.x = p.x; pushTo.z = p.z; } kill(v); views.delete(e.uid); } syncRows(e.rows, { keep: true }); tapeMarks(); await wait(Math.max(.08, T * .22)); continue; }
+    if (e.t === 'summon') { chain++; syncRows(e.rows, { keep: true }); const v = views.get(e.uid); if (v) pop(head(v, 1.4), e.name, '#ffe08a', 18, .7); SND.buff(chain); await wait(ef * .7); continue; }
+    if (e.t === 'end') { syncRows(e.rows); }
+  }
+  if (G.tok === tok) finish(stopAt < 1e9);
+}
+const COLS = (id, gold) => gold ? ['#ffd84a', '#ffb300', '#fff0a0'] : { fos: ['#efe6cf', '#cdb884', '#fff8e6'], arm: ['#6fa8dc', '#dfe9f1', '#4d7fb3'], tax: ['#e0783c', '#8a4f2c', '#fff1e0'], clk: ['#e3b341', '#8d5a1c', '#ffe7a8'], neu: ['#e6def5', '#b9a7d6', '#8d7fae'] }[U[id].t];
+function resetUnits() { for (const w of TW.splice(0)) { w.f(1); w.r(); } for (const w of WAIT.splice(0)) w.r(); for (const v of views.values()) { v.off.set(0, 0, 0); v.rot = 0; v.pop = 1; } beam.visible = false; clearDebris(); }
+function seek(i, stop) { const ev = G.f.ev; const tok = G.tok = {}; resetUnits(); G.slow = 1; pushTo.k = 0; syncRows(ev[Math.max(0, i - 1)].rows, { snap: true, quiet: true }); G.phase = 'fight'; play(tok, i, stop); }
+function skipEnd() { if (G.phase !== 'fight') return; G.tok = {}; resetUnits(); G.slow = 1; G.max = G.f.ev.length - 1; G.at = G.max; syncRows(G.f.ev[G.max].rows, { snap: true, quiet: true }); finish(); }
+function finish(replayed) {
+  G.phase = 'result'; G.slow = 1; pushTo.k = 0; G.at = Math.min(G.at, G.f.ev.length - 1); tapeMarks(); tapeHead(); const f = G.f; if (f.done) { $('res').style.display = 'block'; return; } f.done = 1; G.hp = M.seats.map(s => s.hp); hudResult(f); portraits();
+  if (f.win === 0) { SND.win(); for (const v of views.values()) tween(.5, t => v.off.y = Math.abs(Math.sin(t * 9.4)) * .6 * (1 - t), 'lin', Math.random() * .2); if (f.dmg) pop(new THREE.Vector3(0, 2.6, -4), `-${f.dmg}`, '#ff6a5a', 54, 1.6); } else if (f.win === 1) { SND.lose(); shake(.6); $('red').style.opacity = .9; tween(1, t => $('red').style.opacity = .9 * (1 - t), 'in'); pop(new THREE.Vector3(0, 1.5, 6), `-${f.dmg} health`, '#ff6a5a', 46, 1.8); }
+  if (f.b > 0) { const o = M.seats[f.b], mine = bestOf(f.A), theirs = bestOf(f.B); if (f.win >= 0) { o.hist = { r: M.round, won: f.win === 1, b: theirs && U[theirs.id].n }; note(o, f.win ? 1 : 3, f.win ? `Beat you by ${f.dmg}.` : `You broke my ${theirs ? U[theirs.id].n : 'row'}. ${f.dmg} damage.`); } say(f.b, M.fell.includes(f.b) ? 'So that is it. Look after them for me.' : f.win === 1 ? pick([`My ${theirs ? U[theirs.id].n : 'row'} did that.`, 'Better luck tomorrow.', 'Sweep up, would you?']) : f.win === 0 ? pick([`Not the ${theirs ? U[theirs.id].n : 'row'}!`, 'I\'ll remember this.', `Fine. Your ${mine ? U[mine.id].n : 'row'} is good.`]) : 'Nobody wins? Typical.', 3); }
+  for (const i of M.fell) if (i) { feed(i, `${M.seats[i].ai.n} is out, ${ord(M.seats[i].place)}`); note(M.seats[i], 3, 'My doors closed for good.'); }
+}
+function why(f) { // name the reason, checked by re-running the fight
+  const out = [], n = u => (u.gold ? 'gold ' : '') + U[u.id].n, P = x => Math.round(x * 100) + '%', sum = L => L.reduce((a, u) => a + u.a + u.h, 0), won = f.win === 0, base = f.odds.w; if (f.win < 0) out.push('Both rows broke, so nobody was hurt.'); if (f.win < 0 && f.A.length < 3) return ['A draw', out];
+  if (won) { const b = Object.values(f.stat).filter(s => !s.side).sort((x, y) => y.kills - x.kills || y.dealt - x.dealt)[0]; if (b) out.push(`<b>Your ${U[b.id].n}</b> broke ${b.kills} and dealt ${b.dealt}.`); if (base < .4) out.push(`Lucky: this row wins only ${P(base)} of the time.`); return ['You won the night', out]; }
+  let title = f.win < 0 ? 'A draw' : 'You lost the night'; if (!f.A.length) return [title, ['Your row was empty.']];
+  if (base >= .55) { title = f.win < 0 ? title : 'Bad luck'; out.push(`This row wins ${P(base)} of these fights. Tonight the targets went their way.`); }
+  let bu = null, bw = base; for (const u of f.B) { const w = odds(f.A, f.B.filter(v => v !== u), 160, f.o, 11).w; if (w > bw + .02 || !bu) { bw = w; bu = u; } } const s = bu && f.stat[bu.uid]; if (bu) { bw = odds(f.A, f.B.filter(v => v !== bu), 500, f.o, 99).w; if (bw > base + .08) { out.push(`<b>Their ${n(bu)}</b> decided it${s && s.kills ? `: it broke ${s.kills}` : ''}. Without it you win ${P(bw)}, not ${P(base)}.`); if (f.win === 1 && base < .55) title = `${n(bu)[0].toUpperCase() + n(bu).slice(1)} beat you`; } }
+  let bo = null, ow = base; const r = RNG(5); const T = [[...f.A].sort((x, y) => y.a - x.a), [...f.A].sort((x, y) => x.a - y.a)]; for (let i = 0; i < 12; i++) T.push([...f.A].map(u => [r(), u]).sort((x, y) => x[0] - y[0]).map(x => x[1])); for (const L of T) { const w = odds(L, f.B, 120, f.o, 21).w; if (w > ow) { ow = w; bo = L; } } if (bo) { const w = odds(bo, f.B, 600, f.o, 77).w; if (w > base + .07) out.push(`<b>Order mattered.</b> Starting with ${U[bo[0].id].n}${bo[1] ? ', then ' + U[bo[1].id].n : ''} wins ${P(w)}.`); }
+  const a = sum(f.A), b = sum(f.B); if (b > a * 1.2) out.push(`<b>They were bigger:</b> ${b} total stats against your ${a}${f.B.length > f.A.length ? `, and ${f.B.length} units against ${f.A.length}` : ''}.`); else if (f.B.length > f.A.length) out.push(`They had ${f.B.length} units, you had ${f.A.length}.`);
+  const gg = f.B.filter(u => u.gold).length; if (out.length < 3 && gg > f.A.filter(u => u.gold).length) out.push(`They fielded ${gg} gold. Hold on to your pairs.`); if (!out.length) out.push('An even fight that went the other way.'); return [title, out.slice(0, 4)];
+}
+function hudResult(f) {
+  const [t, L] = why(f), s = me(); const c = f.win === 0 ? '#7be07b' : f.win === 1 ? '#ff8d80' : '#dfe'; $('vs').style.display = 'none'; $('res').style.display = 'block'; const w = f.dmg && f.win === 1 ? `<p style="margin-top:8px">You lose <b>${f.dmg}</b> health. ${Math.max(0, s.hp)} left.</p>` : f.win === 0 && f.b > 0 ? `<p style="margin-top:8px">${M.seats[f.b].ai.n} loses <b>${f.dmg}</b> health.</p>` : '';
+  $('res').innerHTML = `<h2 style="color:${c}">${t}</h2>${w}${oddsBar(f.odds)}<div style="font-size:12px;opacity:.75">Chances before the first strike, from 400 runs</div><ul style="padding:0">${L.map(x => `<li>${x}</li>`).join('')}</ul><p style="font-size:12px;opacity:.8;margin-top:9px">Click a square on the strip below to see that break again.</p><button id="next">${s.place ? 'See the final standings' : 'Next day'}<kbd>Space</kbd></button>`; $('next').onclick = next;
+}
+function next() { if (G.phase === 'fight') return skipEnd(); if (G.phase !== 'result') return; G.tok = {}; resetUnits(); G.lastSpeed = G.speed; if (me().place) return over(); startShop(); }
+function strikeOf(i) { const ev = G.f.ev; while (i > 0 && ev[i].t !== 'strike') i--; return i; }
+function nextStrike(i) { const ev = G.f.ev; i++; while (i < ev.length && ev[i].t !== 'strike') i++; return i; }
+function tape() {
+  $('tape').style.display = 'block'; $('tape').innerHTML = `<div class="c"><button id="tb">◀ Clash</button><button id="tr">Replay</button><button id="tf">Clash ▶</button><span style="width:8px"></span>${[1, 2, 4].map(x => `<button class="sp" data-s="${x}">${x}x</button>`).join('')}<button id="tk">Skip</button><span id="say"></span></div><div class="ln" id="ln"><div id="head"></div></div>`; const B = (id, f) => $(id).onclick = e => { e.target.blur(); f(); };
+  B('tb', () => { if (!G.f) return; const c = strikeOf(G.at || 0), p = c > 0 && strikeOf(c - 1); if (p) seek(p, nextStrike(p)); else seek(1, nextStrike(1)); }); B('tf', () => { const c = nextStrike(G.at || 0); if (c < G.f.ev.length) seek(c, nextStrike(c)); }); B('tr', () => seek(1)); B('tk', skipEnd); $('tape').querySelectorAll('.sp').forEach(b => b.onclick = () => { b.blur(); setSpeed(+b.dataset.s); }); setSpeed(G.speed);
+}
+function setSpeed(x) { G.speed = G.lastSpeed = x; $('tape').querySelectorAll('.sp').forEach(b => b.className = 'sp' + (+b.dataset.s === x ? ' on' : '')); }
+function tapeMarks() { const ev = G.f.ev, ln = $('ln'); if (!ln) return; ln.querySelectorAll('.k').forEach(e => e.remove()); let px = [-99, -99]; const w = ln.clientWidth || 1; ev.forEach((e, i) => { if (e.t !== 'break' || i > G.max) return; const b = HTML('button', 'k ' + (e.side ? 'th' : 'my'), ln); let x = i / ev.length * w; x = Math.max(x, px[e.side] + 21); px[e.side] = x; b.style.left = x + 'px'; b.style.background = TRIBES[U[e.id].t].c; b.textContent = U[e.id].n[0]; b.title = `${e.side ? 'Their' : 'Your'} ${U[e.id].n}`; b.onclick = () => { b.blur(); if (!G.f.done) return; const s = strikeOf(i); seek(s, nextStrike(s)); $('say').textContent = tell(i); }; }); }
+function tell(i) { const ev = G.f.ev, e = ev[i], w = s => s ? 'Their' : 'Your', s = ev[strikeOf(i)], all = [...G.f.A.map(u => [u.uid, 0]), ...G.f.B.map(u => [u.uid, 1])]; const row = ev[Math.max(0, strikeOf(i) - 1)].rows.flat().find(u => u.uid === e.uid); let t = `${w(e.side)} ${U[e.id].n}${row ? ` (${row.a}/${row.h})` : ''} broke: ${w(1 - e.side).toLowerCase()} ${e.byId ? U[e.byId].n : 'attacker'} dealt ${e.dmg}${s.uid === e.uid ? ' hitting back' : s.to === e.uid && s.guard ? ', forced onto it by Guard' : ''}.`; const nx = []; for (let k = i + 1; k < ev.length && ev[k].t !== 'strike' && ev[k].t !== 'break'; k++) if (ev[k].name) nx.push(ev[k].name); if (nx.length) t += ` Then: ${[...new Set(nx)].join(', ')}.`; return t; }
+function tapeHead() { const h = $('head'); if (h) h.style.left = (G.at || 0) / G.f.ev.length * 100 + '%'; if (G.phase === 'fight' && G.f.ev[G.at] && G.f.ev[G.at].t === 'break') $('say').textContent = tell(G.at); }
+
+// ---------- end ----------
+function over() {
+  const place = me().place; G.phase = 'over'; let n = 0; while (!M.over && n++ < 80) { startRound(M); for (const s of alive(M)) botShop(M, s); fights(M); for (const i of M.fell) note(M.seats[i], 3, 'My doors closed for good.'); } G.hp = M.seats.map(s => s.hp); const L = [...M.seats].sort((a, b) => a.place - b.place), win = L[0]; G.past = { place, winner: win.i };
+  for (const v of views.values()) kill(v); views.clear(); $('res').style.display = $('tape').style.display = 'none'; $('over').style.display = 'block';
+  const q = G.blind && !G.told ? `<div class="box" id="bl" style="margin:14px 0"><h3>Blind test: were they seven different people, or seven copies of one?</h3><button data-a="0">Seven people</button> <button data-a="1">Seven copies</button></div>` : '';
+  $('overIn').innerHTML = `<h1 style="color:${place <= 4 ? '#ffd84a' : '#ff9d8f'}">${place === 1 ? 'You won the crown' : `You finished ${ord(place)}`}</h1><p style="font-size:17px;margin-top:6px">${place === 1 ? 'Seven collections broken, yours still standing.' : `${win.ai.n}, ${win.ai.role.toLowerCase()}, took the crown.`}</p>${q}<h2 style="margin-top:14px">Their diaries</h2><div class="g">${L.map(s => { const D = [...s.diary].sort((a, b) => b.w - a.w).filter((d, i, A) => A.findIndex(x => x.text === d.text) === i).slice(0, 4).sort((a, b) => a.r - b.r); return `<div class="d" style="--c:${s.i ? s.ai.c : '#ffd84a'}"><b>${s.place}. ${s.i ? `${s.ai.n}, ${s.ai.role.toLowerCase()}` : 'You'}</b> <span style="float:right">${(s.last || []).map(u => ico(U[u.id].t)).join('')}</span>${s.i ? D.map(d => `<div style="font-size:13px;margin-top:3px"><span style="opacity:.6">Round ${d.r}:</span> ${d.text}</div>`).join('') : `<div style="font-size:13px;margin-top:3px">${s.triples || 0} triples. Best: ${s.last && s.last.length ? (b => `${b.gold ? 'gold ' : ''}${U[b.id].n} ${b.a}/${b.h}`)(bestOf(s.last)) : 'nothing'}.</div>`}</div>`; }).join('')}</div><button class="go" id="again">Play again<kbd>Space</kbd></button> <button class="go" id="menu" style="background:#3b5561">Change curator or switches</button>`;
+  $('again').onclick = again; $('menu').onclick = () => { offerCurators(); $('over').style.display = 'none'; $('start').style.display = 'block'; G.phase = 'start'; }; const b = $('bl'); if (b) b.querySelectorAll('button').forEach(x => x.onclick = () => { const ok = (x.dataset.a === '1') === G.same; b.innerHTML = `<h3>${ok ? 'Right.' : 'Wrong.'} They were ${G.same ? 'seven copies of the Steady, wearing different names' : 'seven different rivals'}.</h3>`; }); (place <= 4 ? SND.win : SND.lose)();
+}
+function again() { offerCurators(); newGame(); }
+function offerCurators() { const L = Object.keys(CURATORS), a = L.splice(Math.random() * L.length | 0, 1)[0], b = pick(L); G.offer = [a, b]; if (!G.offer.includes(G.cur) || G.phase !== 'over') G.cur = a; $('curs').innerHTML = G.offer.map(k => `<button class="cur ${k === G.cur ? 'on' : ''}" data-k="${k}"><b>${CURATORS[k].n}</b><br>${CURATORS[k].txt}</button>`).join(''); $('curs').querySelectorAll('button').forEach(b => b.onclick = () => { G.cur = b.dataset.k; $('curs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }); }
+
+// ---------- input ----------
+function under(x, y) { mouse.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(mouse, cam); const L = [...views.values(), ...shopV.filter(Boolean).map(s => s.v)].map(v => v.hb), h = ray.intersectObjects(L, false)[0]; return h ? h.object.userData.v : null; }
+const ground = () => { const p = new THREE.Vector3(); ray.ray.intersectPlane(floorPlane, p); return p; };
+function bind() {
+  const c = ren.domElement;
+  c.addEventListener('pointerdown', e => { audio(); if (e.button) return; if (G.phase === 'triple') { G.skip = true; return; } if (G.phase !== 'shop') return; const v = under(e.clientX, e.clientY); if (!v) { G.aim = null; hud(); return; } if (G.aim) return aimAt(v); if (G.piece != null && v.kind === 'board') return boltOn(v); drag = { v, x: e.clientX, y: e.clientY, on: false, p: v.g.position.clone() }; try { c.setPointerCapture(e.pointerId); } catch (_) { } });
+  c.addEventListener('pointermove', e => {
+    const v = under(e.clientX, e.clientY); if (drag) { if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) { drag.on = true; $('tip').style.display = 'none'; if (drag.v.kind === 'shop') { drag.v.kind = 'drag'; drag.v.el.style.opacity = .5; } } if (drag.on) { const p = ground(); drag.p.set(p.x, .6, p.z); if (drag.v.kind === 'drag') { drag.v.g.position.copy(drag.p); } const over = drag.p.x < -8 && drag.p.z > .5, b = boardOf().filter(u => u.uid !== drag.v.u.uid), inRow = drag.p.z > 1.9 && !over; door.scale.setScalar(over ? 1.25 : 1); drag.over = over; drag.at = inRow ? b.filter(u => views.get(u.uid).home.x < drag.p.x).length : -1; const Lx = layout(b, 0, inRow && (b.length < 7) ? drag.at : -1); b.forEach((u, i) => views.get(u.uid).home.x = Lx[i][0]); } c.style.cursor = 'grabbing'; return; }
+    hover = v; c.style.cursor = v && G.phase === 'shop' ? 'pointer' : ''; if (v && M && (v.kind === 'board' || G.phase === 'shop')) tipUnit(v, e.clientX, e.clientY); else $('tip').style.display = 'none';
+  });
+  const up = () => { if (!drag) return; const d = drag; drag = null; door.scale.setScalar(1); if (G.phase !== 'shop') return; const shop = d.v.kind !== 'board'; if (shop && d.v.kind === 'drag') { d.v.kind = 'shop'; d.v.el.style.opacity = 1; } if (!d.on) { if (shop) doBuy(d.v.slot); return; }
+    if (shop) { const can = canBuy(me(), d.v.slot); if (d.at >= 0) doBuy(d.v.slot, d.at); if (d.at < 0 || !can) d.v.g.position.set(d.v.x, 0, ZSHOP); if (shopV[d.v.slot]) shopV[d.v.slot].h = ''; hudShopWants(); syncBoard(); return; }
+    if (d.over) return doSell(d.v.u.uid); if (d.at >= 0) { const B = boardOf(), i = B.findIndex(u => u.uid === d.v.u.uid); if (i !== d.at) act(() => { const [u] = B.splice(i, 1); B.splice(d.at, 0, u); return true; }); tone(200, .07, { v: .3 }); } syncBoard(); hud(); };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('contextmenu', e => e.preventDefault());
+  const B = (id, f) => $(id).onclick = e => { audio(); e.currentTarget.blur(); f(); }; B('roll', doRoll); B('frz', doFreeze); B('up', doUp); B('pow', doPower); B('undo', undo); B('fight', startFight); B('go', newGame);
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), ty = e.target.type === 'range'; if ([' ', 'tab'].includes(k) || k.startsWith('arrow') && !ty) e.preventDefault(); if (e.repeat) return; audio(); if (k === '~' || k === '`') { const t = $('tune').style; t.display = t.display === 'block' ? 'none' : 'block'; return; } if (k === 'm') { muted = !muted; return; }
+    if (k === ' ') { if (G.phase === 'start') return $('go').disabled || newGame(); if (G.phase === 'shop') return startFight(); if (G.phase === 'triple') { G.skip = true; return; } if (G.phase === 'fight') { if (!$('ln')) return; if (G.f.done) return skipEnd(); return setSpeed({ 1: 2, 2: 4, 4: 1 }[G.speed]); } if (G.phase === 'result') return next(); if (G.phase === 'over') return again(); }
+    if (G.phase === 'pick' && '123'.includes(k)) return take(+k - 1); if (G.phase === 'fight' && k === 's') return skipEnd(); if (G.phase !== 'shop') return;
+    if ('12345'.includes(k)) doBuy(+k - 1); else if (k === 'd') doRoll(); else if (k === 'f') doFreeze(); else if (k === 'e') doUp(); else if (k === 'q') doPower(); else if (k === 'z') undo(); else if (k === 'x' && hover && hover.kind === 'board' && !hover.dead) { doSell(hover.u.uid); hover = null; $('tip').style.display = 'none'; } else if (k === 'escape') { G.aim = null; hud(); }
+  });
+  addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+}
+function tuning() {
+  const L = [[TUNE, 'coinStart', 'First-round coins', 1, 10, 1], [TUNE, 'coinMax', 'Most coins', 5, 20, 1], [TUNE, 'set4', 'Set of 4 bonus', 0, 5, 1], [TUNE, 'set6', 'Set of 6 bonus', 0, 8, 1], [TUNE, 'cap1', 'Damage cap, rounds 1-3', 1, 20, 1], [TUNE, 'cap2', 'Damage cap, rounds 4-7', 1, 30, 1], [TUNE, 'cap3', 'Damage cap, later', 1, 40, 1], [TUNE, 'salvageFrom', 'Salvage from round', 1, 8, 1], [TUNE, 'salvageAtk', 'Salvaged attack share', .1, 2, .1], [V, 'thinkMin', 'Rivals: shortest pause', .1, 4, .1], [V, 'thinkMax', 'Rivals: longest pause', .3, 8, .1], [V, 'talk', 'Rivals: talkativeness', 0, 4, .1], [V, 'clash', 'First clash, s', .3, 2, .05], [V, 'shrink', 'Each clash shorter by x', .85, 1, .01], [V, 'minClash', 'Shortest clash, s', .1, 1, .02], [V, 'stop', 'Hit-stop, s', 0, .25, .01], [V, 'effect', 'Effect name shown, s', .1, 1.2, .05], [V, 'chain', 'Chain speed-up', .6, 1, .01], [V, 'buy', 'Buy flight, s', .05, .6, .01], [V, 'drop', 'Crates drop, s', .05, 1.2, .05], [V, 'triple', 'Triple show, s', .5, 3, .1], [V, 'shake', 'Camera shake', 0, 3, .1], [V, 'zoom', 'Camera push-in', 0, 1.5, .1], [V, 'grow', 'Units grow with stats', 0, 2.5, .1]];
+  $('tune').innerHTML = '<b style="font-size:15px">Tuning</b> <span style="opacity:.7">~ closes</span>' + L.map(([o, k, n, a, b, s], i) => `<label>${n}<input type="range" data-i="${i}" min="${a}" max="${b}" step="${s}" value="${o[k]}"><output>${o[k]}</output></label>`).join(''); $('tune').oninput = e => { const [o, k] = L[e.target.dataset.i]; o[k] = +e.target.value; e.target.nextElementSibling.textContent = o[k]; if (M) hud(); };
+}
+Object.defineProperty(window, 'DBG', { get: () => ({ M, G, views, shopV, fps, RV, toScreen, V, TUNE, U, ren }) });
+</script></body></html>
