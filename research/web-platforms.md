@@ -107,4 +107,112 @@ Also relevant: Reef by Numbers was turned down after CrazyGames' trial for missi
 
 ## Candidates
 
-CANDIDATES_HERE
+Ranked, strongest first. All are untested ideas. Existing games marked "title only" turned up in search but I didn't open their pages.
+
+### 1. `bad-floor`
+- **Hook:** You are the trap room. Drop the floor under the heroes, but survivors remember.
+- **Familiar thing and twist:** a trap-filled platform level, played from the level's side. Anyone who sees a trap fire will jump that spot from then on.
+- **Core verb:** tap a trap to spring it.
+- **Choice every few seconds:** spring now for one sure hero, or wait for three to bunch up and risk one reaching the door.
+- **Losing, and why:** three heroes reach the door. Each escape replays for a second, showing the trap that hero had learned.
+- **Run 10 against run 1:** the player plans the order in which to reveal traps and baits heroes into jumping onto a second one. Unlocks add traps with new uses (spring, swinging sign, fake door) and heroes who copy, dawdle or panic.
+- **Still:** a bright cutaway room, a queue of tiny heroes in mid-stride, one square of floor gone and a leg vanishing into it.
+- **Controls:** thumb taps the trap; mouse clicks it. Whole room fits in portrait on stacked floors.
+- **From findings:** 3, 5, 6, 8, 11.
+- **Closest games:** Level Devil (you're the victim there); Trap Loop (title only). Dungeon-defence games also have you set traps, but are about building beforehand (from memory). The difference here is live timing against a crowd that learns.
+- **Cheapest test:** one room, five floor tiles, box heroes. Give it to five people without a word. It fails if they tap as soon as anyone steps on a tile and never wait for a bunch.
+
+### 2. `last-wheel`
+- **Hook:** Your truck is your fuel. Blow off the back to jump the gap.
+- **Familiar thing and twist:** a bumpy physics drive, but the only boost comes from ejecting a piece of your own vehicle.
+- **Core verb:** tap to eject the rearmost section. The truck drives itself.
+- **Choice every few seconds:** spend a section on this gap or shortcut, or try to roll through and keep it. A long truck is stable but heavy; a short one is quick and flips.
+- **Losing, and why:** the cab lands upside down, or meets a gap with nothing left to eject. The wreckage behind you shows where you spent it all.
+- **Run 10 against run 1:** the player saves sections, times ejections in mid-air to rotate, and steers ejected parts into obstacles. Unlocks are section types with different kicks (spring, balloon, fireworks, anchor), chosen in order before a run.
+- **Still:** half a truck in mid-air over a canyon, its back end exploding away behind it.
+- **Controls:** one tap anywhere; click or space.
+- **From findings:** 5, 7 (you start with nine sections, at your strongest), 8, 9, 11.
+- **Closest games:** Drive Mad (balance with throttle) and BMG Ragdoll Car Race (damage is spectacle). Here damage is the resource and there is no throttle. Escape Velocity (title only) should be checked.
+- **Cheapest test:** grey rectangles, one hill, three gaps. It fails if ejecting isn't enjoyable on flat ground, or if saving sections never beats spending them at once.
+
+### 3. `ink-debt`
+- **Hook:** Draw a ramp, sink the ball. Every line you ever drew stays.
+- **Familiar thing and twist:** draw a line to guide a falling ball into a cup, but nothing is erased and the cup moves. Your old answers become the maze.
+- **Core verb:** draw one stroke.
+- **Choice every few seconds:** a long safe ramp that clutters the page, or a short risky flick that leaves room.
+- **Losing, and why:** three balls miss. The ball's path stays drawn, so you see which of your own lines threw it off.
+- **Run 10 against run 1:** the player reuses old lines and draws for the next cup as well as this one. Unlocks are inks: bouncy, slippery, one-way, burns after one touch.
+- **Still:** a white page with a dense, bright tangle of strokes, one ball threading it towards a cup.
+- **Controls:** drag with thumb or mouse. The ball drops from the top, out of the thumb's way.
+- **From findings:** 5, 9, 11, 12, 13.
+- **Closest games:** Draw into Cup and SketchBump (titles only) and other draw-a-line puzzles, a crowded group with separate levels as far as I know. The difference is one continuous page that fills with your own mistakes.
+- **Cheapest test:** one ball, one moving cup, permanent lines. It fails if by round eight people say the page is unfair rather than blaming their own lines, or if one scribbled funnel always wins.
+
+### 4. `room-on-the-raft`
+- **Hook:** Everyone wants on your raft. Say yes until it tips.
+- **Familiar thing and twist:** yes-or-no visitor requests, but each yes is a body with weight that moves about.
+- **Core verb:** tap the left or right of the raft to seat the next swimmer there. Doing nothing is a no.
+- **Choice every few seconds:** take this passenger, on which side, or let them drift past. Every passenger aboard pays at the next dock, so greed is visible.
+- **Losing, and why:** the raft tips over. The tilt is the only meter, and the last passenger to move is in full view.
+- **Run 10 against run 1:** the player knows habits: the seal slides downhill, the goat walks to the highest edge, birds leave together when startled. Unlocks are raft shapes and new passengers with one physical habit each.
+- **Still:** a small raft at a steep angle, piled with worried animals, a bear in the water politely raising a paw.
+- **Controls:** thumb taps left or right half of the screen; mouse click or arrow keys.
+- **From findings:** 5, 6, 10, 11, 12.
+- **Closest games:** Sort the Court (consequences are kingdom stats) and [Too Large for the Barge](https://alackaday-games.itch.io/too-large-for-the-barge), an untimed puzzle about working out animal weights and balancing two sides. That is close. The real differences are live flow, refusing passengers, and passengers who move after boarding. If the last one is cut, drop the game.
+- **Cheapest test:** a tilting plank and three passenger types. It fails if people simply alternate left and right and survive.
+
+### 5. `snowball-in-july`
+- **Hook:** You start enormous. Everything you smash makes you smaller.
+- **Familiar thing and twist:** a grow-bigger rolling game run backwards. Size is what you spend, not what you collect.
+- **Core verb:** drag to roll.
+- **Choice every few seconds:** smash this for points and lose size, or go round. Big breaks walls and small fits alleys, and each opens different routes.
+- **Losing, and why:** you melt to nothing. The wet trail thins along your whole route, so the costly stretches are visible.
+- **Run 10 against run 1:** the player chooses what to break while still big and finishes through small gaps. Shade slows melting and ice carts restore some size. Unlocks change the core left at the centre (rock, magnet, spring).
+- **Still:** a house-sized snowball looming over a sunny beach town, parasols flying.
+- **Controls:** drag anywhere to steer; mouse drag.
+- **From findings:** 7, 9, 11, 13.
+- **Closest games:** Hole.io and Snowball Evolution (title only) are about growing. [MeltDown!](https://calistusjay.itch.io/meltdown) is a snowman stealth adventure with a melt meter and shade, so shade alone is not new. The difference is smashing as spending.
+- **Cheapest test:** a shrinking circle and boxes of three sizes, 90 seconds. It fails if shrinking feels like punishment, or if smashing everything in reach scores as well as choosing.
+
+### 6. `sticker-case`
+- **Hook:** Peel a sticker, slap it on your suitcase. Don't run out of suitcase.
+- **Familiar thing and twist:** peel from a messy pile, but stickers go wherever you like on one shared surface instead of into a tray.
+- **Core verb:** drag a sticker from the pile to the case.
+- **Choice every few seconds:** which sticker to peel, since that frees the ones beneath, and where to put it. Three touching stickers of one colour peel off together and give the space back.
+- **Losing, and why:** the last free sticker doesn't fit. Its outline flashes over the full case.
+- **Run 10 against run 1:** the player reads two layers down the pile and leaves gaps shaped for awkward pieces. Unlocks are stickers with rules: foil matches any colour, a big one pays more, a scratch-off reveals the pile.
+- **Still:** a battered suitcase packed edge to edge with bold, coloured shapes, one corner curling up.
+- **Controls:** drag with thumb or mouse, with the held sticker drawn above the thumb.
+- **From findings:** 10 (puzzles hold visits longest), 11, 13.
+- **Closest games:** Sticker Jam and Sticker Away, which appear from their titles to be sorting games (pages not opened), and merge-in-a-box games such as Suika Game (from memory). The difference is free placement and gaps of your own making. This is the weakest candidate: the field is crowded and the three-touching rule must be discovered.
+- **Cheapest test:** flat shapes, four colours, one pile. It fails if a new player hasn't found the clearing rule within 20 seconds, or always uses the nearest gap.
+
+## What I dropped from my own list
+
+- **One-button swinging with a new skin:** a Stickman Hook clone.
+- **Platformer with hidden traps:** Level Devil already owns it. Turned round, it became `bad-floor`.
+- **Throttle-balancing car with odd vehicles:** Drive Mad with different art. Replaced by `last-wheel`.
+- **Yes-or-no ruler with four meters:** Sort the Court again, and it relies on reading. Replaced by weight and tilt in `room-on-the-raft`.
+- **Raft puzzle about animal weights:** Too Large for the Barge already does this, so passengers now move and arrive live.
+
+## Kill list
+
+- **Dress-up or salon game.** Huge on Poki and Playables, but Vortella's success came with 3D worlds, multiplayer and constant new content. We have no network, little art volume, and it has no natural way to lose. (9, 13)
+- **Idle or tycoon game.** Average plays are long, at 15 minutes, and the pleasure is accumulation. In a 1 to 5 minute run it ends before it pays off. (10)
+- **Multiplayer .io arena.** Breaks the no-network rule, and Mediacube ranks multiplayer among the weakest on Playables. (13)
+- **Story game with a clever ending.** Flufftopia's web version was pulled because players skipped the text and disliked the end. (3)
+- **Abstract strategy board.** Larss IO had 0.4% click-through; its maker blamed an unreadable cover and too many options. One case, so it's a warning rather than proof. (11)
+- **Cute-looking game that is secretly hard.** Tiny Kingdom's developer blames that mismatch for a weak launch. (15)
+- **Straight Drive Mad or Level Devil imitation.** Each has a dominant original with years of levels behind it. (6, 8)
+- **Dark, muted atmosphere piece as a broad-audience game.** Poki says such art struggles to be noticed. It may still suit itch. (11)
+- **Slow-start upgrade game.** Starting weak wastes the seconds in which players decide to leave. (7)
+
+## Gaps in the evidence
+
+- **Nothing here isolates run length or restart speed.** Platforms measure visits, so no source shows that 1 to 5 minute runs perform better or worse, or how many runs people play.
+- **Failures are under-reported.** Platforms publish winners. Two failure accounts, a [solo tower defence launch](https://itch.io/t/6645181/launch-week-postmortem-solo-browser-td-product-hunt-a-portal-rejection-and-a-flagged-show-hn-numbers-inside) and a [664-play game](https://medium.com/@froessell/my-claude-code-game-got-664-plays-and-earned-0-fewer-than-2-in-100-players-came-back-the-next-day-4997c2e825ec), couldn't be opened.
+- **Poki doesn't publish its pass marks.** Its [Web Fit page](https://sdk.poki.com/web-fit-help) names click-through, playtime and conversion, without thresholds.
+- **YouTube publishes requirements, not performance.** No official retention or playtime figures turned up. Play counts come from third parties.
+- **itch.io publishes no benchmarks that I found.** That section rests on one outside survey.
+- **No full design account for Drive Mad or Level Devil,** the two most relevant hits. I found short quotes only. The Poki-hosted copy of a CrazyGames interview led to an empty preview page.
+- **Novelty checks are shallow.** One search per candidate and two pages opened. Check the title-only games before building.
