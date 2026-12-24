@@ -1,5 +1,7 @@
 # KILL TEST FAILED
 
+Play the grey box (private): https://claude.ai/artifact/1saCcLsjN69fBjcybYrXs3
+
 The game stops at the grey box. Two rule changes were allowed and both were used. The best one-line rule still gets **88%** of the best bot's score, and the limit is 85%.
 
 Held-out seeds, 5,000 runs each, 300 ms reaction time. The rule, latency and bots were fixed before this run.
