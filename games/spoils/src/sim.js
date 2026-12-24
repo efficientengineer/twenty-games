@@ -17,7 +17,7 @@ const MAT = {
   keg:   { d: .9, f: .6, r: .1 },
   hook:  { d: 1.6, f: .7, r: .05 },
   ice:   { d: 1.1, f: .01, r: .1 },
-  spring:{ d: 1, f: .5, r: .9 },
+  spring:{ d: 2, f: .5, r: .9 },
   balloon:{ d: .6, f: .4, r: .3 },
   crown: { d: T.cd, f: .7, r: .05 },
 };
@@ -66,19 +66,29 @@ class Sim {
     return p;
   }
   kill(o) { this.w.destroyBody(o.b); this.objs.splice(this.objs.indexOf(o), 1); o.dead = 1; }
-  build() {
+  // finds a castle that stands on its own; yields so a page can spread the work over frames
+  *find(level, parts) {
+    const s = Object.create(Sim.prototype); s.ev = []; s.level = level; s.parts = parts;
     for (let k = 0; k < 40; k++) {
-      this.plan = plan(this.level, rng(this.seed * 7919 + this.level * 104729 + k * 31), this.parts);
-      this.world();
-      for (const p of this.plan.items) this.add(...p);
-      this.crown = this.objs.find(o => o.mat === 'crown');
-      const s = this.objs.map(o => o.b.getPosition().clone());
-      for (let i = 0; i < 100; i++) this.w.step(DT, 8, 4);
-      if (this.objs.every((o, i) => planck.Vec2.distance(o.b.getPosition(), s[i]) < .13 && Math.abs(o.b.getAngle()) < .05)) break;
-      this.retry = k;
+      s.plan = plan(level, rng(this.seed * 7919 + level * 104729 + k * 31), parts); s.world();
+      for (const p of s.plan.items) s.add(...p);
+      const at = s.objs.map(o => o.b.getPosition().clone());
+      for (let i = 0; i < 100; i++) { s.w.step(DT, 8, 4); if (i % 3 === 2) yield; }
+      if (s.objs.every((o, i) => planck.Vec2.distance(o.b.getPosition(), at[i]) < .13 && Math.abs(o.b.getAngle()) < .05)) break;
     }
-    for (const o of this.objs) { o.imp = 0; o.b.setLinearVelocity({ x: 0, y: 0 }); o.b.setAngularVelocity(0); o.b.setAwake(false); }
-    this.ev = []; this.cy = this.crown.b.getPosition().y; this.won = 0; this.quiet = 0; this.levelShots = 0;
+    for (const o of s.objs) { o.imp = 0; o.b.setLinearVelocity({ x: 0, y: 0 }); o.b.setAngularVelocity(0); o.b.setAwake(false); }
+    return s;
+  }
+  prep() {   // a little work on the next castle, once per frame
+    if (!this.nx || this.nx.level !== this.level + 1 || this.nx.parts !== this.parts) this.nx = { level: this.level + 1, parts: this.parts, g: this.find(this.level + 1, this.parts) };
+    if (!this.nx.s) { const r = this.nx.g.next(); if (r.done) this.nx.s = r.value; }
+  }
+  build() {
+    const n = this.nx && this.nx.level === this.level && this.nx.parts === this.parts ? this.nx : { g: this.find(this.level, this.parts) };
+    while (!n.s) { const r = n.g.next(); if (r.done) n.s = r.value; }
+    this.plan = n.s.plan; this.w = n.s.w; this.objs = n.s.objs; this.ground = n.s.ground; this.host = n.s; n.s.ev = this.ev = [];
+    this.bank = n.s.bank; this.crown = this.objs.find(o => o.mat === 'crown');
+    this.cy = this.crown.b.getPosition().y; this.won = 0; this.quiet = 0; this.levelShots = 0;
   }
   fire(vx, vy) {
     if (!this.cart.length || this.over || this.won) return false;
@@ -119,9 +129,9 @@ class Sim {
       if (o.b.isAwake() && (v.x * v.x + v.y * v.y > .02 || Math.abs(o.b.getAngularVelocity()) > .15)) moving = 1;
     }
     if (!this.won && (this.crown.dead || this.crown.b.getPosition().y < this.cy - 1.4)) { this.won = this.t; this.felled++; this.ev.push({ k: 'felled' }); }
-    this.idle = (this.idle || 0) + DT; this.quiet = moving && this.idle < 7 ? 0 : this.quiet + DT;
+    this.idle = (this.idle || 0) + DT; this.quiet = moving && this.idle < 5 ? 0 : this.quiet + DT;
     if (!this.won && !this.cart.length && this.quiet > .35 && !this.over) { this.over = true; this.ev.push({ k: 'dry' }); }
-    if (this.won && (this.quiet > .3 || this.t - this.won > 4)) this.next();
+    if (this.won && (this.quiet > .3 || this.t - this.won > 3)) this.next();
   }
   next() {
     this.level++; if (this.cart.length >= CAP) this.cart.pop();

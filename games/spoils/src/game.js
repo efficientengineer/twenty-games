@@ -248,7 +248,7 @@ function sling(px, py, pulling) {
   c.strokeStyle = C.ink; c.lineWidth = Z * .24; c.beginPath(); c.moveTo(bx, Y(.75)); c.lineTo(bx - Z * .42, Y(1.75)); c.stroke();
   c.strokeStyle = last1() ? C.red : C.violet; c.lineWidth = Z * .13; c.beginPath(); c.moveTo(bx - Z * .42, Y(1.7)); c.lineTo(px, py); c.stroke(); c.lineCap = 'butt';
 }
-function icon(m, x, y, s, mood) { const w = m.w, h = m.h, k = s / Math.max(w, h * (m.mat === 'crown' ? 1.5 : 1), .8), z = Z; c.save(); c.translate(x, y + (m.mat === 'crown' ? s * .14 : 0)); Z = k; c.scale(k, k); if (h > w * 1.5 || w > h * 1.5) c.rotate(h > w ? .6 : -.6); if (m.mat === 'crown') king(w, mood || 'fear', .6, -.5, clock); else piece(m.mat, w, h); c.restore(); Z = z; }
+function icon(m, x, y, s, mood) { const w = m.w, h = m.h, k = Math.min(s * 1.12, s / Math.max(w, h * (m.mat === 'crown' ? 1.4 : 1))), z = Z; c.save(); c.translate(x, y + (m.mat === 'crown' ? s * .14 : 0)); Z = k; c.scale(k, k); if (h > w * 1.5 || w > h * 1.5) c.rotate(h > w ? .6 : -.6); if (m.mat === 'crown') king(w, mood || 'fear', .6, -.5, clock); else piece(m.mat, w, h); c.restore(); Z = z; }
 function cart() {
   for (let i = 0; i < CAP; i++) {
     const x = slotX + i * slotS * 1.08, y = slotY, m = sim.cart[i], danger = i === 0 && (last1() || state === 'dead');
@@ -263,7 +263,8 @@ function draw(dt) {
   if (shake > .002) { c.translate((Math.random() - .5) * shake * Z, (Math.random() - .5) * shake * Z); shake *= Math.exp(-dt * 9); }
   ground();
   for (const s of sinks) { s.t += dt * 2.4; put(s.mat, s.x, s.y - s.t * s.t * 7, s.a, s.w, s.h, 1, 'scream'); } while (sinks.length && sinks[0].t > 1.3) sinks.shift();
-  const up = rise < 1 ? (1 - (1 - (1 - rise) ** 3)) * -9 : 0, pull = (aim.on && aim.p > .08) || aim.key;
+  const up = rise < 1 ? (1 - (1 - (1 - rise) ** 3)) * -9 : 0, demo = !save.kings && !sim.shots && !aim.on && !aim.key && state === 'play' && rise >= 1, dt0 = clock % 2.4 / 1.2, demoE = dt0 < 1 ? dt0 * dt0 * (3 - 2 * dt0) : dt0 < 1.7 ? 1 : 0, pull = (aim.on && aim.p > .08) || aim.key || demo;
+  if (demo) { aim.p = demoE; aim.a = .33; }
   let kx = 0, scared = 0;
   if (!sim.crown.dead) { const v = sim.crown.b.getLinearVelocity(); scared = Math.abs(sim.crown.b.getAngle()) > .25 || v.x * v.x + v.y * v.y > 3; }
   for (const o of sim.objs) {
@@ -273,19 +274,19 @@ function draw(dt) {
   }
   front();
   if (state === 'dead') {   // what the moat took, in red
-    let n = 0; c.lineWidth = 3; c.strokeStyle = C.red; for (const l of lost) if (l.moat && n < 9) { const s = Z * .42, x = X(ML + .35 + (n % 3) * .42), y = Y(-.65 - (n / 3 | 0) * .5 + Math.sin(clock * 3 + n) * .05); c.strokeRect(x - s / 2, y - s / 2, s, s); c.beginPath(); c.moveTo(x - s / 4, y - s / 4); c.lineTo(x + s / 4, y + s / 4); c.moveTo(x + s / 4, y - s / 4); c.lineTo(x - s / 4, y + s / 4); c.stroke(); n++; }
+    let n = 0; c.lineWidth = 3; c.strokeStyle = C.red; for (const l of lost) if (l.moat && n < 6) { const s = Z * .3, x = X(ML + .32 + (n % 3) * .43), y = Y(-.68 - (n / 3 | 0) * .43 + Math.sin(clock * 3 + n) * .05); c.strokeRect(x - s / 2, y - s / 2, s, s); c.beginPath(); c.moveTo(x - s / 4, y - s / 4); c.lineTo(x + s / 4, y + s / 4); c.moveTo(x + s / 4, y - s / 4); c.lineTo(x - s / 4, y + s / 4); c.stroke(); n++; }
     if (!sim.crown.dead && deadT > .4) { const p = sim.crown.b.getPosition(); c.fillStyle = C.ink; c.font = '900 ' + Z * .7 + 'px ui-rounded,"Trebuchet MS",sans-serif'; c.textAlign = 'center'; c.save(); c.translate(X(p.x) - Z * 1.5, Y(p.y + 1.5 + Math.abs(Math.sin(clock * 8)) * .15)); c.rotate(-.15); c.fillText('HA HA', 0, 0); c.restore(); }
   }
   // sling and aim
   const reach = 1.25 * Z * aim.p, px = X(SX) - (pull ? Math.cos(aim.a) * reach : 0) + kick * Z * .5 * Math.sin(kick * 14), py = Y(SY) + (pull ? Math.sin(aim.a) * reach : 0); kick = Math.max(0, kick - dt * 3.5);
   aim.hit = null;
-  if (pull && sim.cart.length && !sim.won && state !== 'dead' && (aim.key || Math.hypot(aim.dx, aim.dy) >= 16)) {
+  if (pull && sim.cart.length && !sim.won && state !== 'dead' && (aim.key || demo && demoE > .3 || Math.hypot(aim.dx, aim.dy) >= 16)) {
     const [vx, vy] = vel(); aim.path.length = 0; const t = sim.trace(vx, vy, Math.min(sim.cart[0].w, sim.cart[0].h) / 2, aim.path); aim.hit = t.o;
     c.fillStyle = C.cream; c.strokeStyle = C.ink; c.lineWidth = 1.5; for (let i = 8, n = 0; i < aim.path.length; i += 6, n++) { const r = Math.max(2.2, 4.6 - n * .06); c.beginPath(); c.arc(X(aim.path[i]), Y(aim.path[i + 1]), r, 0, TAU); c.fill(); c.stroke(); }
     c.lineWidth = 7; c.strokeStyle = C.ink; c.beginPath(); c.arc(X(t.x), Y(t.y), Z * .36, 0, TAU); c.stroke(); c.lineWidth = 3.5; c.strokeStyle = C.cream; c.stroke();
   }
   sling(px, py, pull);
-  if (!save.kings && !sim.shots && !pull && state === 'play') { const t = clock % 1.8 / 1.2, e = t < 1 ? t * t * (3 - 2 * t) : 1, x = X(SX) - e * Z * 1.6, y = Y(SY) + e * Z * .6; c.globalAlpha = t > 1.2 ? .3 : .95; c.fillStyle = C.cream; c.strokeStyle = C.ink; c.lineWidth = 3; c.beginPath(); c.arc(x, y, Z * .42, 0, TAU); c.fill(); c.stroke(); c.globalAlpha = 1; }
+  if (demo) { const x = X(3.4) - demoE * FULL(), y = Y(5.2) + demoE * FULL() * .34; c.fillStyle = C.cream; c.strokeStyle = C.ink; c.lineWidth = 3; c.globalAlpha = .5; c.beginPath(); c.moveTo(X(3.4), Y(5.2)); c.lineTo(x, y); c.stroke(); c.globalAlpha = 1; c.beginPath(); c.arc(x, y, 20 - demoE * 4, 0, TAU); c.fill(); c.stroke(); }
   cart();
   for (const p of FX) if (p.t > 0) { p.t -= dt; p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const s = p.s * Z * Math.min(1, p.t / p.l * 1.6); c.fillStyle = p.c; c.fillRect(X(p.x) - s / 2, Y(p.y) - s / 2, s, s); }
   for (const p of pend) {   // spoils hop into the cart
@@ -302,6 +303,7 @@ function frame(ts) {
     clock += dt; rise = Math.min(1, rise + dt * 2.2);
     if (state === 'dead') deadT += dt;
     if (aim.key) { aim.a = clamp(aim.a + ((keys.ArrowUp || 0) - (keys.ArrowDown || 0)) * dt * .9, -.45, 1.5); aim.p = clamp(aim.p + ((keys.ArrowRight || 0) - (keys.ArrowLeft || 0)) * dt * .7, .05, 1); }
+    if (state === 'play') sim.prep();
     if (freeze > 0) freeze -= dt; else {
       slow = Math.min(1, slow + dt * (sim.won ? .7 : 3)); if (state !== 'dead') acc += dt * slow;
       while (acc >= DT) { acc -= DT; sim.step(); if (sim.ev.length) { events(); if (freeze > 0 || state === 'dead') { acc = 0; break; } } }
