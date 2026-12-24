@@ -172,9 +172,9 @@ function end() {
   if (daily) { const ds = mem.get('days', []); if (!ds.includes(dayKey())) { ds.push(dayKey()); mem.set('days', ds) } }
   const nx = UNLOCKS.find(u => life < u[0])
   $('why').textContent = WHY[sim.cause.type]; $('fs').textContent = sim.score
-  $('fb').textContent = sim.score > old && old ? 'New best' : 'Best ' + Math.max(old, sim.score) + (daily ? ' today · ' + mem.get('days', []).length + ' days played' : '')
+  $('fb').textContent = sim.score > old && old ? 'New best' : 'Best ' + Math.max(old, sim.score) + ' · ' + sim.st.over + ' over ships' + (daily ? ' today · ' + mem.get('days', []).length + ' days played' : '')
   $('un').innerHTML = newU.length ? newU.map(u => `<b>${u[2]} ${u[3]}</b>`).join('') : nx ? `<i style="--p:${100 * life / nx[0]}%"></i><span>${nx[0] - life} jumps to ${nx[2]}</span>` : ''
-  drawBridges(); setTimeout(() => { if (sim.over) $('end').classList.add('on') }, 900)
+  drawBridges(); setTimeout(() => { if (sim.over) $('end').classList.add('on') }, 1700)
 }
 function drawBridges() {
   const h = has(), L2 = [['plain', '🌉'], ['spring', '🌀'], ['feather', '🪶']].filter(b => b[0] === 'plain' || h.includes(b[0]))
@@ -259,10 +259,11 @@ function frame(now) {
   let sh = null, bl = null; for (const s of sim.ships) if (s.done !== 1 && !(s.done === 2 && !sim.over)) { if (s.k === 'blimp') bl = bl || s; else sh = sh || s }
   const vis = s => s ? Math.max(0, Math.min(1, (2.7 - (s.T - sim.t)) / 0.6)) : 0
   if (sh && vis(sh)) U.hi.value = sh.need; U.al.value = lerp(U.al.value, vis(sh) * (sim.a > (sh ? sh.need - 0.035 : 0) ? 0.45 : 1), 0.25)
-  U.cl.value = CEIL; U.ca.value = lerp(U.ca.value, vis(bl), 0.25); U.t.value = clock; U.bad.value = sh && sh.T - sim.t < 0.9 && sim.a < sh.need ? 0.5 + 0.5 * Math.sin(clock * 26) : 0
+  const tilt = sim.over && (sim.cause.type === 'stall' || sim.cause.type === 'short')
+  U.cl.value = tilt ? sim.cause.o.top : CEIL; U.ca.value = lerp(U.ca.value, tilt ? 1 : vis(bl), 0.25); U.t.value = clock; U.bad.value = sh && sh.T - sim.t < 0.9 && sim.a < sh.need ? 0.5 + 0.5 * Math.sin(clock * 26) : 0
   // flight arc of the next vehicle
   let c = null, air = false; for (const q of sim.cars) { if (q.mode === 2) air = true; if (q.mode < 2) { c = q; break } }
-  if (air && c.mode === 0 && c.T - sim.t > 0.5) c = null
+  if (air && c && c.mode === 0 && c.T - sim.t > 0.5) c = null
   const show = c && !sim.over && c.T - sim.t < 1.7; let n = 0; cross.visible = pad.visible = false
   if (show && sim.a > 0.03) {
     const p = c.mode ? predict(c.u, sim.a, sim.w, c.s) : predict(c.v, sim.a); let x = p.x, y = p.h, vy = p.vy
@@ -278,7 +279,7 @@ function frame(now) {
   // camera
   shake *= Math.exp(-dt * 7); zoom = lerp(zoom, overT ? 1 : 0, 1 - Math.exp(-dt * (overT ? 9 : 5)))
   const sk = calm ? 0 : shake * 0.5, zx = overT || zoom > 0.02 ? (endX - cx) * 0.35 * zoom : 0
-  cam.position.set(cx + zx + Math.sin(clock * 71) * sk, cy + Math.cos(clock * 83) * sk, cz * (1 - 0.14 * zoom)); cam.lookAt(cx + zx, ly, 0)
+  cam.position.set(cx + zx + Math.sin(clock * 71) * sk, cy + Math.cos(clock * 83) * sk, cz * (1 - 0.14 * zoom)); cam.lookAt(cx + zx, ly - (W < H ? 5 : 2) * zoom, 0)
   if (overT) { const o = sim.cause.o; endX = Math.max(3, Math.min(17, o.dx ?? 7)) }
   R.render(scene, cam)
   for (const f of floats) if (f.t < 1.2) { f.t += dt; v3.set(f.x, f.y + f.t * 2.5, 0).project(cam); const x = (v3.x * 0.5 + 0.5) * W, y = (0.5 - v3.y * 0.5) * H, s = f.t < 0.12 ? 0.4 + f.t * 6.5 : 1.18 - Math.min(0.18, f.t * 0.4); f.d.style.transform = `translate(${Math.max(60, Math.min(W - 60, x))}px,${y}px) translate(-50%,-50%) scale(${s * fs})`; f.d.style.opacity = f.t > 0.9 ? Math.max(0, (1.2 - f.t) / 0.3) : 1 }
