@@ -1,20 +1,22 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Habit Keeper</title>
 <style>html,body{margin:0;height:100%;background:#ddd;overflow:hidden;touch-action:none}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas><script>
 //RULES
-const C={RANGE:34,AMP:36,BLOCK:15,FLIGHT:.36,W0:1.9,WUP:.018,ARMS0:4,ARMEVERY:12,ARMMAX:8,VALS:[1,1,1,2,2,3,5,8],MEAN:2.9,HOTPAY:1,LIVES:3};
+const C={RANGE:34,AMP:36,BLOCK:14,FAT:.7,FLIGHT:.36,W0:1.9,WUP:.018,ARMS:5,VALS:[1,1,1,2,2,3,5,8],MEAN:2.9,BALLS:15,BACK:[0,0,0,1,2,3],GRAB:2};
 const KEEPERS=[{}];
-function newRun(rnd,k){const s={rnd,k,arms:[],vals:[],n:0,score:0,lives:C.LIVES,max:C.ARMS0,wait:0,over:false,id:0,last:{}};for(let i=0;i<6;i++)s.vals.push(C.VALS[rnd()*C.VALS.length|0]);return s}
+function newRun(rnd,k){const s={rnd,k,fat:0,arms:[],vals:[],n:0,score:0,lives:C.BALLS,max:C.ARMS,wait:0,over:false,id:0,last:{}};for(let i=0;i<6;i++)s.vals.push(C.VALS[rnd()*C.VALS.length|0]);return s}
 const speed=s=>C.W0*(1+C.WUP*s.n)*(1+Math.max(0,s.wait-2.5)*.25);
 const armX=(s,a,dt)=>Math.sin(a.p+a.w*speed(s)*dt)*C.AMP;
 const stackAt=(s,h)=>{let c=0;for(const a of s.arms)if(a.hole===h)c++;return c};
 const hot=s=>{let k=0,h=-1;for(let i=0;i<6;i++){const c=stackAt(s,i);if(c>k){k=c;h=i}}return{h,k}};
 const mult=(s,h)=>{const k=hot(s).k;return k>0&&stackAt(s,h)<k?k:1};
+const back=(s,h)=>{const k=hot(s).k;return stackAt(s,h)<k?C.BACK[k]:0};
 function step(s,dt){for(const a of s.arms)a.p+=a.w*speed(s)*dt;s.wait+=dt}
 function arrive(s,h,x){
-  let ok=true;for(const a of s.arms)if(a.hole===h&&Math.abs(armX(s,a,0)-x)<C.BLOCK)ok=false;
-  const m=mult(s,h),gain=ok?s.vals[h]*m:0;s.score+=gain;s.last={ok,h,m,gain,x};
-  if(ok)s.vals[h]=C.VALS[s.rnd()*C.VALS.length|0];else if(--s.lives<=0)s.over=true;
-  s.n++;s.wait=0;s.max=Math.min(C.ARMMAX,C.ARMS0+(s.n/C.ARMEVERY|0));
+  let ok=true;for(const a of s.arms)if(a.hole===h&&Math.abs(armX(s,a,0)-x)<C.BLOCK+C.FAT*s.fat)ok=false;
+  const m=mult(s,h),b=back(s,h),gain=ok?s.vals[h]*m:0;s.score+=gain;s.last={ok,h,m,gain,x,b:ok?b:0};s.lives+=ok?b-1:-C.GRAB;if(!ok)s.fat++;
+  if(ok)s.vals[h]=C.VALS[s.rnd()*C.VALS.length|0];
+  if(s.lives<=0)s.over=true;
+  s.n++;s.wait=0;
   if(s.arms.length>=s.max){const a=s.arms.shift();a.hole=h;s.arms.push(a)}else s.arms.push({hole:h,p:s.rnd()*6.28,w:.8+.1*(s.id*3%5),id:s.id++});
   return ok}
 //ENDRULES
@@ -26,8 +28,8 @@ onpointerdown=e=>{if(s.over){s=newRun(Math.random,0);return}if(ball)return;const
 function fr(t){const dt=Math.min(.05,(t-lt)/1e3);lt=t;if(!s.over){step(s,dt);if(ball&&(ball.t+=dt)>=C.FLIGHT){arrive(s,ball.h,ball.x);msg=s.last.ok?'+'+s.last.gain+' (x'+s.last.m+')':'SAVED';ball=null}}
  g.fillStyle='#ddd';g.fillRect(0,0,W,H);g.save();g.translate(cx,cy);g.scale(S,S);g.textAlign='center';const hh=hot(s);
  for(let i=0;i<6;i++){const p=hp(i);g.fillStyle='#fff';g.beginPath();g.arc(p[0],p[1],50,0,7);g.fill();g.fillStyle='#000';g.font='bold 26px sans-serif';g.fillText(s.vals[i]*mult(s,i),p[0],p[1]+9)}
- s.arms.forEach((a,j)=>{g.save();g.rotate(a.hole*Math.PI/3);g.strokeStyle=j||s.arms.length<s.max?'#555':'#aaa';g.lineWidth=18;g.lineCap='round';g.beginPath();g.moveTo(0,-30);g.lineTo(armX(s,a,0),-122);g.lineTo(armX(s,a,0),-160);g.stroke();g.restore()});
+ s.arms.forEach((a,j)=>{g.save();g.rotate(a.hole*Math.PI/3);g.strokeStyle=j||s.arms.length<s.max?'#555':'#aaa';g.lineWidth=18+1.4*s.fat*C.FAT;g.lineCap='round';g.beginPath();g.moveTo(0,-30);g.lineTo(armX(s,a,0),-122);g.lineTo(armX(s,a,0),-160);g.stroke();g.restore()});
  g.fillStyle='#777';g.beginPath();g.arc(0,0,45,0,7);g.fill();g.fillStyle='#fff';g.fillText('x'+hh.k,0,9);
  if(ball){const an=ball.h*Math.PI/3,p=hp(ball.h),q=ball.t/C.FLIGHT,tx=p[0]+Math.cos(an)*ball.x,ty=p[1]+Math.sin(an)*ball.x;g.fillStyle='#000';g.beginPath();g.arc(tx*q,300*(1-q)+ty*q,20-8*q,0,7);g.fill()}
- g.fillStyle='#000';g.fillText(s.score+'   lives '+s.lives+'   '+msg,0,-190);if(s.over)g.fillText('tap to go again',0,230);g.restore();requestAnimationFrame(fr)}requestAnimationFrame(fr);
+ g.fillStyle='#000';g.fillText(s.score+'   balls '+s.lives+'   '+msg,0,-190);if(s.over)g.fillText('tap to go again',0,230);g.restore();requestAnimationFrame(fr)}requestAnimationFrame(fr);
 </script>
