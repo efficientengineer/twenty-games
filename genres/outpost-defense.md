@@ -13,7 +13,7 @@ After his first drive (reported, not quoted): more grip and a crime-sandbox arca
 - **The prototype already has the hard part**: four vehicles that drive, rules kept apart from drawing, and bots.
 - **The worst problem in it is measured and looks fixable** (next section).
 
-**The strongest reason not to make it:** the central promise, being needed in two places, is something players of the nearest comparable game mostly asked *not* to get. When The Riftbreaker's makers floated attacks on outposts while you are away, about 6 of 11 people in one thread were against it and 2 more had conditions: "[more of a chore than a fun and dynamic mechanic][rb-against]". On top of that, it needs good shooting, good building and four good vehicles from one developer. A weak one drags down the others.
+**The strongest reason not to make it:** the central promise, being needed in two places, is something players of the nearest comparable game mostly asked *not* to get. When The Riftbreaker's makers floated attacks on outposts while you are away, about 6 of 11 people in one thread were against it and 2 more had conditions. One warned of "[more of a chore than a fun and dynamic mechanic][rb-against]". A maker had to promise it wouldn't become a [nagging-phone-call joke][rb-against]. On top of that, it needs good shooting, good building and four good vehicles from one developer. A weak one drags down the others.
 
 **Stop if**, after stage 1 below, the owner still calls a double attack stressful rather than exciting, or doesn't drive for fun in free drive.
 
@@ -29,6 +29,7 @@ After his first drive (reported, not quoted): more grip and a crime-sandbox arca
 - The Very Very Valet car talk was read as [an AI-written summary][valet], not at the source.
 - Deep Rock Galactic, Far Cry and Iron Brigade pages said little about the questions here. Just Cause has one short article. Double Fine's own page had no design notes.
 - **Sonniss's licence itself wasn't opened**, only articles about it. OpenGameArt's sound pages block automated reading.
+- **Not collected**: team sizes, build times and sales for most games here, and a comparison of store images.
 - Player samples are small: three Riftbreaker threads, 32 Gas Guzzlers reviews, one short Battlefield thread.
 - No outside person has played the prototype.
 
@@ -49,29 +50,40 @@ Read and run from branch `proto/outpost-defense` at `ba6a850`. One outpost attac
 
 **3. Bigger numbers don't fix it.** I tried a core three times as strong and two or three times the enemies. The cliff only moved: with triple enemies at wave 8, an outpost worth 540 went from first hit to lost in 18 s.
 
-**4. The map is too small for vehicles to matter.** Neighbours are 307 to 418 m apart by road. A sprint takes about 36 s and the car about 14 s [calc]. With 25 s of warning and 34 s of approach, you can jog.
+**4. An overrun clock fixes the bottom of the cliff, not the top.** I replaced core health with the clock described below, and sent each attack in three pulses.
 
-**5. The vehicles travel too alike.** On the 1.4 km loop the car takes 57 s, the bike 65 s and the truck 67 s (prototype notes). The truck carries three turrets and loses two seconds to the bike.
+| Spent | Normal enemies, wave 8 | Triple enemies, wave 8 |
+|---|---|---|
+| 0 | lost at 94 s | lost at 93 s |
+| 200 | lost at 172 s | lost at 95 s |
+| 320 | holds | lost at 95 s |
+| 540 | untouched | holds, clock reaches 43 of 60 s |
 
-**6. A parked vehicle already works as a defence.** One bike with a repeater (160) held a wave 3 swarm alone. A truck with two repeaters and a cannon (770) held every attack tried up to wave 8, once with 28% left. The helicopter with two repeaters (900) lost to armor at waves 3 and 8. That is a good result: it can't replace the truck.
+From the first attacker at the core, you now always have at least 60 s, whatever the crowd size. A light defence often adds one or two minutes. But a 540 set still solves an outpost unless late waves are about three times bigger. So the clock needs two partners: bigger late waves, and an attacker that towers can't reach.
 
-**7. The sound is all synthesised.** Every engine is three oscillators, every shot is filtered noise, and one filter cuts everything above 2.6 kHz. Turning it down won't make it good. It needs recordings.
+**5. The map is too small for vehicles to matter.** Neighbours are 307 to 418 m apart by road. A sprint takes about 36 s and the car about 14 s [calc]. With 25 s of warning and 34 s of approach, you can jog.
+
+**6. The vehicles travel too alike.** On the 1.4 km loop the car takes 57 s, the bike 65 s and the truck 67 s (prototype notes). The truck carries three turrets and loses two seconds to the bike.
+
+**7. A parked vehicle already works as a defence.** One bike with a repeater (160) held a wave 3 swarm alone. A truck with two repeaters and a cannon (770) held every attack tried up to wave 8, once with 28% left. The helicopter with two repeaters (900) lost to armor at waves 3 and 8. That is a good result: it can't replace the truck.
+
+**8. The sound is all synthesised.** Every engine is three oscillators, every shot is filtered noise, and one filter cuts everything above 2.6 kHz. Turning it down won't make it good. It needs recordings.
 
 ## What changed from the old design, and why
 
 | Old, untested | New | Finding |
 |---|---|---|
-| Core with 1,000 health; attackers add up their damage | **Overrun clock**: 60 s for any size of attack, stopped while you stand there | Cliff [sim] |
+| Core with 1,000 health; attackers add up their damage | **Overrun clock**: 60 s for any size of attack, stopped while you stand there | Cliff, and the clock test [sim] |
 | A lost core stays lost | **Goes dark**, can be retaken in the next wave | Riftbreaker players' fear of chores; Far Cry 3's cleared areas [became "too safe"][fc4], so the next game made them come under attack again |
-| A good mix holds alone for 40 s | Undefended about 95 s, light about 150 s, sound defence survives with damage | [sim] |
-| Towers can solve an outpost for good | One attacker per double attack outranges towers and needs a person | Nobody needed after wave 4 [sim] |
-| Both attacks start together | Second starts 30 s later; both come in pulses with gaps | Riftbreaker: [others see distant attacks as a chore][rb-against] |
+| A good mix holds alone for 40 s | Undefended about 94 s, light 2 to 3 minutes until late waves, sound defence survives with damage | [sim] |
+| Towers can solve an outpost for good | One attacker per double attack outranges towers and needs a person; late waves about three times bigger | Nobody needed after wave 4 [sim] |
+| Both attacks start together | Second starts 30 s later; both come in pulses with gaps | Riftbreaker: distant attacks can feel like [a chore][rb-against] |
 | 25 s warning | 40 s, plus dust columns you can see from anywhere | An "attack imminent" warning was [the condition a supporter gave][rb-for] |
 | 700 m map, outposts 300 to 400 m apart | 1,200 m map, about 600 m apart | Jogging is fast enough today [calc] |
 | Truck almost as fast as the bike | Clear travel gaps, below | Prototype notes |
 | Helicopter limited by price and fragility | Must land to save an outpost; can't carry anti-armor turrets | [Battlefield players][bf]: flying low and refilling countermeasures beat anti-air |
 | "Physics based" as real simulation | Real suspension, with steering and grip helped on top | [Criterion's abstract][criterion], [Griesemer][halo], the owner's first drive |
-| 13 keys | Drive, shoot, `F`, `Tab` menu | The owner |
+| Many shortcuts | Drive, shoot, `F`, `Tab` menu | The owner |
 | Synthesised sound | Recorded, layered sound | The owner; code; [Mad Max audio lead][mm-audio] |
 | One match | 20 contracts on 5 maps, plus endless | Price comparison below |
 | No setting | Rally support crew in a high desert | *Setting and look* |
@@ -84,9 +96,9 @@ Kept: four outposts, one pot, four vehicles, four tower roles, five enemy roles,
 
 **What others do**
 - **They Are Billions** makes every mistake final: "[you only have one opportunity][tab]". It sold over 750,000. A single leak [starts a chain reaction][tab-essay]. That suits a game you can pause and see whole. It is wrong for one person on the ground.
-- **The Riftbreaker** never fights in two places: a second attack ["will wait forever until you visit"][rb-against]. In another thread, players complained that this makes [outposts too safe][rb-for]: about 4 of 10 wanted attacks, 3 were against or cautious. One who disliked it "[wouldn't want to have to criss cross all over][rb-for]".
+- **The Riftbreaker** did not fight in two places as of January 2024 (not checked since): a second attack ["will wait forever until you visit"][rb-against]. In another thread, players complained that this makes [outposts too safe][rb-for]: about 4 of 10 wanted attacks, 3 were against or cautious. One who disliked it "[wouldn't want to have to criss cross all over][rb-for]".
 - When players do keep several bases, they lean on **light defences that buy travel time**: small bases "[give enough time to portal to help defend][rb-expand]". One player without that lost both: "[I can't be everywhere at once][rb-expand]" (spelling fixed).
-- **Sanctum 2** has a map with two cores. One solo player [quit for months; another finished it first try][s2-lab] with nearly even health at both cores, by jumping between them. Fast travel and a plan made the difference.
+- **Sanctum 2** has a map with two cores. One player [gave up on it for months; another finished it alone on the first try][s2-lab] with nearly even health at both cores, by jumping between them. Fast travel and a plan made the difference.
 - **Orcs Must Die! 3 and Sanctum 2** solo complaints about lanes were found in our first quick check, not reread.
 
 **Rules for us [J]**
@@ -98,7 +110,7 @@ Kept: four outposts, one pot, four vehicles, four tower roles, five enemy roles,
 6. **Losing hurts, but isn't final.** A dark outpost pays nothing and its towers switch off. Clear it in the next wave to restart it. All four dark ends the match.
 7. **Never a third job.** Three-way attacks only in the last two waves, with one of the three light.
 
-The overrun clock in detail: it runs when attackers are at the core and you aren't within 35 m on the ground. One attacker runs it at half speed, five or more at full speed, never faster. Standing there stops it. Clearing the area winds it back at double speed. This cuts the link between crowd size and time to lose, which is what makes the cliff.
+The overrun clock in detail: it runs when attackers are at the core and you aren't within 35 m on the ground. One attacker runs it at half speed, five or more at full speed, never faster. Standing there stops it. Clearing the area winds it back at double speed. Flyers go for towers and don't run it. This cuts the link between crowd size and time to lose, which is what makes the cliff.
 
 ### 2. Arcade driving
 
@@ -118,7 +130,7 @@ The overrun clock in detail: it runs when attackers are at the core and you aren
 | Part | Now | Next |
 |---|---|---|
 | Drift | Slides 38°, straight in about 0.7 s | Lose at most 10% speed in a one-second slide |
-| Camera | View widens from 62° to about 87°, +7° on boost | Keep. Add slider, look into the turn, lag under 0.15 s, no roll option |
+| Camera | View widens from 62° to about 83° at top speed, more on boost | Keep. Add slider, look into the turn, lag under 0.15 s, no roll option |
 | Speed cues | Grass, posts, dust | Verge objects within 5 to 20 m, wind and tyre sound rising with speed |
 | Crashes | Damage and shake | Glance off below 30° impact, keep 80% of speed. Only head-on hits hurt |
 | Jumps | 13 ramps, levels itself | Landings never spin the car; a landing thump you feel; every jump is also a shortcut |
@@ -129,12 +141,12 @@ Our pod racer study found evidence that [a wider view raises perceived speed][fo
 
 **What each vehicle must be best at**
 
-| Vehicle | Best at | Average on a 600 m leg | Pays with |
+| Vehicle | Best at | Target for a 600 m leg | Pays with |
 |---|---|---|---|
-| **Bike** (60) | Cheapest way across; trails and jumps nobody else can take | 24 s by road, 18 s by trail | Hard crash throws you; one light turret |
-| **Car** (200) | Fastest on asphalt; chasing hunters | 21 s by road, 32 s off it | Weak off road; one light turret |
-| **Truck** (350) | Holding a place; ramming; the only one with heavy turrets | 36 s anywhere | Slow; late if you guess wrong |
-| **Helicopter** (700) | Seeing the whole field; killing flyers; reaching a place with no road | 17 s | See below |
+| **Bike** (60) | Cheapest way across; trails and jumps nobody else can take | 28 s by road, 22 s by trail | Hard crash throws you; one light turret |
+| **Car** (200) | Fastest on asphalt; chasing hunters | 24 s by road, 34 s off it | Weak off road; one light turret |
+| **Truck** (350) | Holding a place; ramming; the only one with heavy turrets | 36 s, road or not | Slow; late if you guess wrong |
+| **Helicopter** (700) | Seeing the whole field; killing flyers; reaching a place with no road | 19 s | See below |
 
 **Keeping the helicopter honest.** Battlefield players say pilots escape by [diving low while countermeasures recharge][bf]. So, by rule and not only by numbers:
 - It can't stop an overrun clock. **You must land and stand there.**
@@ -160,7 +172,7 @@ Our pod racer study found evidence that [a wider view raises perceived speed][fo
 
 Evidence is thin: Section 8 shares one currency, and Iron Brigade's scrap pays to [repair, upgrade and call in more turrets][ib]. GameSpot still disliked "[the chore of collecting scrap][ib]". So money must arrive by itself, as it does now.
 
-Our tower defense study found the main danger: in Sanctum 2, players put themselves at 60 to 90% of all damage and the towers felt pointless. The prototype has the opposite fault. Fully upgraded rapid fire costs 760 and gives about 175 damage a second. The same 760 buys seven repeaters with about 336, that never miss a meal break [calc].
+Our tower defense study found the main danger: in Sanctum 2, players put themselves at 60 to 90% of all damage and the towers felt pointless. The prototype has the opposite fault. Fully upgraded rapid fire costs 760 and gives about 175 damage a second. For 700, seven repeaters give about 336 and work while you are away [calc].
 
 **How each path stays alive: give each a job, not a share of damage**
 
@@ -183,17 +195,17 @@ Our tower defense study found the main danger: in Sanctum 2, players put themsel
 | Game | Price | Content | Reviews |
 |---|---|---|---|
 | [Artificial Extinction 2][ae2] (June 2026) | $19.99 | 8 turret types, first person plus command view | 78% of 123 |
-| [Outpost: Infinity Siege][outpost] (2024) | $24.99 | Mobile base, loot, co-op | 71% of 2,616 |
+| [Outpost: Infinity Siege][outpost] (2024) | $24.99 | Mobile base, loot, co-op | 71% of 2,616, but 45% of the latest 33 |
 | [The Riftbreaker][rb] (2021) | $29.99 | Bases across a planet, co-op up to 4 | 90% of 9,623 |
 | [Earth Defense Force 6][edf] | $59.99 | 147 missions, about 35 h, 4 classes, vehicles | PC Gamer 82 |
-| [Gas Guzzlers Extreme][gg-cb] (2013) | $24.99 | Career, arenas, many weapons | [User score 8.6 of 158][gg-user] |
+| [Gas Guzzlers Extreme][gg-cb] (2013) | $24.99 | Career, arenas, many weapons | [8.6 out of 10 from 158 player ratings][gg-user] |
 | [DOTFI][dotfi] (2020) | $1.99 | 7 turrets, 7 enemies, 7 vehicle skills | 58% of 46 |
 
-**Too little:** Taur's 5 to 7 hours at $25 was called poor value, and Orcs Must Die! Deathtrap was criticised for few maps and no endless mode (both in our tower defense study). **Too much padding:** grind is the heaviest complaint about [Outpost: Infinity Siege][outpost-vapor]. EDF's critic accepted "[egregious recycling of assets][edf]" because it was funny and long. So: reuse maps openly, never sell hours through farming.
+**Too little:** Taur's 5 to 7 hours at $25 was called poor value, and Orcs Must Die! Deathtrap was criticised for few maps and no endless mode (both in our tower defense study). **Too much padding:** grind is the heaviest complaint about [Outpost: Infinity Siege][outpost-vapor]. EDF 6 was marked for "[egregious recycling of assets][edf]" and still scored 82. So: reuse maps openly, never sell hours through farming.
 
 **Target: $19.99, 10 to 12 hours for the campaign, endless after.** Full contents under *Base game plan*.
 
-**Co-op.** It would sell. VG Insights estimates that a typical co-op game sells [about 40,000 copies against 5,000][vgi] for a single-player one. Those figures lean on giant hits, and the page's own numbers don't quite agree. The cost is real: vehicles, crowds and towers must match on every machine, all balance is done twice, and public play needs a server. The separate `proto/four-bases` branch already passes state between browser pages 15 to 20 times a second, but its notes say real people never tested it. **Decision: solo for 1.0. Keep it possible (see *Foundations*). After the demo, decide on two-player co-op by invitation, no matchmaking. Allow 3 to 4 extra months [J].**
+**Co-op.** It would sell. VG Insights estimates that a typical co-op game sells [about 40,000 copies against 5,000][vgi] for a single-player one. These are one firm's estimates from 2024, and the page's own numbers don't quite agree. The cost is real: vehicles, crowds and towers must match on every machine, all balance is done twice, and public play needs a server. The separate `proto/four-bases` branch already passes state between browser pages 15 to 20 times a second, but its notes say real people never tested it. **Decision: solo for 1.0. Keep it possible (see *Foundations*). After the demo, decide on two-player co-op by invitation, no matchmaking. Allow 3 to 4 extra months [J].**
 
 ### 6. Setting and look
 
@@ -258,7 +270,7 @@ It comes from a terrain shader, decals and particles, so code can reach it.
 | No farming | [Tedious grind][outpost-vapor] is the first |
 | Good frame rate, no crashes | [DOTFI excerpts][dotfi-brain] and [Outpost][outpost-vapor] |
 | Readable menus | DOTFI's "[bad UI][dotfi-brain]"; the owner's first test |
-| Car guns that hit hard | Gas Guzzlers' combat called "[simplistic and feeble][gg-user]" by a critic among mostly happy players |
+| Car guns that hit hard | Gas Guzzlers' combat called "[simplistic and feeble][gg-user]" by one unhappy player |
 | Endless mode | Missed when removed from Orcs Must Die! (earlier study) |
 | Rebindable keys, gamepad, view and shake sliders | Top complaint in our racing study when missing |
 
@@ -294,7 +306,7 @@ The first two complaints look opposite, and both are right. Danger is wanted. Er
 
 | Game | Shooting | Building | Vehicles | Several places | Verdict |
 |---|---|---|---|---|---|
-| [Outpost: Infinity Siege][outpost] | First person | Yes | One moving base | No | **Closest rival with an audience** |
+| [Outpost: Infinity Siege][outpost] | First person | Yes | One moving base | None listed | **Closest rival with an audience** |
 | [DOTFI][dotfi] | First and third | 7 turrets | One per player, armed | Not stated | **Closest formula**, poorly made |
 | [Section 8: Prejudice][s8p] | First person | Bought turrets | Tank, bike, mech | Points | Closest economy; 2011 |
 | [Artificial Extinction 2][ae2] | First person | 8 turrets | None listed | One base | Out in the last 12 months |
@@ -392,7 +404,7 @@ Deep Rock Galactic, Helldivers 2 and EDF own the friends-against-swarms market. 
 | Tool | Does | When |
 |---|---|---|
 | **Sound bench** | Compare sounds by ear, outside the game | Now |
-| **Match simulator** | Runs hundreds of matches per setting. Reports hold times, which path wins, money by wave, how often a double attack could be saved. **Fails the build if any defence is a cliff**: first hit to lost under 45 s | Now, grown from this study's script |
+| **Match simulator** | Runs hundreds of matches per setting. Reports hold times, which path wins, money by wave, how often a double attack could be saved. **Fails the build if any defence is a cliff**: under 60 s from first attacker at the core to lost | Now, grown from this study's script |
 | **Vehicle bench** | Fixed drives: acceleration, turn radius, slide, jump, wall hit, road loop. Table against targets, live sliders | Stage 2 |
 | **Map editor** | Paint height, draw roads, place outposts, ramps and routes; drive at once; travel times shown live | Stage 3 |
 | **Asset import** | One command: size, scale, colours to our palette, licence line into `CREDITS`. Refuses files with no licence | Stage 3 |
@@ -425,8 +437,10 @@ Changes to the current prototype, in this order. The session working with the ow
 | Warning | 40 s |
 | Second attack | 30 s after the first |
 | Pulses | 3 per attack, 20 s apart |
-| Siege gun | From wave 4, one side only. 600 health, stops 60 m from the core, hits towers for 40 every 4 s. Rifle does full damage |
-| Outpost spacing | About 600 m. Scale the map 1.75 times, keep road width |
+| Siege gun | From wave 4, one side only. 600 health, stops 75 m from the core, hits towers for 40 every 4 s. Rifle and vehicle turrets do full damage |
+| Tower placement | Within 25 m of the core, was 40. Longest ground range is 42 m, so siege guns stay out of reach |
+| Crowd size | Grows to about 3 times today's by wave 8 |
+| Outpost spacing | About 600 m. Scale the map 1.7 times, keep road width |
 | Truck top speed | 24 to 18 m/s |
 | Bike | Top speed 34 to 38 m/s on trails. Trails must save at least 6 s a leg |
 | Same tower again at one outpost | +15% each |
@@ -434,9 +448,9 @@ Changes to the current prototype, in this order. The session working with the ow
 
 **Keys**: WASD, mouse, left fire, right aim, Shift, Space, `F`, `Tab`. Nothing else.
 
-**Simulator targets before he plays**: undefended falls 90 to 110 s after the wave starts; 200 spent by wave 3 gives about 150 s; no defence under 1,000 survives wave 8 untouched; a bot that drives between both sites saves both at least 60% of the time in waves 3 to 7.
+**Simulator targets before he plays**: undefended falls 90 to 110 s after the wave starts; 200 spent buys at least another minute up to wave 5; no defence under 1,000 survives wave 8 untouched; a bot that drives between both sites saves both at least 60% of the time in waves 3 to 7.
 
-I did not simulate the clock or the larger map. These are targets, not results.
+The clock's hold times are measured. The siege gun, the larger map and the travelling bot are not, so the rest are targets. The clock test had no player, hunters or boss, and flyers didn't count toward the clock.
 
 **Read the result**
 
