@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Spoils</title>
+<meta name="claude:search" content="Spoils is a physics slingshot arcade game about knocking down castles. Your ammunition is whatever rubble falls onto your side of the moat, and the king you topple becomes your next shot. Drag back anywhere and release to fire. Flat, bright cartoon look with sky blue, amber and violet; similar genre to Angry Birds or Crush the Castle. Has a daily castle and unlockable pieces.">
 <meta name="description" content="Your next shot is whatever the last one knocked loose.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -359,13 +360,13 @@ function tune() {
 }
 
 // ---------- run
-let sim, state = 'play', mode = 'free', log, lost, runNo = 0, freeze = 0, slow = 1, shake = 0, acc = 0, combo = 0, sinks = [], rise = 1, felt = 0, deadT = 0, slotPop = [0, 0, 0, 0, 0, 0], pend = [], newBest = 0, toast = null, said = {}, endT = 0;
+let sim, state = 'play', mode = 'free', log, sunk, runNo = 0, freeze = 0, slow = 1, shake = 0, acc = 0, combo = 0, sinks = [], rise = 1, felt = 0, deadT = 0, slotPop = [0, 0, 0, 0, 0, 0], pend = [], newBest = 0, toast = null, said = {}, endT = 0;
 const last1 = () => sim && state === 'play' && !sim.won && sim.cart.length <= 1;
 function start(m) {
   mode = m || mode; runNo++;
   const first = !save.kings && runNo === 1;
   sim = new Sim(mode === 'day' ? 5000 + day() : first ? 7 : Math.random() * 1e6 | 0, { parts: mode === 'day' ? PARTS : unlocked() });
-  state = 'play'; log = [[]]; lost = []; freeze = 0; slow = 1; combo = 0; sinks = []; pend = []; rise = 0; toast = null; newBest = 0; aim.on = 0; view(1);
+  state = 'play'; log = [[]]; sunk = 0; freeze = 0; slow = 1; combo = 0; sinks = []; pend = []; rise = 0; toast = null; newBest = 0; aim.on = 0; view(1);
   $('end').className = $('pp').className = 'card'; hud(); if (mlp) mlp.frequency.value = 2600;
 }
 function hud() { $('k').textContent = sim.felled; const b = mode === 'day' ? save.daily.d === day() ? save.daily.b : 0 : save.best; $('b').textContent = (mode === 'day' ? 'Daily ' : '') + (b ? 'Best ' + b : ''); }
@@ -376,7 +377,7 @@ function die() {
   store(); clearTimeout(endT); const no = runNo;
   endT = setTimeout(() => {
     if (no !== runNo) return;
-    const k = sim.felled, wet = lost.filter(o => o.moat).length; $('e1').textContent = k + (k === 1 ? ' king' : ' kings') + (newBest && k ? ' · best!' : '');
+    const k = sim.felled, wet = sunk; $('e1').textContent = k + (k === 1 ? ' king' : ' kings') + (newBest && k ? ' · best!' : '');
     $('e2').textContent = sim.shots + ' fired, ' + (sim.gained || 0) + ' came back' + (wet ? ', ' + wet + ' sank' : '');
     const i = NEED.findIndex(n => save.kings < n); $('e3').innerHTML = mode === 'day' ? 'Days played: ' + save.days : i < 0 ? '' : 'New piece in ' + (NEED[i] - save.kings) + (NEED[i] - save.kings === 1 ? ' king' : ' kings') + '<div class="bar"><i style="width:' + 100 * (save.kings - (NEED[i - 1] || 0)) / (NEED[i] - (NEED[i - 1] || 0)) + '%"></i></div>';
     $('mode').textContent = mode === 'day' ? 'Endless' : 'Daily'; $('txt').style.display = 'none'; $('share').textContent = 'Share'; $('end').className = 'card on'; hud();
@@ -464,7 +465,7 @@ function events() {
     if (e.k === 'thud') { S.thud(e.mat, e.n); if (e.shot) { puff(e.x, e.y, COL[e.mat], clamp(e.n / 3 | 0, 2, 12), 4, .16, 2); if (e.n > 12 && freeze <= 0) { freeze = clamp(e.n / 500, .03, .08); bump(e.n / 90); } } }
     else if (e.k === 'got') { if (e.full) { puff(e.x, .3, COL[e.o.mat], 5, 3, .15, 3); S.poof(); } else { const i = sim.cart.length - 1; S.got(combo++); puff(e.x, .4, C.cream, 6 + combo * 2, 4 + combo * .5, .16, 4); pend.push({ o: e.o, x: e.x, y: e.y, a: e.o.b.getAngle(), t: 0, c: sim.cart[i] }); } }
     else if (e.k === 'splash') { S.splash(); puff(e.x, -.4, C.far, 8, 4, .18, 6); }
-    else if (e.k === 'lost') { if (lost.length < 40) lost.push({ mat: e.o.mat, w: e.o.w, h: e.o.h, moat: e.x < MR + .6 }); }
+    else if (e.k === 'lost') { if (e.x < MR + .6) sunk++; }
     else if (e.k === 'crumble') { puff(e.x, e.y, COL[e.o.mat], 7, 2.5, .2); S.poof(); }
     else if (e.k === 'split') { puff(e.x, e.y, C.violet, 10, 5, .16, 2); }
     else if (e.k === 'yank') { S.twang(.3); puff(e.x, e.y, C.cream, 6, 4, .12); }
@@ -480,7 +481,7 @@ function hookNext() {
   return function () {
     for (const o of this.objs) { const p = o.b.getPosition(); sinks.push({ mat: o.mat, w: o.w, h: o.h, x: p.x, y: p.y, a: o.b.getAngle(), t: 0 }); if (o === this.crown) pend.push({ o, x: p.x, y: p.y, a: o.b.getAngle(), t: 0 }); }
     old.call(this); if (pend.length) pend[pend.length - 1].c = this.cart[0];
-    rise = 0; log.push([]); lost = []; view(); if (said.next) { toast = { m: said.next, t: 0 }; said.next = 0; }
+    rise = 0; log.push([]); view(); if (said.next) { toast = { m: said.next, t: 0 }; said.next = 0; }
   };
 }
 Sim.prototype.next = (n => function () { sim.next = n; const f = hookNext(); delete sim.next; f.call(this); })(Sim.prototype.next);
@@ -572,8 +573,7 @@ function draw(dt) {
     put(o.mat, p.x, p.y + (o.shot ? 0 : up), o.b.getAngle(), o.w, o.h, fade, o === sim.crown ? state === 'dead' ? 'laugh' : sim.won || scared ? 'scream' : pull ? 'fear' : 'calm' : 'scream', o.shot ? 6 : hl ? 9 : 0);
   }
   front();
-  if (state === 'dead') {   // what the moat took, in red
-    let n = 0; c.lineWidth = 3; c.strokeStyle = C.red; for (const l of lost) if (l.moat && n < 6) { const s = Z * .3, x = X(ML + .32 + (n % 3) * .43), y = Y(-.68 - (n / 3 | 0) * .43 + Math.sin(clock * 3 + n) * .05); c.strokeRect(x - s / 2, y - s / 2, s, s); c.beginPath(); c.moveTo(x - s / 4, y - s / 4); c.lineTo(x + s / 4, y + s / 4); c.moveTo(x + s / 4, y - s / 4); c.lineTo(x - s / 4, y + s / 4); c.stroke(); n++; }
+  if (state === 'dead') {
     if (!sim.crown.dead && deadT > .4) { const p = sim.crown.b.getPosition(); c.fillStyle = C.ink; c.font = '900 ' + Z * .7 + 'px ui-rounded,"Trebuchet MS",sans-serif'; c.textAlign = 'center'; c.save(); c.translate(X(p.x) - Z * 1.5, Y(p.y + 1.5 + Math.abs(Math.sin(clock * 8)) * .15)); c.rotate(-.15); c.fillText('HA HA', 0, 0); c.restore(); }
   }
   // sling and aim
