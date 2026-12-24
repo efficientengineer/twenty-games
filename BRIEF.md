@@ -34,30 +34,7 @@ One session per game. Read all of this, then build only your game.
 - `NOTES.md`: experience sentence, controls, what each pass changed, known weaknesses, honest fun score out of 10
 
 ## Games
-| # | Slug | Pitch | Core tension |
-|---|---|---|---|
-| 1 | tether | Swing a wrecking ball on an elastic rope through swarms; you are the weak end | Speed kills them and exposes you |
-| 2 | last-light | Your light is both your weapon and your health in a shrinking dark | Spend light to fight or save it to see |
-| 3 | stackyard | Physics cargo stacking on a rocking boat, sail on whenever you dare | One more crate or bank it |
-| 4 | dicewright | Roguelike where you carve and replace the faces of your own dice | Reliable faces or explosive ones |
-| 5 | echo-heist | Rob a vault in 20-second loops alongside recordings of your past selves | Your earlier plan becomes your obstacle |
-| 6 | magnet-monks | Flip polarity to ride, repel and slingshot through a vertical climb | Hold for height or flip for safety |
-| 7 | hive-mind | Draw paths for a growing swarm that eats, splits and defends itself | Spread out to grow, bunch up to live |
-| 8 | word-forge | Spell words to forge weapons; letters wear out with use | Best word now or save the letters |
-| 9 | tiny-tectonics | Push continents together to make mountains, islands and disasters for points | Big quakes score and destroy |
-| 10 | parry-king | One-button duel game built only on parry timing and feints | Early is greedy, late is dead |
-| 11 | orbit-post | Deliver mail between planets using gravity slingshots | Short risky route or long safe one |
-| 12 | chain-kitchen | Place ingredients on a grid so they cook each other in chain reactions | Trigger now or build a larger chain |
-| 13 | ink-runner | Runner where you draw the ground, and ink is also your score | Every safe line costs points |
-| 14 | pocket-siege | Drop your own castle blocks, then survive the siege you chose | Harder siege, better blocks |
-| 15 | mirror-maze | Steer two mirrored characters with one input | What saves one endangers the other |
-| 16 | bargain-bin | Haggle against readable, bluffing customers in a junk shop | Push the price or close the deal |
-| 17 | drift-garden | Drift a tiny car; tyre marks bloom into flowers that become walls | Beauty fills up your own track |
-| 18 | gravity-golf | Golf where each shot permanently bends the course | Fix this hole or ruin the next |
-| 19 | deep-sync | Descend by tapping to a synthesised beat that you build as you go | Add a layer: more score, harder rhythm |
-| 20 | mimic-tower | Tower climb where one item per room is a monster, with tells to learn | Trust the tell or skip the loot |
-
-Pitches are starting points. If one isn't fun by the second pass, keep the slug and change the design; say why in NOTES.md.
+The list is in `CONCEPTS.md`, chosen from the evidence in `research/`. It doesn't exist until the research wave is finished.
 
 ## After the prototypes
 The owner plays all 20 and picks keepers. Each keeper gets a strict reviewer and a fix-planner, both Opus at max effort, looping over fun, feel, art, UI, audio, performance, accessibility and marketability until the reviewer finds nothing.
