@@ -14,7 +14,7 @@ for(const p of[.5,1,2,3])policies['every'+p+'s']=s=>[...to(s,goal(s,0)),Math.flo
 for(let k=1;k<=8;k++)policies['xbun+perched'+k]=s=>[...to(s,goal(s,1)),s.g.filter(g=>g.s===4).length>=k];
 const cnt={};const nb=(n,k)=>s=>{if(s.m<=0){s.bg=s.bunsGot;return[...to(s,s.loaf),0]}const got=s.bunsGot-(s.bg|0);let g=s.nest;if(got<n){let d=1e9;for(const q of s.buns){const e=Math.hypot(q.x-s.b.x,q.y-s.b.y);if(e<d){d=e;g=q}}}return[...to(s,g),perched(s)>=k]};
 const perched=s=>{let n=0;for(const g of s.g)if(g.s===4)n++;return n};
-for(const n of[0,1,2,3,4,6])for(const k of[2,4,6,9])policies[`take${n}/perched${k}`]=nb(n,k);
+for(const n of[0,1,2,3,4])for(const k of[2,3,4,5,6])policies[`take${n}/perched${k}`]=nb(n,k);
 policies.greedy=s=>{ // all buns, toss when ring holds enough for the stage
  return[...to(s,goal(s,1)),inRing(s)>=Math.max(2,s.g.length*.35)]};
 const thoughtful=s=>{const g=goal(s,s.m>0&&0);let tgt=g;

@@ -26,7 +26,7 @@ button:active{transform:translateY(2px)}button:focus-visible{outline:4px solid v
 <script>
 //SIM
 const LOAF=[20,28,38,50,64,80,110],GULLS=[4,7,11,16,22,28,36],AREA=360*640,RING=92,EMPTY_V=235;
-const T={bite:.8,peck:.35,drag:.05,chunk:.1,gv:140,eat:1,hold:7,full:2.2,acc:330,bun:.2,wave:1,v0:172,vm:75};
+const T={bite:1.2,peck:.35,drag:.05,chunk:.1,gv:140,eat:1,hold:7,full:2.2,acc:330,bun:.2,wave:1,v0:172,vm:75};
 const TAU=Math.PI*2,rnd=s=>{s.rng=(s.rng+0x6D2B79F5)|0;let t=Math.imul(s.rng^s.rng>>>15,1|s.rng);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const loafR=m=>5*Math.sqrt(Math.max(0,m));
 const notice=m=>100+2.4*m;
@@ -48,7 +48,7 @@ function addBun(s){let q,n=0;do q=at(s,s.L*(.2+.62*rnd(s)),s.A*(.08+.84*rnd(s)))
 function addGull(s,near){const q=near?at(s,s.L*(.4+.35*rnd(s)),s.A*rnd(s)):at(s,s.L*(.3+.6*rnd(s)),rnd(s)<.5?-20:s.A+20);
  s.g.push({x:q.x,y:q.y,vx:0,vy:0,s:0,t:0,c:-1,a:rnd(s)*6.28,k:.9+.2*rnd(s),on:0,id:s.g.length})}
 function toss(s){if(s.m<=0||s.mode!=='go')return 0;
- const b=s.b,r=loafR(s.m),k=s.kind,cost=Math.min(s.m*.5,s.M*T.chunk);s.m-=cost;s.tosses++;
+ const b=s.b,r=loafR(s.m),k=s.kind,cost=s.M*T.chunk;if(s.m<=cost*1.2)return 0;s.m-=cost;s.tosses++;
  let n=0;const drop=(x,y,R)=>{x=Math.max(8,Math.min(s.W-8,x));y=Math.max(8,Math.min(s.H-8,y));
   const id=s.cid=(s.cid|0)+1,c={x,y,id,R,t:0,eat:0,n:0,sz:cost,x0:b.x,y0:b.y};
   for(const g of s.g)if((g.s===0||g.s===4)&&Math.hypot(g.x-x,g.y-y)<R){g.s=1;g.c=id;g.t=0;c.n++}
@@ -112,7 +112,7 @@ let sv={best:0,loaf:0,open:[1],mute:0,calm:matchMedia('(prefers-reduced-motion:r
 try{Object.assign(sv,JSON.parse(localStorage.wholeLoaf||'{}'))}catch(e){}
 const save=()=>{try{localStorage.wholeLoaf=JSON.stringify(sv)}catch(e){}};
 const KINDS=[['Plain','Toss and run',''],['Toast','Toss to dash','Deliver 3 loaves'],['Seeded','Three small lures','Lure 12 together'],['Garlic','Crumbs scare gulls','Take 15 buns'],['Bagel','Fast, slides, bounces','Finish the day'],['Sticky','Gulls stick first','Scrape off 25'],['Sourdough','Grows when alone','Score 280'],['Stale','Gulls notice late','Lure 1500 ever']];
-let S,sc=1,ox=0,oy=0,dpr=1,bg,daily=0,paused=0,ix=0,iy=0,mouse=null,stick=null,time=0,pause=0,shake=0,zoom=1,endT=0,scraped=0,shown=0,tossed=0,steered=0,lastN=0,ringF=0,squash=0,cheer=0,panic=0;
+let S,sc=1,ox=0,oy=0,dpr=1,pad=0,bg,daily=0,paused=0,ix=0,iy=0,mouse=null,stick=null,time=0,pause=0,shake=0,zoom=1,endT=0,scraped=0,shown=0,tossed=0,steered=0,lastN=0,ringF=0,squash=0,cheer=0,panic=0;
 const rim=new Float32Array(32).fill(1);
 const pops=[],parts=[];for(let i=0;i<14;i++)pops.push({t:0});for(let i=0;i<140;i++)parts.push({t:0});let pi=0,qi=0;
 const pop=(x,y,s,z,c)=>{const p=pops[pi++%14];p.x=x;p.y=y;p.s=s;p.z=z;p.c=c;p.t=1.1};
@@ -165,7 +165,7 @@ function sparrow(x,t,load,dead){ // faces the camera, wings out to the sides
 let PAR=[],NEST;
 function build(){const w=innerWidth,h=innerHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';if(!S)return;
  sc=Math.min(w/S.W,h/S.H)*dpr;ox=(w*dpr-S.W*sc)/2;oy=(h*dpr-S.H*sc)/2;
- bg=mk(cv.width,cv.height,x=>{x.fillStyle=C.sand;x.fillRect(0,0,cv.width,cv.height);x.setTransform(sc,0,0,sc,ox,oy);let q=7;const r=()=>(q=(q*16807)%2147483647)/2147483647,M=700;
+ pad=Math.ceil(110*sc);bg=mk(cv.width+pad*2,cv.height+pad*2,x=>{x.fillStyle=C.sand;x.fillRect(0,0,cv.width+pad*2,cv.height+pad*2);x.setTransform(sc,0,0,sc,ox+pad,oy+pad);let q=7;const r=()=>(q=(q*16807)%2147483647)/2147483647,M=700;
   x.fillStyle=C.crust;x.globalAlpha=.22;for(let i=0;i<260;i++)el(x,-M/2+r()*(S.W+M),-M/2+r()*(S.H+M),1+r()*1.6,.9,0,C.crust);x.globalAlpha=1;
   // promenade at the loaf end
   const band=(u0,u1,c,wv)=>{x.fillStyle=c;x.beginPath();for(let v=-M;v<=S.A+M;v+=6){const p=at(S,u0+(wv?Math.sin(v*.045)*7+Math.sin(v*.021+1)*6:0),v);x.lineTo(p.x,p.y)}for(let v=S.A+M;v>=-M;v-=60){const p=at(S,u1,v);x.lineTo(p.x,p.y)}x.closePath();x.fill()};
@@ -181,11 +181,12 @@ onresize=()=>build();
 function start(d){daily=d?today():0;S=newGame(daily||(Math.random()*2**31|0),Math.max(.46,Math.min(2.2,innerWidth/innerHeight)),d?daily%8:sv.loaf);if(d){sv.days[daily]=sv.days[daily]||0;save()}zoom=1;endT=0;shown=0;scraped=0;lastN=0;panic=0;rim.fill(1);$('end').className='pan';build()}
 function act(){wake();if(paused)return;if(S.mode!=='go'){if(endT>.55)start(daily);return}
  if(S.m<=0){tone(1500,0,.06,.05,'sine',2100);return}
+ if(S.m<=S.M*T.chunk*1.2){squash=.3;tone(200,0,.06,.08,'square',150);return}
  const r=loafR(S.m),b=S.b,n=toss(S),a=Math.atan2(-b.hy,-b.hx);lastN=n;tossed++;sv.lured+=n;dent(a,.3);ringF=1;squash=.5+Math.min(1,n/8);
  hiss(0,.07,.12,1800);if(n){for(let i=0;i<Math.min(n,14);i++)tone(hz(PENT[i]),.03+i*.035,.16,.13,'triangle');if(n>=5){hiss(.03,.22,.25,900,.6);tone(110,0,.25,.35,'sine',50)}}
  if(n>1)pop(b.x,b.y-r-16,'×'+n,Math.min(58,16+n*3.2),C.ink);if(n>=4){pause=Math.min(.12,.03+n*.007);if(!sv.calm)shake=Math.min(9,n*.7)}puff(b.x-b.hx*r*.6,b.y-b.hy*r*.6,Math.min(26,2+n*2),C.white,60+n*14,3);unlockCheck()}
 function dent(a,v){const i=Math.round(((a%TAU+TAU)%TAU)/TAU*32);for(let k=-2;k<3;k++){const j=(i+k+32)%32;rim[j]=Math.max(.62,rim[j]-v*(1-Math.abs(k)*.36))}}
-function open(k){if(!sv.open[k]){sv.open[k]=1;save();pop(S.W/2,S.H*.4,KINDS[k][0]+'!',30,C.ink);for(let i=0;i<5;i++)tone(hz(PENT[i+3]),.1+i*.07,.3,.12,'square')}}
+function open(k){if(!sv.open[k]){sv.open[k]=1;save();pop(S.W/2,S.H*(S.b.y<S.H/2?.7:.3),KINDS[k][0]+'!',30,C.ink);for(let i=0;i<5;i++)tone(hz(PENT[i+3]),.1+i*.07,.3,.12,'square')}}
 function unlockCheck(){if(S.stage>=3)open(1);if(lastN>=12)open(2);if(S.bunsGot>=15)open(3);if(S.mode==='won')open(4);if(scraped>=25)open(5);if(S.score>=280)open(6);if(sv.lured>=1500)open(7)}
 function events(){const e=S.ev,b=S.b;for(let i=0;i<e.length;i+=2){const t=e[i],v=e[i+1];
   if(t==='bite'){const g=S.g[v];dent(g.a,.09);puff(g.x,g.y,2,C.white,50,2.4);if(time>biteT){biteT=time+.045;hiss(0,.03,.16,2600,3);tone(320+400*(1-Math.min(1,S.m/S.M)),0,.05,.12,'square')}}
@@ -201,7 +202,7 @@ let biteT=0;
 function finish(){shown=1;const s=Math.round(S.score),dead=S.mode==='dead';if(daily){sv.days[daily]=Math.max(sv.days[daily]||0,s)}const old=daily?0:sv.best;if(!daily)sv.best=Math.max(sv.best,s);sv.n++;save();
  $('why').textContent=dead?'Gull '+(S.killer.id+1)+' got the last bite':'All home by dusk!';$('sc').textContent=s;
  $('bst').textContent=daily?'Today’s best '+sv.days[daily]+' · days played '+Object.keys(sv.days).length:s>old&&sv.n>1?'New best!':'Best '+sv.best;
- $('bars').innerHTML='';for(let i=0;i<7;i++){const e=document.createElement('i'),f=S.left[i];if(f===undefined)e.className='e';else if(!f)e.className='x';else e.style.height=Math.min(40,6+f*17)+'px';$('bars').append(e)}
+ $('bars').innerHTML='';for(let i=0;i<7;i++){const e=document.createElement('i'),f=S.left[i];if(f===undefined)e.className='e';else if(!f)e.className='x';else e.style.height=Math.min(40,6+f*24)+'px';$('bars').append(e)}
  $('day').textContent=daily?'Free play':'Today';$('shr').textContent='Share';shelf();$('end').className='pan on'}
 function shelf(){const L=$('lv');L.innerHTML='';const cur=daily?daily%8:sv.loaf;KINDS.forEach((k,i)=>{const b=document.createElement('button');b.className=(sv.open[i]?'':'lk')+(i===cur?' on':'');b.setAttribute('aria-label',k[0]+(sv.open[i]?': '+k[1]:', locked: '+k[2]));b.append(mk(68,68,x=>{x.translate(34,34);loafArt(x,26,i)}));b.onclick=()=>{if(sv.open[i]){sv.loaf=i;if(daily){daily=0;$('day').textContent='Today'}save();shelf()}else $('lt').textContent='To open: '+k[2]};L.append(b)});$('lt').textContent=KINDS[cur][0]+': '+KINDS[cur][1]}
 $('go').onclick=()=>{wake();start(daily)};$('day').onclick=()=>{wake();start(!daily)};
@@ -233,9 +234,9 @@ function draw(){const b=S.b,W=S.W,x=X,day=(S.stage+(S.m>0?.5:0))/7,shx=(day*2-1)
  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;let zx=0,zy=0;const px=ox+b.x*sc,py=oy+b.y*sc;
  if(zoom>1.01){zx=(cv.width/2-px)*(zoom-1)/.9*.85;zy=(cv.height*.3-py)*(zoom-1)/.9*.85}
  const jx=shake>.3?(Math.random()-.5)*shake*sc:0,jy=shake>.3?(Math.random()-.5)*shake*sc:0;
- const cl=(v,s)=>Math.max(s*(1-zoom),Math.min(0,v)),cx=cl(px*(1-zoom)+zx,cv.width),cy=cl(py*(1-zoom)+zy,cv.height),base=()=>x.setTransform(zoom,0,0,zoom,cx+jx,cy+jy);
- x.fillStyle=C.sea;x.fillRect(0,0,cv.width,cv.height);base();x.drawImage(bg,0,0);
- if(day>.45){x.globalAlpha=(day-.45)*.5;x.fillStyle=C.crust;x.fillRect(0,0,cv.width,cv.height);x.globalAlpha=1}
+ const cl=(v,s)=>Math.max(s*(1-zoom)-pad*(zoom-1)*2,Math.min(pad*(zoom-1)*2,v)),cx=cl(px*(1-zoom)+zx,cv.width),cy=cl(py*(1-zoom)+zy,cv.height),base=()=>x.setTransform(zoom,0,0,zoom,cx+jx,cy+jy);
+ x.fillStyle=C.sea;x.fillRect(0,0,cv.width,cv.height);base();x.drawImage(bg,-pad,-pad);
+ if(day>.45){x.globalAlpha=(day-.45)*.5;x.fillStyle=C.crust;x.fillRect(-pad,-pad,cv.width+pad*2,cv.height+pad*2);x.globalAlpha=1}
  const T0=()=>{base();x.transform(sc,0,0,sc,ox,oy)};T0();
  // nest, chicks and what got home
  const N=S.nest;x.drawImage(NEST,N.x-50,N.y-50,100,100);
