@@ -71,7 +71,7 @@ const TUNE_RANGE = {
 };
 const VEH = {
   bike:  { name:'Motorbike', mass:240, half:[.22,.38,.85], hub:.02, com:-.22, r:.34, rest:.42, track:0, axles:[-.72,.72], drive:[0,1], force:2800, power:62000, hp:90, mountPos:[[0,.54,.75]], lean:true, seat:[0,.75,.15], surf:{asphalt:1,dirt:.95,trail:.95,grass:.86}, drag:{asphalt:0,dirt:.004,trail:.004,grass:.015}, grip:.95, steer:26, ramK:1, hz:1.2, cam:[4.8,1.9] },
-  car:   { name:'Sporty car', mass:1200, half:[.95,.34,2.1], hub:-.05, com:-.32, r:.36, rest:.36, track:.86, axles:[-1.35,1.3], drive:[.25,.75], force:11500, power:330000, hp:240, mountPos:[[0,.77,.5]], seat:[-.4,.4,0], surf:{asphalt:1,dirt:.92,trail:.9,grass:.86}, drag:{asphalt:0,dirt:.008,trail:.012,grass:.025}, grip:1, steer:38, ramK:1, hz:1, cam:[6.6,2.3] },
+  car:   { name:'Car', mass:1200, half:[.95,.34,2.1], hub:-.05, com:-.32, r:.36, rest:.36, track:.86, axles:[-1.35,1.3], drive:[.25,.75], force:11500, power:330000, hp:240, mountPos:[[0,.77,.5]], seat:[-.4,.4,0], surf:{asphalt:1,dirt:.92,trail:.9,grass:.86}, drag:{asphalt:0,dirt:.008,trail:.012,grass:.025}, grip:1, steer:38, ramK:1, hz:1, cam:[6.6,2.3] },
   truck: { name:'Armored truck', mass:5200, half:[1.35,.75,3.1], hub:-.3, com:-.85, r:.62, rest:.55, track:1.2, axles:[-2.1,.6,2.1], drive:[.34,.33,.33], force:29000, power:560000, hp:1000, mountPos:[[0,1.44,-1.5],[0,.82,.7],[0,.82,2.3]], seat:[-.6,1,-1.6], surf:{asphalt:.95,dirt:.93,trail:.9,grass:.88}, drag:{asphalt:0,dirt:.003,trail:.005,grass:.01}, grip:.78, steer:38, ramK:1, hz:.85, cam:[10.5,4] },
   heli:  { name:'Helicopter', mass:1800, half:[.95,.8,1.9], hp:240, mountPos:[[-1.25,-.75,0],[1.25,-.75,0]], seat:[-.4,.2,-.8], heli:true, com:-.3, cam:[11,3.6] }
 };
@@ -440,7 +440,7 @@ function createSim(RAPIER,opt={}){
   function hurtVehicle(v,dmg,why){if(!v.alive||v.remote)return;v.hp-=dmg;v.hurt=1;if(v.hp<=0)explodeVehicle(v,why)}
   S.hurtVehicle=hurtVehicle;
   function explodeVehicle(v,why){
-    if(!v.alive)return;v.alive=false;const p=v.body.translation();ev('boom',{p:{...p},r:7,big:1});if(v.o===S.me)ev('msg',{t:'Your '+v.d.name.toLowerCase()+' was destroyed ('+(({crash:'crash',brute:'brute',runner:'swarmed',flyer:'flyers',hunter:'hunter',boss:'boss',tree:'crash',water:'sank'})[why]||why||'damage')+')',bad:1});
+    if(!v.alive)return;v.alive=false;const p=v.body.translation();ev('boom',{p:{...p},r:7,big:1});if(v.o===S.me&&(P.vehicle===v||v.mounts.some(m=>m.tower)))ev('msg',{t:'Your '+(P.vehicle===v?'':'parked ')+v.d.name.toLowerCase()+' was destroyed ('+(({crash:'crash',brute:'brute',runner:'swarmed',flyer:'flyers',hunter:'hunter',boss:'boss',tree:'crash',water:'sank'})[why]||why||'damage')+')',bad:1});
     if(P.vehicle===v){leave(v,true);hurtPlayer(45,'your '+v.d.name.toLowerCase()+' blew up')}
     for(const e of [...S.enemies])if(e.o!==v.o){const D=Math.hypot(e.x-p.x,e.z-p.z);if(D<7)hitEnemy(e,120*(1-D/9),'shell','ram',null,v.o)}
     if(v.bot)exec(v.o,['dead',v.id,v.type,1]);else S.cmd(['dead',v.id,v.type]);for(const m of v.mounts)m.tower=null;
@@ -462,6 +462,7 @@ function createSim(RAPIER,opt={}){
     const y2=qyaw(yaw),ax=cross(V(0,1,0),n),w=1+n.y,l=Math.hypot(ax.x,ax.y,ax.z,w),t={x:ax.x/l,y:ax.y/l,z:ax.z/l,w:w/l};
     v.body.setRotation({w:t.w*y2.w-t.y*y2.y,x:t.x*y2.w-t.z*y2.y,y:t.w*y2.y+t.y*y2.w,z:t.z*y2.w+t.x*y2.y},true);v.body.setAngvel(V(),true);v.flipT=0;v.fallen=false;v.tp=v.tr=0}
   S.recover=v=>{unpark(v);const p=v.body.translation(),up=qrot(v.body.rotation(),V(0,1,0));const stuck=v.wet||S.t-(v.lastR??-9)<3.5;v.lastR=S.t;
+    if(stuck&&!v.bot&&v.dry?.length){const q=v.dry[Math.max(0,v.dry.length-2)];v.dry=v.dry.slice(0,-1);v.body.setTranslation(V(q.x,q.y+.5,q.z),true);v.body.setRotation(qyaw(q.yaw),true);v.body.setLinvel(V(),true);v.body.setAngvel(V(),true);v.flipT=v.wet=0;v.fallen=false;ev('msg',{t:'Back on dry ground'});return}
     if(stuck){let b=null,bd=1e9;for(const pa of map.paths)if(pa.type!=='trail')for(let i=0;i<pa.pts.length-1;i++){const s=pa.pts[i],D=dxz(s,p);if(D<bd&&Math.abs(map.riverD(s.x,s.z))>20&&!S.cores.some(c=>dxz(c,s)<8)){bd=D;b=[s,pa.pts[i+1]]}}
       const yaw=Math.atan2(-(b[1].x-b[0].x),-(b[1].z-b[0].z));v.body.setTranslation(V(b[0].x,b[0].y+1.2,b[0].z),true);v.body.setRotation(qyaw(yaw),true);v.body.setLinvel(V(),true);v.body.setAngvel(V(),true);v.flipT=0;v.fallen=false;if(!v.bot)ev('msg',{t:'Back on the road'});return}
     const vel=v.body.linvel();v.body.setLinvel(up.y<.4?mul(vel,.3):vel,true);rightUp(v);v.hitCool=.5;ev('flip',{p:{...p}})};
@@ -486,8 +487,9 @@ function createSim(RAPIER,opt={}){
       if(Math.abs(p.x)>350||Math.abs(p.z)>350){v.body.setTranslation(V(clamp(p.x,-349,349),p.y,clamp(p.z,-349,349)),true);v.body.setLinvel(V(-v.vel.x*.3,v.vel.y,-v.vel.z*.3),true)}
       if(p.y<map.hfast(p.x,p.z)-1.5){rightUp(v);v.falls++;v.body.setLinvel(V(),true)}
       const up=qrot(v.q,V(0,1,0));v.upY=up.y;v.flipT=up.y<.35&&len(v.vel)<4&&!(v.d.lean&&!v.driver)?v.flipT+DT:0;
+      if(v.driver&&!v.bot&&!v.d.heli&&v.ground&&!v.wet&&up.y>.9&&p.y>1.2){const L=v.dry??=[],l=L.at(-1);if(!l||dxz(l,p)>5){const f=qrot(v.q,V(0,0,-1));L.push({x:p.x,y:p.y,z:p.z,yaw:Math.atan2(-f.x,-f.z)});if(L.length>6)L.shift()}} // where to put it back after the river
       if(v.driver&&!v.d.heli&&(v.flipT>1.1||v.wet===1&&(v.wetT=(v.wetT||0)+DT)>1.6)){v.wetT=0;S.recover(v)}else if(v.wet!==1)v.wetT=0;propHits(v);if(!v.alive)continue;ram(v);if(!v.alive)continue;
-      if(v.wet===1&&!v.d.heli){v.sink=(v.sink||0)+DT;if(v.sink>3)hurtVehicle(v,DT*v.maxHp/14,'water')}else v.sink=0;
+      if(v.wet===1&&!v.d.heli){v.sink=(v.sink||0)+DT;if(v.sink>3)hurtVehicle(v,DT*v.maxHp/14,'water')}else v.sink=0;if(!v.alive)continue;
       if(!v.driver&&!v.parked){v.still=len(v.vel)<.45&&len(v.body.angvel())<.5&&(v.ground||v.fallen||v.d.lean)?v.still+DT:0;if(v.still>.5&&!(v.d.lean&&v.fallen&&v.still<.8)){if(v.d.lean)rightUp(v,-.05);park(v)}}
       if(v.parked)for(const o of S.vehicles)if(o!==v&&!v.remote&&!o.parked&&dxz(o.pos,v.pos)<9&&len(o.vel)>1.5){unpark(v);break}
       if(v.remote)continue;{const m=v.d.hp*LV.hp(level(v.o));if(m>v.maxHp){v.hp+=m-v.maxHp;v.maxHp=m}}const vd=S.vd[v.id]||0;if(vd!==(v.vds||0)){if(vd>(v.vds||0)){v.dmgT=S.t;hurtVehicle(v,vd-(v.vds||0),'enemy fire')}v.vds=vd;if(!v.alive)continue}
@@ -1015,7 +1017,7 @@ function hud(dt){const P=S.player,v=P.vehicle;hitT=Math.max(0,hitT-dt);xpT=Math.
   $('hpb').firstChild.style.width=P.hp/P.max*100+'%';$('hpt').textContent=P.alive?'Health '+Math.ceil(P.hp)+' of '+Math.round(P.max):'Back in '+Math.ceil(P.dead)+' s';$('vbox').style.display=v?'block':'none';if(v){$('vht').textContent=v.d.name+' '+Math.ceil(v.hp)+' of '+Math.round(v.maxHp);$('vhb').firstChild.style.width=v.hp/v.maxHp*100+'%';$('boostb').firstChild.style.width=v.boost*100+'%'}
   const g=S.gunStats();if(v){$('spd').textContent=Math.round(v.speed*3.6);$('brt').textContent=v.d.heli?'km/h, '+Math.max(0,Math.round(v.alt))+' m up'+(S.levelAssist?'':', auto-level off'):'km/h'+(v.drift&&Math.abs(v.drift)>.2&&v.speed>7?', drift '+Math.round(Math.abs(v.drift)*57)+'°':'')}else{$('spd').textContent=g.ammoMax?S.gun.ammo+'/'+g.ammoMax:'Rifle';$('brt').innerHTML=g.ammoMax?'<kbd>G</kbd> launcher':'rapid '+S.gun.rapid+', piercing '+S.gun.pierce}
   let pr='';if(!P.alive)pr='';else if(placing)pr='<kbd>Click</kbd> to call the strike here  <kbd>Right click</kbd> to cancel';
-  else if(v){if(v.flipT>.4)pr='Turning upright…';else if(v.wet===1&&!v.d.heli)pr='Going back to the road…'}
+  else if(v){if(v.flipT>.4)pr='Turning upright…';else if(v.wet===1&&!v.d.heli)pr='Going back to dry ground…'}
   else if(focus)pr='<kbd>F</kbd> drive the '+focus.d.name.toLowerCase();
   $('prompt').innerHTML=pr;
   const m=v?(v.d.heli?'heli':v.type==='bike'?'bike':'car'):'foot';seen[m]=(seen[m]||0)+.06;const hw=$('how'),show=P.alive&&!placing&&seen[m]<(m==='heli'?60:35);hw.style.display=show?'block':'none';if(show&&hw.m!==m){hw.m=m;hw.innerHTML=HOW[m]}
