@@ -9,14 +9,14 @@ const thr=n=>s=>each((f,c)=>s.rows[f][c]&&G.count(s,f,c)>=n&&G.tap(s,f,c));
 // best bunch each tile will hold in the next second, by linear walk
 function soon(s,f,c,t){let n=0;const i=f&1?5-c:c;for(const h of s.heroes)if(h.f===f&&h.st==='walk'){const p=h.p+h.v*t;if(p>=i&&p<i+1&&!(h.know>>s.rows[f][c]&1))n++}return n}
 function think(W){return s=>{let bv=0,bf,bc;each((f,c)=>{const k=s.rows[f][c];if(!k)return;const on=s.heroes.filter(h=>G.onTile(s,h,f,c)||G.under(s,h,f,c)),n=on.length;if(!n)return;
-  let v=n*n+W.kill*n;
+  let v=n*n*(1+G.T.deep*f)+W.kill*n;
   for(const h of wit(s,f,c))if(!(h.know>>k&1))v-=W.teach*Math.min(ahead(s,h,k),W.cap);
   // patience: chances left for these heroes
   let left=1e9;for(const h of on){let q=0;for(let kk=1;kk<4;kk++)if(!(h.know>>kk&1))q+=ahead(s,h,kk);left=Math.min(left,q)}
   v-=W.wait*Math.min(left,W.lcap);
   for(const t of[.25,.5,.8])if(soon(s,f,c,t)>n)v-=W.soon;
   if(v>bv){bv=v;bf=f;bc=c}});if(bv>0)G.tap(s,bf,bc)}}
-const W0={kill:20,teach:2.75,cap:13,wait:.78,lcap:23,soon:39};
+const W0={kill:8.25,teach:2.81,cap:18,wait:2.1,lcap:36,soon:62};
 const bots={
  never:()=>{},
  random:s=>{if(s.r2()<DT*2)G.tap(s,s.r2()*4|0,s.r2()*6|0)},

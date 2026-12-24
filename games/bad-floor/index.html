@@ -3,12 +3,13 @@
 <style>html,body{margin:0;height:100%;background:#ffc629;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}</style></head><body><canvas id="c"></canvas>
 <script id="sim">
 const COLS=6,FLOORS=4;
-const T={pace:[1,.42,1.1,.75,.85,.8,1],open:.4,jump:.55,land:.35,pole:.5,party:5.5,ramp:75,near:.32,lives:3};
+const T={size:1,grow:35,traps:[[0],[1,2],[0,1],[2,0,1]],apart:true,deep:1,pace:[1,.36,1,.6,.85,.8,1],open:.4,jump:.55,land:.35,pole:.5,party:7,ramp:75,near:.24,lives:3};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function newRow(r){const a=[1,2,3];a.push(1+(r()*3|0),0,0);do{for(let i=5;i>0;i--){const j=r()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}}while(!a[0]&&!a[1]||!a[4]&&!a[5]);return a}
+function newRow(r,f,o){const a=T.traps[f].map(i=>o[i]);while(a.length<6)a.push(0);do{for(let i=5;i>0;i--){const j=r()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}}while(T.apart&&a.some((k,i)=>k&&a[i+1])||a[0]&&a[1]&&a[2]&&a[3]);return a}
 function newSim(seed,mod){
   const r=rng(seed),s={r,mod:mod||0,t:0,rows:[],gone:[],log:[],left:[],open:[],heroes:[],score:0,eaten:0,out:0,next:0,id:0,ev:[],best:0,taps:0,over:false};
-  for(let f=0;f<FLOORS;f++){s.rows.push(newRow(r));s.open.push([0,0,0,0,0,0])}
+  const o=[1,2,3];for(let i=2;i>0;i--){const j=r()*(i+1)|0,t=o[i];o[i]=o[j];o[j]=t}
+  for(let f=0;f<FLOORS;f++){s.rows.push(newRow(r,f,o));s.open.push([0,0,0,0,0,0])}
   return s}
 function spawn(s,p){const k=s.r(),type=k<.25?0:k<.75?1:2;
   s.heroes.push({id:s.id++,type,v:[1.35,1,.72][type]*(1+s.t/160),f:0,p,know:0,wow:0,st:'walk',tm:0,x0:0,x1:0,dead:false})}
@@ -27,12 +28,12 @@ function tap(s,f,c){const k=s.rows[f][c];if(!k||s.open[f][c]>0||s.over)return 0;
     s.open[F][C]=T.open;
     for(const h of s.heroes)if(!h.dead&&(onTile(s,h,F,C)||under(s,h,F,C))){n++;h.dead=true;s.gone.push(h)}}
   if(spring){for(const h of s.gone){h.dead=false;h.st='fling';h.tm=0;h.x0=h.p;h.x1=0}}
-  else{if(n)s.heroes=s.heroes.filter(h=>!h.dead);s.score+=n*n;if(s.mod===4&&n>3&&s.out){s.out--;s.left.shift()}s.eaten+=n;s.best=Math.max(s.best,n)}
+  else{if(n)s.heroes=s.heroes.filter(h=>!h.dead);s.score+=n*n*(1+T.deep*f);if(s.mod===4&&n>3&&s.out){s.out--;s.left.shift()}s.eaten+=n;s.best=Math.max(s.best,n)}
   for(const h of s.heroes){if(s.mod===6){for(let F=0;F<FLOORS;F++)if(s.rows[F].includes(k)&&sees(s,h,F)){learn(s,h,k);break}}else if(sees(s,h,f))learn(s,h,k)}
   s.log.push(spring?0:n);return n}
 function doomed(s,h){for(let f=h.f;f<FLOORS;f++)for(let i=f===h.f?Math.max(0,Math.floor(h.p)):0;i<COLS;i++){const k=kindAt(s,f,i);if(k&&!(h.know>>k&1)&&!(s.mod===2&&k===3))return false}return true}
 function step(s,dt){if(s.over)return;s.t+=dt;s.next-=dt;
-  if(s.next<=0){const n=s.id?Math.min(8,2+(s.r()*3|0)+(s.t/45|0)):4;let p=0;for(let j=0;j<n;j++){spawn(s,p);p-=T.near*(.6+s.r()*1.4)}
+  if(s.next<=0){const n=s.id?Math.min(8,T.size+(s.r()*3|0)+(s.t/T.grow|0)):T.size+2;let p=0;for(let j=0;j<n;j++){spawn(s,p);p-=T.near*(.6+s.r()*1.4)}
     s.next=T.party*T.pace[s.mod]/(1+s.t/T.ramp)*(.7+.6*s.r())}
   for(let f=0;f<FLOORS;f++)for(let c=0;c<COLS;c++)if(s.open[f][c]>0)s.open[f][c]-=dt;
   for(const h of s.heroes){
@@ -60,7 +61,7 @@ const save=()=>{try{localStorage.badfloor=JSON.stringify(sv)}catch(e){}};
 const day=()=>{const d=new Date;return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,24))/864e5)+1};
 let S,daily=false,paused=false,clock=0,acc=0,stop=0,shake=0,overT=0,isBest=false,fresh=-1,cur=null,hint=true,chomp=0,gulp=0,angry=0,lookX=0,lookY=0,copied=0,wasDoor=false;
 const flaps=new Float32Array(24),bad=new Float32Array(24);
-const bodies=Array.from({length:48},()=>({on:0,x:0,y:0,vx:0,vy:0,r:0,vr:0,type:0,know:0,t:0})),pops=Array.from({length:10},()=>({t:9,x:0,y:0,n:0})),bits=Array.from({length:70},()=>({t:9,x:0,y:0,vx:0,vy:0,c:INK}));
+const bodies=Array.from({length:48},()=>({on:0,x:0,y:0,vx:0,vy:0,r:0,vr:0,type:0,know:0,t:0})),pops=Array.from({length:10},()=>({t:9,x:0,y:0,n:0,v:0,k:1})),bits=Array.from({length:70},()=>({t:9,x:0,y:0,vx:0,vy:0,c:INK}));
 let escT=0,bi=0,pi=0,ci=0;
 function begin(){S=newSim(daily?day()*7919+5:Math.random()*2**31|0,daily?day()%7:sv.room);S.next=0;step(S,1/60);for(const h of S.heroes)h.p+=1.1;
   overT=0;acc=0;stop=0;isBest=false;fresh=-1;flaps.fill(0);bad.fill(0);for(const b of bodies)b.on=0}
@@ -78,6 +79,7 @@ function ground(c){c.setTransform(D,0,0,D,0,0);c.fillStyle=SUN;c.fillRect(0,0,W,
   c.beginPath();c.moveTo(X0-.2*B,Y0-.9*B);c.lineTo(X0-.1*B,Y0-1.75*B);c.lineTo(X0+1.1*B,Y0-1.2*B);c.moveTo(X0+6.2*B,Y0-.9*B);c.lineTo(X0+6.1*B,Y0-1.75*B);c.lineTo(X0+4.9*B,Y0-1.2*B);c.fill();
   rr(c,X0-.42*B,Y0-1.35*B,6.84*B,1.35*B+4*FH*B+1.25*B,.6*B);c.fill();
   c.fillStyle=CREAM;for(let f=0;f<4;f++)c.fillRect(X0-.18*B,Y0+f*FH*B+.06*B,6.36*B,FH*B-.52*B);
+  c.fillStyle=SUN;c.globalAlpha=.5;c.textAlign='center';c.textBaseline='middle';for(let f=1;f<4;f++){c.font='900 '+(1+.18*f)*B+'px "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif';c.fillText('×'+(f+1),X0+3*B,Y0+(f+.5)*FH*B-.2*B)}c.globalAlpha=1;c.fillStyle=CREAM;
   c.fillRect(X0-.44*B,fy(0)-1.15*B,.3*B,1.15*B);
   c.fillStyle=RED;rr(c,X0-.44*B,fy(3)-1.25*B,.62*B,1.25*B,[0,.3*B,0,0]);c.fill();c.fillStyle=CREAM;c.beginPath();c.moveTo(X0-.34*B,fy(3)-.62*B);c.lineTo(X0-.02*B,fy(3)-.85*B);c.lineTo(X0-.02*B,fy(3)-.39*B);c.fill();
   c.fillStyle=INK;for(let f=0;f<3;f++){const x=f&1?X0-.13*B:X0+6.07*B;c.fillRect(x,fy(f)-1.1*B,.07*B,FH*B+1.1*B)}}
@@ -98,9 +100,9 @@ function press(f,c){hint=false;const k=S.rows[f][c];cur&&(cur.f=f,cur.c=c);lookX
   if(!k){snd(90,.04,'square',.05);return}if(S.open[f][c]>0)return;
   const n=tap(S,f,c),x=X0+(c+.5)*B;for(const h of S.gone){if(h.st==='fling'){continue}const b=bodies[bi=(bi+1)%48];b.on=1;b.x=px(h.f,h.p);b.y=fy(h.f);b.vx=(x-b.x)*2;b.vy=-1.5*B;b.r=0;b.vr=(h.id%2?1:-1)*(2+h.id%5);b.type=h.type;b.know=h.know;b.t=0}
   if(!n){bad[f*6+c]=.3;snd(130,.07,'square',.09,80);return}
-  const p=pops[pi=(pi+1)%10];p.t=-.09;p.x=x;p.y=fy(f)-1.25*B;p.n=S.mod===2&&k===3?0:n;
+  const p=pops[pi=(pi+1)%10];p.t=-.09;p.x=x;p.y=fy(f)-1.25*B;p.n=S.mod===2&&k===3?0:n;p.v=n*n*(f+1);p.k=f+1;
   snd(190,.09,'square',.16,60);noise(.08,.18);for(let i=0;i<n;i++)snd(330*Math.pow(1.19,i),.12,'triangle',.2,500*Math.pow(1.19,i),.05+i*.055);
-  if(n>1){stop=Math.min(.17,.035*n);if(!sv.calm)shake=Math.min(12,2.2*n);for(let i=0;i<n*6;i++){const q=bits[ci=(ci+1)%70],a=i*2.4;q.t=0;q.x=x;q.y=fy(f);q.vx=Math.cos(a)*B*(1+i%4);q.vy=-B*(2+i%5);q.c=KC[k]}}
+  if(n>1){stop=Math.min(.18,.03*n+.01*f);if(!sv.calm)shake=Math.min(12,2.2*n);for(let i=0;i<n*6;i++){const q=bits[ci=(ci+1)%70],a=i*2.4;q.t=0;q.x=x;q.y=fy(f);q.vx=Math.cos(a)*B*(1+i%4);q.vy=-B*(2+i%5);q.c=KC[k]}}
   if(n>3)snd(70,.5,'sawtooth',.22,38,.1)}
 
 // ---- sound
@@ -177,10 +179,10 @@ function draw(dt){clock+=dt;g.setTransform(D,0,0,D,0,0);let sx=0,sy=0;if(shake>.
   angry=Math.max(0,angry-dt);const ey=Y0-.62*B;for(let q=0;q<2;q++){const ex=X0+(q?4.35:1.65)*B;g.fillStyle=CREAM;g.beginPath();g.ellipse(ex,ey,.72*B,(S.over?.3:.56)*B,0,0,7);g.fill();g.fillStyle=INK;g.beginPath();g.arc(ex+Math.max(-1,Math.min(1,lookX*.4))*.3*B,ey+(lookY-1)*.09*B+.05*B,(chomp>0?.3:.22)*B,0,7);g.fill();
     if(angry>0||S.over){g.beginPath();g.moveTo(ex-.8*B,ey-.6*B);g.lineTo(ex+.8*B,ey-.6*B);g.lineTo(ex+(q?.8:.8)*B,ey-(q?.55:.1)*B);g.lineTo(ex-.8*B,ey-(q?.1:.55)*B);g.fill()}}
   for(const q of bits)if(q.t<.6){q.t+=dt;q.vy+=dt*14*B;q.x+=q.vx*dt;q.y+=q.vy*dt;g.fillStyle=q.c;const z=.2*B*(1-q.t/.6);g.fillRect(q.x-z/2,q.y-z/2,z,z)}
-  for(const p of pops)if(p.t<1&&(p.t+=dt)>0){const z=B*(p.n>1?.55+.13*Math.min(5,p.n):.5)*(p.t<.12?.5+p.t*5:1.1);if(p.n)out2(p.n>1?p.n+'×'+p.n:'1',Math.max(X0+B*.8,Math.min(X0+5.2*B,p.x)),p.y-p.t*.5*B,z,p.n>3?SUN:CREAM)}
+  for(const p of pops)if(p.t<1&&(p.t+=dt)>0){const z=B*(p.n>1?.55+.13*Math.min(5,p.n):.5)*(p.t<.12?.5+p.t*5:1.1);if(p.n){const x=Math.max(X0+B,Math.min(X0+5*B,p.x)),y=p.y-p.t*.4*B;out2(p.v,x,y,z*1.1,p.v>15?SUN:CREAM);if(p.n>1||p.k>1)out2(p.n>1?p.n+'×'+p.n+(p.k>1?'×'+p.k:''):'×'+p.k,x,y+z*.85,z*.5,CREAM)}}
   // first tap prompt
   if(hint&&!S.over){let n=0,hf,hc;for(let f=0;f<4;f++)for(let c=0;c<6;c++){const m=S.rows[f][c]?count(S,f,c):0;if(m>n){n=m;hf=f;hc=c}}if(n>1){const r=(.5+.18*Math.sin(clock*12))*B;g.strokeStyle=RED;g.lineWidth=.13*B;g.beginPath();g.arc(X0+(hc+.5)*B,fy(hf)+.15*B,r,0,7);g.stroke()}}
-  if(escT>0&&!S.over&&S.left.length){escT-=dt;const h=S.left[S.left.length-1],k=Math.min(1,(.9-escT)*8,escT*8);g.fillStyle=RED;g.beginPath();g.arc(X0+.45*B,fy(3)-.75*B,1.15*B*k,0,7);g.fill();if(k>.6)hero(X0+.45*B,fy(3)-.1*B,1.15*B,h.type,h.know,-1,0,1,0,0,0)}
+  if(escT>0&&!S.over&&S.left.length){escT-=dt;const h=S.left[S.left.length-1],k=Math.max(0,Math.min(1,(.9-escT)*8,escT*8));g.fillStyle=RED;g.beginPath();g.arc(X0+.45*B,fy(3)-.75*B,1.15*B*k,0,7);g.fill();if(k>.6)hero(X0+.45*B,fy(3)-.1*B,1.15*B,h.type,h.know,-1,0,1,0,0,0)}
   // score and the three escape slots
   g.setTransform(D,0,0,D,0,0);const ty=Math.max(26,Y0-2.3*B);if(!S.over)out2(S.score,W/2,ty,Math.max(26,.75*B),CREAM);
   for(let i=0;i<3;i++){const z=Math.max(20,.5*B),x=Math.max(6,X0-.3*B)+i*(z*1.12),y=ty-z*.6;g.fillStyle=INK;rr(g,x,y,z,z*1.2,z*.2);g.fill();const h=S.left[i];if(h){g.fillStyle=RED;rr(g,x+2,y+2,z-4,z*1.2-4,z*.16);g.fill();hero(x+z/2,y+z*1.12,z*.95,h.type,0,1,0,0,0,0,0)}else{g.strokeStyle=CREAM;g.globalAlpha=.4;g.lineWidth=2;rr(g,x+z*.28,y+z*.3,z*.44,z*.75,2);g.stroke();g.globalAlpha=1}}
