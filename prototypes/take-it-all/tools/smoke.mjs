@@ -1,0 +1,1 @@
+import {open,shot,sleep} from './page.mjs';const {b,p}=await open('?low');await p.click('#solo');await sleep(1500);await shot(p,'smoke');console.log(p.errs.filter(e=>!/ERR_FAILED/.test(e)).slice(0,4));await b.close()
