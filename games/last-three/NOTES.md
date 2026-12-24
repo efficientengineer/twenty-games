@@ -37,6 +37,7 @@ First two rows are 200 runs per bot, the last is 1,000. The changes were first j
 ## What was built
 You are the last three things you ate. Each mouth wants one kind of bug, so your body decides who hunts you. Eat three of a kind in a row and you can swallow the mouths that hunt it. Beetle: survives one bite. Wasp: shoves mouths back when you eat. Frog: faster. Go hungry and the oldest meal drops off; empty and hungry, you starve.
 
+- **Play:** https://claude.ai/artifact/HWtRik44VTCj5jAZ7LK1Fw (private)
 - **Controls:** mouse to steer, or arrows/WASD; on a phone drag a thumb anywhere. P pauses. Tap, click or Space to go again.
 - **Tested:** headless Chromium with real mouse, keyboard and touch input at 390x844 and 1440x900; no console errors, 16.4 ms a frame. Never tried on a real phone.
 - `index.html` also holds code for six more bugs (snail, bomb, cricket, jelly, firefly, chameleon). They are switched off and untested.
