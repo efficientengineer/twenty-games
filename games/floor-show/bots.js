@@ -1,6 +1,6 @@
 const src=require('fs').readFileSync(__dirname+'/index.html','utf8').match(/<script id="core">([^]*?)<\/script>/)[1];
-const C=new Function(src+';return{make,hop,beat,covers,at,next,rng,enemyAt,DX,DY}')(),{make,hop,beat,covers,at,next,DX,DY}=C;
-const clone=S=>({...S,t:S.t.slice(),p:S.p.slice(),e:S.e.map(e=>({...e})),w:S.w.map(e=>({...e})),ev:[],r:()=>.5});
+const C=new Function(src+';return{make,hop,beat,covers,at,next,rng,enemyAt,DX,DY,clone}')(),{make,hop,beat,covers,at,next,DX,DY}=C;
+const clone=C.clone;
 const can=(S,d)=>{const x=S.x+DX[d],y=S.y+DY[d];return x>1&&x<5&&y>1&&y<5&&!C.enemyAt(S,x,y)&&(S.p[(y-2)*3+x-2]>0||S.brk)};
 const opts=S=>[-1,0,1,2,3].filter(d=>d<0||can(S,d));
 const kills=(S,d)=>{const s=clone(S),k=s.kills;d<0?beat(s):hop(s,d);return s.kills-k};
