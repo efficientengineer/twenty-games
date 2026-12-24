@@ -15,7 +15,7 @@
 ## Controls
 Touch: drag, lift to drop. Mouse: move, click. Keys: left/right, space, P pause, M mute.
 
-## Kill test: PASSED, by a thin margin
+## Kill test: base game PASSED by a thin margin, all unlocks on FAILED
 The bar: a one-line rule must score under 85% of the best bot, and random under 70% of careful play.
 
 Final rules, no unlocks, a drop about every 1.2 s, 1,000 runs each on seeds not used for tuning (40001 to 41000):
@@ -40,7 +40,7 @@ Final rules, no unlocks, a drop about every 1.2 s, 1,000 runs each on seeds not 
 4. An 80-seed decider on the first rules gave 84.2%, so I went on. Three of four extra one-line rules, run to try to break the pass, scored 66% to 80%; the fourth scored 0.
 5. During the build, making thin, medium and thick floors equally common widened the gap. I picked that mix from about a dozen settings, then confirmed it on fresh seeds (81.5%, then the table above after one more rule change).
 
-With all six unlocks on, the last check gave 86% for the one-liner (200 runs, before the final rule change). **Unlocks may narrow the choice, not widen it.** Earlier settings had given 72 to 79%.
+**With all six unlocks on it FAILS the bar:** the one-liner scores 87% of the thoughtful bot (35.9 against 41.0 floors, 500 runs each, final rules; random 5.2). That covers the daily, which has them all. The unlocks add variety but narrow the choice, and the bots know nothing about the special pieces. Fix this first if the game is kept.
 
 ## Closest games opened
 [Stevedore](https://apps.apple.com/gb/app/stevedore/id1441883318), [ABRISS](https://randwerk.itch.io/abriss), [Collapsen't](https://elendow.itch.io/collapsent), [Stack Stack Boom](https://pandaandcrow.itch.io/stack-stack-boom), [Stackdrop Chaos](https://xeraesh.itch.io/stackdrop-chaos). None of their pages describes breaking your own floor by weight. Pages only, not played.
@@ -50,7 +50,7 @@ B2 long floors, B5 anvil (survives one crash), B8 ice (melts in four drops), B12
 
 ## Passes
 1. **Wrong:** score and "next" covered the driver, old rooms cluttered the top. **Changed:** solid crane housing, more headroom. **Deleted:** the view above the crane.
-2. **Wrong:** dropping every half second reached B141, because blows stacked and falling junk never smashed. **Changed:** junk smashes on a timer once it lands, the next drop waits for the last to land, floor strengths spread wider. **Deleted:** rapid fire. Hammering was worth about 1.3x at the last check.
+2. **Wrong:** dropping every half second reached B141, because blows stacked and falling junk never smashed. **Changed:** junk smashes on a timer once it lands, the next drop waits for the last to land, floor strengths spread wider. **Deleted:** rapid fire. Hammering is still worth about 1.9x with the final rules (31.0 floors against 16.8 when waiting for things to settle, 200 runs each), down from about 10x.
 3. **Wrong:** the crash number hid the crash, the held thing vanished during reload, a loss outlined only one of the floors at fault. **Changed:** all three. Nothing deleted.
 4. **Wrong:** "will break" was false 17% of the time. **Changed:** a promised break now happens on a near miss. **Deleted:** false promises, mostly.
 5. **Wrong:** a buffered tap could restart by itself, x2 popped constantly, Share failed inside the artifact frame. **Changed:** restart always needs a tap, share falls back to a text box, daily label. **Deleted:** the x2 pop, dead code, the grey-box page.
@@ -59,6 +59,8 @@ B2 long floors, B5 anvil (survives one crash), B8 ice (melts in four drops), B12
 Headless Chromium with mouse, keys and touch, at 360x640, 390x844, 1440x900 and 844x390. No console errors, no network requests, 339 KB. At 4x CPU slowdown on an emulated phone, median draw 2.1 ms and physics 0.5 ms a step; worst single spikes 13 and 23 ms, so a big crash may drop a frame. Not run on a real phone.
 
 ## Known weaknesses
+- With every unlock on, and so in the daily, the main choice is close to fake (87%).
+- Dropping as fast as the crane allows beats waiting, by about 1.9x.
 - "Work on the highest floor" is most of good play. The skill above it is worth about a fifth more depth.
 - A first run spent drilling one column ends at B0 after 19 drops, even with big crashes. It may feel harsh.
 - Long chains fall off the bottom of the screen on short displays.
