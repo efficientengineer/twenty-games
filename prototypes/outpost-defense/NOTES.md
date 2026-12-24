@@ -31,7 +31,7 @@ Rapier does the bodies and collisions. Suspension, tyres, balance and flight are
 | Top speed, no boost | 121 km/h | 147 km/h | 85 km/h | about 128 km/h |
 | Turn radius at 72 km/h, road | 18 m | 17 m | 24 m | |
 | Same, on grass | 23 m | 20 m | 26 m | |
-| Whole 1.4 km road loop | 63 s | 57 s | 67 s | |
+| Whole 1.4 km road loop | 65 s | 57 s | 67 s | |
 
 - The car slides about 1 to 2 degrees in fast corners without the handbrake. With it: 38 degrees, straight again about 0.7 s later.
 - River jump: every vehicle cleared it and landed upright. A wall at 72 km/h throws the rider and damages the others.
