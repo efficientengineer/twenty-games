@@ -1,9 +1,9 @@
 // Match rules only: nothing here touches the page. bots.js runs this same text in Node.
 const SIM = (() => {
 const T = {
-  towerHp: 3300, towerDmg: 120, coreHp: 3000, coreDmg: 80, pawnHp: 300, pawnDmg: 20, pawnVsBuilding: 2, heroVsBuilding: .5,
+  towerHp: 3000, towerDmg: 120, coreHp: 3000, coreDmg: 80, pawnHp: 300, pawnDmg: 20, pawnVsBuilding: 2, heroVsBuilding: .5,
   waveEvery: 20, bellEvery: 120, startGold: 350, bellGold: 250, itemCost: 300, killGold: 50, towerGold: 150, shrineGold: 100, shrineHold: 6,
-  heroHp: 1, heroSpeed: 1, abilityDmg: 1, abilityCd: 1, guardHp: 900, guardDmg: 45, respawn: 12, respawnBell: 3, pawnGrow: .2,
+  heroHp: 1, heroSpeed: 1, abilityDmg: 1, abilityCd: 1, guardHp: 900, guardDmg: 45, respawn: 12, respawnBell: 3, pawnGrow: .28,
   tradeBias: 1, mapTaste: .6, bluffChance: .6, slowTime: .2, hitStop: 1, shake: 1,
 };
 const HEROES = {
@@ -131,7 +131,7 @@ function damage(S, src, d, amt, how) {
   if (how === 'atk') {
     if (a && !isBuilding(d)) v += a.pct * d.max;
     if (ds) { const w = Math.max(v * .25, v - ds.block * (1 - (a ? a.pierce : 0))); blocked = v - w; v = w; }
-    if (isBuilding(d)) v *= src.kind === 'pawn' ? T.pawnVsBuilding * S.sides[src.side].unit.st.wave : T.heroVsBuilding * S.sides[src.side].unit.st.siege;
+    if (isBuilding(d)) v *= src.kind === 'pawn' ? (src.big ? 1.3 : T.pawnVsBuilding) * S.sides[src.side].unit.st.wave : T.heroVsBuilding * S.sides[src.side].unit.st.siege;
   } else { if (isBuilding(d)) return 0; if (ds) { const w = v * (1 - ds.ward); blocked = v - w; v = w; } }
   v = Math.min(v, d.hp); d.hp -= v; d.lastHit = S.t; d.lastBy = src;
   if (a && a.cut) d.cutT = 3;
@@ -390,7 +390,7 @@ function name(S, s, opts, as, same) { // put the plan in words
   else if (hero && hero.k === 'shrine') { nm = 'Shrine'; why = (S.shrine.awake ? 'it is awake' : 'it wakes soon') + ', ' + (hero.n ? 'expects a fight' : 'nobody is there'); }
   else if (att < 0) { nm = 'Hold'; why = 'waits at its towers for your move'; }
   else if (two >= 0 && opts[two].k !== 'defend') { nm = 'Overload'; why = 'two on ' + P1(opts[two]) + ', ' + left(opts[two]); }
-  else { nm = 'Split'; why = 'hero to ' + (hero ? P1(hero) : 'base') + (hero ? ', ' + left(hero) : ''); }
+  else { nm = 'Split'; why = !hero ? 'hero at base' : hero.k === 'defend' || hero.k === 'guardCore' ? 'hero guards ' + P1(hero) + ', the others spread out' : 'hero to ' + P1(hero) + ', ' + left(hero); }
   if (!same || nm !== side.planName) { if (nm !== side.planName || !same) { side.plans[nm] = (side.plans[nm] || 0) + 1; S.events.push({ e: 'plan', s, nm, why }); } }
   side.planName = nm; side.planWhy = why; side.planAt = opts.filter((o, i) => cnt[i]).map(o => o.i);
 }
@@ -412,7 +412,7 @@ const BEATS = { // why an item answers another, in words the rival can say
   pike: { plate: 'it goes through blocking', cup: 'it eats big health', cloak: 'it eats big health' }, blade: { plate: 'big hits beat blocking', cloak: 'cloaks do not stop attacks' }, grip: { cloak: 'cloaks do not stop attacks', cup: 'it out-hits your healing' },
   ember: { plate: 'abilities ignore blocking', cup: 'it bursts you before you heal' }, cup: { cloak: 'it wins long fights', plate: 'it wins long fights' } };
 function chooseNext(S, s) {
-  const side = S.sides[s], foe = S.sides[1 - s], b = bestBuy(S, s, foe.items, 999, side.items.length ? .06 : .25); if (!b.item) return { item: null, why: 'happy with this build, saves its gold' };
+  const side = S.sides[s], foe = S.sides[1 - s], b = bestBuy(S, s, foe.items, 999, side.items.length ? .06 : .5); if (!b.item) return { item: null, why: 'happy with this build, saves its gold' };
   const it = ITEMS[b.item]; let why = '';
   if (it.kind === 'map') { const o = duel(side.hero, side.items, foe.hero, foe.items); why = o < .42 ? 'your build wins the fight, so it plays the map' : foe.items.length ? 'it can fight you already, now it wants towers' : 'opens for the lanes'; }
   else { let cause = null, cv = .01; const base = duel(side.hero, b.items, foe.hero, foe.items) - duel(side.hero, b.items.filter(x => x !== b.item), foe.hero, foe.items);

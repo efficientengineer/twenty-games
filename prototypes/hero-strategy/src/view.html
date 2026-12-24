@@ -237,7 +237,7 @@ function draw(a, dt, sdt) {
 }
 function camera(dt) {
   orderZoom = lerp(orderZoom, ordering() ? 1 : 0, Math.min(1, dt * 10)); const z = orderZoom, k = Math.min(1, dt * 9); let tx = me.x + clamp((mouse.x / W - .5) * 7, -3.5, 3.5), tz = me.z + clamp((mouse.y / Hh - .5) * 5, -2.5, 2.5); if (me.dead) { tx = camAt.x; tz = camAt.z; }
-  camAt.x = lerp(camAt.x, clamp(tx, -30, 30), k); camAt.z = lerp(camAt.z, clamp(tz, -13, 14), k); shakeV = Math.max(0, shakeV - dt * 2.6); const sx = (Math.random() - .5) * shakeV * .7, sz = (Math.random() - .5) * shakeV * .7, D = lerp(camD, Math.max(76, 116 / cam.aspect), z), ax = lerp(camAt.x, 0, z) + sx, az = lerp(camAt.z, -1.5, z) + sz, pitch = lerp(.96, 1.15, z);
+  camAt.x = lerp(camAt.x, clamp(tx, -30, 30), k); camAt.z = lerp(camAt.z, clamp(tz, -13, 17), k); shakeV = Math.max(0, shakeV - dt * 2.6); const sx = (Math.random() - .5) * shakeV * .7, sz = (Math.random() - .5) * shakeV * .7, D = lerp(camD, Math.max(76, 116 / cam.aspect), z), ax = lerp(camAt.x, 0, z) + sx, az = lerp(camAt.z, -1.5, z) + sz, pitch = lerp(.96, 1.15, z);
   cam.position.set(ax, D * Math.sin(pitch), az + D * Math.cos(pitch)); cam.lookAt(ax, 0, az); cam.updateMatrixWorld(); const w = z > .5; sun.position.set(ax - 14, 40, az + 12); sun.target.position.set(ax, 0, az);
   const e = w ? 44 : 26; if (sun.shadow.camera.right !== e) { Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e }); sun.shadow.camera.updateProjectionMatrix(); }
   v3.set(mouse.x / W * 2 - 1, 1 - mouse.y / Hh * 2, .5).unproject(cam).sub(cam.position); const t = -cam.position.y / v3.y; mouse.g.copy(cam.position).addScaledVector(v3, t);
