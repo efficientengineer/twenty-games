@@ -5,13 +5,13 @@ You walk the map, build and shape a maze by hand, and fight beside what you buil
 ## Verdict: go to a prototype, not yet to a full build
 
 **For**
-- **Players have asked for this game for 13 years and mostly got something else.** Sanctum 2 cut the mazing and tower count. Its angriest thread says "towers need to be the star of the show" ([thread](https://steamcommunity.com/app/210770/discussions/0/828939163657078858/)). Orcs Must Die! Deathtrap capped barricades and got the same anger in 2025 ([reviews](https://steamcommunity.com/app/2273980/reviews/?browsefilter=toprated)).
+- **Players have asked for this game for 13 years and mostly got something else.** Sanctum 2 cut the mazing and tower count. One launch-week thread says "towers need to be the star of the show" ([thread](https://steamcommunity.com/app/210770/discussions/0/828939163657078858/)). Orcs Must Die! Deathtrap capped barricades and got the same anger in 2025 ([reviews](https://steamcommunity.com/app/2273980/reviews/?browsefilter=toprated)).
 - **The genre sells.** Sanctum sold 180,000 copies in about four months ([Wikipedia](https://en.wikipedia.org/wiki/Sanctum_(2011_video_game))). Dungeon Defenders passed one million in about four months ([Wikipedia](https://en.wikipedia.org/wiki/Dungeon_Defenders)).
 - **It suits this team.** Machines and walking stone need no character artist, and the simulation is cheap enough for a browser (measured below).
 
 **Against**
-- **Small first-person attempts did badly.** DOTFI has 58% of 46 reviews ([Steam](https://store.steampowered.com/app/694480/DOTFI/)), Blood And Zombies 58% of 294 ([Steam](https://store.steampowered.com/app/1739880/Blood_And_Zombies/)). I found no recent small-team hit in first person.
-- **Fans play this with friends.** One review says that solo, "a lot of the magic from co-op" is lost ([MonsterVine](https://monstervine.com/2025/08/orcs-must-die-deathtrap-review/)). We ship solo.
+- **Small first-person attempts did badly.** DOTFI (first or third person, in a vehicle) has 58% of 46 reviews ([Steam](https://store.steampowered.com/app/694480/DOTFI/)), Blood And Zombies 58% of 294 ([Steam](https://store.steampowered.com/app/1739880/Blood_And_Zombies/)). I found no recent small-team hit in first person.
+- **Fans play this with friends.** One review says "a lot of the magic from co-op" is lost without a group ([MonsterVine](https://monstervine.com/2025/08/orcs-must-die-deathtrap-review/)). We ship solo.
 - **A direct rival is close.** MALMORT, a first-person tower defense with a demo out now, is planned for Q1 2027 ([Steam](https://store.steampowered.com/app/5392430)).
 
 **Stop if** the owner, playing the grey-box prototype, doesn't choose to rebuild part of his maze between waves.
@@ -22,6 +22,7 @@ Labels: **[calc]** my arithmetic or script. **[judgement]** my opinion. **[memor
 - Most Steam pages were stored copies, days to weeks old. Counts and prices may have moved.
 - The complaint sample leans negative: I read Sanctum 2's *negative* reviews and Deathtrap's *most helpful* ones, plus launch-week forum threads.
 - No review text was available for the two small flops or for Rogue Tower, so their causes are inferred.
+- **Recent releases fall short of the brief.** I wanted three from the last 12 months. Wartide is confirmed out; MALMORT has only a demo, and Jarred Defense's release is unconfirmed.
 - Three pages failed or were blocked: the three.js WebGPU manual, an asset-pack comparison, and a search for Valve's AI rules. Those parts rest on secondary sources or memory and say so.
 
 ## Answers to the owner's questions
@@ -40,7 +41,7 @@ Labels: **[calc]** my arithmetic or script. **[judgement]** my opinion. **[memor
 - Hand tools never get flat damage upgrades. They get stronger through towers: they crack armour, mark targets and set up tower combos.
 - The gun must feel strong on *one* target. Towers own crowds.
 - Show the split after each wave: damage by tower, by maze section, by you.
-- Two bots enforce it. A shooter with no towers must lose by wave 4. A good maze with no player must get about two thirds of the way through a Normal map.
+- Two bots enforce it. A shooter with no towers must lose by wave 5 of 10. A good maze with no player must get about two thirds of the way through a Normal map.
 
 ### 2. Planning a whole map from the ground
 
@@ -65,7 +66,7 @@ Labels: **[calc]** my arithmetic or script. **[judgement]** my opinion. **[memor
 - **Moving the goal helps.** Because the crystal can sit in several places, a level "doesn't have a definitive best maze" ([MonsterVine](https://monstervine.com/2025/08/orcs-must-die-deathtrap-review/)).
 - **The opposite works too.** Thronefall took away *what* and *where* and left only *when* ([Game Developer](https://gamedeveloper.com/design/mastering-minimalism-and-layering-complexity-with-strategy-game-thronefall)). That is a different game; ours sells the maze.
 
-**Numbers test [calc].** I had a search program shape 30 walls on a 20×14 grid for one goal, then scored that maze with other towers. Six runs each, 100% is the best score found for that tower.
+**Numbers test [calc].** I had a search program shape 30 walls on a 20×14 grid for one goal, then scored that maze with the best spots for five towers of each kind. Six runs each, 100% is the best score found for that tower.
 
 | Maze shaped for | Path (open floor 25) | Stamping press | Mortar | Long-line lance |
 |---|---|---|---|---|
@@ -446,7 +447,7 @@ The mortar fires over walls; the lance aims down the most crowded line. No upgra
 
 Spawn one every 0.4 s, alternating gates.
 
-**Sanity check [calc]**: the gun does about 27 damage a second counting reloads, so roughly 1,600 in a 60-second wave with perfect aim. That is over 100% of wave 3 and 17% of wave 8, so shooting alone should fail around wave 4 or 5. I didn't simulate the whole economy; expect to tune it.
+**Sanity check [calc]**: the gun does about 32 damage a second counting reloads, so roughly 1,950 in a 60-second wave with perfect aim. That is about all of wave 4 and 20% of wave 8, so shooting alone should fail by wave 5. The starting steel buys 20 blocks and one press. I didn't simulate the whole economy; expect to tune it.
 
 **Must be in**
 - Live path preview with the change in seconds. Refuse blocks that seal a gate or trap an enemy.
