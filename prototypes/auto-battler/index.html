@@ -666,7 +666,7 @@ function showLog(log) { let k = 0; for (const e of log || []) if (e.t === 'buff'
 function doBuy(i, at) {
   if (G.phase !== 'shop') return; const s = me(); if (!s.shop[i]) return; const id = s.shop[i];
   if (!canBuy(s, i)) { SND.no(); const o = shopV[i]; if (o) { tween(.25, t => o.v.rot = Math.sin(t * 19) * .12 * (1 - t), 'lin'); pop(head(o.v, 2.6), s.coins < buyCost(s) ? 'Not enough coins' : 'Row is full: sell one', '#ffb3a8', 17); } return; }
-  let trip = null; const o = shopV[i], from = o.v.g.position.clone(), prev = JSON.stringify(s.board), log = act(() => buy(M, s, i, at)); trip = log.find(e => e.t === 'triple'); if (trip) G.undo = [];
+  $('tip').style.display = 'none'; let trip = null; const o = shopV[i], from = o.v.g.position.clone(), prev = JSON.stringify(s.board), log = act(() => buy(M, s, i, at)); trip = log.find(e => e.t === 'triple'); if (trip) G.undo = [];
   reactToMe(id); const nv = makeView({ ...log.unit }); nv.g.position.copy(from).setY(.7); views.set(log.unit.uid, nv); nv.body.rotation.y = .5; kill(o.v); const cr = o.crate; tween(.16, t => cr.scale.set(1 - t * .3, 1 - t, 1 - t * .3), 'in').then(() => scene.remove(cr)); shopV[i] = null; SND.buy(U[id].t);
   if (trip) return jackpot(trip, log); tween(V.buy, t => nv.off.y = Math.sin(t * Math.PI) * 1.1, 'lin').then(() => { shake(.06); tween(.12, t => nv.pop = 1 - .14 * Math.sin(t * Math.PI), 'lin'); }); syncBoard(); showLog(log); hudShopWants(); hud();
 }
