@@ -1,7 +1,8 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Habit Keeper</title>
+<meta name="claude:search" content="A one-tap arcade game. An octopus runs a ball-toss stall with six holes and moves an arm to every hole you throw at. Pile his arms onto one hole, then throw somewhere else for a multiplied prize. Bright teal, yellow and red fairground look, daily seed, seven stalls.">
 <meta name="description" content="The octopus remembers every throw. Build a habit, then break it.">
 <style>
 html,body{margin:0;height:100%;background:#19BFB0;overflow:hidden;overscroll-behavior:none}
@@ -21,7 +22,7 @@ button:focus-visible{outline:3px solid #FFD02E;outline-offset:2px}
 .row{display:flex;gap:6px}.row button{flex:1;padding:0 4px;font-size:14px}
 #go{background:#FFD02E;font-size:19px;min-height:50px;flex:2}
 </style></head><body>
-<canvas id="c" aria-label="Habit Keeper. Tap a hole to throw. Keys: Q W E A S D."></canvas>
+<canvas id="b"></canvas><canvas id="c" aria-label="Habit Keeper. Tap a hole to throw. Keys: Q W E A S D."></canvas>
 <div id="top"><button id="bm" aria-label="Mute"></button><button id="bp" aria-label="Pause"></button></div>
 <div id="panel"><div id="say"></div><div class="row"><button id="go"></button><button id="shr">Share</button><button id="shk"></button></div><div id="stalls"></div></div>
 <script>
@@ -69,7 +70,7 @@ let sv={best:[],mute:false,calm:matchMedia('(prefers-reduced-motion:reduce)').ma
 try{Object.assign(sv,JSON.parse(localStorage.habitKeeper||'{}'))}catch(e){}
 const save=()=>{try{localStorage.habitKeeper=JSON.stringify(sv)}catch(e){}};
 const NEED=[0,70,120,180,240,310,400];
-let W,H,S,cx,cy,by,land,bg=document.createElement('canvas'),bd=document.createElement('canvas'),D=1,lift=0,liftTo=0;
+let W,H,S,cx,cy,by,land,bg=document.getElementById('b'),bd=document.createElement('canvas'),D=1,lift=0,liftTo=0;
 const RING=119,A60=Math.PI/3,HX=[],HY=[],CO=[],SI=[];
 for(let i=0;i<6;i++){CO[i]=Math.cos(i*A60);SI[i]=Math.sin(i*A60);HX[i]=SI[i]*RING;HY[i]=-CO[i]*RING}
 let s,daily=false,ball={on:false,h:0,x:0,t:0},qd=null,T=0,lt=0,paused=false,pause=0,shake=0,overAt=0,log=[],tally=[0,0,0,0,0,0],waste=0,shown=0,fresh=-1,newBest=false,keyx=0,keys=false;
@@ -116,11 +117,11 @@ const hash=q=>{let h=2166136261;for(let i=0;i<q.length;i++)h=Math.imul(h^q.charC
 function start(){const k=daily?((dayNo()%7)+7)%7:sv.k;s=newRun(daily?rng(hash(today())):Math.random,k,daily?dayNo()%6:sv.plays?sv.fav:-1);
   if(!daily&&!sv.plays){s.vals[0]=8;s.vals[1]=2;s.vals[2]=3;s.vals[3]=1;s.vals[4]=1;s.vals[5]=2}
   ball.on=false;qd=null;log=[];tally=[0,0,0,0,0,0];waste=0;shown=0;face=0;oldK=hotK(s);fresh=-1;newBest=false;paused=false;$('panel').style.display='none';icons()}
-function burst(x,y,n,v){for(let i=0;i<n;i++){const p=parts[pi=(pi+1)%90],a=Math.random()*6.28,q=v*(.4+Math.random());p.x=x;p.y=y;p.vx=Math.cos(a)*q;p.vy=Math.sin(a)*q-60;p.l=p.a=.5+Math.random()*.4;p.r=3+Math.random()*5;p.c=i%3}}
+function burst(x,y,n,v){for(let i=0;i<n;i++){const p=parts[pi=(pi+1)%90],a=Math.random()*6.28,q=v*(.4+Math.random());p.x=x;p.y=y;p.vx=Math.cos(a)*q;p.vy=Math.sin(a)*q-60;p.l=p.a=.5+Math.random()*.4;p.r=3+Math.random()*5;p.c=i%2}}
 function pop(x,y,t,z){const p=pops[po=(po+1)%6];p.x=x;p.y=y;p.s=t;p.z=z;p.l=1}
 function land_(){const h=ball.h,v=s.vals[h],lives=s.lives,gold=isGold(s.K,s.n),ok=arrive(s,h,ball.x),L=s.last,x=HX[h]+CO[h]*ball.x,y=HY[h]+SI[h]*ball.x;ball.on=false;tally[h]++;
   log.push(ok?Math.min(5,hotWas):0);
-  if(ok){const m=L.m;pop(x,y,'+'+L.gain,18+6*Math.min(6,m)+Math.min(14,L.gain/3));burst(x,y,4+m*m*2,70+35*m);sfx.score(m,v);scorePop=.2+.12*m;pause=m>2?.035*m:0;shake=m>2?m*1.6:0;flash=1;flashH=h;burstM=m;
+  if(ok){const m=L.m;pop(x,y,'+'+L.gain,18+4*Math.min(5,m)+Math.min(8,L.gain/5));burst(x,y,3+m*m,70+35*m);sfx.score(m,v);scorePop=.2+.12*m;pause=m>2?.035*m:0;shake=m>2?m*1.6:0;flash=1;flashH=h;burstM=m;
     if(!L.b)waste++;if(m>1){face=m>2?2:3;faceT=.5+.15*m}
     for(let i=0;i<L.b;i++){const f=fly[fi=(fi+1)%8];f.x0=x;f.y0=y;f.x1=0;f.y1=by+30;f.l=1;f.d=i*.09}if(L.b)rackPop=1;
   }else{sfx.grab();pop(x,y,'−2',20);face=1;faceT=.7;shake=2;pause=.1;let f=fly[fi=(fi+1)%8];f.x0=x;f.y0=y;f.x1=0;f.y1=18;f.l=1;f.d=0;f=fly[fi=(fi+1)%8];f.x0=0;f.y0=by+30;f.x1=0;f.y1=18;f.l=1;f.d=.18;flash=0}
@@ -183,14 +184,15 @@ function head(k){const grow=Math.min(12,s.fat*1.3),sus=s.over?0:Math.max(0,Math.
   g.strokeStyle=INK;g.lineWidth=4;g.lineCap='round';g.beginPath();if(face===2){g.fillStyle=INK;g.ellipse(0,25+b*.5,8,10,0,0,7);g.fill()}else if(face===1||s.over){g.arc(0,16,13,.3,2.84);g.stroke()}else{g.arc(0,21+b*.5,6,.4,2.74);g.stroke()}
   g.lineWidth=4;g.strokeStyle=INK;g.fillStyle=CREAM;g.beginPath();g.moveTo(-21,-37);g.lineTo(-19,-62);g.quadraticCurveTo(0,-67,19,-62);g.lineTo(21,-37);g.closePath();g.fill();g.stroke();g.fillStyle=GOLD;g.beginPath();g.ellipse(0,-36,35,6.5,0,0,7);g.fill();g.stroke();
   g.restore();
-  if(k>1&&!s.over){const z=1+multPop*.8;g.save();g.translate(0,-51);g.scale(z,z);txt('×'+k,0,8,27,GOLD,7);g.restore()}}
+  if(k>1&&!s.over){const z=1+multPop*.8;g.save();g.translate(0,-51);g.scale(z,z);txt('×'+k,0,7,22,INK);g.restore()}}
 function draw_(){
-  g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);const sh=sv.calm?0:shake;liftTo=s.over&&!land&&T-overAt>.5?Math.max(0,cy-196*S-(H<700?4:46)):0;lift+=(liftTo-lift)*.16;g.setTransform(D*S,0,0,D*S,D*(cx+Math.sin(T*90)*sh),D*(cy-lift+Math.cos(T*77)*sh));g.drawImage(bd,-180,-180,360,360);
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);const sh=sv.calm?0:shake;liftTo=s.over&&!land&&T-overAt>.5?Math.max(0,cy-196*S-(H<700?4:46)):0;lift+=(liftTo-lift)*.16;g.setTransform(D*S,0,0,D*S,D*(cx+Math.sin(T*90)*sh),D*(cy-lift+Math.cos(T*77)*sh));g.drawImage(bd,-180,-180,360,360);
   g.textAlign='center';const k=hotK(s),gd=isGold(s.K,s.n);
   const hint=!sv.plays&&!daily&&s.n<4;if(hint&&!ball.on&&!s.over){const q=.5+.5*Math.sin(T*5);g.strokeStyle=GOLD;g.lineWidth=5+q*6;const m=s.n<3?2:0;circ(HX[m],HY[m],54);g.stroke();g.fillStyle=CREAM;for(let i=1;i<7;i++){const f=(i+T*3%1)/7;circ(HX[m]*f,by*(1-f)+HY[m]*f,4);if(Math.abs(by*(1-f)+HY[m]*f)>60||Math.abs(HX[m]*f)>60)g.fill()}}
   if(flash>0&&s.last.ok){g.fillStyle=GOLD;circ(HX[flashH],HY[flashH],50*Math.min(1,flash*1.3));g.fill()}
   for(let i=0;i<s.arms.length;i++)arm(s.arms[i],i===0&&s.arms.length===s.max||s.K.twin&&i===1&&s.arms.length===s.max,i);
   if(s.shut>=0&&!s.over){g.strokeStyle=CREAM;g.lineWidth=9;g.lineCap='round';const x=HX[s.shut],y=HY[s.shut];g.beginPath();g.moveTo(x-30,y-30);g.lineTo(x+30,y+30);g.moveTo(x+30,y-30);g.lineTo(x-30,y+30);g.stroke()}
+  for(const p of parts)if(p.l>0){g.globalAlpha=Math.min(1,p.l*4);g.fillStyle=p.c?CREAM:GOLD;circ(p.x,p.y,p.r*Math.min(1,p.l*3));g.fill()}g.globalAlpha=1;
   head(k);
   if(s.over&&T-overAt>.5){const n0=(T-overAt-.5)*26;let c=0;for(let i=0;i<6;i++)for(let j=0;j<Math.min(tally[i],40);j++){if(c++>n0)break;const a=j*2.4,q=Math.sqrt(j)*7.2;g.fillStyle=i===sv.fav?GOLD:CREAM;g.strokeStyle=INK;g.lineWidth=2;circ(HX[i]+Math.cos(a)*q,HY[i]+Math.sin(a)*q,6.5);g.fill();g.stroke()}}
   else for(let i=0;i<6;i++){const x=SI[i]*171,y=-CO[i]*171,m=mult(s,i),b=back(s,i),v=s.vals[i]*m,z=(m>1?1+multPop*.35:1)*(i===flashH?1+flash*.4:1),r=v>9?20:18;
@@ -206,8 +208,7 @@ function draw_(){
     if(!s.over)txt(s.lives,((Math.min(per,Math.max(1,nn))-1)/-2)*17-4,by+49,22+rackPop*8,low?RED:CREAM,6)}
   if(ball.on){const q=ball.t/C.FLIGHT;g.strokeStyle=GOLD;g.lineWidth=3;circ(HX[ball.h]+CO[ball.h]*ball.x,HY[ball.h]+SI[ball.h]*ball.x,11+10*(1-q));g.stroke();const x=(HX[ball.h]+CO[ball.h]*ball.x)*q,y=by*(1-q)+(HY[ball.h]+SI[ball.h]*ball.x)*q-Math.sin(q*3.14)*26;ballAt(x,y,19-9*q,gd)}
   for(const f of fly)if(f.l>0&&f.d<=0){const q=1-f.l,e=q*q*(3-2*q);ballAt(f.x0+(f.x1-f.x0)*e,f.y0+(f.y1-f.y0)*e-Math.sin(q*3.14)*50,9,false)}
-  for(const p of parts)if(p.l>0){g.globalAlpha=Math.min(1,p.l*4);g.fillStyle=p.c===0?GOLD:p.c===1?CREAM:INK;circ(p.x,p.y,p.r*Math.min(1,p.l*3));g.fill()}g.globalAlpha=1;
-  for(const p of pops)if(p.l>0){const e=Math.min(1,(1-p.l)*8);g.globalAlpha=Math.min(1,p.l*3);g.save();g.translate(p.x*.85,p.y-(1-p.l)*36);g.scale(.5+.5*e,.5+.5*e);txt(p.s,0,8,p.z|0,p.s[0]==='−'?CREAM:GOLD,8);g.restore();g.globalAlpha=1}
+  for(const p of pops)if(p.l>0){const e=Math.min(1,(1-p.l)*8);g.globalAlpha=Math.min(1,p.l*3);g.save();g.translate(p.x,p.y-(1-p.l)*24);g.scale(.5+.5*e,.5+.5*e);txt(p.s,0,8,p.z|0,p.s[0]==='−'?CREAM:GOLD,8);g.restore();g.globalAlpha=1}
   // score
   shown+=(s.score-shown)*.25;if(s.score-shown<.6)shown=s.score;const bz=sv.best[s.k]||0;
   g.setTransform(D*S,0,0,D*S,0,0);g.textAlign='left';const ox=land?Math.max(14,cx/S-330):14,oy=land?60:Math.max(44,Math.min(cy/S-196,70));
@@ -216,7 +217,7 @@ function draw_(){
 function ballAt(x,y,r,gd){g.fillStyle=gd?GOLD:CREAM;g.strokeStyle=INK;g.lineWidth=Math.max(2,r*.22);circ(x,y,r);g.fill();g.stroke();if(r>8){g.beginPath();g.arc(x,y,r*.55,3.4,4.6);g.stroke()}}
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.04,(t-lt)/1e3||0);lt=t;music();if(paused)return;T+=dt;
   shake*=Math.pow(.002,dt);flash=Math.max(0,flash-dt*2.2);multPop=Math.max(0,multPop-dt*4);rackPop=Math.max(0,rackPop-dt*2);scorePop=Math.max(0,scorePop-dt*3);if((faceT-=dt)<0)face=0;
-  for(const p of parts)if(p.l>0){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt}for(const p of pops)if(p.l>0)p.l-=dt*1.1;for(const f of fly)if(f.l>0){if(f.d>0)f.d-=dt;else f.l-=dt*2.6}
+  for(const p of parts)if(p.l>0){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt}for(const p of pops)if(p.l>0)p.l-=dt*1.6;for(const f of fly)if(f.l>0){if(f.d>0)f.d-=dt;else f.l-=dt*2.6}
   if(pause>0)pause-=dt;else if(!s.over){step(s,dt);if(ball.on&&(ball.t+=dt)>=C.FLIGHT){land_();if(qd&&!s.over){const q=qd;qd=null;toss(q[0],q[1])}}}
   draw_()}
 fit();start();requestAnimationFrame(frame);
