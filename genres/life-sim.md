@@ -1,6 +1,6 @@
 # Life sim (3D, "a lifestyle game like Stardew")
 
-Researched 24 December 2026. The full budget of 80 web calls is used. Labels: **[est]** third-party estimate, **[calc]** our script or arithmetic, **[ours]** our judgement, unverified, **[memory]** not checked.
+Researched 24 December 2026. The full budget of 80 web calls is used (81 counting one followed redirect). Labels: **[est]** third-party estimate, **[calc]** our script or arithmetic, **[ours]** our judgement, unverified, **[memory]** not checked.
 
 ## Verdict: change
 
@@ -14,7 +14,7 @@ Researched 24 December 2026. The full budget of 80 web calls is used. Labels: **
 **Against**
 - The same solo hits took years: [at least 4.5](https://gamedeveloper.com/design/road-to-the-igf-concernedape-s-i-stardew-valley-i-) for Stardew Valley, about [8 in all](https://automaton-media.com/en/interviews/eight-years-in-development-and-over-1-million-units-sold-solo-creator-of-hit-survival-life-sim-dinkum-talks-development-and-upcoming-nintendo-switch-edition/) for Dinkum.
 - 92% of farming sims miss 1,000 reviews. Median first-year income for paid indie ones is about [$1,555](https://gamemarketdata.com/niche/cozy--life-sim) **[est]**.
-- Our plan needs about **62,000 words of dialogue [calc]**, and we have no writer. AI-written dialogue is the thing this audience is least likely to forgive.
+- Our plan needs about **62,000 words of dialogue [calc]**, and we have no writer. AI-written lines would have to be disclosed, and this audience looks for them.
 
 **What to change:** move the farm to a coast where the sea leaves every day, keep the town to 14 people, and promise a short game that is finished. Unfinished games are what these players punish most.
 
@@ -149,7 +149,7 @@ For balance, a [review summary of Coral Island](https://vaporlens.app/app/115816
 |---|---|---|
 | **Tales of the Shire** | Mistria | Employees blame [inexperience, milestone chasing, too few senior programmers](https://gamingbolt.com/tales-of-the-shire-a-lord-of-the-rings-game-studio-was-affected-by-inexperience-other-problems). A critic found 15 lifeless characters, errands and [poor performance](https://wccftech.com/review/tales-of-the-shire/). A famous licence didn't help |
 | **Starsand Island** (sold, but damaged) | Coral Island | Reviewers cite undisclosed AI, paid outfits on a $40 game and almost no story. It was [briefly removed from Steam](https://en.wikipedia.org/wiki/Starsand_Island) over copied visual elements |
-| **Palia** | Dreamlight Valley | An online game needs many staff and constant income. It [had to add paid storage](https://kotaku.com/2026-was-an-abysmal-year-for-cozy-gaming-2001012324) after promising cosmetics only |
+| **Palia** | Dreamlight Valley | Still running, but an online game needs many staff and constant income. It [added paid storage](https://kotaku.com/2026-was-an-abysmal-year-for-cozy-gaming-2001012324) after promising cosmetics only |
 | **Caravan Village** | Tidesong | Similar size and the same price. Its [text and translations used AI](https://store.steampowered.com/app/4309280/Caravan_Village_Farming_Life/), and it is unfinished. Too few reviews to prove a cause |
 | **Cozy Tide** | Dinkum | A small fishing collection with no town, at $3.99 |
 
@@ -159,7 +159,7 @@ The causes for the last three rows are **[ours]**.
 
 | Hit | Kept | Changed | When |
 |---|---|---|---|
-| Stardew Valley | Harvest Moon's ["basic formula"](https://gamedeveloper.com/design/road-to-the-igf-concernedape-s-i-stardew-valley-i-) | Crafting, quests, mines, and a PC release where nothing like it existed | Built up over years; he redid ["pretty much everything... multiple times"](https://pcgamer.com/stardew-valley-interview) |
+| Stardew Valley | The ["basic Harvest Moon 'formula'"](https://gamedeveloper.com/design/road-to-the-igf-concernedape-s-i-stardew-valley-i-) | Crafting, quests, mines, and a PC release where nothing like it existed | Built up over years; he redid ["pretty much everything... multiple times"](https://pcgamer.com/stardew-valley-interview) |
 | Dinkum | Animal Crossing's town and collecting | Outback, light survival, [a big map](https://newsletter.gamediscover.co/p/dinkums-350k-sales-in-a-month-serendipity) | Starting with no items was "kind of accidental" |
 | Fields of Mistria | Stardew's structure | 1990s anime look, warm characters, [Friday nights at the inn](https://en.wikipedia.org/wiki/Fields_of_Mistria) | The inn evenings were in early access |
 | Coral Island | Stardew's structure, in 3D | A tropical island, ocean cleaning, a large varied cast | Not found |
@@ -303,7 +303,7 @@ One formula sets sea level from the day and hour. Low water comes a little later
 | **Wrecks and caves** | Metal, glass, old letters | Tools, town story. This is our mine, without combat |
 | **Kitchen and workshop** | Dishes, salt, smoked fish, cloth | **Energy for digging**, gifts, higher prices |
 
-**Energy:** 100 a day. Tilling, digging, raking and hauling cost it. Planting, petting, picking and talking never do.
+**Energy:** 100 a day. Tilling, watering, digging, raking and hauling cost it. Planting, petting, picking and talking never do.
 
 **Does mixing pay?** On the prototype's numbers a bot doing both garden and shore ended 14 days with 6,900 coins, against about 2,170 for either alone **[calc]**. So mixing wins clearly, perhaps too clearly. The bot used all its energy with about half of each day left, which leaves room for people. No human has tested it.
 
@@ -347,7 +347,7 @@ Year 2 brings bigger beds, the island, marriage and the last causeway stretches.
 ### Ending
 The town walks the finished road together at the lowest tide of the second year. Who walks beside you, and what they say, depends on whom you helped. You can stay, reopen the island house or carry on for years.
 
-**Price:** $16.99 **[ours]**. **Browser demo:** the first five days, about 75 minutes, with the save carried into the full game.
+**Price:** $16.99 **[ours]**. **Browser demo:** the first five days, about 90 minutes, with the save carried into the full game.
 
 ## Twists
 
@@ -485,7 +485,7 @@ Grey boxes, one HTML page, about 30 minutes. No romance, shop screen, story, clo
 | Near flats | x = 0 to 35 | 0.0 sloping to -0.3 |
 | Far flats and wreck | x = 35 to 60, wreck at (52, 14) | -1.0 |
 
-**Tide:** `level = -A × cos(2π × (T − 9) / 12.444)`, where T is hours since midnight on day 1. `A = 1.15 + 0.35 × cos(2π × (T − 168) / 336)`. In the prototype start at season day 3, so the wreck opens on every day played. Water rises visibly. A cell is dry when it is above the level.
+**Tide:** `level = -A × cos(2π × (T − 9) / 12.444)`, where T is hours since midnight on day 1. `A = 1.15 + 0.35 × cos(2π × (T − 168) / 336)`. In the prototype start at season day 4: low water is then about 11:40, and the wreck is dry for about 3 game hours (100 seconds) on each of the three days **[calc]**. Water rises visibly. A cell is dry when it is above the level.
 
 **Player:** walk 4.2 m/s, run 6, wading 2. Camera pitch 38°, distance 9. Energy 100, refilled by sleep.
 
@@ -509,7 +509,7 @@ Tools: spade, watering can, rake, basket.
 | Potato | 10 | 30 | 2 |
 | Sea kale | 14 | 52 | 3 |
 
-Start with 60 coins and 6 ripe radishes. Tilling and planting a bed costs 2 energy, watering 1. Seaweed on a bed raises its price by 40%.
+Start with 60 coins and 6 ripe radishes. Tilling a bed costs 2 energy, again after each harvest. Planting is free, watering costs 1. Seaweed on a bed raises its price by 40%.
 
 **Shore:** 30 cockle spots a day, 3 energy and 6 seconds each, worth 5 coins. 12 seaweed clumps, free. 5 buried finds, shown by a small bubble. The wreck holds one named find per day.
 
@@ -594,13 +594,13 @@ All times are **[ours]**, for one developer with AI sessions.
 - **With remembered deeds: perhaps, for one kind of fan.** That is someone who finished Mistria and found its people too agreeable. It would be a second game to own, not a replacement.
 - **What it can win on:** the picture of the sea leaving, a story that ends, and 14 people worth knowing. If the lines are ordinary, it has no case.
 
-**Changed after attacking it**
-- Dropped the valley, a tropical island and a hot spring.
-- Cut the cast from 20 to 14, and combat completely.
-- Made the near flats dry every day after testing the tide formula.
-- Took energy off gentle jobs.
-- Promised 35 to 40 finished hours instead of 100.
-- Put a stop after Spring, because two years is too much to bet on a guess.
+**What the plan does about it**
+- Leaves the valley, the tropical island and the hot spring to others.
+- Keeps the cast at 14 and has no combat, so the writing gets the time.
+- Keeps the near flats dry for hours every day, checked against the tide formula.
+- Takes energy off gentle jobs.
+- Promises 35 to 40 finished hours, not 100.
+- Puts a stop after Spring, because two years is too much to bet on a guess.
 
 ## Weak evidence
 
