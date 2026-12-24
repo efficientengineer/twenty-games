@@ -1,0 +1,14 @@
+// real input: closes the loop from screen state with mouse, touch or arrow keys, dies, restarts
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const kind of ['mouse','touch','keys']){const cx=await b.newContext({viewport:kind=='mouse'?{width:1440,height:900}:{width:390,height:844},hasTouch:kind=='touch'}),p=await cx.newPage();p.on('pageerror',e=>console.log(kind,'ERR',e.message));await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForTimeout(300);const cdp=await cx.newCDPSession(p);
+let fx=200,fy=760;const T=(t,x,y)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:t=='touchEnd'?[]:[{x,y}]});let held=[],la=null;
+if(kind=='mouse'){await p.mouse.move(700,500);await p.mouse.down();await p.mouse.up()}else if(kind=='touch')await T('touchStart',fx,fy);else await p.keyboard.press('Space');
+let best=0,t0=Date.now(),rounds=0;while(Date.now()-t0<11000){const s=await p.evaluate(()=>{const L=g.selves.filter(s=>s.live),i=g.i;let cx=200,cy=280;if(L.length>1){cx=(L[0].hx[i]+L[1].hx[i])/2;const k=L[0];let s=0;for(let j=90;j<480;j++)s+=k.hy[j];cy=s/390;cx=200}const R=60;let tx,ty;if(i<96){tx=cx+R;ty=cy}else{const a=Math.atan2(g.y-cy,g.x-cx)-.5;tx=cx+R*Math.cos(a);ty=cy+R*Math.sin(a)}
+  const q=toS(tx,ty),h=toS(g.x,g.y);return{q,h,mode,score:g.score,r:g.round}});best=Math.max(best,s.score);if(s.mode=='end'||s.score)break;const a=Math.atan2(s.q[1]-s.h[1],s.q[0]-s.h[0]);
+ if(kind=='mouse')await p.mouse.move(s.q[0],s.q[1]);else if(kind=='touch'){if(la==null||Math.abs(Math.atan2(Math.sin(a-la),Math.cos(a-la)))>.2){la=a;fx+=Math.cos(a)*18;fy+=Math.sin(a)*18;await T('touchMove',fx,fy)}}
+ else{const w=[];if(Math.cos(a)>.38)w.push('ArrowRight');if(Math.cos(a)<-.38)w.push('ArrowLeft');if(Math.sin(a)>.38)w.push('ArrowDown');if(Math.sin(a)<-.38)w.push('ArrowUp');for(const k of held)if(!w.includes(k))await p.keyboard.up(k);for(const k of w)if(!held.includes(k))await p.keyboard.down(k);held=w}await p.waitForTimeout(16)}
+console.log(kind,'first ring score',best,'after ms',Date.now()-t0);
+await p.evaluate(()=>{want=()=>null;});let k=0;while(await p.evaluate(()=>mode)!='end'&&k++<900)await p.waitForTimeout(100);await p.waitForTimeout(1200);
+const z=Date.now();if(kind=='mouse')await p.click('#again');else if(kind=='touch'){await T('touchEnd');await p.touchscreen.tap(150,300)}else await p.keyboard.press('Space');console.log(kind,'restart',await p.evaluate(()=>[mode,g.i,g.round]),Date.now()-z+'ms');
+await p.keyboard.press('KeyP');console.log('paused',await p.evaluate(()=>paused));
+if(kind=='touch'){await p.keyboard.press('KeyP');while(await p.evaluate(()=>mode)!='end')await p.waitForTimeout(100);await p.waitForTimeout(1000);await p.tap('#daily');await p.waitForTimeout(500);console.log('daily',await p.evaluate(()=>[daily,g.trait,mode]));await p.screenshot({path:process.argv[2]+'/daily.png'})}
+await cx.close()}await b.close()})()
