@@ -15,6 +15,7 @@ function shape(c){c=norm(c);const k=key(c);let s=cache.get(k);if(s)return s;
     for(let y=0;y+h<=H;y++)for(let x=0;x+w<=W;x++){let m=0;for(const p of r)m|=1<<(p[1]+y)*W+p[0]+x;s.all.push(m)}}
   return s}
 const L=[0,1,2,3,4,5].reduce((a,y)=>a|1<<y*5,0),R=L<<4,FULL=(1<<30)-1;
+const EDGE=L|R|31|31<<25;
 const grow=m=>m|(m&~R)<<1|(m&~L)>>1|m<<5&FULL|m>>5;
 function regions(free){const a=[];while(free){let r=free&-free,p;do{p=r;r=grow(r)&free}while(r!=p);a.push(r);free&=~r}return a}
 const fits=(s,free)=>{for(const m of s.all)if((m&~free)==0)return true;return false};
@@ -25,7 +26,9 @@ function deal(r,mix){let q=r()*mix.reduce((a,b)=>a+b),n=0;while((q-=mix[n])>0)n+
 function tray(r,lo=17,hi=23){for(;;){let m=FULL;const want=lo+(r()*(hi-lo+1)|0);
     for(let g=0;g<40&&pop(m)>want;g++){const y=r()*H|0,x=r()*3|0;m&=~(1<<y*W+x|1<<y*W+4-x)}
     if(regions(m).length>1||pop(m)<lo||pop(m)>hi)continue;
-    let ok=1;for(const [x,y] of cells(m)){const b=1<<y*W+x;if(pop(grow(b)&m)<3)ok=0}if(ok)return m}}
+    // chunky outline: every cell sits in a full 2x2, and nothing missing is enclosed
+    let q=0;for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const b=99<<y*W+x;if((m&b)==b)q|=b}if(q!=m)continue;
+    const out=FULL&~m;let e=out&EDGE,p;do{p=e;e=grow(e)&out}while(e!=p);if(e==out)return m}}
 const growD=m=>{const h=m|(m&~R)<<1|(m&~L)>>1;return h|h<<5&FULL|h>>5};
 const small=t=>[4,4,t<3?1:3,t<8?0:1];
 const CFG={slots:5,k:t=>t<3?1:t<12?2:t<22?3:4,mix:small,start:3,lo0:11,hi0:13,lo:17,hi:23,clean:50};
