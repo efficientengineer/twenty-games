@@ -8,7 +8,7 @@ One human and seven AI collectors draft from one shared shop, then watch their c
 
 - **For: players accept fights nobody else attends.** Saved-board games are the genre's recent hits: [Backpack Battles sold 640,000 in a month](https://newsletter.gamediscover.co/p/how-backpack-battles-sold-650k-copies) from two developers, and [Batomon Showdown](https://datahumble.com/batomon-showdown-4557380) reached about 2,300 reviews at 92% since September.
 - **For: the machine side is cheap.** My throwaway simulator plays a full eight-seat match in 1 to 6 ms, so thousands of balance matches take seconds.
-- **Against: a free one exists.** [Dota Underlords](https://store.steampowered.com/app/1046930) is 3D, has eight seats, "multiple ways to play online or offline", and 33,553 English reviews at 84%. Its bots are also the warning: players [learned each bot's one scripted build](https://steamcommunity.com/app/1046930/discussions/0/1644292549026470864/).
+- **Against: a free one exists.** [Dota Underlords](https://store.steampowered.com/app/1046930) offers "multiple ways to play online or offline", has eight 3D seats **[seats and 3D from memory]**, and holds 33,553 English reviews at 84%. Its bots are also the warning: players [learned each bot's one scripted build](https://steamcommunity.com/app/1046930/discussions/0/1644292549026470864/).
 - **Against: solo auto battlers sell modestly.** The best-known ones I checked have 800 to 1,900 reviews. I found no paid hit built on one human against seven AI drafters.
 - **The nearest threat is [Guildrun](https://store.steampowered.com/app/3669200/Guildrun/):** solo, "no timer, no queue, no PvP", 25 heroes and 300+ relics in its demo, no release date yet.
 - **What has to be different:** rivals with habits you can read, and Salvage, where you bolt broken pieces of the loser's exhibits onto yours (twist 1). The base game alone won't win a buyer who owns three of these.
@@ -17,14 +17,14 @@ Labels: **[calc]** my arithmetic or simulator. **[judgement]** my opinion. **[fr
 
 **How the evidence was gathered**
 - Store pages, makers' interviews, Riot's design articles, the Hearthstone wiki, an AI paper and forum threads.
-- **Thin on reviews.** I read about 13 player reviews in full or part and four forum threads. Bigger counts come from two automated review summaries, named where used.
+- **Thin on reviews.** I read 11 player reviews (7 Hadean Tactics, 4 Tales & Tactics) and four forum threads. Bigger counts come from two automated review summaries, named where used.
 - **Failed or unread:** the paper's code repository (outside this session's access), Quaternius's dinosaur page, the All Army Attack announcement, Riot's Set 1 article. I studied no trailers or capsules. Teamfight Tactics' shop odds are not sourced here.
 
 ## Do players accept this?
 
 | Question | Evidence for | Evidence against | Answer |
 |---|---|---|---|
-| **One human against seven AI** | Underlords shipped it, and one level 25 player says ["all I usually play is hardcore bots"](https://steamcommunity.com/app/1046930/discussions/0/1644292549026470864/). Riot built [Tocker's Trials](https://teamfighttactics.leagueoflegends.com/en-au/news/game-updates/new-tft-workshop-mode-tockers-trials/): solo queue, no timers. [Ringfort](https://fervogame.com/blog/best-async-auto-battlers-2026/) fights pre-simulated line-ups "with made-up names" | The same thread suspects cheating and calls the bots repetitive. An automated summary of [Mechabellum reviews](https://vaporlens.app/app/669330/mechabellum.md) lists its AI as "broken and too easy". Ringfort's sales: not found | **Yes as a format. Unproven as a paid product.** It depends on the AI |
+| **One human against seven AI** | Underlords shipped it, and one player says ["all I usually play is hardcore bots"](https://steamcommunity.com/app/1046930/discussions/0/1644292549026470864/). Riot built [Tocker's Trials](https://teamfighttactics.leagueoflegends.com/en-au/news/game-updates/new-tft-workshop-mode-tockers-trials/): solo queue, no timers. [Ringfort](https://fervogame.com/blog/best-async-auto-battlers-2026/) fights pre-simulated line-ups "with made-up names" | The same thread suspects cheating and calls the bots repetitive. An automated summary of [Mechabellum reviews](https://vaporlens.app/app/669330/mechabellum.md) lists its AI as "broken and too easy". Ringfort's sales: not found | **Yes as a format. Unproven as a paid product.** It depends on the AI |
 | **Fights against saved boards** | [Super Auto Pets](https://store.steampowered.com/app/1714040/Super_Auto_Pets/) 91% of 25,139; [The Bazaar](https://store.steampowered.com/app/1617400/The_Bazaar/) 80% of 7,019; Backpack Battles. A Bazaar player: ["the pvp really feels like pve"](https://steamcommunity.com/app/1617400/discussions/0/592905417807423450/), meant as praise | A [Backpack Battles thread](https://steamcommunity.com/app/2427700/discussions/0/4290314417253992556/) calls it "no pvp", and several posters believe the boards are generated to beat them | **Yes, clearly.** Show whose board it is and when it was saved |
 
 **What follows**
@@ -44,7 +44,7 @@ Labels: **[calc]** my arithmetic or simulator. **[judgement]** my opinion. **[fr
 | **[Hadean Tactics](https://steampulse.io/games/1260590/hadean-tactics-1260590)** | Solo auto battler with cards | About 55,000 owners **[est]** |
 | **All Army Attack** (Devolver) | Roguelike auto battler | [Demo out, full game 2027](https://dev.to/fervogame/async-auto-battlers-you-can-buy-now-picks-from-steams-auto-battler-rpg-fest-2026-30p0) |
 
-**Plainly:** Underlords already does the eight-seat bot lobby, free. Nobody I found does it with rivals worth remembering. Steam ran a whole [Auto Battler RPG Fest in November 2026](https://dev.to/fervogame/async-auto-battlers-you-can-buy-now-picks-from-steams-auto-battler-rpg-fest-2026-30p0), with four releases on its first day, so expect a crowd.
+**Plainly:** Underlords already does the eight-seat bot lobby, free. Nobody I found does it with rivals worth remembering. Steam ran a whole [Auto Battler RPG Fest in November 2026](https://dev.to/fervogame/async-auto-battlers-you-can-buy-now-picks-from-steams-auto-battler-rpg-fest-2026-30p0), with at least four auto battlers released on its first day, so expect a crowd.
 
 **Not the same as [`hero-strategy`](https://github.com/efficientengineer/twenty-games/blob/genre/hero-strategy/genres/hero-strategy.md).** There you steer a hero on a map. Here you never touch the fight, there is no map, and you compete with seven people for one shop.
 
@@ -58,7 +58,7 @@ Labels: **[calc]** my arithmetic or simulator. **[judgement]** my opinion. **[fr
 1. All decisions come before the fight.
 2. Three of a kind makes something better. Batomon copies this too: [three copies merge, level up and pay a trinket](https://www.engadget.com/2276267/batomon-showdown-is-the-hottest-new-auto-battler-on-the-block).
 3. Units belong to groups that reward each other.
-4. No waiting. Every recent small-team hit above dropped the live lobby.
+4. No waiting. None of the recent small-team hits needs a live lobby.
 5. The build can break the game. Batomon's store page invites it, and Hadean's fans want "that extra round after your ultimate combo".
 
 ## The real numbers behind Battlegrounds
@@ -158,20 +158,20 @@ From the [Hearthstone wiki](https://hearthstone.wiki.gg/wiki/Battlegrounds/Recru
 
 ## Praise and complaints
 
-"Read" counts the 13 reviews I read (9 Hadean Tactics, all recommended; 4 Tales & Tactics). "Summaries" are automated: mentions in 895 Hadean reviews, or Mechabellum's share of mentions. They don't compare across columns.
+"Read" is a rough count from the 11 reviews I read (7 Hadean Tactics, all recommended; 4 Tales & Tactics). "Summaries" are automated: mentions in 895 Hadean reviews, or Mechabellum's share of mentions. They don't compare across columns.
 
 | # | Praise | Read | Summaries | Complaint | Read | Summaries |
 |---|---|---|---|---|---|---|
-| 1 | Combos that explode | 6 | Hadean strength | A few builds dominate | 3 | 112 (Hadean); 0.11 |
-| 2 | Lots of possible builds | 6 | 0.16 (Mech.) | Luck decides | 3 | Session-ending (Hadean); 0.05 |
-| 3 | "One more run" | 4 | 0.28 fun, addictive | Unclear rules or text | 3 | 46 |
-| 4 | Clean interface | 3 | | Gets samey | 3 | 62 want more or stop; 0.11 |
-| 5 | Difficulty ladder | 3 | Hadean strength | Can't read a big fight | 1 | 38 |
-| 6 | Easy to learn, deep | 2 | 0.13 | Fights feel passive | 2 | 48 |
-| 7 | Fair price | 2 | 0.10 | Sudden or odd difficulty | 3 | |
-| 8 | Active developers | 2 | 0.19 | Unlock grind | 1 | 32 |
-| 9 | Looks and sound | 2 | 0.07 | Performance | 0 | 0.14 |
-| 10 | Short fights | 2 | 0.07 | Tiny, distant units | 1 | |
+| 1 | Combos that explode | 5 | Hadean strength | A few builds dominate | 2 | 112 (Hadean); 0.11 |
+| 2 | Lots of possible builds | 4 | 0.16 (Mech.) | Luck decides | 3 | Session-ending (Hadean); 0.05 |
+| 3 | Fun, "one more run" | 2 | 0.28 | Unclear rules or text | 2 | 46 |
+| 4 | Clean interface | 2 | | Gets samey | 3 | 62 want more or stop; 0.11 |
+| 5 | Difficulty ladder | 2 | Hadean strength | Can't read a big fight | 1 | 38 |
+| 6 | Easy to learn, deep | 1 | 0.13 | Fights feel passive | 1 | 48 |
+| 7 | Fair price, no pay-to-win | 1 | 0.10 | Sudden or odd difficulty | 3 | |
+| 8 | Active developers | 1 | 0.19 | Unlock or achievement grind | 1 | 32 |
+| 9 | Looks and sound | 1 | 0.07 | Performance | 0 | 0.14 |
+| 10 | Short fights | 1 | 0.07 | Tiny, distant units | 1 | |
 
 - The sharpest line for a 3D game: you are ["less emotionally invested in the fate of your monster team 'cause you can barely even see 'em"](https://steamcommunity.com/app/1260590/reviews/?browsefilter=toprated).
 - Another reviewer says the characters "belong to any generic fantasy game".
@@ -225,7 +225,7 @@ Causes are my reading unless a source is linked.
 Rule: every tribe gets at least one doubler or payoff that another tribe can also use.
 
 ### I tested a first version
-A throwaway simulator: 24 units, 4 tribes, 4 tiers, eight seats, one shared pool, scripted drafters, no curator powers. **[calc]**
+A throwaway simulator, not kept in the repo; the prototype tables below hold its rules and numbers. 24 units, 4 tribes, 4 tiers, eight seats, one shared pool, scripted drafters, no curator powers. **[calc]**
 
 | Question | Result |
 |---|---|
@@ -233,7 +233,7 @@ A throwaway simulator: 24 units, 4 tribes, 4 tiers, eight seats, one shared pool
 | **Can a search fix it?** | Mostly. 220 automatic one-step changes took 75 seconds. Average places became 4.45 to 4.56, but first places still ran from 11% to 37% |
 | **Do tribes matter?** | **They didn't.** Drafters who ignored tribes averaged 4.05, committed ones 4.95. Strong top-tier units were simply better |
 | **What fixes that?** | A set bonus: at 4 of a tribe each member gains +1/+1 every round, and again at 6. Committed drafters then averaged 4.19, mixed ones 4.81. It upset tribe balance again |
-| **Does the shared pool bite?** | Barely. With 15 to 9 copies, four seats on one tribe did no worse than one. With 10, 8, 7 and 5 copies plus the set bonus, three of four tribes got worse when crowded |
+| **Does the shared pool bite?** | Barely. With 15 to 9 copies, four seats on one tribe did about as well as one. With 10, 8, 7 and 5 copies plus the set bonus, three of four tribes got worse when crowded |
 | **How long is it?** | 16 rounds on average (11 to 40). About two triples each |
 | **Does the leader run away?** | The leader after round 8 won 33% of matches |
 
@@ -244,9 +244,9 @@ A throwaway simulator: 24 units, 4 tribes, 4 tiers, eight seats, one shared pool
 ## Rivals that feel like people
 
 **What the research says**
-- A 2026 system, [AutoTavern](https://arxiv.org/pdf/2610.33845), copied all 978 game objects of Battlegrounds and trained a bot that averaged 1.60 place over its last 20 ladder games. It took 20 days and about 10,000 experiments, and must be redone after patches.
+- A 2026 system, [AutoTavern](https://arxiv.org/pdf/2610.33845), copied all 978 game objects of Battlegrounds and trained a bot that averaged 1.60 place over its last 20 ladder games. It took 20 days and about 10,000 experiments, for a game whose content changes with every patch.
 - **Superhuman is the wrong target.** We need seven believable opponents, some of them bad.
-- **What decisions are worth**, from the same paper, in places lost when the best bot loses that choice: picks from a small offer (discover) 1.64, targets 1.45, hero power 0.26, seeing opponents' boards **0.14**.
+- **What decisions are worth**, from the same paper, in places lost when the bot loses that choice: never taking the season's big bonus 1.94, picks from a small offer (discover) 1.64, targets 1.45, hero power 0.26, seeing opponents' boards **0.14**.
 - So scouting barely helps, even for the best. **Rivals should scout because it looks alive, not because it wins.** In my simulator, avoiding crowded tribes also moved results by 0.13 places at most.
 - The paper first built opponents from human statistics (tribe shares, upgrade timing, board strength by round), then matched them to the opponents really met. Do the same from owner and demo playtests.
 
@@ -347,7 +347,7 @@ My simulated late fights had a median of 12 to 13 clashes and 18 at the 95th per
 2. **Fantasy is the default.** Tales & Tactics, Legendary Creatures, Astronarch, Warpack and [Warcamp Rivals](https://store.steampowered.com/app/5454460) all use it. One Hadean reviewer calls its cast generic.
 3. **The fiction explains the rules.** A shared auction is the pool, crates are the shop, plinths are board slots, restoration is the triple, new wings are tiers.
 4. **Little competition.** One search for museum auto battlers found only [Auto Statue Battle](https://store.steampowered.com/app/4182290/Auto_Statue_Battle/), 2D with three reviews.
-5. **People buy museum games:** Two Point Museum reached [95% positive and twice its predecessor's players](https://mein-mmo.de/en/new-strategy-game-for-e30-excites-steam-95-positive-reviews-twice-as-many-players-as-its-predecessor,1235993) (headline only). That is a management game, so it is weak support.
+5. **People buy museum games:** Two Point Museum reached [95% positive and twice its predecessor's players](https://mein-mmo.de/en/new-strategy-game-for-e30-excites-steam-95-positive-reviews-twice-as-many-players-as-its-predecessor,1235993) (headline only, and it doesn't name the game; the search tied it to Two Point Museum). That is a management game, so it is weak support.
 
 **This is the least proven part.** Before month 2, show five strangers three silent clips: museum, scrapyard robots, back-garden insects. Keep the museum only if it wins. Avoid anything close to the film series about a museum guard, including its characters.
 
@@ -550,6 +550,7 @@ The usual advice is [about 100 draw calls on phones, several hundred or more on 
 - **Order in a fight:** the larger board strikes first, otherwise a coin flip. Then sides alternate, left to right. Targets are random, but Guards must be hit first. Both units deal damage. A Shield cancels one hit.
 - **Damage to the loser:** winner's tier plus survivors' tiers. At most 5 in rounds 1 to 3, 10 in rounds 4 to 7, then 15.
 - **Bonuses:** gained in the shop stay. Gained in a fight are lost, except the Stegosaur's.
+- **Bones** left by Trilobite and Dire Wolf count as Fossils. A row never exceeds seven.
 - **Odd seats:** fight the last eliminated board.
 
 ### Units
@@ -577,7 +578,7 @@ Attack/health are the tuned numbers from my simulator. **Armour came out too str
 You choose from two. Rivals get none in the prototype, so their habits stay readable.
 
 ### Rivals
-Weights to start from. "Upgrades" is the first round they will pay for tiers 2, 3 and 4.
+Weights to start from. "Upgrades" is the first round they will pay for tiers 2, 3 and 4. They also upgrade whenever it costs 2 or less (Climber 4, Brawler 0).
 
 | Rival | Loyalty per matching unit | Favourite tribe bonus | Triple | Noise | Upgrades | Crowding |
 |---|---|---|---|---|---|---|
