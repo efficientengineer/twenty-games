@@ -33,7 +33,7 @@ function makeSim(seed, opt = {}) {
     for (const w of cut) {
       let tier = tiers[rf() * tiers.length | 0]; const r = rk(), type = T.on.glass && n > 1 && r < 0.12 ? 'glass' : T.on.hinge && n > 1 && w === 2 && r > 0.86 ? 'hinge' : 'wood';
       if (type !== 'wood') tier = 1;
-      const p = { plank: true, n, y, x0: u * U, x1: (u + w) * U, tier, type, S: T.S[tier], body: null, acc: 0, load: 0, slow: 0, sag: 0, dir: u === 0 ? 1 : u === 4 ? -1 : rk() < 0.5 ? 1 : -1 };
+      const p = { plank: true, n, y, x0: u * U, x1: (u + w) * U, tier, type, S: T.S[tier], body: null, acc: 0, load: 0, slow: 0, soft: 0, dir: u === 0 ? 1 : u === 4 ? -1 : rk() < 0.5 ? 1 : -1 };
       u += w; plankBody(p); f.planks.push(p);
     }
     s.floors.push(f);
@@ -56,7 +56,7 @@ function makeSim(seed, opt = {}) {
     if (!a || !b) return;
     for (const k of [a, b]) if (!k.plank) {
       const o = k === a ? b : a; if (k.fell && (o.plank && !o.gone || o.hit || !o.fell && o.landed)) k.hit = true;
-      if (!k.landed) { k.landed = true; s.ev.push({ e: 'land', k, v: Math.abs(k.body.getLinearVelocity().y) }); }
+      if (!k.landed) { k.landed = true; if (k.vow) k.vow.soft = s.t + 0.8; s.ev.push({ e: 'land', k, v: Math.abs(k.body.getLinearVelocity().y) }); }
       else if (k.fell && Math.abs(k.body.getLinearVelocity().y) > 6) s.ev.push({ e: 'thud', k, v: Math.abs(k.body.getLinearVelocity().y) });
     }
   });
@@ -89,9 +89,9 @@ function makeSim(seed, opt = {}) {
     for (const k of src.items) { const a = k.body.getPosition(), n = spawn(k.kind, a.x, a.y, k.body.getAngle()); n.landed = k.landed; n.fell = k.fell; n.die = k.die; n.at = k.at; n.used = k.used; n.hit = k.hit; n.body.setLinearVelocity(k.body.getLinearVelocity()); }
   };
   s.drop = x => {
-    const kind = s.q.shift(), h = s.half(kind); s.q.push(pull());
+    const vow = s.guess(x), kind = s.q.shift(), h = s.half(kind); s.q.push(pull());
     x = Math.max(h + 0.02, Math.min(W - h - 0.02, x));
-    const k = spawn(kind, x, s.crane + 0.3); k.body.setLinearVelocity(V(0, 4)); s.lastK = k; s.drops++; s.chain = 0;
+    const k = spawn(kind, x, s.crane + 0.3); k.body.setLinearVelocity(V(0, 4)); s.lastK = k; if (vow.load > vow.p.S) k.vow = vow.p; s.drops++; s.chain = 0;
     s.craneTo += s.stepSize();
     for (let i = s.items.length - 1; i >= 0; i--) { const o = s.items[i], M = KIND[o.kind].melt; if (M && s.drops - o.at > M) kill(i, 'melt'); }
     return k;
@@ -121,7 +121,7 @@ function makeSim(seed, opt = {}) {
         if (p.type === 'glass') { const hit = F > 1.6 * p.slow + 0.8; p.slow += (Math.min(F, p.slow + 4) - p.slow) * DT / 0.5; if (!hit) F = 0; } // only blows count
         p.load += (F - p.load) * a;
       }
-      if (p.load > p.S) s.snap(p);
+      if (p.load > p.S * (s.t < p.soft ? 0.72 : 1)) s.snap(p); // if the screen said it breaks, a near miss still breaks
     }
     for (let i = s.ramps.length - 1; i >= 0; i--) if (s.t > s.ramps[i].t) { world.destroyBody(s.ramps[i].body); s.ramps.splice(i, 1); for (const o of s.items) o.body.setAwake(true); }
     for (let i = s.items.length - 1; i >= 0; i--) {
