@@ -98,7 +98,7 @@ function doSwap(c,i,fx,fy){if(!canSwap(g,c,i)){sfx.no();nudge=.4;clr();return}
 const topOf=g=>{let b=0;for(let i=1;i<g.f.length;i++)b=Math.max(b,count(g,i));return b}
 function go(){if(lastBeat(g)){V=verdict(g);ph='ver';T=0;sfx.drum();V.hit=V.cg=V.py=0;V.close=V.p&&V.me>0&&topOf(g)-V.me===1}else{ph='talk';T=0;said=0}clr()}
 function finish(){ph='end';T=0;const walked=g.w>=NW;isBest=g.loot>S.best&&g.loot>0;if(g.loot>S.best)S.best=g.loot;if(daily)S.dbest={[today()]:Math.max(g.loot,S.dbest[today()]||0)}
- const b=S.fooled;S.fooled+=g.w;for(let i=1;i<7;i++)if(b<NEED[i]&&S.fooled>=NEED[i])newTrick=i;save();if(walked)sfx.free()}
+ const b=S.fooled;S.fooled+=g.w;for(let i=1;i<7;i++)if(b<NEED[i]&&S.fooled>=NEED[i])newTrick=i;save();if(walked){sfx.free();g.sk.fill(-1);g.k=0;pos[0].ty=H*(wide?.45:.52);for(let i=1;i<g.f.length;i++)pos[i].tx=-W*.4;party()}}
 const FACE=['😇','😏','😬','🥵','🤯','👑','👑']
 function story(){const c=g.log.map(x=>x<0?'👉':FACE[x]).join(''),d=today(),n=g.w,worst=Math.max(0,...g.log)
  return `Not Me, Officer${daily?` daily ${d/1e4|0}-${String((d/100|0)%100).padStart(2,0)}-${String(d%100).padStart(2,0)}`:g.trick?` (${TN[TR.indexOf(g.trick)]})`:''}\n${c}\n${n>=NW?`Framed all ${n} and walked`:`Framed ${n}, then they pointed at me`}. $${g.loot}${worst>1?`\nBoldest: walked past wearing ${worst} of their clues`:''}`}
@@ -133,10 +133,9 @@ function ring(c,side,t){t=cl(t/.22);if(t<=0)return;X.beginPath();X.ellipse(side*
 function face(x,y,r,f,i,o){const me=i===0,bob=Math.sin(now*(me?5:2.6)+i*1.9)*(me&&hot?.035:.018)
  X.save();X.translate(x,y);X.rotate(o.rot||0);X.scale(r,r*(1+bob));shut=((now*1.1+i*1.37)%3.6)<.12
  const d=Math.hypot(fin.x-x,fin.y-y)||1;lx=(fin.x-x)/d;ly=(fin.y-y)/d
- rr(-.72,.7,1.44,me?3.4:1.5,.5);pth(me?CRM:INK);if(me){X.save();X.clip();X.fillStyle=INK;for(let k=0;k<6;k++)X.fillRect(-1,1.16+k*.5,2,.24);X.restore();rr(-.72,.7,1.44,3.4,.5);pth(0)}
+ rr(-.72,.7,1.44,me?3.4:1.5,.5);pth(me?CRM:f.twin?VIO:INK);if(me){X.save();X.clip();X.fillStyle=INK;for(let k=0;k<6;k++)X.fillRect(-1,1.16+k*.5,2,.24);X.restore();rr(-.72,.7,1.44,3.4,.5);pth(0)}
  const v=o.v,hid=(c)=>{for(const q of fly)if(q.b===i&&q.c===c)return 1;return drag&&selF===i&&selC===c&&!pv},pt=c=>{if(v[c]<0)return;for(const q of c===2?SD:S0){X.save();X.translate(q*EX,AY[c]);if(hid(c))X.globalAlpha=.16;else if(o.wig&&selC===c)X.rotate(Math.sin(now*22)*.09);part(c,v[c],q||1);X.restore()}}
  pt(2);X.beginPath();const sq=[1,1.05,.95,1.02][f.body];X.moveTo(-.95*sq,.1);X.bezierCurveTo(-1*sq,-1.12/sq,1*sq,-1.12/sq,.95*sq,.1);X.bezierCurveTo(1*sq,1.28,-1*sq,1.28,-.95*sq,.1);pth(CRM)
- if(f.twin){X.beginPath();for(const q of[-.7,-.55,.55,.7]){X.moveTo(q,.3);X.lineTo(q,.42)}X.strokeStyle=VIO;X.lineWidth=.08;X.stroke()}
  pt(4);pt(1);pt(3);pt(0)
  if(me&&hot&&ph!=='end')for(let k=0;k<3;k++){const t=(now*1.1+k*.33)%1;X.globalAlpha=1-t;X.beginPath();const a=[-1.12,1.1,-.98][k],b=-.6+k*.12+t*.9;X.moveTo(a,b-.2);X.quadraticCurveTo(a+.16,b+.1,a,b+.12);X.quadraticCurveTo(a-.16,b+.1,a,b-.2);pth(TEAL,INK,.05);X.globalAlpha=1}
  RW=me?.85:1;if(g.k)for(let c=0;c<5;c++)if(v[c]===g.sk[c]&&!hid(c))for(const q of c===2?SD:S0){X.save();X.translate(q*EX,AY[c]);ring(c,q,pv?1:now-f.mt[c]);X.restore()}
@@ -147,10 +146,14 @@ function hand(x,y,a,s){X.save();X.translate(x,y);X.rotate(a);X.scale(s,s);X.line
  rr(-.75,-12,1.5,9.4,.2);pth(INK);rr(-.95,-3.1,1.9,.7,.2);pth(CRM);rr(-1.02,-2.55,2.04,1.55,.55);pth(RED)
  rr(-.86,-1.6,.55,.86,.27);pth(RED);rr(.36,-1.55,.52,.72,.26);pth(RED);rr(-.02,-1.6,.5,.82,.25);pth(RED);rr(-.52,-1.9,.62,1.9,.31);pth(RED);rr(-1.34,-2.3,.62,1.15,.3);pth(RED)
  X.beginPath();X.moveTo(-.33,-1.5);X.lineTo(-.33,-.45);X.strokeStyle=CRM;X.lineWidth=.1;X.stroke();X.restore()}
-function glove(x,y,s,on){X.save();X.translate(x,y);X.scale(s,s);X.lineJoin='round';X.beginPath();X.moveTo(-.5,.8);X.lineTo(-.5,-.1);for(let i=0;i<4;i++)X.arc(-.375+i*.25,-.35-(i===1||i===2?.18:0),.125,Math.PI,0);X.lineTo(.5,.15);X.lineTo(.5,.8);X.closePath();if(on)pth(CRM,INK,.14);else{X.setLineDash([.18,.18]);pth(0,INK,.08);X.setLineDash(NODASH)}X.restore()}
+function token(x,y,r,on){circ(x,y,r);if(!on){X.globalAlpha=.35;pth(0,INK,2.5);X.globalAlpha=1;return}pth(VIO,INK,3);X.beginPath();for(const q of[-1,1]){const a=x-q*r*.5,b=x+q*r*.5,c=y+q*r*.24;X.moveTo(a,c);X.lineTo(b,c);X.lineTo(b-q*r*.3,c+q*r*.3)}X.strokeStyle=CRM;X.lineWidth=r*.2;X.stroke()}
 const NODASH=[]
 function txt(s,x,y,n,f,al,o){font(n);X.textAlign=al||'center';X.textBaseline='middle';if(o){X.lineJoin='round';X.strokeStyle=o;X.lineWidth=n*.28;X.strokeText(s,x,y)}X.fillStyle=f||INK;X.fillText(s,x,y)}
 
+const CF=[];for(let i=0;i<70;i++)CF.push({x:0,y:0,u:0,w:0,s:0,c:i%4})
+let cfT=0;const CC=[TEAL,VIO,CRM,INK]
+function party(){cfT=S.calm?0:3;for(const c of CF){c.x=pos[0].x;c.y=H*.5;const a=-Math.PI*(.15+Math.random()*.7),v=(.5+Math.random())*H*.95;c.u=Math.cos(a)*v*.7;c.w=Math.sin(a)*v;c.s=6+Math.random()*9}}
+function confetti(){if(cfT<=0)return;cfT-=dt;for(const c of CF){c.w+=H*1.3*dt;c.x+=c.u*dt;c.y+=c.w*dt;X.save();X.translate(c.x,c.y);X.rotate(c.y*.03);X.fillStyle=CC[c.c];X.fillRect(-c.s/2,-c.s/4*Math.cos(c.y*.05),c.s,c.s/2*Math.cos(c.y*.05));X.restore()}}
 // ---------- buttons
 const B=[];let bn=0
 function btn(id,x,y,w,h,label,fill,ink,n){const b=B[bn]||(B[bn]={});bn++;b.id=id;b.x=x;b.y=y;b.w=w;b.h=h
@@ -199,39 +202,39 @@ function step(d){if(ph==='pause')return;now+=d;if(hold>0){hold-=d;return}T+=d;id
  let q=null,p=V?V.p:g.k&&said?pick(pv||g):-1;let x,y,a=0;const s=pos[1]
  if(ph==='end'&&g.w>=NW)p=-2
  if(p>0){q=pos[p];x=q.x;y=q.y-q.r*(1.95);if(V&&V.hit&&T>.55)y=q.y-q.r*.9-0;}
- else if(p===0){q=pos[0];x=q.x+q.r*1.75;y=q.y+q.r*.1;a=Math.PI/2;if(V&&V.hit)x=q.x+q.r*.62}
+ else if(p===0){q=pos[0];x=q.x+q.r*1.5;y=q.y+q.r*.1;a=Math.PI/2;if(V&&V.hit)x=q.x+q.r*.62}
  else{x=pos[0].tx+Math.sin(now*1.4)*W*(wide?.2:.3);y=p===-2?-60:s.ty-s.tr*2.5+Math.sin(now*2.8)*6}
  if(V&&!V.hit){const w=cl(T/.4),j=Math.sin(now*70)*3*w;if(p===0){x+=q.r*.7*w;y+=j}else{y-=q.r*.7*w;x+=j}}else if(p>=0){const j=Math.sin(now*6)*q.r*.09;p?y-=j:x+=j}
  const k=1-Math.exp(-d*(V&&V.hit?60:13));fin.x+=(x-fin.x)*k;fin.y+=(y-fin.y)*k;fin.a+=(a-fin.a)*k
  if(V&&V.p&&T>1.15){q=pos[V.p];q.ty=-q.r*4}}
 function draw(){bn=0;X.setTransform(D,0,0,D,0,0);const jx=shake>.3?(Math.random()-.5)*shake:0,jy=shake>.3?(Math.random()-.5)*shake:0;X.save();X.translate(jx,jy)
- wall();const vw=pv||g,me=pos[0],n=g.f.length
+ wall();const won=ph==='end'&&g.w>=NW;const vw=pv||g,me=pos[0],n=g.f.length
  const armR=(wide?H*.05:H*.031);
- const side=fin.a>.8;if(!side)hand(fin.x,fin.y,fin.a,armR);paper()
+ const side=fin.a>.8;if(!side)hand(fin.x,fin.y,fin.a,armR);if(!won)paper();else txt('NOT ME, OFFICER',W/2,H*(wide?.12:.17),Math.min(W*.095,64),CRM,0,INK)
  for(let i=1;i<n;i++){const q=pos[i],o=FO;o.v=vw.f[i].v;o.rot=V&&V.p===i&&V.hit?Math.sin(now*30)*.07:0;o.wig=selC>=0&&selF===0&&canSwap(g,selC,i);const hov=tgt===i&&pv;face(q.x,q.y,q.r*(hov?1.14:1),g.f[i],i,o)
   if(V&&V.p===i&&V.hit&&T>.7)cage(q,cl((T-.7)/.12))}
  if(V&&V.hit&&V.p>0&&!side)hand(fin.x,fin.y,fin.a,armR)
  // you
- const o=FO;o.v=vw.f[0].v;o.rot=V&&V.p===0&&V.hit?-.16:0;o.wig=selF>0;face(me.x,me.y,me.r,g.f[0],0,o)
+ const o=FO;o.v=vw.f[0].v;o.rot=V&&V.p===0&&V.hit?-.16:won?Math.sin(now*6)*.12:0;o.wig=selF>0;face(me.x,me.y,me.r,g.f[0],0,o)
  if(side)hand(fin.x,fin.y,fin.a,armR*1.25)
  // tallies
- if(g.k&&said||ph==='end')for(let i=0;i<n;i++){const q=pos[i],c=count(vw,i),top=pick(vw)===i,z=i?cl(q.r*.4,13,24):cl(q.r*.3,17,30),x=i?q.x:q.x-q.r*1.5,y=i?q.y+q.r*1.42:q.y+q.r*.25;circ(x,y,z);pth(top?RED:'#fff',INK,3);txt(c,x,y+1,z*1.25,top?'#fff':INK)}
+ if(g.k&&said)for(let i=0;i<n;i++){const q=pos[i],c=count(vw,i),top=pick(vw)===i,z=i?cl(q.r*.4,13,24):cl(q.r*.3,17,30),x=i?q.x:q.x-q.r*1.5,y=i?q.y+q.r*1.42:q.y+q.r*.25;circ(x,y,z);pth(top?RED:'#fff',INK,3);txt(c,x,y+1,z*1.25,top?'#fff':INK)}
  for(const f of fly){const t=cl(T/.26),e=t*t*(3-2*t),a=pos[f.a],b=pos[f.b],x0=f.x||a.x,y0=f.x?f.y:a.y+AY[f.c]*a.r,x1=b.x,y1=b.y+AY[f.c]*b.r;partAt(f.c,f.v,lerp(x0,x1,e),lerp(y0,y1,e)-Math.sin(e*Math.PI)*(f.a?-26:26),lerp(a.r,b.r,e))}
  if(drag&&!pv&&selC>=0)partAt(selC,g.f[selF].v[selC],px,py-LIFT,me.r*.8)
  hud();if(hint())0
  if(V&&V.py&&V.p&&T>1){const t=cl((T-1)/.6),y=me.y-me.r*(1.2+t*.5);if(V.pay)txt('+$'+V.pay,me.x,y,26+V.me*9,CRM,0,INK);else txt('clean',me.x,y,22,INK);if(V.close)txt('SO CLOSE',me.x,y-34-V.me*5,22,CRM,0,INK)}
- X.restore()
+ confetti();X.restore()
  if(ph==='end'&&T>.25)endCard();if(ph==='pause')pause();if(list)tricks()
  if(now<toastT)txt(toast,W/2,H*.5,30,CRM,0,INK)}
 const FO={v:null,rot:0,wig:0},LIFT=38
 function cage(q,t){const r=q.r,y0=lerp(q.y-r*6,q.y-r*2.1,t);X.lineWidth=Math.max(3,r*.1);X.strokeStyle=INK;X.beginPath();for(let i=-2;i<3;i++){X.moveTo(q.x+i*r*.5,y0);X.lineTo(q.x+i*r*.5,y0+r*3.5)}X.moveTo(q.x-r*1.12,y0);X.lineTo(q.x+r*1.12,y0);X.moveTo(q.x-r*1.12,y0+r*3.5);X.lineTo(q.x+r*1.12,y0+r*3.5);X.stroke()}
-function hud(){const y=26,m=pos[0];txt('$'+(g.loot+(V&&V.py&&V.p?V.pay:0)),16,y,28,INK,'left')
+function hud(){const y=26,m=pos[0];txt('$'+(g.loot+(V&&V.py&&V.p?V.pay:0)),16,y,28,INK,'left',YEL)
  const w=wide?16:Math.min(14,W*.036),x0=W/2-w*4;for(let i=0;i<NW;i++){circ(x0+i*w,y,w*.32);const l=g.log[i];X.fillStyle=l===undefined?(i===g.w?CRM:YEL):l<0?RED:INK;X.fill();X.strokeStyle=INK;X.lineWidth=2;X.stroke()}
  btn('pause',W-54,2,54,50,null);X.fillStyle=INK;X.fillRect(W-34,16,6,20);X.fillRect(W-22,16,6,20)
  if(ph==='end')return
- const n=g.pool,gs=wide?18:Math.min(15,W*.038),nj=nudge?Math.sin(now*50)*5:0,gx=m.x+m.r*.72+gs*1.7,gy=bar.y-gs*(wide?2.2:4);for(let i=0;i<g.cap;i++){const row=wide?0:i/3|0;glove(gx+nj+(wide?i:i%3)*gs*2.3,gy+row*gs*2.3,gs,i<n+(V&&V.py&&V.p?V.back:0))}
- txt(n?'swaps left':'no swaps!',m.x-m.r*.72-16,bar.y-gs*1.6,14,n?INK:RED,'right');txt(n,m.x-m.r*.72-16,bar.y-gs*1.6-24,26,n?INK:RED,'right')
- if(ph==='play'||ph==='talk'||ph==='swap'){const c=count(pv||g,0);if(c&&g.k)txt('$'+c*c,m.x-m.r*1.5,m.y+m.r*.25+cl(m.r*.3,17,30)+16,19,INK)
+ const n=g.pool,ts=wide?14:Math.min(12.5,W*.032),nj=nudge?Math.sin(now*50)*5:0,gx=m.x+m.r*.72+ts*1.9,gy=bar.y-ts*(wide?1.7:4);for(let i=0;i<g.cap;i++){const row=wide?0:i/3|0;token(gx+nj+(wide?i:i%3)*ts*2.45,gy+row*ts*2.4,ts,i<n+(V&&V.py&&V.p?V.back:0))}
+ txt(n?'swaps':'no swaps!',gx-ts+nj,gy-ts*2,14,n?INK:RED,'left')
+ if(ph==='play'||ph==='talk'||ph==='swap'){const c=count(pv||g,0);if(c&&g.k)txt('worth $'+c*c,Math.max(44,m.x-m.r*1.5),m.y+m.r*.25+cl(m.r*.3,17,30)+15,15,INK)
   btn('keep',bar.x,bar.y,bar.w,bar.h,lastBeat(g)&&ph==='play'?'READY. POINT.':'KEEP THIS FACE',ph==='play'?CRM:YEL,INK)}}
 function hint(){if(ph!=='play'||drag||selC>=0||S.seen>1||idle<.7)return;const give=!gaveOnce;let c=-1,i=-1,m=0
  if(give&&pick(g)===0){for(let k=0;k<g.k;k++)if(g.f[0].v[k]===g.sk[k])for(let j=1;j<g.f.length;j++)if(c<0&&g.f[j].v[k]!==g.sk[k]){c=k;i=j}}
@@ -239,8 +242,8 @@ function hint(){if(ph!=='play'||drag||selC>=0||S.seen>1||idle<.7)return;const gi
  if(tookOnce&&gaveOnce&&S.seen<2){S.seen=2;save()}if(c<0||!canSwap(g,c,i))return
  const a=pos[m?i:0],b=pos[m?0:i],t=(idle-.7)%1.7,e=cl(t/.9),z=e*e*(3-2*e);X.globalAlpha=t>1.4?(1.7-t)/.3:.92;const x=lerp(a.x,b.x,z),y=lerp(a.y+AY[c]*a.r,b.y+AY[c]*b.r,z);partAt(c,g.f[m?i:0].v[c],x,y,lerp(a.r,b.r,z));circ(x+4,y+16,13);pth('#fff',INK,3);X.globalAlpha=1}
 function panel(x,y,w,h){rr(x,y+7,w,h,22);X.fillStyle=INK;X.fill();rr(x,y,w,h,22);pth(CRM,INK,4)}
-function endCard(){const w=Math.min(W-20,430),h=newTrick?172:148,x=(wide?W*.6:W/2)-w/2,t=back((T-.25)/.3),y=lerp(H+20,H-h-16,t),walk=g.w>=NW
- panel(x,y,w,h);txt(walk?'YOU WALKED':g.w?`FRAMED ${g.w}. THEN YOU.`:'IT WAS YOU',x+18,y+22,20,walk?TEAL:RED,'left');txt('$'+g.loot,x+w-18,y+30,30,INK,'right')
+function endCard(){const lf=pos[0].tx+pos[0].tr*1.9,w=wide?Math.min(W-lf-12,400):Math.min(W-20,430),h=newTrick?172:148,x=wide?lf:W/2-w/2,t=back((T-.25)/.3),y=lerp(H+20,H-h-16,t),walk=g.w>=NW
+ panel(x,y,w,h);txt(walk?'YOU WALKED':g.w?`FRAMED ${g.w}. THEN YOU.`:'IT WAS YOU',x+18,y+22,Math.min(20,w*.053),walk?TEAL:RED,'left');txt('$'+g.loot,x+w-18,y+30,30,INK,'right')
  const sub=isBest?'New best':daily?'Daily best $'+(S.dbest[today()]||0)+' · days played '+S.days.length:'Best $'+S.best;txt(sub,x+18,y+43,13,INK,'left')
  let q=y+56;if(newTrick){txt('New trick: '+TN[newTrick],x+18,q+9,16,VIO,'left');q+=24}
  btn('again',x+14,q,w-28,42,'AGAIN',TEAL,INK,22);const b=(w-28-16)/3;q+=54
