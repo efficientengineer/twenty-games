@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Overgrowth</title>
+<meta name="claude:search" content="Overgrowth is a one-thumb browser arcade game. A round bird on a wire spits stones into a bright paper-cut garden, and whatever you miss grows back taller. Uproot smiling yellow mother flowers to drop whole plants before a stem reaches the wire. A peg-bouncing, pachinko-like aiming game with a daily garden.">
 <style>
 :root{--ink:#0B4F4A;--sun:#FFC21A;--leaf:#2BB673;--paper:#FFF1C9;--red:#FF3D2E}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -243,7 +244,8 @@ $('bp').innerHTML='<svg viewBox="0 0 24 24" stroke="#0B4F4A" stroke-width="4.5" 
 $('share').onclick=async()=>{
   const bars='▁▂▃▄▅▆▇█';let s='';const st=Math.max(1,Math.ceil(hist.length/14));for(let i=0;i<hist.length;i+=st){let m=0,f=0;for(let j=i;j<Math.min(hist.length,i+st);j++){m=Math.max(m,hist[j][0]);f=Math.max(f,hist[j][1])}s+=f>1?'🌼':bars[Math.min(7,m*8|0)]}
   const t='Overgrowth '+(daily?'daily '+seedDay:'')+'\n'+s+'🐦\n'+g.score+' points, '+g.turn+' days'+(g.chain>1?', best chain '+g.chain:'');
-  let ok=false;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:t});ok=true}else{await navigator.clipboard.writeText(t);ok=true}}catch(e){if(e.name==='AbortError')return}
+  let ok=false;if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
   if(!ok){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
   $('share').textContent=ok?'Copied':'No copy';setTimeout(()=>$('share').textContent='Share',1400)};
 
