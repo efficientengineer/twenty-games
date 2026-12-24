@@ -59,7 +59,7 @@ button{font:inherit;font-weight:700;font-size:26px;border:0;border-radius:6px;pa
 <div id="br" class="box"><div id="spd"></div><div id="brt"></div></div>
 <div id="how" class="box"></div></div>
 <div id="start"><div><h1>Four bases</h1>
-<p>Four players, everyone for themselves. Your buildings keep sending units down the roads at a rival you choose. Upgrade them, and drive in with a gun, a truck full of turrets or a helicopter to break the fight open. Last base standing wins.</p>
+<p>Four players, everyone for themselves. Your buildings keep sending units down the roads at all three rivals at once. Upgrade them, and drive in with a gun, a truck full of turrets or a helicopter to break the fight open. Last base standing wins.</p>
 <div id="modes"><button id="solo">Play against bots</button><button id="online" class="alt">Play online</button></div>
 <div id="lobby" style="display:none"><label style="font-size:20px">Your name <input id="nick" maxlength="14" autocomplete="off" style="font:inherit;padding:8px 10px;border:0;border-radius:6px;width:190px;background:#fff;color:#10232f"></label><div id="lst" style="margin:12px 0;font-size:24px;font-weight:700"></div><button id="lgo" disabled>Start match</button><button id="lback" class="alt">Back</button><p style="font-size:18px;margin-top:12px">Share this page with up to three people. When they choose Play online they show up here. Bots fill the other seats.</p></div>
 <p style="margin-top:22px;line-height:1.9"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move and drive, <kbd>Mouse</kbd> look and shoot<br><kbd>F</kbd> get in, get out, use what you look at<br><kbd>Tab</kbd> opens the menu. Buying, building and sending your army is all done there with the mouse.</p></div></div>
@@ -98,14 +98,14 @@ const ENEMY = { // pay goes to whoever kills it
   brute: { hp:480, spd:4.6, r:1.3, h:3.4, dmg:52, every:1.4, reach:1.4, aggro:11, kind:'shell', siege:1.3, pay:26, armor:.3, mass:2.2 },
   flyer: { hp:80, spd:10, r:.9, h:1, dmg:17, every:.9, reach:13, aggro:20, hitsAir:1, kind:'shell', siege:.6, pay:12, air:true, mass:.1 },
   hunter:{ hp:190, spd:13, r:.95, h:1.4, dmg:30, every:.8, reach:1.2, aggro:30, kind:'shell', siege:.5, pay:18, mass:.5 },
-  boss:  { hp:4200, spd:4.2, r:3.2, h:15, dmg:170, every:1.6, reach:3, aggro:16, kind:'shell', siege:1.5, pay:220, armor:.4, mass:60 }
+  boss:  { hp:2600, spd:4.2, r:3.2, h:15, dmg:170, every:1.6, reach:3, aggro:16, kind:'shell', siege:1.5, pay:220, armor:.4, mass:60 }
 };
-const GIANT=700;
+const GIANT=700,CAP=30;
 const BUILD = {
-  runner:{ name:'Barracks', unit:'Runners', cost:150, n:3, every:22, says:'3 cheap shooters every 22 s. The only ground units that can hit flyers.' },
-  brute: { name:'Forge', unit:'Brutes', cost:250, n:1, every:26, says:'1 armored smasher every 26 s. Crushes runners and towers.' },
-  flyer: { name:'Hangar', unit:'Flyers', cost:220, n:2, every:28, says:'2 flyers every 28 s. Good against brutes. Runners and flak shoot them down.' },
-  hunter:{ name:'Kennel', unit:'Hunters', cost:200, n:1, every:24, says:'1 fast beast every 24 s. Goes for vehicles and players.' }
+  runner:{ name:'Barracks', unit:'Runners', cost:150, n:2, every:40, says:'2 cheap shooters to each rival every 40 s. The only ground units that can hit flyers.' },
+  brute: { name:'Forge', unit:'Brutes', cost:250, n:1, every:72, says:'1 armored smasher to each rival every 72 s. Crushes runners and towers.' },
+  flyer: { name:'Hangar', unit:'Flyers', cost:220, n:1, every:40, says:'1 flyer to each rival every 40 s. Good against brutes. Runners and flak shoot them down.' },
+  hunter:{ name:'Kennel', unit:'Hunters', cost:200, n:1, every:66, says:'1 fast beast to each rival every 66 s. Goes for vehicles and players.' }
 };
 const GUN = { cost:[120,240,400], tracks:['rapid','pierce','launcher'] };
 
@@ -562,7 +562,7 @@ function createSim(RAPIER,opt={}){
     if(s.p.y<map.hfast(s.p.x,s.p.z)||s.t>5||S.enemies.some(e=>e.o!==S.me&&Math.hypot(e.x-s.p.x,e.y+ENEMY[e.type].h/2-s.p.y,e.z-s.p.z)<ENEMY[e.type].r+.8)){splash(s.p,s.r,s.dmg,'boom','launcher');ev('boom',{p:s.p,r:s.r});foes(S.me,(k,o,x,z)=>{if(k==='e')return;const D=Math.hypot(x-s.p.x,z-s.p.z);if(D<s.r+1.5)strikeAt(k,o,s.dmg*(k==='p'?.4:.8)*(1.1-D/(s.r+3)))});S.shots.splice(i,1)}}}
   function splash(p,r,dmg,kind,src,airOnly){for(const e of [...S.enemies]){const E=ENEMY[e.type];if(e.o===S.me||airOnly&&!E.air)continue;const D=Math.hypot(e.x-p.x,e.y+(E.air?0:E.h/2)-p.y,e.z-p.z)-E.r;if(D<r)hitEnemy(e,dmg*clamp(1.25-D/r,.3,1),kind,src)}}
   // ---- the four-way war. One page (S.auth) runs units, towers and money; the others show what it sends.
-  const PL=S.players=map.outposts.map((o,i)=>({i,name:o.name,bot:true,money:450,income:60,spent:0,b:{runner:0,brute:0,flyer:0,hunter:0},cd:{runner:4,brute:6,flyer:6,hunter:6},up:{runner:[0,0],brute:[0,0],flyer:[0,0],hunter:[0,0]},target:(i+1)%4,strike:1,pd:0,think:3+i,av:null,kills:0}));
+  const PL=S.players=map.outposts.map((o,i)=>({i,name:o.name,bot:true,money:450,income:60,spent:0,b:{runner:0,brute:0,flyer:0,hunter:0},cd:{runner:5,brute:9,flyer:7,hunter:9},up:{runner:[0,0],brute:[0,0],flyer:[0,0],hunter:[0,0]},target:(i+1)%4,strike:1,pd:0,think:3+i,av:null,kills:0}));
   Object.defineProperty(S,'money',{get:()=>PL[S.me].money-S.pend.reduce((a,p)=>a+(p.cost||0),0),set:v=>{PL[S.me].money=v}});
   S.pend=[];S.seq=1;S.hits=new Map();S.vd={};S.vh={};S.mid=-1;S.strikes=[];S.pdSeen=0;S.payT=15;S.acks=[0,0,0,0];S.doom=0;
   const CENTER={x:0,z:0,r:24};S.CENTER=CENTER;
@@ -578,7 +578,7 @@ function createSim(RAPIER,opt={}){
     else if(k==='t'){if(o.hp<=0)return;o.hp-=d;o.flash=1;if(o.hp<=0){dropTower(o,1);pay(by,30)}}
     else if(k==='v'){S.vd[o.id]=(S.vd[o.id]||0)+d;S.vh[o.id]=by}
     else if(k==='p'){PL[o].pd+=d;PL[o].hit=by}
-    else if(k==='c'){if(!o.alive||S.phase!=='play')return;o.hp-=d;o.hit=1;o.by=by;if(o.hp<=0)fall(o,by)}}
+    else if(k==='c'){if(!o.alive||S.phase!=='play')return;if(S.t<240)d*=.3;o.hp-=d;o.hit=1;o.by=by;if(o.hp<=0)fall(o,by)}}
   const pay=(i,n)=>{if(PL[i])PL[i].money+=n;if(i===S.me)S.stats.earned+=n};
   function dropTower(t,boom){const i=S.towers.indexOf(t);if(i<0)return;S.towers.splice(i,1);if(t.veh)t.veh.mounts[t.slot].tower=null;if(t.col){world.removeCollider(t.col,false);t.col=null}if(boom){ev('boom',{p:V(t.x,t.y+1,t.z),r:3});if(t.o===S.me)ev('msg',{t:'You lost a '+TOWER[t.type].name.toLowerCase(),bad:1})}}
   const hurtTower=(t,d)=>strikeAt('t',t,d);
@@ -592,8 +592,9 @@ function createSim(RAPIER,opt={}){
   // --- roads between bases. Every base has three ways out, one to each rival
   const EDGE={'0_1':['N',0],'1_2':['E',0],'2_3':['S',0],'3_0':['W',0],'0_2':['dA',0],'3_1':['dB',0]};
   S.lane=(a,b)=>{if(a===b)return[];const f=EDGE[a+'_'+b],r=EDGE[b+'_'+a],p=map.roads[(f||r)[0]].pts.filter((_,i)=>i%4===0);return(f?p:[...p].reverse()).map(q=>({x:q.x,z:q.z}))};
-  function spawn(type,o,x,z){const c=cores[o],E=ENEMY[type],w=S.lane(o,PL[o].target),s=w[1]||c;const hp=E.hp;
-    const e={id:S.uid=(S.uid||0)%60000+1,type,o,to:PL[o].target,x:(x??s.x)+(rand()-.5)*7,z:(z??s.z)+(rand()-.5)*7,y:0,hp,maxHp:hp,way:w,wp:2,off:(rand()-.5)*6,yaw:0,atk:rand(),slow:1,flash:0,ph:rand()*6,vx:0,vz:0};e.y=map.hfast(e.x,e.z)+(E.air?11:0);S.enemies.push(e);return e}
+  const rivals=S.rivals=o=>[0,1,2,3].filter(i=>i!==o&&alive(i));
+  function spawn(type,o,to,x,z){to??=rivals(o)[0]??(o+1)%4;const c=cores[o],E=ENEMY[type],w=S.lane(o,to),s=w[1]||c;const hp=E.hp;
+    const e={id:S.uid=(S.uid||0)%60000+1,type,o,to,x:(x??s.x)+(rand()-.5)*7,z:(z??s.z)+(rand()-.5)*7,y:0,hp,maxHp:hp,way:w,wp:2,off:(rand()-.5)*6,yaw:0,atk:rand(),slow:1,flash:0,ph:rand()*6,vx:0,vz:0};e.y=map.hfast(e.x,e.z)+(E.air?11:0);S.enemies.push(e);return e}
   S.spawn=spawn;
   const airborne=v=>v.d.heli&&v.alt>5;
   const foes=S.foes=(o,f)=>{for(const e of S.enemies)if(e.o!==o&&!e.gone&&!e.dead)f('e',e,e.x,e.z,ENEMY[e.type].r,ENEMY[e.type].air);for(const t of S.towers)if(t.o!==o&&!t.vid)f('t',t,t.x,t.z,.8,0);for(const v of S.vehicles)if(v.o!==o&&alive(v.o))f('v',v,v.pos.x,v.pos.z,v.d.half[2]*.8,airborne(v));
@@ -612,7 +613,7 @@ function createSim(RAPIER,opt={}){
       if(tp){tx=tp.x;tz=tp.z;const D=Math.hypot(tx-e.x,tz-e.z)-tp.r-E.r;if(D<E.reach){stop=1;e.atk-=DT;if(e.atk<=0){e.atk=E.every;e.swing=1;const d=E.dmg*(1+.3*(PL[e.o].up[e.type]||[0,0])[0]),far=E.reach>5;if(far)ev('zap',{o:V(e.x,e.y+(E.air?0:1.2),e.z),e:V(tp.x,tp.y,tp.z),t:e.o});else ev('swing',{type:e.type,p:V(e.x,e.y+1,e.z)});
           if(S.auth){const f=T[0]==='e'?modDmg(T[1],d,E.kind):d*(T[0]==='c'?E.siege:1);hurt(T[0],T[1],f,e.o);if(e.type==='brute'||e.type==='boss')for(const q of S.enemies)if(q.o!==e.o&&q!==T[1]&&!ENEMY[q.type].air&&Math.hypot(q.x-tx,q.z-tz)<3.2)hurt('e',q,d*.6,e.o)}}}}
       else if(!S.auth){tx=e.x+e.vx;tz=e.z+e.vz}
-      else{if(!alive(e.to)){const b=e.to;e.to=PL[e.o].target;if(alive(e.to)&&e.to!==e.o){e.way=[...e.way.slice(e.wp),...S.lane(b,e.to)];e.wp=0}}
+      else{if(!alive(e.to)){const b=e.to,n={};for(const q of S.enemies)if(q.o===e.o)n[q.to]=(n[q.to]||0)+1;e.to=rivals(e.o).sort((x,y)=>(n[x]||0)-(n[y]||0))[0]??b;if(alive(e.to)&&e.to!==e.o){e.way=[...e.way.slice(e.wp),...S.lane(b,e.to)];e.wp=0}}
         const w=e.way[Math.min(e.wp,e.way.length-1)],n=e.way[Math.min(e.wp+1,e.way.length-1)];if(!w)continue;const l=Math.hypot(n.x-e.x,n.z-e.z)||1;tx=w.x-(n.z-e.z)/l*e.off;tz=w.z+(n.x-e.x)/l*e.off;if(e.wp>=e.way.length-1){tx=cores[e.to].x;tz=cores[e.to].z}else if(Math.hypot(w.x-e.x,w.z-e.z)<8)e.wp++}
       if(S.auth){let dx=tx-e.x,dz=tz-e.z,l=Math.hypot(dx,dz)||1,sp=stop?0:E.spd*e.slow,sx=0,sz=0,kx=Math.floor(e.x/3)+500,kz=Math.floor(e.z/3)+500;
         for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const L=cell.get((kx+i)*1000+kz+j);if(L)for(const q of L)if(q!==e&&!!ENEMY[q.type].air===!!E.air){const ax=e.x-q.x,az=e.z-q.z,D=Math.hypot(ax,az),m=E.r+ENEMY[q.type].r+.2;if(D<m&&D>.001){const p=(m-D)/D*.6;sx+=ax*p;sz+=az*p}}}
@@ -642,7 +643,7 @@ function createSim(RAPIER,opt={}){
   function exec(o,[a,x,y,z,w]){const p=PL[o];if(!alive(o)&&a!=='h'&&a!=='dead')return;const sp=n=>{p.money-=n;p.spent+=n};
     if(a==='b'){if(Object.values(p.b).reduce((s,n)=>s+n,0)>=8)return;const c=BUILD[x].cost;sp(c);p.income+=c*.05;p.b[x]++}
     else if(a==='u'){const l=p.up[x][y];if(l<3){sp(UPC[l]);p.up[x][y]++}}
-    else if(a==='g'){sp(GIANT);spawn('boss',o);ev('giant',{o})}
+    else if(a==='g'){sp(GIANT);for(const to of rivals(o))spawn('boss',o,to);ev('giant',{o})}
     else if(a==='tg'){if(alive(x)&&x!==o)p.target=x}
     else if(a==='t'){sp(TOWER[x].cost);S.towers.push(newTower(S.uid=(S.uid||0)%60000+1,x,o,y,z))}
     else if(a==='m'){sp(TOWER[z].cost);if(!S.towers.some(t=>t.vid===x&&t.slot===y))S.towers.push(newTower(S.uid=(S.uid||0)%60000+1,z,o,0,0,x,y))}
@@ -655,6 +656,7 @@ function createSim(RAPIER,opt={}){
   S.exec=exec;
   function newTower(id,type,o,x,z,vid=0,slot=0){const T=TOWER[type],t={id,type,o,x,z,y:0,vid,slot,hp:T.hp,maxHp:T.hp,lvl:0,cool:0,yaw:0,pitch:0,on:true};if(!vid){t.y=map.height(x,z);t.col=box(x,t.y+.9,z,0,.7,.9,.7,.3,TOWERG);ev('built',{p:V(x,t.y,z),o})}return t}
   S.newTower=newTower;S.dropTower=dropTower;
+  if(S.auth)for(const c of cores)for(const k of [-1,1]){const a=Math.atan2(-c.z,-c.x)+k*.75;S.towers.push(newTower(S.uid=(S.uid||0)%60000+1,'repeater',c.i,c.x+Math.cos(a)*15,c.z+Math.sin(a)*15))} // every base starts with two guns
   S.vehicleCost=t=>VEH[t].cost;S.mine=()=>S.vehicles.filter(v=>v.o===S.me&&!v.bot);
   S.buyBuilding=t=>{if(can(BUILD[t].cost))S.cmd(['b',t],BUILD[t].cost)};S.buyUp=(t,k)=>{const c=S.upCost(t,k);if(c&&can(c))S.cmd(['u',t,k],c)};
   S.buyGiant=()=>{if(can(GIANT))S.cmd(['g'],GIANT)};
@@ -677,7 +679,7 @@ function createSim(RAPIER,opt={}){
   function economy(){S.payT-=DT;const T={};for(let i=0;i<4;i++)T[i]=0;
     S.midT=(S.midT||0)-DT;if(S.midT<=0){S.midT=.5;for(const e of S.enemies)if(!e.gone&&!ENEMY[e.type].air&&Math.hypot(e.x,e.z)<CENTER.r)T[e.o]++;for(const p of PL)if(p.av&&p.av.on&&Math.hypot(p.av.x,p.av.z)<CENTER.r)T[p.i]+=2;for(const v of S.vehicles)if(v.parked&&!v.remote&&v.mounts.some(m=>m.tower)&&Math.hypot(v.pos.x,v.pos.z)<CENTER.r)T[v.o]+=1;const s=[0,1,2,3].filter(i=>alive(i)).sort((a,b)=>T[b]-T[a]);if(T[s[0]]>0&&T[s[0]]>(T[s[1]]||0))S.mid=s[0]}
     if(S.payT<=0){S.payT+=15;for(const p of PL)if(alive(p.i))p.money+=Math.round(p.income+(S.mid===p.i?60:0))}
-    for(const p of PL){if(!alive(p.i))continue;let n=S.count(p.i);for(const t in p.b){if(!p.b[t])continue;p.cd[t]-=DT*p.b[t];if(p.cd[t]<=0){if(n>=26){p.cd[t]=1;continue}p.cd[t]+=BUILD[t].every;for(let k=0;k<BUILD[t].n&&n<28;k++,n++)spawn(t,p.i)}}
+    for(const p of PL){if(!alive(p.i))continue;let n=S.count(p.i);for(const t in p.b){if(!p.b[t])continue;const R=rivals(p.i),B=BUILD[t].n*R.length;p.cd[t]-=DT*p.b[t]*3/Math.max(1,R.length);if(p.cd[t]<=0){if(n+B>CAP){p.cd[t]=1;continue}p.cd[t]+=BUILD[t].every;for(const to of R)for(let k=0;k<BUILD[t].n;k++,n++)spawn(t,p.i,to)}}
       const c=cores[p.i];if(S.t-(c.lastHit||0)>8&&S.t<360)c.hp=Math.min(c.maxHp,c.hp+DT*4);if(c.hit>.9)c.lastHit=S.t}
     if(S.t>780){S.doom=1;for(const c of cores)if(c.alive&&S.phase==='play'){c.hp-=DT*(8+(S.t-780)*.06);if(c.hp<=0)fall(c,c.by??-1)}}
     for(let i=S.strikes.length-1;i>=0;i--){const s=S.strikes[i];s.t-=DT;if(s.t<=0){S.strikes.splice(i,1);foes(s.o,(k,o,x,z)=>{const D=Math.hypot(x-s.x,z-s.z);if(D<17)hurt(k,o,(k==='c'?700:k==='p'?200:900)*(1.1-D/20),s.o)})}}}
@@ -898,7 +900,7 @@ function handle(e){const p=e.p,vol=p?distVol(p):1;switch(e.k){
   case'pop':blast(p,e.r*.45,e.air?0xffe27a:0xffb347,.18);noise(.2,900,120,.22*vol);for(let i=0;i<4;i++)puff(p,rv(6),'#777',.8,.6);break;
   case'boom':blast(p,e.r*.8);noise(.7,900,50,.9*vol);tone(90,30,.5,.7*vol);shake=Math.max(shake,vol*(e.big?1.1:.5));for(let i=0;i<18;i++)puff(p,add(rv(12),V(0,4,0)),i%3?'#555':'#ff9d3c',1.4,.9);if(e.big)for(let i=0;i<14;i++)chunk(p,add(rv(20),V(0,9,0)),['#444','#666','#e8542f'][i%3],.3+Math.random()*.5);break;
   case'kill':{if(e.pay){feed+=e.pay;feedT=1.2}const c=CSTR[e.o??0],n={runner:4,brute:10,flyer:4,hunter:6,boss:50}[e.type],v=e.v||V(),big=e.type==='boss';if(vol<.02&&!big)break;const q=V(p.x,p.y+(big?8:1),p.z);for(let i=0;i<n;i++)chunk(add(q,rv(big?8:1)),add(add(mul(v,.55+Math.random()*.6),rv(big?26:8)),V(0,5,0)),c,(big?1.6:e.type==='brute'?.6:.3)*(.6+Math.random()*.6));for(let i=0;i<3;i++)puff(q,rv(4),c,.5,.4);if(e.by)tone(700,980,.07,.12,'triangle');if(big){blast(q,14,0xffb347,.7);shake=Math.max(shake,vol);noise(1.6,700,30,vol)}break}
-  case'scored':hitT=.3;$('hitm').style.color='#ff6a55';break;case'giant':msg((e.o===S.me?'Your giant is':S.players[e.o].name+' sent a giant. It is')+' on the road',e.o!==S.me);break;
+  case'scored':hitT=.3;$('hitm').style.color='#ff6a55';break;case'giant':msg((e.o===S.me?'Your giants are':S.players[e.o].name+' sent giants. They are')+' on the road',e.o!==S.me);break;
   case'ram':noise(.18,500,80,.6*vol);tone(110,45,.14,.5*vol);shake=Math.max(shake,e.type==='brute'?.6:.18);break;
   case'smash':{const pi=propIdx[e.i];for(const m of PG[e.t]){m.setMatrixAt(pi,ZERO);m.instanceMatrix.needsUpdate=true}if(e.t==='tree'){topple(e,e.v);noise(.5,1200,120,.6*vol);shake=Math.max(shake,.35);break}
     const c={fence:'#c4a577',crate:'#d19a4e',barrel:'#2f7fc1',post:'#f4f4ee'}[e.t],n={fence:5,crate:8,barrel:4,post:2}[e.t];for(let i=0;i<n;i++)chunk(add(p,V((Math.random()-.5)*1.4,.6,(Math.random()-.5)*1.4)),add(add(mul(e.v,.6+Math.random()*.5),rv(6)),V(0,3+Math.random()*3,0)),c,e.t==='post'?.2:.2+Math.random()*.35);noise(.14,2400,500,.4*vol);if(e.t==='barrel')tone(300,160,.2,.25*vol,'triangle');break}
@@ -1006,13 +1008,13 @@ function hud(dt){const P=S.player,v=P.vehicle;hitT=Math.max(0,hitT-dt);$('hitm')
   $('prompt').innerHTML=pr;
   const m=v?(v.d.heli?'heli':'car'):'foot';seen[m]=(seen[m]||0)+.06;const hw=$('how'),show=P.alive&&!placing&&seen[m]<(m==='heli'?60:35);hw.style.display=show?'block':'none';if(show&&hw.m!==m){hw.m=m;hw.innerHTML=HOW[m]}
   compass();drawMap(mc,408,0)}
-function goal(){const me=S.players[S.me];if(!S.cores[S.me].alive)return'Your base has fallen. You can watch the rest.';if(threat(S.cores[S.me]))return'<b style="color:#ff9a86">Enemies are at your base.</b>';const nb=Object.values(me.b).reduce((a,b)=>a+b,0);if(!nb)return'Build something in the menu to start your army.';if(S.t<90)return'Your units march on '+S.players[me.target].name+'. Drive with them.';if(S.doom)return'Every base is crumbling. Finish it.';return S.mid===S.me?'You hold the middle: +60 income.':'Attack '+S.players[me.target].name+', or take the middle for +60.'}
+function goal(){const me=S.players[S.me];if(!S.cores[S.me].alive)return'Your base has fallen. You can watch the rest.';if(threat(S.cores[S.me]))return'<b style="color:#ff9a86">Enemies are at your base.</b>';const nb=Object.values(me.b).reduce((a,b)=>a+b,0);if(!nb)return'Build something in the menu to start your army.';if(S.t<90)return'Your units march on all three rivals. Drive with one group.';if(S.doom)return'Every base is crumbling. Finish it.';return S.mid===S.me?'You hold the middle: +60 income.':'Help one of your attacks through, or take the middle for +60.'}
 function compass(){const c=cc,P=S.player,W=1120;const y=P.vehicle?vyaw(P.vehicle):P.yaw;c.clearRect(0,0,W,92);const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,'#10181f00');g.addColorStop(.2,'#10181fbb');g.addColorStop(.8,'#10181fbb');g.addColorStop(1,'#10181f00');c.fillStyle=g;c.fillRect(0,0,W,84);c.textAlign='center';const X=a=>{const d=angDiff(y,a);return Math.abs(d)<1.35?W/2+d/1.35*W/2:null};
   for(let i=0;i<24;i++){const x=X(i*Math.PI/12);if(x==null)continue;c.fillStyle='#ffffff88';if(i%6===0){c.font='700 30px "Barlow Condensed",Arial';c.fillText(['N','W','S','E'][i/6],x,32)}else c.fillRect(x-1,14,2,12)}
   for(const o of S.cores){const dx=o.x-P.pos.x,dz=o.z-P.pos.z,D=Math.hypot(dx,dz),x=X(Math.atan2(-dx,-dz));if(x==null||D<12)continue;const h=threat(o)&&o.alive;c.fillStyle=o.alive?hex(o.o.color):'#777';if(h&&o.i===S.me&&S.t%.8<.4)c.fillStyle='#ff5a45';c.beginPath();c.moveTo(x,36);c.lineTo(x+9,46);c.lineTo(x,56);c.lineTo(x-9,46);c.fill();c.font='700 24px "Barlow Condensed",Arial';c.fillText((o.i===S.me?'Your base':S.players[o.i].name)+' '+Math.round(D)+' m',x,78)}
   for(const e of S.enemies)if(e.type==='boss'&&e.o!==S.me){const x=X(Math.atan2(-(e.x-P.pos.x),-(e.z-P.pos.z)));if(x!=null){c.fillStyle=e.type==='boss'?'#ff5a45':'#ff6cc0';c.beginPath();c.arc(x,46,e.type==='boss'?11:7,0,7);c.fill()}}}
 function drawMap(c,W,big){const k=W/720,X=x=>(x+360)*k;c.drawImage(small,0,0,W,W);c.fillStyle='#0b141b44';c.fillRect(0,0,W,W);const u=big?1.6:1;c.lineJoin='round';
-  c.strokeStyle=S.mid>=0?CSTR[S.mid]:'#fff';c.lineWidth=3*u;c.beginPath();c.arc(X(0),X(0),24*k,0,7);c.stroke();{const t=S.players[S.me].target;if(S.cores[S.me].alive&&S.cores[t].alive){c.strokeStyle=CSTR[S.me];c.lineWidth=4*u;c.setLineDash([10,7]);c.beginPath();S.lane(S.me,t).forEach((p,i)=>c[i?'lineTo':'moveTo'](X(p.x),X(p.z)));c.stroke();c.setLineDash([])}}
+  c.strokeStyle=S.mid>=0?CSTR[S.mid]:'#fff';c.lineWidth=3*u;c.beginPath();c.arc(X(0),X(0),24*k,0,7);c.stroke();for(const t of S.rivals(S.me)){if(S.cores[S.me].alive){c.strokeStyle=CSTR[S.me];c.lineWidth=4*u;c.setLineDash([10,7]);c.beginPath();S.lane(S.me,t).forEach((p,i)=>c[i?'lineTo':'moveTo'](X(p.x),X(p.z)));c.stroke();c.setLineDash([])}}
   for(const o of S.cores){const h=o.alive&&threat(o);if(h&&S.t%1<.5){c.strokeStyle='#ff5a45';c.lineWidth=5*u;c.beginPath();c.arc(X(o.x),X(o.z),24*u,0,7);c.stroke()}c.fillStyle='#10181f';c.beginPath();c.arc(X(o.x),X(o.z),15*u,0,7);c.fill();c.fillStyle=o.alive?hex(o.o.color):'#777';c.beginPath();c.moveTo(X(o.x),X(o.z));c.arc(X(o.x),X(o.z),12*u,-Math.PI/2,-Math.PI/2+o.hp/o.maxHp*2*Math.PI);c.fill();if(big){c.fillStyle='#fff';c.strokeStyle='#10181f';c.lineWidth=6;c.font='700 30px "Barlow Condensed",Arial';c.textAlign='center';const s=S.players[o.i].name+(o.alive?' '+Math.ceil(o.hp/o.maxHp*100)+'%':' out');c.strokeText(s,X(o.x),X(o.z)-36);c.fillText(s,X(o.x),X(o.z)-36)}}
   for(const t of S.towers)if(!t.vid){c.fillStyle=CSTR[t.o];c.fillRect(X(t.x)-3*u,X(t.z)-3*u,6*u,6*u)}
   for(const v of S.vehicles){c.fillStyle=CSTR[v.o];c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(v.pos.x),X(v.pos.z),5*u,0,7);c.fill();c.stroke();if(big&&v.o===S.me){c.fillStyle='#fff';c.font='500 22px "Barlow Condensed",Arial';c.fillText(v.d.name,X(v.pos.x),X(v.pos.z)+30)}}
@@ -1028,10 +1030,9 @@ const btn=(act,label,no,why)=>'<button data-a="'+act+'"'+(no?' disabled':'')+(wh
 function drawMenu(){if(!menuOpen)return;const P=S.player,can=n=>S.money>=n,me=S.players[S.me],out=!S.cores[S.me].alive;names();
   $('shopmoney').textContent='Money: '+S.money;for(const b of $('tabs').children)b.className=b.dataset.t===tab?'on':'';let h='';
   if(tab==='a'){const nb=Object.values(me.b).reduce((a,b)=>a+b,0);
-    h='<h3>Send your army to</h3><div class="row">'+S.players.filter(p=>p.i!==S.me).map(p=>'<button data-a="tg:'+p.i+'"'+(S.cores[p.i].alive&&!out?'':' disabled')+' style="background:'+(me.target===p.i?CSTR[p.i]:'#d9ecf7')+'!important;color:#10181f">'+p.name.replace(/[<&]/g,'')+(me.target===p.i?' (now)':'')+(S.cores[p.i].alive?'':' is out')+'</button>').join('')+'</div>';
-    h+='<h3>Buildings</h3><p>They keep making units for the whole match, and each one raises your income. '+nb+' of 8 built.</p><div class="cards">'+Object.entries(BUILD).map(([k,b])=>'<div class="it"><h4><i style="background:'+hex(UC[k])+'"></i>'+b.name+(me.b[k]?' ×'+me.b[k]:'')+'</h4><p>'+b.says+'</p><p>+'+b.cost*.05+' income</p>'+btn('b:'+k,'Build for '+b.cost,out||nb>7||!can(b.cost))+'</div>').join('')+'</div>';
+    h='<h3>Buildings</h3><p>Each one keeps sending the same squad to every rival at once, and raises your income. '+nb+' of 8 built.</p><div class="cards">'+Object.entries(BUILD).map(([k,b])=>'<div class="it"><h4><i style="background:'+hex(UC[k])+'"></i>'+b.name+(me.b[k]?' ×'+me.b[k]:'')+'</h4><p>'+b.says+'</p><p>+'+b.cost*.05+' income</p>'+btn('b:'+k,'Build for '+b.cost,out||nb>7||!can(b.cost))+'</div>').join('')+'</div>';
     h+='<h3>Upgrade your units</h3><p>Makes units hit 30% harder or last 25% longer per level. It does not raise income.</p>'+Object.entries(BUILD).map(([k,b])=>'<div class="row"><b style="min-width:80px">'+b.unit+'</b><span class="slots">'+['Attack','Armor'].map((n,i)=>{const l=me.up[k][i];return'<span class="sl">'+n+' '+l+' of 3 '+(l<3?btn('uu:'+k+':'+i,'Upgrade '+S.UPC[l],out||!can(S.UPC[l])):'')+'</span>'}).join('')+'</span></div>').join('');
-    h+='<h3>Big plays</h3><div class="cards"><div class="it"><h4>Giant</h4><p>One huge walker heads for your target. Good for breaking a base.</p>'+btn('giant','Send for '+GIANT,out||!can(GIANT))+'</div><div class="it"><h4>Air strike</h4><p>Free, once per match. Point at the ground and click. It lands after 3 s and hits everything of your rivals inside the ring.</p>'+btn('strike',!me.strike?'Used':P.vehicle?'Get out of the vehicle first':'Aim it',out||!me.strike||!!P.vehicle)+'</div></div>'}
+    h+='<h3>Big plays</h3><div class="cards"><div class="it"><h4>Giants</h4><p>One huge walker heads for every rival base. Good for breaking a stalemate.</p>'+btn('giant','Send for '+GIANT,out||!can(GIANT))+'</div><div class="it"><h4>Air strike</h4><p>Free, once per match. Point at the ground and click. It lands after 3 s and hits everything of your rivals inside the ring.</p>'+btn('strike',!me.strike?'Used':P.vehicle?'Get out of the vehicle first':'Aim it',out||!me.strike||!!P.vehicle)+'</div></div>'}
   if(tab==='v'){const mine=S.mine();h='<h3>Buy a vehicle</h3><p>It appears next to you, wherever you are.</p><div class="cards">'+Object.entries(VEH).map(([k,d])=>'<div class="it"><h4>'+d.name+'</h4><p>'+ICON[k]+' '+({bike:'Room for 1 light turret.',car:'Room for 1 light turret.',truck:'Room for 3 turrets of any kind.',heli:'Room for 2 light turrets.'}[k])+'</p>'+btn('buy:'+k,'Buy for '+d.cost,out||!can(d.cost)||mine.length>3)+'</div>').join('')+'</div>';
     h+='<h3>Your vehicles</h3><p>'+(mine.length?'Put turrets on them. They fire by themselves, also when parked.':'None yet.')+'</p>'+mine.map(v=>'<div class="row"><b>'+v.d.name+'</b><span>'+(P.vehicle===v?'you are in it':Math.round(dxz(v.pos,P.pos))+' m away')+', '+Math.round(v.hp/v.maxHp*100)+'% health</span><span class="slots">'+v.mounts.map((m,j)=>{const t=m.tower;
       if(t)return'<span class="sl"><i style="background:'+hex(TC[t.type])+'"></i>'+TOWER[t.type].name+' level '+(t.lvl+1)+' '+(t.lvl<2?btn('up:'+t.id,'Upgrade '+TOWER[t.type].cost,!can(TOWER[t.type].cost)):'')+btn('st:'+t.id,'Sell')+'</span>';
@@ -1043,7 +1044,7 @@ function drawMenu(){if(!menuOpen)return;const P=S.player,can=n=>S.money>=n,me=S.
   if(tab==='g')h='<h3>Upgrade your rifle</h3><p>It also hurts rival players, vehicles, towers and bases.</p><div class="cards">'+GUN.tracks.map(k=>{const l=S.gun[k];return'<div class="it"><h4>'+{rapid:'Rapid',pierce:'Piercing',launcher:'Launcher'}[k]+'</h4><p>'+{rapid:'Fires faster. Best against swarms.',pierce:'Goes through armor and through lines of enemies.',launcher:'Adds grenades, fired with Q. More and bigger ones each step.'}[k]+'</p><p>Step '+l+' of 3</p>'+(l>2?btn('','Full',1):btn('gun:'+k,'Upgrade for '+GUN.cost[l],out||!can(GUN.cost[l])))+'</div>'}).join('')+'</div>';
   if(tab==='s')h='<h3>Sound</h3><p>Off until you turn it up. It is rough, made in code.</p><label class="set">Volume <input id="vol" type="range" min="0" max="100" value="'+Math.round(A.vol*100)+'"><span id="volt">'+(A.vol?Math.round(A.vol*100)+'%':'Off')+'</span></label><h3>Helicopter</h3><div class="row">'+btn('lvl','Levels itself when you let go: '+(S.levelAssist?'on':'off'))+'</div><h3>How to drive</h3>'+['car','heli'].map(k=>'<p class="how">'+(k==='car'?'<b>On wheels</b> ':'<b>Helicopter</b> ')+HOW[k]+'</p>').join('')+'<h3>Match</h3><div class="row">'+btn('quit',NET.on?'Leave the match':'Back to the start')+'</div>';
   const pg=$('page'),sc=pg.scrollTop;pg.innerHTML=h;if(pg.t===tab)pg.scrollTop=sc;pg.t=tab;
-  $('next').innerHTML='<h3>Income '+Math.round(me.income+(S.mid===S.me?60:0))+'</h3><p>Paid every 15 s. Next in '+Math.ceil(S.payT)+' s.</p><p>'+(S.mid===S.me?'You hold the middle: +60 each time.':'Hold the ring in the middle of the map for +60 each time.')+'</p><p>Your army: '+S.count(S.me)+' of 26 units.</p><p>Destroy the other three bases. After 13 minutes every base starts to crumble.</p>'+(NET.on?'<p>The match keeps running while this menu is open.</p>':'');
+  $('next').innerHTML='<h3>Income '+Math.round(me.income+(S.mid===S.me?60:0))+'</h3><p>Paid every 15 s. Next in '+Math.ceil(S.payT)+' s.</p><p>'+(S.mid===S.me?'You hold the middle: +60 each time.':'Hold the ring in the middle of the map for +60 each time.')+'</p><p>Your army: '+S.count(S.me)+' of '+CAP+' units.</p><p>Destroy the other three bases. For the first 4 minutes bases take only 30% damage. After 13 minutes every base starts to crumble.</p>'+(NET.on?'<p>The match keeps running while this menu is open.</p>':'');
   $('go').style.display='none';drawMap($('shopmap').getContext('2d'),700,1)}
 const HOW={car:'<kbd>W</kbd> gas <kbd>S</kbd> brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>Space</kbd> drift <kbd>Shift</kbd> boost <kbd>F</kbd> get out',heli:'<kbd>Q</kbd> up <kbd>E</kbd> down <kbd>W</kbd> forward <kbd>S</kbd> back <kbd>A</kbd><kbd>D</kbd> roll and turn <kbd>Mouse</kbd> turn <kbd>F</kbd> get out',foot:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Mouse</kbd> aim and shoot <kbd>F</kbd> use or drive'};
 function drain(){while(S.events.length)handle(S.events.shift())}
@@ -1053,7 +1054,7 @@ $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(b.id==='go'){S.next();drain();closeMenu();return}if(b.id==='resume'){closeMenu();return}
   const [a,x,y]=(b.dataset.a||'').split(':'),T=S.towers.find(t=>t.id==x),Ve=S.vehicles.find(v=>v.id==x);
   if(a==='buy')S.buyVehicle(x);else if(a==='slot')slotOpen=x||null;else if(a==='mt'){S.mount(Ve,y);slotOpen=null}else if(a==='up')S.upgrade(T);else if(a==='st')S.sell('t',T);else if(a==='sv')S.sell('v',Ve);
-  else if(a==='b')S.buyBuilding(x);else if(a==='uu')S.buyUp(x,+y);else if(a==='tg'){S.cmd(['tg',+x]);S.players[S.me].target=+x}else if(a==='giant')S.buyGiant();else if(a==='strike'){closeMenu();setPlacing('strike');return}
+  else if(a==='b')S.buyBuilding(x);else if(a==='uu')S.buyUp(x,+y);else if(a==='giant')S.buyGiant();else if(a==='strike'){closeMenu();setPlacing('strike');return}
   else if(a==='pl'){closeMenu();setPlacing(x);return}else if(a==='gun')S.buyGun(x);else if(a==='lvl')S.levelAssist=!S.levelAssist;else if(a==='quit'){leaveMatch();return}
   drain();drawMenu()});
 const CSTR=map.outposts.map(o=>'#'+new Color(o.color).getHexString()),CNUM=map.outposts.map(o=>o.color);
