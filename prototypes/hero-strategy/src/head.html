@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open Book Duel</title>
+<meta name="claude:search" content="A rough playable 3D prototype of a single-player hero strategy match. You move one hero, send two guards to places, and buy items at a bell every two minutes against a rival that shows its next item and why. Grey-box board seen from above, blue against orange. Also: solo MOBA, build duel, lane strategy game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--you:#4aa8ff;--riv:#ff7a45;--ink:#f3efe6;--dim:#b3b6ae;--pan:#1c2424ee;--line:#46524f;--good:#8be08b;--gold:#ffd166}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#182020;color:var(--ink);font:15px/1.35 "Segoe UI",system-ui,sans-serif;user-select:none}
+canvas{position:fixed;inset:0;display:block}#over{pointer-events:none}
+.p{position:fixed;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.hud{pointer-events:none}button{font:inherit;color:inherit;cursor:pointer}
+b.y{color:var(--you)}b.r{color:var(--riv)}small{color:var(--dim);font-size:13px}
+#top{top:10px;left:50%;transform:translateX(-50%);width:540px;display:grid;grid-template-columns:1fr 128px 1fr;gap:4px 12px;text-align:center;align-items:center}
+#clock{font-size:27px;font-weight:700;line-height:1}
+.bar{height:12px;background:#0c1010;border-radius:3px;overflow:hidden;position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:var(--you);width:50%}.bar.r i{background:var(--riv);left:auto;right:0}
+#fronts{grid-column:1/4;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:13px}.fr .bar{background:var(--riv);height:7px}
+#you{top:10px;left:10px;width:262px}#riv{top:10px;right:10px;width:330px;border-color:var(--riv)}
+.slots{display:flex;gap:6px;margin:6px 0 0}.slot{flex:1;border:1px dashed var(--line);border-radius:5px;padding:5px 2px;text-align:center;font-weight:600;min-height:32px}.slot.f{border-style:solid;background:#2c3837}
+.plan{color:#8fd0ff}.answer{color:#ffd166}.map{color:#a7e58f}
+#next{margin-top:8px;padding:8px 10px;background:#3b241a;border-radius:6px}#next .n{font-size:20px;font-weight:700}
+#plan{margin-top:8px}#plan .n{font-size:18px;font-weight:700;color:var(--riv)}
+.flash{animation:fl .9s}@keyframes fl{0%,40%{background:#ff7a45;color:#111}100%{}}
+#guards{left:10px;bottom:10px;width:292px;display:grid;gap:6px}
+.g{border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:grid;grid-template-columns:28px 1fr;gap:0 8px;align-items:center}.g.sel{border-color:var(--gold);background:#4a3d18}.g kbd{grid-row:1/4}
+kbd{display:inline-block;min-width:24px;text-align:center;border:1px solid #7d8a86;border-bottom-width:3px;border-radius:5px;padding:1px 6px;font:600 14px/1.3 inherit;background:#2a3433}
+.g .bar{height:6px}
+#abl{left:50%;bottom:10px;transform:translateX(-50%);width:430px}
+#abl .bar{height:18px}#hpt{position:absolute;inset:0;font-size:13px;line-height:18px;text-align:center;font-weight:700;text-shadow:0 1px 2px #000}
+.ks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.k{position:relative;border:1px solid var(--line);border-radius:6px;padding:6px;overflow:hidden;text-align:center;background:#2c3837}.k.rdy{border-color:var(--you)}.k i{position:absolute;inset:0;background:#0b0f0fcc;transform-origin:bottom}.k span{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:700}
+#mini{right:10px;bottom:10px;padding:5px;line-height:0;pointer-events:auto}#mini canvas{position:static}
+#hint{left:50%;bottom:172px;transform:translateX(-50%);font-size:17px;padding:8px 16px;text-align:center;width:max-content;max-width:720px}
+#toast{left:50%;top:128px;transform:translateX(-50%);font-size:20px;font-weight:700;text-align:center;border:0;opacity:0;transition:opacity .25s;max-width:560px}
+#ord{left:50%;top:128px;transform:translateX(-50%);font-size:19px;border-color:var(--gold);display:none;text-align:center}
+#pick{left:50%;top:210px;transform:translateX(-50%);display:none;text-align:center;font-size:18px;border-color:var(--gold)}#pick button{margin:8px 6px 0;padding:8px 14px;background:#4a3d18;border:1px solid var(--gold);border-radius:6px}
+#cover{position:fixed;inset:0;background:#10161699;display:grid;place-items:center;overflow:auto;padding:16px;z-index:5}
+.box{background:#1c2424;border:1px solid var(--line);border-radius:12px;padding:22px 26px;width:min(1120px,100%)}
+h1{font-size:38px;line-height:1.05;margin:0 0 6px}h2{font-size:25px;margin:0 0 4px}h3{margin:0 0 6px;font-size:16px}p{margin:4px 0}
+.go{background:var(--you);color:#08131c;font-weight:700;border:0;border-radius:8px;padding:12px 24px;font-size:19px}.go:hover{filter:brightness(1.15)}.go[disabled]{opacity:.35;cursor:default}.go.alt{background:#33413f;color:var(--ink)}
+.opt{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0 14px}.opt button{text-align:left;background:#26302f;border:2px solid var(--line);border-radius:8px;padding:10px 12px}.opt button.on{border-color:var(--you);background:#1d3a52}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:28px}.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center}
+.shop{display:grid;grid-template-columns:270px 1fr;gap:20px}.side{background:#2b1f1a;border-radius:8px;padding:12px}.side .n{font-size:23px;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.it{text-align:left;background:#26302f;border:2px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-height:118px}.it.on{border-color:var(--gold);background:#4a3d18}.it[disabled]{opacity:.38;cursor:default}.it:not([disabled]):hover{border-color:var(--ink)}.it b{font-size:18px}.it em{font-style:normal;font-size:13px;white-space:nowrap}.up{color:var(--good)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.gh{grid-column:1/5;margin:4px 0 -2px;font-weight:600}
+#tune{right:10px;top:10px;width:330px;max-height:calc(100vh - 20px);overflow:auto;display:none;z-index:9;font-size:13px}#tune label{display:grid;grid-template-columns:118px 1fr 46px;gap:6px;align-items:center;margin:3px 0}
+#fail{display:none;position:fixed;inset:0;z-index:20;background:#182020;padding:20vh 10vw;font-size:22px}
+svg text{fill:var(--ink);font-size:13px}
+.k:not(.rdy) small{visibility:hidden}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="over"></canvas>
+<div id="hud" class="hud" style="display:none">
+ <div class="p" id="you"></div>
+ <div class="p" id="top"><div><div class="bar"><i id="c0"></i></div><small id="ct0"></small></div><div id="clock"></div><div><div class="bar r"><i id="c1"></i></div><small id="ct1"></small></div><div id="when" style="grid-column:1/4"></div><div id="fronts"></div></div>
+ <div class="p" id="riv"><div id="rinfo"></div><div id="next"></div><div id="plan"></div></div>
+ <div class="p" id="guards"></div>
+ <div class="p" id="abl"><div class="bar"><i id="hp"></i><div id="hpt"></div></div><div class="ks" id="ks"></div></div>
+ <div class="p" id="mini"><canvas id="mm" width="288" height="192"></canvas></div>
+ <div class="p" id="hint"></div><div class="p" id="toast"></div>
+ <div class="p" id="ord"></div>
+ <div class="p" id="pick" style="pointer-events:auto"></div>
+</div>
+<div id="cover"></div><div class="p" id="tune"></div>
+<div id="fail"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>

@@ -7,13 +7,13 @@ const T = {
   tradeBias: 1, bluffChance: .6, slowTime: .2, hitStop: 1, shake: 1,
 };
 const HEROES = {
-  ram: { name: 'Ram', role: 'close fighter', hp: 1230, spd: 6.2, dmg: 65, rate: 1.1, range: 2.8, cds: { q: 6, e: 9, r: 30 }, abl: { q: 130, e: 110, r: 260 },
+  ram: { name: 'Ram', role: 'close fighter', hp: 1230, spd: 6.2, dmg: 65, rate: 1.1, range: 2.8, cds: { q: 5, e: 8, r: 30 }, abl: { q: 130, e: 110, r: 260 },
     names: { q: 'Charge', e: 'Slam', r: 'Topple' }, desc: { q: 'Dash 7 m, knock back the first piece hit', e: 'Smash all around you, slows', r: 'Big wind-up, wide cone, stuns' } },
-  reed: { name: 'Reed', role: 'archer', hp: 720, spd: 5.7, dmg: 50, rate: 1.35, range: 8, cds: { q: 5, e: 8, r: 30 }, abl: { q: 120, e: 90, r: 260 },
+  reed: { name: 'Reed', role: 'archer', hp: 720, spd: 5.7, dmg: 50, rate: 1.35, range: 7.5, cds: { q: 5, e: 8, r: 30 }, abl: { q: 120, e: 90, r: 260 },
     names: { q: 'Pierce', e: 'Hop', r: 'Volley' }, desc: { q: 'Shot through everything in a line', e: 'Leap 6 m, blast where you stood', r: 'Arrows rain on a circle after a warning' } },
 };
 const ITEMS = {
-  blade: { name: 'Blade', kind: 'plan', dmg: 40, text: '+40 attack damage' },
+  blade: { name: 'Blade', kind: 'plan', dmg: 34, text: '+34 attack damage' },
   grip: { name: 'Grip', kind: 'plan', rate: .45, text: 'Attack 45% faster' },
   ember: { name: 'Ember', kind: 'plan', abl: 1, text: '+100% ability damage' },
   cup: { name: 'Cup', kind: 'plan', steal: .3, hp: 150, text: 'Heal 30% of damage you deal, +150 health' },
@@ -220,7 +220,7 @@ function stepUnit(S, u, dt) {
     }
   }
   if (!u.spd) return;
-  let l = hyp(u.mx, u.mz), v = l > .01 ? u.spd * (u.slow > 0 ? .7 : 1) * (u.wind > 0 && isPiece(u) ? .6 : 1) * (u.cast ? (u.cast.root ? 0 : .5) : 1) : 0;
+  let l = hyp(u.mx, u.mz), v = l > .01 ? u.spd * (u.slow > 0 ? .7 : 1) * (u.retreat && u.kind === 'guard' ? 1.25 : 1) * (u.wind > 0 && isPiece(u) ? .75 : 1) * (u.cast ? (u.cast.root ? 0 : .5) : 1) : 0;
   const tx = l > .01 ? u.mx / l * v : 0, tz = l > .01 ? u.mz / l * v : 0, k = Math.min(1, dt * 22); u.vx += (tx - u.vx) * k; u.vz += (tz - u.vz) * k;
   u.x += u.vx * dt; u.z += u.vz * dt;
   if (l > .01 && !(u.wind > 0) && !u.cast) u.face = Math.atan2(-u.mz, u.mx);
@@ -273,7 +273,9 @@ function brain(S, u) {
   const low = hero ? .3 : .35, canFinish = hero && chasing && foe.hp / foe.max < hp * .75 && A.p > E.p * .9;
   if (!u.retreat) {
     if (hp < low && !canFinish && (hero || E.n > A.n || hp < .22)) { u.retreat = true; u.retreatWhy = E.n > 1 ? (E.n > 2 ? 'Three on me' : 'Two on me') : 'Too hurt, healing'; }
-    else if (E.n > A.n && E.p > A.p * 1.9 && hp < .7) { u.retreat = true; u.soft = true; u.retreatWhy = E.n > 2 ? 'Three on me' : 'Two on me'; }
+    else if (!hero && hp < (S.sides[me].unit.dead || dist(S.sides[me].unit, u) > 10 ? .65 : .45) && chasing && !(foe.hp < foe.max * .3)) { u.retreat = true; u.retreatWhy = E.n > 1 ? 'Two on me' : 'Their hero is on me'; }
+    else if (!hero && hp < .45 && E.p > A.p) { u.retreat = true; u.retreatWhy = 'Too many here'; }
+    else if (E.n > A.n && E.p > A.p * (hero ? 1.9 : 1.4) && hp < (hero ? .7 : .85)) { u.retreat = true; u.soft = true; u.retreatWhy = E.n > 2 ? 'Three on me' : 'Two on me'; }
     if (u.retreat) say(S, u, u.retreatWhy, 3);
   } else if (hp > .88 || (u.soft && hp > .4 && E.p < A.p * 1.2 && E.n <= A.n)) { u.retreat = false; u.soft = false; if (!hero) say(S, u, 'Going back in'); }
   if (u.retreat) {
@@ -383,10 +385,11 @@ function name(S, s, opts, as, same) { // put the plan in words
   let nm, why;
   if (side.unit.retreat && !side.unit.dead) { nm = 'Retreat'; why = 'hero at ' + Math.round(side.unit.hp / side.unit.max * 100) + '% health, guards hold'; }
   else if (lost && att >= 0) { nm = 'Trade'; why = 'gives up ' + P1(lost) + ' to take ' + P1(opts[att]) + ', ' + left(opts[att]); }
-  else if (grp >= 0) { nm = 'Group'; why = 'all three on ' + P1(opts[grp]) + ', ' + left(opts[grp]); }
+  else if (grp >= 0 && opts[grp].k !== 'defend') { nm = 'Group'; why = 'all three on ' + P1(opts[grp]) + ', ' + left(opts[grp]); }
   else if (def >= 0 && (cnt[def] > 1 || hero === opts[def])) { nm = 'Defend'; why = 'saves ' + P1(opts[def]) + ' from ' + (opts[def].n ? opts[def].n + (opts[def].n > 1 ? ' pieces' : ' piece') : 'your pawns'); }
   else if (hero && hero.k === 'shrine') { nm = 'Shrine'; why = (S.shrine.awake ? 'it is awake' : 'it wakes soon') + ', ' + (hero.n ? 'expects a fight' : 'nobody is there'); }
-  else if (two >= 0) { nm = 'Overload'; why = 'two on ' + P1(opts[two]) + ', ' + left(opts[two]); }
+  else if (att < 0) { nm = 'Hold'; why = 'waits at its towers for your move'; }
+  else if (two >= 0 && opts[two].k !== 'defend') { nm = 'Overload'; why = 'two on ' + P1(opts[two]) + ', ' + left(opts[two]); }
   else { nm = 'Split'; why = 'hero to ' + (hero ? P1(hero) : 'base') + (hero ? ', ' + left(hero) : ''); }
   if (!same || nm !== side.planName) { if (nm !== side.planName || !same) { side.plans[nm] = (side.plans[nm] || 0) + 1; S.events.push({ e: 'plan', s, nm, why }); } }
   side.planName = nm; side.planWhy = why; side.planAt = opts.filter((o, i) => cnt[i]).map(o => o.i);
@@ -403,14 +406,19 @@ function mapWorth(S, s, items, foeItems) { // what a build is worth away from th
   if (o < .3) v *= 1.35; return v; // losing the duel anyway: go for the map
 }
 const worth = (S, s, items, foeItems) => duel(S.sides[s].hero, items, S.sides[1 - s].hero, foeItems) + mapWorth(S, s, items, foeItems);
-function bestBuy(S, s, foeItems, gold, noise = 0) { let b = null, bv = -1e9; for (const c of choices(S.sides[s], gold)) { const v = worth(S, s, c.items, foeItems) + (c.item ? S.rnd() * noise : c.items.length < 3 ? -.5 : .04) - (c.swap ? .03 : 0); if (v > bv) { bv = v; b = c; } } return b; }
+function bestBuy(S, s, foeItems, gold, noise = 0) { let b = null, bv = -1e9; for (const c of choices(S.sides[s], gold)) { const v = worth(S, s, c.items, foeItems) + (c.item ? S.rnd() * noise : c.items.length < 3 ? -.5 : 0) - (c.swap ? .03 : 0); if (v > bv) { bv = v; b = c; } } return b; }
+const BEATS = { // why an item answers another, in words the rival can say
+  plate: { grip: 'many small hits get blocked', blade: 'it takes the edge off each hit', salt: 'it blocks those hits' }, cloak: { ember: 'your abilities do half' }, salt: { cup: 'your healing stops' },
+  pike: { plate: 'it goes through blocking', cup: 'it eats big health', cloak: 'it eats big health' }, blade: { plate: 'big hits beat blocking', cloak: 'cloaks do not stop attacks' }, grip: { cloak: 'cloaks do not stop attacks', cup: 'it out-hits your healing' },
+  ember: { plate: 'abilities ignore blocking', cup: 'it bursts you before you heal' }, cup: { cloak: 'it wins long fights', plate: 'it wins long fights' } };
 function chooseNext(S, s) {
   const side = S.sides[s], foe = S.sides[1 - s], b = bestBuy(S, s, foe.items, 999, side.items.length ? .05 : .22); if (!b.item) return { item: null, why: 'happy with this build, saves its gold' };
   const it = ITEMS[b.item]; let why = '';
   if (it.kind === 'map') { const o = duel(side.hero, side.items, foe.hero, foe.items); why = o < .42 ? 'your build wins the fight, so it plays the map' : foe.items.length ? 'it can fight you already, now it wants towers' : 'opens for the lanes'; }
-  else { let cause = null, cv = .025; const base = duel(side.hero, b.items, foe.hero, foe.items) - duel(side.hero, b.items.filter(x => x !== b.item), foe.hero, foe.items);
-    for (const x of foe.items) { const f = foe.items.filter(y => y !== x), g = base - (duel(side.hero, b.items, foe.hero, f) - duel(side.hero, b.items.filter(y => y !== b.item), foe.hero, f)); if (g > cv) { cv = g; cause = x; } }
-    why = cause ? 'because you own ' + ITEMS[cause].name : !foe.items.length ? (it.kind === 'plan' ? 'opens with its own plan' : 'expects your ' + HEROES[foe.hero].name + (b.item === 'cloak' ? "'s abilities" : "'s attacks")) : foe.items.some(x => ITEMS[x].kind === 'map') ? 'you bought for the map, so it buys to win fights' : 'best fit against ' + foe.items.map(x => ITEMS[x].name).join(' and '); }
+  else { let cause = null, cv = .01; const base = duel(side.hero, b.items, foe.hero, foe.items) - duel(side.hero, b.items.filter(x => x !== b.item), foe.hero, foe.items);
+    for (const x of foe.items) if (BEATS[b.item]?.[x]) { const f = foe.items.filter(y => y !== x), g = base - (duel(side.hero, b.items, foe.hero, f) - duel(side.hero, b.items.filter(y => y !== b.item), foe.hero, f)); if (g > cv) { cv = g; cause = x; } }
+    if (cause && !BEATS[b.item]?.[cause]) cause = null; const o0 = duel(side.hero, side.items, foe.hero, foe.items), o1 = duel(side.hero, b.items, foe.hero, foe.items);
+    why = cause ? 'because you own ' + ITEMS[cause].name + ': ' + BEATS[b.item][cause] : !foe.items.length ? (it.kind === 'plan' ? 'opens with its own plan' : 'expects your ' + HEROES[foe.hero].name + (b.item === 'cloak' ? "'s abilities" : "'s attacks")) : foe.items.some(x => ITEMS[x].kind === 'map') ? 'you bought for the map, so it buys to win fights' : 'lifts its odds in a straight fight from ' + Math.round(o0 * 100) + '% to ' + Math.round(o1 * 100) + '%'; }
   if (b.swap) why += ', drops ' + ITEMS[b.swap].name;
   return { item: b.item, swap: b.swap, why };
 }
