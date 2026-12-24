@@ -34,14 +34,14 @@ function planner(s,r,nz){const L=[];for(const [a,p] of cands(s,r,110)){let v=0;f
   if(tot>b){b=tot;m=[a,p]}}return m}
 const BV=(o,e)=>S.pts(o.k)*.7+o.k+o.f-1*o.scr+1.1*layout(e)-(o.cnt>=e.mode.cap?20:0)-.03*o.cnt*o.cnt/4;
 BOTS.planner=planner;
-function game(name,seed,mode,nz){const r=S.rng(seed*77+5);const s=S.start(seed,mode);let sc=0,shots=0,pots=0,rp=0,sw=0,fr=0,scr=0,tm=0,long=0,multi=0,pw=0;
+function game(name,seed,mode,nz){const r=S.rng(seed*77+5);const s=S.start(seed,mode);let sc=0,shots=0,pots=0,rp=0,sw=0,fr=0,scr=0,tm=0,long=0,multi=0,pw=0,ag=0,as=0;
  const gs=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(TAU*r());
- while(shots<200){let[a,p]=BOTS[name](s,r,nz);a+=gs()*nz;p=Math.min(1,p*(1+gs()*.03));const o=play(tmp2,s,a,p);S.cp(tmp2,s);S.mark(s);shots++;sc+=S.pts(o.k);pots+=o.k;rp+=o.rp;sw+=o.sw;fr+=o.f;scr+=o.scr;tm+=o.t;pw+=p;if(o.t>3)long++;if(o.k>1)multi++;if(o.cnt>=mode.cap)break}
- return{sc,shots,rp:rp/shots,sw:sw/shots,fr:fr/shots,scr:scr/shots,t:tm/shots,long:long/shots,multi:multi/shots,pw:pw/shots}}
+ while(shots<200){let[a,p]=BOTS[name](s,r,nz);if(name=='planner'){const q=k=>{const g=BOTS[k](s,r,nz)[0]-a;return Math.abs(Math.atan2(Math.sin(g),Math.cos(g)))<.07?1:0};ag+=q('greedyAll');as+=q('straightPot')}a+=gs()*nz;p=Math.min(1,p*(1+gs()*.03));const o=play(tmp2,s,a,p);S.cp(tmp2,s);S.mark(s);shots++;sc+=S.pts(o.k);pots+=o.k;rp+=o.rp;sw+=o.sw;fr+=o.f;scr+=o.scr;tm+=o.t;pw+=p;if(o.t>3)long++;if(o.k>1)multi++;if(o.cnt>=mode.cap)break}
+ return{sc,shots,rp:rp/shots,sw:sw/shots,fr:fr/shots,scr:scr/shots,t:tm/shots,long:long/shots,multi:multi/shots,pw:pw/shots,ag:ag/shots,as:as/shots}}
 if(!isMainThread){const{name,seeds,mi,nz}=workerData;parentPort.postMessage(seeds.map(q=>game(name,q,S.MODES[mi],nz)))}
 else{const runs=+process.argv[2]||200,mi=+process.argv[3]||0,nz=(+process.argv[4]||.8)*Math.PI/180,only=process.argv[5]?.split(',');const T=os.cpus().length;
  console.log('mode',S.MODES[mi].id,'runs',runs,'noise deg',+(nz*180/Math.PI).toFixed(2));
  for(const name of only||Object.keys(BOTS)){const parts=await Promise.all([...Array(T)].map((_,k)=>new Promise((ok,no)=>{const w=new Worker(new URL(import.meta.url),{workerData:{name,mi,nz,seeds:[...Array(runs).keys()].filter(q=>q%T==k).map(q=>q+1)}});w.on('message',ok);w.on('error',no)})));
   const a=parts.flat(),m=k=>a.reduce((q,o)=>q+o[k],0)/a.length,srt=a.map(o=>o.sc).sort((x,y)=>x-y);
-  console.log(name.padEnd(12),'score',m('sc').toFixed(1).padStart(6),'med',srt[a.length>>1],'p90',srt[a.length*.9|0],'shots',m('shots').toFixed(1),'| per shot pot',m('rp').toFixed(2),'swallow',m('sw').toFixed(2),'free',m('fr').toFixed(2),'scratch',m('scr').toFixed(2),'multi',m('multi').toFixed(2),'pow',m('pw').toFixed(2),'t',m('t').toFixed(2)+'s','>3s',(m('long')*100).toFixed(1)+'%')}
+  console.log(name.padEnd(12),'score',m('sc').toFixed(1).padStart(6),'med',srt[a.length>>1],'p90',srt[a.length*.9|0],'shots',m('shots').toFixed(1),'| per shot pot',m('rp').toFixed(2),'swallow',m('sw').toFixed(2),'free',m('fr').toFixed(2),'scratch',m('scr').toFixed(2),'multi',m('multi').toFixed(2),'pow',m('pw').toFixed(2),'t',m('t').toFixed(2)+'s','>3s',(m('long')*100).toFixed(1)+'%',name=='planner'?'same shot as greedyAll '+m('ag').toFixed(2)+', as straightPot '+m('as').toFixed(2):'')}
  process.exit()}
