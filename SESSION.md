@@ -17,6 +17,12 @@
 8. In each pass, note what was wrong, what you changed and what you deleted. Two passes in a row that only add things is a warning. Commit and push after each pass.
 9. Finish the brief's "Every game ships with" list. Check one still at 200x112: can you tell what you do and how you lose?
 
+## Avoid permission prompts
+Nobody is there to answer them, and each one stalls the session.
+- Fetch only links that WebSearch returned in this session. For a link found inside a page or a repo file, search for its title first and fetch the result. If it doesn't turn up, use another source and note the gap.
+- If a fetch or tool call is refused or asks for approval, don't repeat it. Go on without it.
+- Use only the connector tools these steps need: `add_repo`, and private artifact publishing where a step says so. If publishing asks for approval, skip it and say so in the final message.
+
 ## Limits
 - Change only `games/SLUG/`. Don't touch main, other branches or other repos, and don't open a pull request.
 - Commit messages: short imperative sentence, no prefix, no body.
