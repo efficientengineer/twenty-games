@@ -18,22 +18,22 @@ When two outposts are attacked at once, is choosing where to go, and how to get 
 
 ## How the driving works
 Rapier does the bodies and collisions. Suspension, tyres, balance and flight are written here, because Rapier's own vehicle controller cuts grip off at a hard limit with no peak and slide, so a drift can't build or hold.
-- Tyre grip peaks at 9 degrees of slip, then falls to 78%. The handbrake drops rear grip to 42%. Gas plus steering into the slide keeps it low, straightening up brings it back.
-- Steering lock shrinks with speed to just past peak grip, so holding a key never washes out. Front wheels steer partly into a slide by themselves.
+- After the owner's first drive: closer to a crime-sandbox arcade feel, not full physics. High grip, and the body turns directly with the wheel (`turnHelp`). Only the handbrake breaks the back loose, and it grips again in under a second. Grass costs about 14% grip and almost no speed.
+- Steering lock shrinks with speed to just past peak grip, so holding a key never washes out.
 - In the air the vehicle levels itself. Keys held since take-off don't tilt it.
 - The bike is held at the lean its turn needs. A hard crash throws you off.
-- The helicopter holds height with hands off, tilts to move, carries momentum and turns a little when banked.
+- The helicopter holds height with hands off, tilts to move, carries momentum and turns when banked. W and S tilt forward and back, A and D roll, Q up, E down, mouse turns.
 
 ### Scripted drives (rules only, no graphics)
 | | Bike | Car | Truck | Helicopter |
 |---|---|---|---|---|
 | 0 to 72 km/h | 1.7 s | 2.1 s | 3.7 s | |
 | Top speed, no boost | 121 km/h | 147 km/h | 85 km/h | about 128 km/h |
-| Turn radius at 72 km/h | 20 m | 24 m | 31 m | |
-| Whole 1.4 km road loop | 67 s | 58 s | 90 s | |
-| Dirt diagonal, 470 m | 17 s | 17 s | 21 s | straight line |
+| Turn radius at 72 km/h, road | 18 m | 17 m | 24 m | |
+| Same, on grass | 23 m | 20 m | 26 m | |
+| Whole 1.4 km road loop | 63 s | 57 s | 67 s | |
 
-- Handbrake drift in the car: 50 degrees, held near 40 under gas, back to straight in about half a second after counter-steering.
+- The car slides about 1 to 2 degrees in fast corners without the handbrake. With it: 38 degrees, straight again about 0.7 s later.
 - River jump: every vehicle cleared it and landed upright. A wall at 72 km/h throws the rider and damages the others.
 - Upside down, then recovery: upright and still for all three.
 - 40 s of random keys from 12 places, per vehicle: no flips, nothing sank through the ground. The bike threw its rider 11 times in 8 minutes, from crashes.
