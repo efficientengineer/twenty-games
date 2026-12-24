@@ -226,6 +226,7 @@ The praise table is weak evidence. I never got a positive-review sample for Sanc
 ## Already out there
 
 - **Sanctum 1 and 2** are still the closest. The first is short (three maps at launch). The second has less mazing. Neither is recent.
+- **Eternal Rift Defense** ([Steam](https://store.steampowered.com/app/4404570)), missed by the study and added in review: out 27 October 2026 at $9.99. You build mazes and fight beside towers in 3D, solo or 4-player, but in third person. It has about one review, so open mazing alone doesn't sell the game.
 - **MALMORT** ([Steam](https://store.steampowered.com/app/5392430)): first person, about 20 traps and turrets with upgrade trees, two-player co-op. You build **wooden walkways on stilts**, so it touches path-building too. Its demo had no reviews on 24 December. Play it before building.
 - **Encave** ([article, secondhand](https://gameishard.gg/encave-trailer-shows-tower-defense-layouts-being-destroyed-in-real-time)): announced, no date. A shooter where enemies break walls and find new routes.
 - **Jarred Defense** ([press release](https://www.gamespress.com/Old-school-tower-defense-modern-problems-and-a-cat-who-is-absolutely-j)): solo-made maze builder, planned for Q3 2026, not in first person. I didn't confirm its release.
