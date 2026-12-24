@@ -50,7 +50,7 @@ Web calls used: 80 of 80 (22 searches, 58 page reads). "From memory" marks anyth
     - *For us:* a bystander should know what's about to go wrong a second or two before it does. That gap is the clip.
     - Source: [Foddy interviewed by Jesper Juul](https://jesperjuul.net/handmadepixels/interviews/foddy.html). Confidence: high.
 
-12. **The best clips come from play, not staging.** Peak's co-lead says nearly every playthrough could produce a viral clip. Its team shrank the island drastically and put the effort into ways for players to help or mess with each other.
+12. **The best clips come from play, not staging.** The head of Aggro Crab, which co-made Peak, says nearly every playthrough could produce a viral clip. Its team shrank the island drastically and put the effort into ways for players to help or mess with each other.
     - *For us:* aim for one clip-worthy event per run from the rules themselves. A single-player web game can't copy the friends-laughing part, so it needs characters that react.
     - Sources: [GamesRadar on Peak](https://www.gamesradar.com/games/co-op/peaks-success-was-a-surprise-because-the-co-op-romp-didnt-launch-with-much-of-what-we-thought-was-required-to-make-a-hit-but-lead-wants-to-keep-its-game-jam-like-spirit-for-future-updates), [Gamepressure on Peak](https://www.gamepressure.com/newsroom/it-was-like-speedrunning-the-process-peak-developers-share-how-de/zc8103). Confidence: high for Peak; low for how far it transfers.
 
@@ -200,7 +200,7 @@ Similar games below are from memory unless linked. The web budget ran out before
 | Idea | Why not |
 |---|---|
 | Another daily guessing game ("Wordle for X") | Heardle had 69M monthly visits and still faded and closed. The format is no longer a hook. |
-| Copying a hit and hoping | 2048 beat Threes to the wider audience by being free and open source, and clones then flooded both. We'd be one of the flood. |
+| Copying a hit and hoping | Threes' maker watched [a flood of clones](https://www.pocketgamer.biz/feature/58813/fighting-the-monsters-the-making-of-threes/) arrive after the open-source 2048. We'd be one of that flood, without 2048's timing. |
 | Physics accuracy as the pitch | Spaceslingers' maker expected realistic gravity to be enough. Players can't see accuracy in a clip. |
 | Precision platformer | Only 1.5% of precision platformer demos passed 10 concurrent players in October 2026's Next Fest, against 7.6% overall ([data](https://gamedevreports.substack.com/p/how-to-market-a-game-first-results)). Steam data, but touch controls make it worse here. |
 | Cute art on a punishing game, unsignalled | Bonkies: the wrong people came and the right ones didn't. |
