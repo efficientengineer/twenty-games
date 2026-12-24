@@ -217,7 +217,7 @@ class Sim{
   this.emit(kill?'kill':'hit',{e,head,dmg:d,how,x:o.x??e.x,y:o.y??e.y+1.2,z:o.z??e.z,dx:o.dx||0,dy:o.dy||0,dz:o.dz||0,pts,hatOff})}
  pay(n){this.p.points+=n;this.p.earned+=n;this.emit('pts',{n})}
  spend(n,what){this.p.points-=n;this.rec.buys.push(`R${this.round} ${what} ${n}`);this.emit('pts',{n:-n})}
- hurt(d,x,z,why){const p=this.p;if(p.graceT>0||this.over)return;p.graceT=T.grace;p.hurtT=0;const R=roomAt(p.x,p.z),rn=R?R.name:'?';this.rec.touches[rn]=(this.rec.touches[rn]||0)+1;
+ hurt(d,x,z,why){const p=this.p;if(p.graceT>0||this.over)return;p.graceT=T.grace;p.hurtT=0;const R=roomAt(p.x,p.z),rn=R?R.name:'Doorway';this.rec.touches[rn]=(this.rec.touches[rn]||0)+1;
   const rel=wrap(Math.atan2(-(x-p.x),-(z-p.z))-p.yaw);let near=0;for(const e of this.enemies)if(hyp(e.x-p.x,e.z-p.z)<3)near++;
   if(p.shield){p.shield=false;this.emit('shield',{rel});return}
   p.hp-=d;this.lastHit={why,behind:Math.abs(rel)>1.7,near,room:rn};this.emit('hurt',{d,rel,hp:p.hp});
@@ -286,7 +286,7 @@ class Sim{
   if(want&&p.swap<=0&&p.melee<=0&&p.reload<=0&&p.cool<=0){if(G.ammo>0){p.buf=0;this.fire()}else if(I.fireP||g.auto){if(G.res>0)this.tryReload();else if(I.fireP)this.emit('dry',{});p.buf=0}}
   // recoil: quick rise, then most of it comes back; pulling down uses it up first
   const k=1-Math.exp(-dt/.014),qp=p.kP*k,qy=p.kY*k;p.kP-=qp;p.kY-=qy;p.recP+=qp;p.pitch+=0;p.recY+=qy;
-  if(p.sinceShot>.05){const r=1-Math.exp(-dt/.06),a=p.recP*r,b=p.recY*r;p.recP-=a;p.recY-=b;p.pitch+=a*(1-T.recover);p.yaw+=b*(1-T.recover)}
+  if(p.sinceShot>.05){const r=1-Math.exp(-dt/(g.auto&&I.fire&&!g.pellets&&G.ammo>0?.17:.06)),a=p.recP*r,b=p.recY*r;p.recP-=a;p.recY-=b;p.pitch+=a*(1-T.recover);p.yaw+=b*(1-T.recover)}
   p.pitch=clamp(p.pitch,-1.5,1.5);
   if(I.useP)this.use();
   if(I.use){const t=this.target();if(t&&t.k==='board'){if((this.boardT+=dt)>.55){this.boardT=0;t.w.boards++;this.emit('board',{w:t.w});if(this.boardPts<60){this.boardPts+=10;this.pay(10)}}}else this.boardT=0}else this.boardT=.3;
@@ -307,6 +307,7 @@ class Sim{
     e.tug=Math.max(0,(e.tug||0)-dt*3)}
    else if(e.st==='climb'){const w=e.w,D=fly?.3:.85,k=Math.min(1,e.t/D),s=k*k*(3-2*k)*1.95-.95;e.x=w.x+w.nx*s;e.z=w.z+w.nz*s;e.y=fly?1.6:Math.sin(Math.min(1,k*1.15)*Math.PI)*.55;if(k>=1){e.st='in';e.y=fly?1.3:0;e.sx=e.x;e.sz=e.z;e.stuckT=0}}
    else{let sp=this.speed(e)*(e.stag>0?.15:1);if(e.wind>0)sp*=fly?1:e.wind<1?.55:.15;
+    if(e.lampT&&!e.see&&(e.dull=(e.dull||0)+dt)>12){e.dull=0;e.angry=9} // a lamp alone bores them after 12 s
     if((e.seeT-=dt)<=0){e.seeT=.15;e.see=this.los(e.x,e.z,p.x,p.z,.3);e.lampT=null;
      if(this.twist&&e.angry<=0&&d>3){const W=(p.lit?2:1)/d;let bl=W;for(const m of this.lamps){if(!m.lit)continue;const q=hyp(m.x-e.x,m.z-e.z);if(q<15){const s=T.lampPull/Math.max(q,.8);if(s>bl&&this.los(e.x,e.z,m.x,m.z,.2)){bl=s;e.lampT=m}}}}}
     if(e.lampT){const m=e.lampT,a=e.seedv*TAU+this.time*.5*(e.id%2?1:-1),r=1+e.seedv*1.2,tx=m.x+Math.cos(a)*r,tz=m.z+Math.sin(a)*r;o.x=tx-e.x;o.z=tz-e.z;const l=hyp(o.x,o.z)||1;o.x/=l;o.z/=l;if(l<.6)sp*=.35}
@@ -558,7 +559,7 @@ function goalText(){const s=sim,p=s.p,open=id=>s.doors.find(d=>d.id===id).open,h
 function hud(dt){const s=sim,p=s.p,G=p.guns[p.cur],g=GUNS[G.id];dispPts+=(p.points-dispPts)*Math.min(1,dt*18);if(Math.abs(dispPts-p.points)<1)dispPts=p.points;
  set('round',s.round||'');set('pts',Math.round(dispPts).toLocaleString('en'));const n=s.toSpawn+s.enemies.length;set('left',s.rest>0?(s.round?`Next round in ${Math.ceil(s.rest)}`:'Get ready'):n<=5?`${n} left`:'');
  set('ammo',`<span>${g.name}${G.tier?' mark '+(G.tier+1):''}</span>${p.reload>0&&!g.shell?'...':G.ammo} <small>/ ${G.res}</small>`);E.ammo.className=G.ammo<=g.mag*.25?'low':'';const o=p.guns[1-p.cur];set('other',o?`${p.cur?1:2}: ${GUNS[o.id].name} ${o.ammo}/${o.res}`:'');
- set('perks',Object.keys(p.perks).map(k=>`<b class="${k==='lining'&&!p.shield?'off':''}">${PERKS[k].name}</b>`).join(''));const r=roomAt(p.x,p.z);set('room',(r?r.name:'')+(s.twist?`<em>Lamps pull coats. You are ${p.lit?'IN THE LIGHT':'in the dark'}</em>`:''));set('goal',goalText());
+ set('perks',Object.keys(p.perks).map(k=>`<b class="${k==='lining'&&!p.shield?'off':''}">${PERKS[k].name}</b>`).join(''));const r=roomAt(p.x,p.z);set('room',(r?r.name:'Doorway')+(s.twist?`<em>Lamps pull coats. You are ${p.lit?'IN THE LIGHT':'in the dark'}</em>`:''));set('goal',goalText());
  const d=s.describe(s.target());if(d){E.prompt.style.display='block';set('prompt',`${d.ok||d.price!=null?'<kbd>E</kbd>':''}${d.text}${d.price!=null?` <b class="${p.points>=d.price?'':'no'}">${d.price.toLocaleString('en')}</b>`:''}${d.sub?`<small>${d.sub}</small>`:''}`)}else E.prompt.style.display='none';
  const mv=H(p.vx,p.vz)/T.walk,c=E.x;spread+=((g.hip*(1+.5*Math.min(mv,1.4))*7+3)-spread)*Math.min(1,dt*16);const sp=Math.max(3,spread+sz.x*160);c.style.opacity=p.ads>.6||p.sprint&&p.noSprint<=0?0:1;xi[0].style.cssText=`left:${sp}px;top:-1px;width:9px;height:2px`;xi[1].style.cssText=`left:${-sp-9}px;top:-1px;width:9px;height:2px`;xi[2].style.cssText=`top:${sp}px;left:-1px;height:9px;width:2px`;xi[3].style.cssText=`top:${-sp-9}px;left:-1px;height:9px;width:2px`;
  markT-=dt;E.mark.style.opacity=markT>0?Math.min(1,markT*12):0;if((bigT-=dt)<0)E.big.style.opacity=0;E.hurt.style.opacity=clamp((100-p.hp)/75,0,1)*.9+(p.hurtT<.25?.25:0);shieldT-=dt;E.shield.style.opacity=clamp(shieldT*2,0,1);
