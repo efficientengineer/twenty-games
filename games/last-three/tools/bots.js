@@ -1,6 +1,6 @@
 // node tools/bots.js [runs] [menu e.g. 0,1,2]   runs the bots against the sim inside index.html
 const fs=require('fs'),path=require('path'),f=path.join(__dirname,'../index.html');
-const src=fs.existsSync(f)&&!process.env.PART?fs.readFileSync(f,'utf8').split('// ---- sim')[1].split('// ---- end sim')[0].replace(/^.*\n/,''):fs.readFileSync(path.join(__dirname,'../sim.part.js'),'utf8');
+const src=process.env.SIM?fs.readFileSync(process.env.SIM,'utf8'):fs.readFileSync(f,'utf8').split('// ---- sim')[1].split('// ---- end sim')[0].replace(/^.*\n/,'');
 const S=new Function(src+';return{mk,step,P,FAM,count,wants,has,R,BR,HR}')();
 for(const a of(process.env.SET||'').split(',').filter(Boolean)){const[k,v]=a.split('=');S.P[k]=+v}
 const{mk,step,P,FAM,count,R,BR,HR}=S,hy=Math.hypot;
