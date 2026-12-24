@@ -63,7 +63,7 @@ let S,daily=false,paused=false,clock=0,acc=0,stop=0,shake=0,overT=0,isBest=false
 const flaps=new Float32Array(24),bad=new Float32Array(24);
 const bodies=Array.from({length:48},()=>({on:0,x:0,y:0,vx:0,vy:0,r:0,vr:0,type:0,know:0,t:0})),pops=Array.from({length:10},()=>({t:9,x:0,y:0,n:0,v:0,k:1})),bits=Array.from({length:70},()=>({t:9,x:0,y:0,vx:0,vy:0,c:INK}));
 let escT=0,bi=0,pi=0,ci=0;
-function begin(){S=newSim(daily?day()*7919+5:Math.random()*2**31|0,daily?day()%7:sv.room);S.next=0;step(S,1/60);for(const h of S.heroes)h.p+=1.1;
+function begin(){S=newSim(daily?day()*7919+5:Math.random()*2**31|0,daily?day()%7:sv.room);S.next=0;step(S,1/60);const lead=Math.max(1,S.rows[0].findIndex(k=>k)-.9);for(const h of S.heroes)h.p+=lead;
   overT=0;acc=0;stop=0;isBest=false;fresh=-1;flaps.fill(0);bad.fill(0);for(const b of bodies)b.on=0}
 
 // layout: one block unit B, six tiles and two margins wide
