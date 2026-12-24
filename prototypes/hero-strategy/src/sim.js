@@ -142,7 +142,7 @@ function damage(S, src, d, amt, how) {
   return v;
 }
 function heal(S, u, v) { if (u.dead) return; if (u.cutT > 0) v *= .1; v = Math.min(v, u.max - u.hp); if (v <= 0) return; u.hp += v; u.healed = (u.healed || 0) + v; if (u.healed > 25) { S.events.push({ e: 'heal', u, v: u.healed }); u.healed = 0; } }
-const coreOpen = (S, s) => S.t >= 600 || S.units.some(u => u.kind === 'tower' && u.side === s && u.dead);
+const coreOpen = (S, s) => S.t >= 600 || (S.t >= 240 && S.units.some(u => u.kind === 'tower' && u.side === s && u.dead));
 function whereIs(S, s) { const n = u => PLACES.reduce((b, p) => hyp(p.x - u.x, p.z - u.z) < hyp(b.x - u.x, b.z - u.z) ? p : b).id; return [S.sides[s].unit, ...S.sides[s].guards].map(u => u.dead ? 'down' : n(u)); }
 function die(S, d, src) {
   d.dead = true; d.hp = 0; d.wind = 0; d.dash = null; d.cast = null; S.tele = S.tele.filter(t => !(t.own && t.src === d));
@@ -293,7 +293,7 @@ function brain(S, u) {
     if (o === u.last) s += 1; if (s > bs) { bs = s; b = o; } }
   u.last = b;
   const tw = S.live.find(o => isBuilding(o) && o.side !== me && hyp(o.x - u.x, o.z - u.z) < TR + 5);
-  const tank = tw && S.live.some(o => o.kind === 'pawn' && o.side === me && dist(o, tw) < TR + .5);
+  const tank = tw && (tw.kind === 'core' && A.n >= 2 && hp > .45 && E.n <= A.n || S.live.some(o => o.kind === 'pawn' && o.side === me && dist(o, tw) < TR + .5));
   const under = (x, z) => tw && !tank && hyp(x - tw.x, z - tw.z) < TR + 1.8;
   const bold = A.p > E.p * (S.sides[me].brave || .82);
   if (!b) { let x = a.x, z = a.z; if (under(x, z)) { const v = hyp(u.x - tw.x, u.z - tw.z) || 1; if (v < TR + 2) { u.mx = u.x - tw.x + d * 3; u.mz = 0; return; } x = tw.x + d * (TR + 2.4); z = tw.z; } go(u, x, z, .8); return; }
@@ -342,7 +342,7 @@ function useAbilities(S, u, b, A, E, bold) {
 function options(S, s) {
   const up = i => { const p = PLACES[i]; return !S.units.find(o => o.kind === 'tower' && o.x === p.x && o.z === p.z).dead; }, me = i => s ? mirror(i) : i, o = [];
   for (const [i, l] of [[P.homeN, 'N'], [P.homeS, 'S']]) if (up(me(i))) o.push({ i: me(i), k: 'defend', l });
-  if (coreOpen(S, s)) o.push({ i: me(P.homeCore), k: 'guardCore' });
+  if (coreOpen(S, s) || o.length < 2) o.push({ i: me(P.homeCore), k: 'guardCore' });
   const wake = S.shrine.wakes[0]; if (S.shrine.awake || (wake && wake - S.t < 9)) o.push({ i: P.shrine, k: 'shrine' });
   for (const [i, l] of [[P.farN, 'N'], [P.farS, 'S']]) if (up(me(i))) o.push({ i: me(i), k: 'push', l });
   if (coreOpen(S, 1 - s)) o.push({ i: me(P.farCore), k: 'core' });
@@ -447,7 +447,7 @@ function step(S, dt) {
   for (const b of S.shots) { b.px = b.x; b.pz = b.z; const dx = b.t.x - b.x, dz = b.t.z - b.z, d = hyp(dx, dz), s = b.spd * dt; if (b.t.dead) b.done = true; else if (d <= s + .3) { b.done = true; damage(S, b.src, b.t, b.src.dmg, 'atk'); } else { b.x += dx / d * s; b.z += dz / d * s; } }
   S.shots = S.shots.filter(b => !b.done);
   for (const u of S.units) if (isPiece(u)) {
-    if (u.dead) { u.back -= dt; if (u.back <= 0) { u.dead = false; u.hp = u.max; u.x = u.px = (u.side ? 1 : -1) * 31; u.z = u.pz = u.kind === 'hero' ? 0 : u.n ? 3 : -3; u.stun = u.slow = 0; u.kb = null; u.retreat = false; u.vx = u.vz = 0; S.events.push({ e: 'back', u }); } }
+    if (u.dead) { u.back -= dt; if (u.cds) for (const k in u.cds) if (u.cds[k] > 0) u.cds[k] -= dt; if (u.back <= 0) { u.dead = false; u.hp = u.max; u.x = u.px = (u.side ? 1 : -1) * 31; u.z = u.pz = u.kind === 'hero' ? 0 : u.n ? 3 : -3; u.stun = u.slow = 0; u.kb = null; u.retreat = false; u.vx = u.vz = 0; S.events.push({ e: 'back', u }); } }
     else if (hyp(u.x - (u.side ? CX : -CX), u.z) < 6) { u.hp = Math.min(u.max, u.hp + u.max * .08 * dt * (u.cutT > 0 ? .2 : 1)); }
   }
   if (S.tick % 60 === 0) S.units = S.units.filter(u => !(u.dead && u.kind === 'pawn'));
