@@ -9,8 +9,8 @@ try { Object.assign(save, JSON.parse(localStorage.getItem('load-bearing') || '{}
 const keep = () => { try { localStorage.setItem('load-bearing', JSON.stringify(save)); } catch (e) {} };
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
-let s, aim = W / 2, cab = W / 2, want = false, paused = false, daily = false, crashes = [], diedAt = 0, ended = false, runDay = '';
-let hold = 0, shake = 0, punch = 0, face = 0, swing = 0, clock = 0, danger = 0, pop = { n: 0, t: 0, x: 0, y: 0 }, warned = 0;
+let s, aim = W / 2, cab = W / 2, want = false, paused = false, daily = false, crashes = [], ended = false, runDay = '';
+let hold = 0, shake = 0, punch = 0, clock = 0, danger = 0, pop = { n: 0, t: 0, x: 0, y: 0 };
 function start(d) {
   daily = d; runDay = today(); const on = {}; for (const u of UNLOCK) if (daily || save.best >= u[1]) on[u[0]] = 1;
   let seed = Math.random() * 1e9 | 0; if (daily) { seed = 7; for (const c of runDay) seed = Math.imul(seed, 31) + c.charCodeAt(0) | 0; }
@@ -62,7 +62,7 @@ function events() {
       tone(note(SCALE[Math.min(10, n - 1)] + 12), 0.3, 0.22, 'triangle'); tone(note(SCALE[Math.min(10, n - 1)] + 19), 0.4, 0.1, 'sine');
       tone(95, 0.3, 0.45, 'sine', 32); hiss(0.09, 0.5, p.type === 'glass' ? 5200 : 1700, 0.8); hiss(0.25, 0.16, 420, 0.7);
       for (let i = 0; i < 8 + w * 2; i++) bit(R(p.x0, p.x1), p.y + 0.3, R(-4, 4), R(-7, 2), R(0.15, 0.6), R(0.08, 0.2), WOOD[p.type], R(0.5, 1));
-      if (n > 1) { pop.n = n; pop.t = 1.1; pop.x = x < 4.5 ? x + 3 : x - 3; // beside the crash, not over it
+      if (n > 2) { pop.n = n; pop.t = 1.1; pop.x = x < 4.5 ? x + 3 : x - 3; // beside the crash, not over it
         pop.y = p.y; }
     } else if (e.e === 'smash') {
       const q = e.k.body.getPosition(), c = TONE[e.k.kind]; hiss(0.16, 0.2, 2400 - e.k.m * 200, 0.6);
@@ -76,7 +76,7 @@ function events() {
 }
 const squash = (k, v) => { k.sq = Math.min(0.28, v * 0.28); };
 function lose() {
-  diedAt = performance.now(); shake = save.shake ? 0.7 : 0; tone(330, 0.7, 0.22, 'sawtooth', 60); tone(80, 0.5, 0.4, 'sine', 30); hiss(0.3, 0.3, 700, 0.6);
+  want = false; shake = save.shake ? 0.7 : 0; tone(330, 0.7, 0.22, 'sawtooth', 60); tone(80, 0.5, 0.4, 'sine', 30); hiss(0.3, 0.3, 700, 0.6);
   const d = s.depth(), old = save.best, top = Math.max(0, ...crashes.map(c => c || 0)); if (d > save.best) save.best = d;
   if (daily) { if (save.day !== runDay) { save.day = runDay; save.dayBest = 0; } save.dayBest = Math.max(save.dayBest, d); if (!save.days.includes(runDay)) save.days.push(runDay); }
   keep(); const fresh = UNLOCK.filter(u => old < u[1] && save.best >= u[1]), nxt = UNLOCK.find(u => save.best < u[1]);
@@ -97,7 +97,7 @@ const toX = e => (e.clientX * cv.width / innerWidth - ox) / S;
 const drop = () => {
   wake(); if (paused) return; if (s.over) { if (ended) start(daily); return; }
   if (!s.ready()) { want = true; return; }
-  want = false; s.drop(aim); crashes.push(0); swing = 0; tone(300, 0.07, 0.07, 'triangle', 200); warned = 0;
+  want = false; s.drop(aim); crashes.push(0); tone(300, 0.07, 0.07, 'triangle', 200);
 };
 const clamp = () => { const h = s.half(s.q[0]); aim = Math.max(h, Math.min(W - h, aim)); };
 let down = false;
@@ -121,7 +121,11 @@ function sheet() {
 $('pause').onclick = () => { wake(); pause(!paused); }; $('resume').onclick = () => pause(false);
 $('mute').onclick = () => { save.mute = !save.mute; keep(); sheet(); }; $('shake').onclick = () => { save.shake = !save.shake; keep(); sheet(); };
 $('again').onclick = e => { e.target.blur(); wake(); start(daily); }; $('mode').onclick = $('mode2').onclick = e => { e.target.blur(); wake(); pause(false); start(!daily); };
-$('share').onclick = async () => { const t = shareText(); try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); $('share').textContent = 'Copied'; } } catch (e) { if (e.name !== 'AbortError') prompt('Copy', t); } };
+$('share').onclick = async () => {
+  const t = shareText();
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(t); $('share').textContent = 'Copied'; } catch (e) { $('en').innerHTML = '<textarea readonly rows="6"></textarea>'; const x = $('en').firstChild; x.value = t; x.select(); }
+};
 document.onvisibilitychange = () => { if (document.hidden && !s.over) pause(true); };
 
 // ---------- drawing (world units)
@@ -183,7 +187,7 @@ function plank(p, hint, near) {
 let camY = 0, grow = 1;
 function draw(dt) {
   clock += dt; const L = s.lineY(), crane = s.crane;
-  cab += (Math.max(0.4, Math.min(W - 0.4, aim)) - cab) * Math.min(1, dt * 26); shake = Math.max(0, shake - dt * 2.6); punch = Math.max(0, punch - dt * 5); face = Math.max(0, face - dt);
+  cab += (Math.max(0.4, Math.min(W - 0.4, aim)) - cab) * Math.min(1, dt * 26); shake = Math.max(0, shake - dt * 2.6); punch = Math.max(0, punch - dt * 5);
   const k = save.shake ? shake * shake : 0, qx = Math.sin(clock * 91) * k * 0.22, qy = Math.sin(clock * 77 + 1) * k * 0.3, z = 1 + (save.shake ? punch * 0.012 : 0);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = TEAL; g.fillRect(0, 0, vw, vh); // sky
   camY = crane - OFF; const u = vh / S;
@@ -197,7 +201,7 @@ function draw(dt) {
   // rooms
   for (const f of s.floors) {
     const ry = f.y - GAP; if (ry > camY + u + 1 || f.y < camY - 1) continue;
-    if (f.n > 0 || 1) g.drawImage(rooms[f.n % 4], 0, ry, W, GAP + 0.02);
+    g.drawImage(rooms[f.n % 4], 0, ry, W, GAP + 0.02);
     g.globalAlpha = 0.3; g.fillStyle = INK; g.font = '800 1.05px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('B' + (f.n + 1), 0.3, f.y - 0.45); g.globalAlpha = 1;
   }
   const y0 = Math.max(camY - 1, s.floors[0].y - GAP - 0.3), yh = u + 3; box(g, -0.42, y0, 0.42, yh, INK); box(g, W, y0, 0.42, yh, INK);
@@ -245,6 +249,7 @@ function draw(dt) {
   if (pop.t > 0) { pop.t -= dt; const q = 1.1 - pop.t, z2 = (q < 0.12 ? 0.6 + q * 6 : 1.32 - Math.min(0.32, (q - 0.12) * 2)) * Math.min(1.7, 0.8 + pop.n * 0.13); g.globalAlpha = Math.min(1, pop.t * 4); g.save(); g.translate(pop.x, Math.min(camY + u - 1.5, pop.y - 0.9)); g.scale(z2, z2); g.font = '900 1.5px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 0.34; g.strokeText('×' + pop.n, 0, 0); g.fillStyle = CREAM; g.fillText('×' + pop.n, 0, 0); g.restore(); g.globalAlpha = 1; }
   // hud
   g.setTransform(S, 0, 0, S, ox, 0); g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = '900 1.15px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.strokeStyle = INK; g.lineWidth = 0.26; const d = 'B' + s.depth(); g.strokeText(d, 0.2, 0.85); g.fillStyle = CREAM; g.fillText(d, 0.2, 0.85);
+  if (daily) { g.font = '800 0.46px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.fillStyle = YEL; g.fillText('daily', 0.24, 1.68); }
   if (!dead) { g.fillStyle = CREAM; g.strokeStyle = INK; g.lineWidth = LW; rr(5.1, 0.2, 2.4, 1.2, 0.3); g.fill(); g.stroke(); g.fillStyle = INK; g.font = '800 0.42px ui-rounded,"Trebuchet MS",system-ui,sans-serif'; g.fillText('next', 5.3, 0.82); const h = s.q[1], K = KIND[h], q = 0.92 / (K.r ? K.r * 2 : Math.max(K.w, K.h)) * Math.min(1, 0.65 + (K.r || K.w / 2) * 0.5); g.save(); g.translate(6.85, 0.8); g.scale(q, q); thing(h, 0, 0, 0); g.restore(); }
 }
 let last = 0, acc = 0;
