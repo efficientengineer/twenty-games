@@ -226,6 +226,7 @@ function face(x,y,k,mood,c,seed){ // x,y centre of the cell, in the current tran
 function piece(p,x,y,k,mood,al,sq){
   const pa=pathOf(p),c=hue(p);X.save();X.globalAlpha=al??1;X.translate(x,y);if(sq)X.scale(1+sq*.12,1-sq*.12);X.rotate(p.a||0);X.scale(k,k);X.translate(-p.w/2,-p.h/2);
   const u=p.a?0:.1;X.translate(0,u);X.fillStyle=DARK[c];X.fill(pa);X.translate(0,-u);X.fillStyle=c;X.fill(pa);
+  if(c==INK){X.save();X.clip(pa);X.lineWidth=.2;X.strokeStyle=CREAM;X.stroke(pa);X.restore();X.lineWidth=.07;X.strokeStyle=INK;X.stroke(pa)}
   if(p.cork){X.lineWidth=.08;X.strokeStyle=INK;X.stroke(pa)}
   if(p.mine)face(p.fc[0]+.5,p.fc[1]+.5,p.s.n>5?1.25:1,p.lost?'dead':mood||'ok',c==TEAL?INK:CREAM,p.s.n+p.from);
   X.restore();
