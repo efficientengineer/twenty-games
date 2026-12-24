@@ -173,7 +173,7 @@ function end() {
   const nx = UNLOCKS.find(u => life < u[0])
   $('why').textContent = WHY[sim.cause.type]; $('fs').textContent = sim.score
   $('fb').textContent = sim.score > old && old ? 'New best' : 'Best ' + Math.max(old, sim.score) + ' · ' + sim.st.over + ' over ships' + (daily ? ' · day ' + mem.get('days', []).length : '')
-  $('un').innerHTML = newU.length ? newU.map(u => `<b>${u[2]} ${u[3]}</b>`).join('') : nx ? `<i style="--p:${100 * life / nx[0]}%"></i><span>${nx[0] - life} jumps to ${nx[2]}</span>` : ''
+  $('un').innerHTML = newU.length ? newU.map(u => `<b>${u[2]} ${u[3]}</b>`).join('') : nx ? `<i style="--p:${100 * life / nx[0]}%"></i><span>${nx[2]} jumps to go: ${nx[0] - life}</span>` : ''
   drawBridges(); setTimeout(() => { if (sim.over) $('end').classList.add('on') }, 1700)
 }
 function drawBridges() {
@@ -227,8 +227,8 @@ function placeCar(c, o, dt) {
     c.dead += dt; const t = c.dead
     if (c.x > EDGE - 0.5) { o.position.set(Math.min(c.x, EDGE + 1.2), 0.2 + Math.abs(Math.sin(Math.min(t, 0.8) * 4)) * 1.2, 0.6); o.rotation.set(0, -t * 0.6 > -1 ? -t * 0.6 : -0.6, lerp(o.rotation.z, 0.5, 0.1)); return }
     const y = c.y, z = Math.min(5, t * 9); c.x = lerp(c.x, Math.max(2.8, Math.min(6.8, c.x)), 1 - Math.exp(-dt * 6))
-    if (y < SEA - 0.6) { if (!c.spl) { c.spl = 1; burst(c.x, SEA, z, 22, C.white, 5, 11); noise(0.6, 0.35, 900, 250, 0.4); shake = Math.max(shake, 0.4) } const b = SEA - 1 + Math.sin(t * 3) * 0.25; o.position.set(c.x, Math.max(y, b - Math.max(0, t - 2.2) * 2), z); o.rotation.set(0.3, 0, lerp(o.rotation.z, -0.9, 0.08)); return }
-    o.position.set(c.x, y, z); o.rotation.z += dt * (c.back ? 2.5 : -3); return
+    if (y < SEA - 0.6) { if (!c.spl) { c.spl = 1; burst(c.x, SEA, z, 22, C.white, 5, 11); noise(0.6, 0.35, 900, 250, 0.4); shake = Math.max(shake, 0.4) } const b = SEA - 1 + Math.sin(t * 3) * 0.25; o.position.set(c.x, Math.max(y, b - Math.max(0, t - 2.2) * 2), z); o.rotation.set(0.3, 0, lerp(o.rotation.z, c.back ? 0.8 : -0.9, 0.08)); return }
+    o.position.set(c.x, y, z); o.rotation.z = c.back ? Math.min(1.5, o.rotation.z + dt * 1.6) : o.rotation.z - dt * 3; return
   }
   o.rotation.set(0, ry, rz)
 }
@@ -258,8 +258,8 @@ function frame(now) {
   // danger slice
   let sh = null, bl = null; for (const s of sim.ships) if (s.done !== 1 && !(s.done === 2 && !sim.over)) { if (s.k === 'blimp') bl = bl || s; else sh = sh || s }
   const vis = s => s ? Math.max(0, Math.min(1, (2.7 - (s.T - sim.t)) / 0.6)) : 0
-  if (sh && vis(sh)) U.hi.value = sh.need; U.al.value = lerp(U.al.value, vis(sh) * (sim.a > (sh ? sh.need - 0.035 : 0) ? 0.45 : 1), 0.25)
-  const tilt = sim.over && (sim.cause.type === 'stall' || sim.cause.type === 'short')
+  if (sh && vis(sh)) U.hi.value = sh.need; U.al.value = lerp(U.al.value, vis(sh) * (sim.a > (sh ? sh.need - 0.035 : 0) ? 0.6 : 1), 0.25)
+  const tilt = sim.over && (sim.cause.type === 'stall' || sim.cause.type === 'short'); if (tilt) U.al.value = 0
   U.cl.value = tilt ? sim.cause.o.top : CEIL; U.ca.value = lerp(U.ca.value, tilt ? 1 : vis(bl), 0.25); U.t.value = clock; U.bad.value = sh && sh.T - sim.t < 0.9 && sim.a < sh.need ? 0.5 + 0.5 * Math.sin(clock * 26) : 0
   // flight arc of the next vehicle
   let c = null, air = false; for (const q of sim.cars) { if (q.mode === 2) air = true; if (q.mode < 2) { c = q; break } }
