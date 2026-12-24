@@ -1,16 +1,24 @@
 // Rules and physics. No drawing in here, so bots can run it in node.
-const T = globalThis.TUNE || { shot: 1, pw0: .75, pwL: .03, gap: 3.1, cage: .6, ph: 1.8, cliff: 1, cd: 2.4 };
+const T = Object.assign({ shot: 1.35, pw0: .34, pwL: .055, gap: 3.1, cage: .6, ph: 1.8, cliff: 1.4, cd: 2.4, start: 2 }, globalThis.TUNE);
 const G = 18, VMAX = 25, DT = 1 / 60;
 const ML = 2.6, MR = 4.1;            // moat left / right
 const BX = 6.2, BY = 1.7;            // castle base left edge / height
 const SHOT = T.shot;                    // a flying piece hits this much harder than it weighs
 const CAP = 6;                       // cart slots
-const SPIT = 9;
+const SPIT = 9, BLAST = 3;
+const FLOATS = { wood: 1, ice: 1 };
+const PARTS = ['iron', 'keg', 'hook', 'ice', 'spring', 'balloon'];   // unlock order
 const SX = 0, SY = 1.6;              // sling pocket
 const MAT = {
   wood:  { d: .55, f: .5, r: .15 },
   brick: { d: 1.2, f: .5, r: .1 },
   stone: { d: 2.2, f: .5, r: .05 },
+  iron:  { d: 4.5, f: .25, r: .05 },
+  keg:   { d: .9, f: .6, r: .1 },
+  hook:  { d: 1.6, f: .7, r: .05 },
+  ice:   { d: 1.1, f: .01, r: .1 },
+  spring:{ d: 1, f: .5, r: .9 },
+  balloon:{ d: .6, f: .4, r: .3 },
   crown: { d: T.cd, f: .7, r: .05 },
 };
 function rng(a) {
@@ -20,7 +28,7 @@ class Sim {
   constructor(seed, o = {}) {
     this.seed = seed; this.parts = o.parts || []; this.ev = [];
     this.level = 0; this.felled = 0; this.shots = 0; this.over = false; this.t = 0;
-    this.cart = [{ mat: 'stone', w: .9, h: .9, ball: 1 }];
+    this.cart = []; for (let i = 0; i < T.start; i++) this.cart.push({ mat: 'stone', w: .85, h: .85 });
     this.build();
   }
   world() {
@@ -36,7 +44,7 @@ class Sim {
       for (const [a, b] of [[c.getFixtureA(), c.getFixtureB()], [c.getFixtureB(), c.getFixtureA()]]) {
         const o = b.getBody().o; if (!o) continue;
         if (a === this.bank) o.onBank = 1;
-        if (o.shot && !o.hit && a.getBody() !== g) { o.hit = .001; o.first = a.getBody().o; }
+        if (o.shot && !o.hit && a.getBody() !== g) { o.hit = .001; o.first = a.getBody().o; if (o.mat === 'hook' && o.first) o.pull = 1; }
         else if (o.shot && !o.hit) o.hit = .001;
       }
     });
@@ -52,6 +60,8 @@ class Sim {
     b.createFixture(o.ball ? new planck.Circle(w / 2) : new planck.Box(w / 2, h / 2), { density: m.d * (o.shot ? SHOT : 1), friction: m.f, restitution: m.r });
     const p = Object.assign({ mat, w, h, b, imp: 0, hit: 0, age: 0 }, o); b.o = p; this.objs.push(p);
     if (o.v) b.setLinearVelocity(o.v);
+    if (mat === 'balloon' && (o.shot || o.loose)) b.setGravityScale(0);
+    p.x0 = o.x0 === undefined ? x : o.x0; p.y0 = o.y0 === undefined ? y : o.y0;
     if (o.av) b.setAngularVelocity(o.av);
     return p;
   }
@@ -88,15 +98,20 @@ class Sim {
       if (o.dead) continue;
       const p = o.b.getPosition(), v = o.b.getLinearVelocity();
       if (o.hit) o.hit += DT;
-      if (o.shot && (o.hit > 1.3 || p.x > 40)) { this.ev.push({ k: 'crumble', x: p.x, y: p.y, o }); this.kill(o); moving = 1; continue; }
+      if (o.shot && (o.hit > (o.mat === 'spring' ? 2.2 : 1.3) || p.x > 40)) { this.ev.push({ k: 'crumble', x: p.x, y: p.y, o }); this.kill(o); moving = 1; continue; }
       if (o.mat === 'brick' && !o.half && o.imp > (o.shot ? 1 : 9) && !this.won) { this.split(o); moving = 1; continue; }
+      if (o.pull) { o.pull = 0; const q = o.first; if (!q.dead) { const m = Math.min(1, 3 / q.b.getMass()); q.b.setLinearVelocity({ x: -12 * m, y: 6 * m }); q.b.setAwake(true); this.ev.push({ k: 'yank', x: p.x, y: p.y, o: q }); } }
+      if (o.mat === 'keg' && !o.onBank && o.imp > (o.shot ? .5 : 7)) { this.boom(o); moving = 1; continue; }
+      if (o.mat === 'balloon' && !o.shot && (o.loose || Math.hypot(p.x - o.x0, p.y - o.y0) > .35)) {
+        o.loose = 1; o.b.setGravityScale(0); o.b.setLinearVelocity({ x: v.x + (-3 - v.x) * .04, y: v.y + ((p.x < MR ? -2 : 1) - v.y) * .04 }); moving = 1;
+      }
       o.imp = 0;
       if (o.mat === 'crown') { if (p.y < -5) { this.kill(o); } }
       else if (p.y < -5) { this.ev.push({ k: 'lost', x: p.x, y: p.y, o }); this.kill(o); continue; }
       else if (o.onBank && !o.shot) { this.collect(o); moving = 1; continue; }
       else if (p.y < -.5 && p.x > ML - .3 && p.x < MR + .5) {
         if (!o.wet) { o.wet = 1; this.ev.push({ k: 'splash', x: p.x, y: -.5, o }); }
-        if (o.mat === 'wood' && !o.shot) {
+        if (FLOATS[o.mat] && !o.shot) {
           o.b.setGravityScale(0); o.b.setLinearVelocity({ x: -1.8, y: (-.45 - p.y) * 5 }); o.b.setAngularVelocity(-o.b.getAngle()); moving = 1;
           if (p.x - Math.abs(Math.cos(o.b.getAngle()) * o.w / 2) < ML + .15) { this.collect(o); continue; }
         } else { o.b.setLinearVelocity({ x: v.x * .9, y: Math.max(v.y, -3) }); if (p.y < -2.5) { this.ev.push({ k: 'lost', x: p.x, y: p.y, o }); this.kill(o); moving = 1; continue; } }
@@ -113,6 +128,15 @@ class Sim {
     this.cart.unshift({ mat: 'crown', w: 1, h: 1 });
     this.build(); this.ev.push({ k: 'next' });
   }
+  boom(o) {
+    const c = o.b.getPosition().clone(); this.ev.push({ k: 'boom', x: c.x, y: c.y }); this.kill(o);
+    for (const q of this.objs) {
+      const p = q.b.getPosition(), dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy); if (d > BLAST || q.shot) continue;
+      const f = 13 * (1 - d / BLAST * .6) / Math.max(1, q.b.getMass() / 1.5); q.b.setAwake(true);
+      const v = q.b.getLinearVelocity(); q.b.setLinearVelocity({ x: v.x + dx / (d + .1) * f, y: v.y + dy / (d + .1) * f + 2 }); q.b.setAngularVelocity(f * (dx > 0 ? -.4 : .4));
+      if (q.mat === 'keg') q.imp = 99; if (q.mat === 'brick') q.imp = Math.max(q.imp, d < 1.5 ? 99 : 0);
+    }
+  }
   split(o) {
     const p = o.b.getPosition().clone(), a = o.b.getAngle(), v = o.b.getLinearVelocity().clone(), long = o.w >= o.h, d = (long ? o.w : o.h) / 4;
     this.ev.push({ k: 'split', x: p.x, y: p.y, o });
@@ -128,15 +152,15 @@ class Sim {
     s.world();
     for (const o of this.objs) {
       const { b, dead, first, ...r } = o, p = b.getPosition(), n = s.add(o.mat, p.x, p.y, o.w, o.h, { ...r, a: b.getAngle(), v: b.getLinearVelocity().clone(), av: b.getAngularVelocity() });
-      if (o.mat === 'crown') s.crown = n; if (!b.isAwake()) n.b.setAwake(false); if (o.wet && o.mat === 'wood') n.b.setGravityScale(0);
+      if (o.mat === 'crown') s.crown = n; if (!b.isAwake()) n.b.setAwake(false); if (o.wet && FLOATS[o.mat]) n.b.setGravityScale(0);
     }
     return s;
   }
   // first thing an arc touches
   trace(vx, vy, r = .35, out) {
-    let x = SX, y = SY;
+    let x = SX, y = SY; const g = this.cart[0] && this.cart[0].mat === 'balloon' ? 0 : G;
     for (let i = 0; i < 260; i++) {
-      vy -= G * DT; const nx = x + vx * DT, ny = y + vy * DT; let hit = null, f = 1;
+      vy -= g * DT; const nx = x + vx * DT, ny = y + vy * DT; let hit = null, f = 1;
       this.w.rayCast({ x, y }, { x: nx, y: ny }, (fx, p, n, fr) => { hit = fx.getBody(); f = fr; return fr; });
       if (!hit && i > 8) this.w.queryAABB({ lowerBound: { x: nx - r * .7, y: ny - r * .7 }, upperBound: { x: nx + r * .7, y: ny + r * .7 } }, fx => { if (fx.testPoint({ x: nx + r * .7, y: ny }) || fx.testPoint({ x: nx, y: ny - r * .7 }) || fx.testPoint({ x: nx, y: ny + r * .7 })) { hit = fx.getBody(); return false; } return true; });
       x += (nx - x) * f; y += (ny - y) * f; if (out) out.push(x, y);
@@ -171,6 +195,15 @@ function plan(L, R, parts) {
     for (const x of [k0 + .18, k0 + kw - .18]) items.push([pick(wall), x, y + .7, .36, 1.4]);
     items.push([pick(goods), k0 + kw / 2, y + 1.56, kw + .3, .32]);
   }
+  // swap unlocked parts in where they matter: goods, slabs, a keg in the keep
+  if (parts.length) {
+    const g = items.filter(i => i[0] !== 'crown' && i[3] < .9 && i[4] < .9), n = 1 + (R() < .5) + (L > 3), newest = parts[parts.length - 1];
+    for (let i = 0; i < n; i++) {
+      const m = i === 0 && R() < .5 ? newest : pick(parts), it = pick(g); if (!it) break;
+      if (m === 'ice') { const sl = pick(items.filter(q => q[3] > 1.5)); sl[0] = 'ice'; continue; }
+      it[0] = m; if (m === 'keg' && R() < .5) items.push(['keg', k0 + kw / 2, BY + ph + .35, .6, .7]);
+    }
+  }
   return { items, bw, gx, ph, top };
 }
-if (typeof module !== 'undefined') module.exports = { Sim, rng, plan, G, VMAX, SX, SY, DT, BX, BY, ML, MR, CAP, MAT };
+if (typeof module !== 'undefined') module.exports = { Sim, rng, plan, G, PARTS, VMAX, SX, SY, DT, BX, BY, ML, MR, CAP, MAT };

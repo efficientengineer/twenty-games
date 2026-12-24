@@ -1,7 +1,7 @@
 // node bots.js [runs] [names]  : bots and kill test
-if (process.env.T) globalThis.TUNE = { shot: 1, pw0: .75, pwL: .03, gap: 3.1, cage: .6, ph: 1.8, cliff: 1, cd: 2.4, ...eval('(' + process.env.T + ')') };
+if (process.env.T) globalThis.TUNE = eval('(' + process.env.T + ')');
 global.planck = require('./planck.min.js');
-const { Sim, rng, G, VMAX, SX, SY, DT, BX } = require('./sim.js');
+const { Sim, rng, PARTS, G, VMAX, SX, SY, DT, BX } = require('./sim.js');
 const N = +process.argv[2] || 50, only = process.argv[3] && process.argv[3].split(','), KC = 15, SC = 70;
 // both arcs through a point at a given speed
 function arcs(x, y, v) {
@@ -10,6 +10,10 @@ function arcs(x, y, v) {
 }
 function reach(s) {   // shots whose first contact is a castle block, tagged with it
   const out = [];
+  if (s.cart[0] && s.cart[0].mat === 'balloon') {
+    for (const o of s.objs) if (!o.shot) { const p = o.b.getPosition(), d = Math.hypot(p.x - SX, p.y - SY), c = { vx: (p.x - SX) / d * VMAX, vy: (p.y - SY) / d * VMAX }; if (s.trace(c.vx, c.vy).o === o) out.push({ ...c, o, hi: 0, full: true }); }
+    return out;
+  }
   for (const o of s.objs) if (!o.shot) for (const v of [VMAX, VMAX * .8]) arcs(o.b.getPosition().x, o.b.getPosition().y, v).forEach((c, i) => {
     const t = s.trace(c.vx, c.vy); if (t.o === o) out.push({ ...c, o, hi: i, full: v === VMAX }); });
   return out;
@@ -44,7 +48,7 @@ if (require.main === module) for (const [name, f] of Object.entries(BOTS)) {
   if (only && !only.includes(name)) continue;
   const n = N, ks = [], sh = []; let dry3 = 0, cap = 0, t0 = Date.now(), gain = 0, roles = {}, choices = 0, simT = 0, stuck = 0;
   for (let i = 0; i < n; i++) {
-    const s = new Sim(1000 + i), R = rng(i * 77 + 5);
+    const s = new Sim(1000 + i, { parts: process.env.P ? PARTS : [] }), R = rng(i * 77 + 5);
     if (name !== 'never') while (!s.over && s.felled < KC && s.shots < SC) {
       const c = f(s, R); if (!c) break;
       const g = s.gained || 0; s.fire(c.vx, c.vy); settle(s); for (let z = 0; z < 600 && !s.cart.length && !s.over; z++) s.step(); if (!s.over && !s.cart.length) { s.over = 1; stuck++; }
