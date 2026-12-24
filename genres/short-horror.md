@@ -128,7 +128,7 @@ The large study agrees on most of it: too short (406 reviewers, 79% of them stil
 | Flop | Comparable hit | What went wrong |
 |---|---|---|
 | Zoochosis, 60% | Creature Kitchen, 99% | Both are about feeding strange animals at night. Zoochosis reviewers say the trailers promised spotting the infected animal and a zoo falling apart. They got chores, three animals per run, and monsters that can't kill you, at $24.99 list. Creature Kitchen's page says "creepy-cozy" and "snack-sized", and it is. |
-| Scary Trucker, 56% | Shift At Midnight, 94% | Both put a job at night and co-op in the pitch. Four of nine Scary Trucker reviews complain about AI or "vibe-coded" work, including a store-bought look to the interface; others hit bugs and poor controls. Reviewers say Instagram clips brought them in. Reach worked, the game didn't. |
+| Scary Trucker, 56% | Shift At Midnight, 94% | Both put a job at night and co-op in the pitch. Its page discloses AI help with some textures and placeholder models. Five of nine reviews bring up AI or "vibe-coded" work, one saying the interface looks like the output of an AI coding tool. Others hit bugs and poor controls. Reviewers say Instagram clips brought them in. Reach worked, the game didn't. |
 | Surrounded, 39% | Escape the Backrooms, 88% (Steam list only) | Six-player open world with creature AI and lore. I read its store page but not its reviews, so the cause is unproven. **Judgement:** too much scope for a small team. |
 | Scratch Creek, 75% | Earlier Ironbark Lookout, 91% | Sold well, liked less. Reviewers blame a final chase with one route and no checkpoints, packing boxes, and one co-op player left with nothing to do. |
 
@@ -150,7 +150,7 @@ The usual flop is quieter: 158 of 258 cheap games in my sample never reached 10 
 
 ## Setting and look
 
-**Worn out.** In titles alone, my 300-game sample had 26 rooms, houses, apartments or mansions, 10 backrooms and 6 night shifts. Of the few that passed 100 reviews, one was a backrooms game at 49% positive. Convenience stores, gas stations and motels are also busy near the top of the list.
+**Worn out.** In titles alone, my 300-game sample had 16 rooms, houses, apartments or mansions, 10 backrooms and 6 night shifts. Of the few that passed 100 reviews, one was a backrooms game at 49% positive. Convenience stores, gas stations and motels are also busy near the top of the list.
 
 **Filling up.** Submarines, trucks, and being *on* a train. Listings include Midnight Train, DERAIL ANOMALY and a Night Train Simulator due in 2027 (titles only, not opened), and Platform 8 is set in a train.
 
@@ -162,7 +162,7 @@ The usual flop is quieter: 158 of 258 cheap games in my sample never reached 10 
 - Bells and a telegraph replace voices, and the job explains why.
 - Passengers are silhouettes in windows, so there are no faces to animate.
 
-**Store pages.** The eight I read lead with a job or place, then one rule, then the threat. Six of the eight stress a short, contained or random-each-time experience. Clips that spread show [a player's reaction to one clear event](https://foxdata.com/en/blogs/shift-at-midnight-how-the-breakout-hit-dominated-the-steam-charts/). **Gap:** I did not view the capsule images or trailers, so this is text evidence only.
+**Store pages.** The eight I read lead with a job or place, then one rule, then the threat. Four of the eight say up front that the game is short. Clips that spread show [a player's reaction to one clear event](https://foxdata.com/en/blogs/shift-at-midnight-how-the-breakout-hit-dominated-the-steam-charts/). **Gap:** I did not view the capsule images or trailers, so this is text evidence only.
 
 **Our look (judgement):** low-detail 3D with crisp lamps, fog and wet rails; brass, soot and one signal red. Capsule: a lit signal box at night, a train passing with every window dark but one. Trailer opens on a train whose passengers all turn to look at you.
 
@@ -234,7 +234,7 @@ I checked `CONCEPTS.md`. None of the 20 fits as written. Twist A shares a findin
 ### A. It obeys the signals (recommended)
 - **Changes:** something is walking the line towards you, one signal section at a time. It stops at red and moves on green, exactly like a train. To let a train through you must also let the walker advance. Diverting it to the siding or trapping it between two reds costs you delays.
 - **Leaves alone:** checking trains, nights, story, look, endings. No new controls.
-- **Finding:** "nothing to do" and "no stakes" are damaging complaints, and one input doing two jobs is a proven source of depth (`BRIEF.md` rule 3). The Exit 8 also improved by making its answer part of moving.
+- **Finding:** "nothing to do" and "no stakes" are damaging complaints, and one input doing two jobs was an earlier finding here (`BRIEF.md` rule 3). The Exit 8 also improved by making its answer part of moving.
 - **Closest game:** Five Nights at Freddy's, where you track something approaching and spend power on doors (**from memory**). There, blocking costs a meter. Here, blocking stops the job you're paid for.
 - **Compare:** same seed and same trains, with and without the walker, in a flat map version. First run bots: always red, always green, timetable only, and one that plans ahead. **Fails** if a simple bot scores within 20% of the planner. Then 10 players try both, in alternating order. **Fails** if fewer than 7 pick the walker version to continue, or if players can't say why it reached them.
 
@@ -291,14 +291,14 @@ Browser and Steam can share one WebGL codebase with a desktop wrapper. Check the
 
 **Chance of failure.** At $5 to $9.99, about 73% of psychological horror games never reach 100 reviews and 93% never reach 1,000. Plan as if this one won't. **Judgement:** the demo on a browser page is the cheapest early signal. If streamers and players don't finish it, don't build the rest.
 
-**Horror's share is steady, not growing.** 39 horror games passed 1,000 reviews in 2025, [3.2% of those released](https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/), against 47 in 2024. In early 2026 there were [3, down from 7](https://howtomarketagame.com/2026/05/14/2026-q1-games/) a year before, in a small sample.
+**Fewer horror hits lately.** 39 horror games passed 1,000 reviews in 2025, against 47 in 2024, though the [success rate](https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/) rose from 1.8% to 3.2% by one analyst's count. In early 2026 there were [3, down from 7](https://howtomarketagame.com/2026/05/14/2026-q1-games/) a year before, in a small sample.
 
 **AI-made content**
 - **The rule.** [Valve's content survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey), read today, asks about AI used to create content that ships and that players see or hear: art, sound, story, translation. It says efficiency tools are not the focus. Content made while the game runs needs described safeguards. Your answer appears on the store page.
 - **For us.** AI help with ordinary code appears to fall outside it. AI-written messages, translations, textures or sounds fall inside. AI-written code that draws the art is a grey area; disclose it, or ask Valve.
 - **Sales.** In [a count of 53,597 games](https://www.gamesradar.com/games/steam-study-of-over-53-000-games-finds-60-90-percent-of-the-growth-in-monthly-releases-on-valves-store-is-from-games-using-ai-and-almost-none-of-them-make-money/), AI-flagged games were 28% of releases and 17% of estimated sales in the first quarter of 2026, then 33% and 10% in the second. The author warns against reading cause into it, since most flagged games are tiny productions anyway.
 - **Reviews.** Disclosed games get [more AI-related criticism](https://arxiv.org/abs/2610.30178) in negative reviews (abstract only). I found no figure for horror alone, but Scary Trucker shows it happening.
-- **So:** human-written story, human-made capsule, licensed sound, hand-designed interface. Generic menus were called out as AI before the art was.
+- **So:** human-written story, human-made capsule, licensed sound, hand-designed interface. Players spot generic menus as well as generic art.
 
 **Design risks**
 - Rail rules may feel like homework. Teach one at a time and keep the code card on the wall.
