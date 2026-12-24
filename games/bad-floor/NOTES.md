@@ -84,7 +84,7 @@ The daily uses one seed per date, any number of tries, and cycles through the ro
 
 ## Known weaknesses
 - "They forget fast" breaks the 85% rule: `peak2` scored about 5,200 against 315 for the best bot of the base game, and runs last 3 to 4 minutes. It is a power trip, not a test. It is also the first unlock.
-- "Only neighbours see" fails it too: the best bot there is the one-line `unseen` ("tap only when nobody else is watching"), at more than twice the planner's score.
+- "Only neighbours see" fails it too: the best bot there is the one-line `lastfloor` ("tap only on the bottom floor"), at more than twice the planner's score.
 - The other four rooms pass: best one-line rule 68 to 80% of the planner over 100 runs each. The planner is tuned only for the base room.
 - About half of all taps are still on the top floor.
 - First runs may last under a minute: the tap-everything bot lasts 60 s, a wait-for-two bot 47 s.
