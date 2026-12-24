@@ -19,11 +19,12 @@ Standing wishes from earlier: driving like GTA San Andreas (grippy, easy to turn
 - One round a minute from 0:20 (`PLAN`): north and south, then east and west, then the middle. Paired places carry the same prize, so every player has one within reach.
 - A prize sits on a keeper. The killing blow takes it (`award`). Turrets appear on your base, units join every squad, upgrades count for all units, vehicles land beside you with turrets on.
 - Middle rounds: truck, brute, helicopter, a walker you take by standing there alone for 12 s, and the Titan at 14:20 and 20:20.
-- Small crates on the trails, first there takes it. Every prize beyond the first that you are behind the leader makes you hurt keepers 15% more, up to double. The player with the fewest gets crates double.
+- Eight super jumps (`map.supers`), two near each base. Each speeds you up and launches every vehicle on the same arc through a hanging crate, with a soft landing. One crate per base side, back 75 s after it is taken, over that side's other jump. The rider's own page spots the grab and sends `cr`; helicopters can't take crates. Every prize beyond the first that you are behind the leader makes you hurt keepers 15% more, up to double. The player with the fewest gets crates double.
 - Taking a base gives a brute and a cannon. Bases take 25% damage until 4:00, rising to full at 16:00, and crumble from 18:00.
 - A free bike (`S.freeBike`) so nobody is stuck on foot. My addition.
 - Bots ride for prizes and fight over them.
 
+- The bike has a crosshair and shoots along `S.aim`.
 ## Done since the first handoff
 - Screens, world and wording match the rules. `targets()` and `nextUp()` feed the panel, compass, map and light beams.
 - Snowballing was mostly a bot bug: bots rolled into the quarry keeper and died, or stuck beside their own base. They now keep their distance and free themselves. At 10 minutes eight bot matches ranged from 0 to 9 prizes, most between 2 and 7. The winner still pulls away once bases fall, with 7 to 18 at the end.
