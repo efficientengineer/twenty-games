@@ -4,7 +4,7 @@
 
 **Experience sentence:** You train a smug stall-keeper to guard the wrong hole, then hit the one he left open.
 
-**Play:** ARTIFACT_LINK (private), or open `index.html`.
+**Play:** https://claude.ai/artifact/5WMbt31QqZBvqTPM7Gdgov (private), or open `index.html`.
 
 ## Rules
 - Six holes with prizes. Tap a hole to throw. The ball lands exactly where you tapped, 0.36 s later, so you lead the swaying arms.
