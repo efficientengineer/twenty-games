@@ -6,7 +6,7 @@
 
 **Five-second clip:** four heroes bunch on one tile, it opens, the house swallows them, and the two who watched put on a new hat and hop the next tile of that colour.
 
-PLAYLINK
+**Play (private to the owner):** https://claude.ai/artifact/HPtFacHCjLi7xMUmfteENe
 
 ## Rules
 - Tap a coloured tile to open it. A tap eats everyone on it who doesn't know that colour.
@@ -83,9 +83,9 @@ The daily uses one seed per date, any number of tries, and cycles through the ro
 - At 200x112 the house, jaw, falling heroes and red exit are readable. The hats are not.
 
 ## Known weaknesses
-- "They forget fast" breaks the 85% rule: `peak2` scored about 4,700 against 380 for the best bot of the base game, and runs last 3 to 4 minutes. It is a power trip, not a test. It is also the first unlock.
-- "Only neighbours see" also rewards a simple rule ("more on the tile than watching") about as well as the planner.
-- Room figures come from 100 runs each, before their final pace change, with a planner tuned only for the base room.
+- "They forget fast" breaks the 85% rule: `peak2` scored about 5,200 against 315 for the best bot of the base game, and runs last 3 to 4 minutes. It is a power trip, not a test. It is also the first unlock.
+- "Only neighbours see" fails it too: the best bot there is the one-line `unseen` ("tap only when nobody else is watching"), at more than twice the planner's score.
+- The other four rooms pass: best one-line rule 68 to 80% of the planner over 100 runs each. The planner is tuned only for the base room.
 - About half of all taps are still on the top floor.
 - First runs may last under a minute: the tap-everything bot lasts 60 s, a wait-for-two bot 47 s.
 - Four floors make a small house on a sideways phone (tiles about 33 px).
