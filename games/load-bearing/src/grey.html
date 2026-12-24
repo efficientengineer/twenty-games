@@ -5,17 +5,17 @@ const cv = document.getElementById('c'), g = cv.getContext('2d'); let s, aim = W
 const start = () => { s = makeSim(Date.now() & 0xffffff); window.s = s; }; start();
 const size = () => { const d = Math.min(2, devicePixelRatio); cv.width = innerWidth * d; cv.height = innerHeight * d; S = Math.min(cv.width / 9.4, cv.height / 14); ox = (cv.width - 9 * S) / 2; }; size(); onresize = size;
 const at = e => { aim = Math.max(0.4, Math.min(8.6, (e.clientX * cv.width / innerWidth - ox) / S)); };
-let gate = 0;
-const drop = () => { if (s.over) { best = Math.max(best, s.depth()); start(); } else if (s.t > gate) { s.drop(aim); gate = s.t + 0.35; } };
+let gate = 0, died = 0;
+const drop = () => { if (s.over) { if (performance.now() - died < 500) return; best = Math.max(best, s.depth()); start(); gate = 0; } else if (s.t > gate) { s.drop(aim); gate = s.t + 0.35; } };
 onpointermove = at; onpointerdown = at; onpointerup = e => { at(e); drop(); };
 onkeydown = e => { if (e.key == 'ArrowLeft') aim = Math.max(0.4, aim - 0.4); if (e.key == 'ArrowRight') aim = Math.min(8.6, aim + 0.4); if (e.key == ' ') drop(); };
 function frame(t) {
-  acc = Math.min(0.1, acc + (t - last) / 1000); last = t; while (acc > DT) { s.step(); s.ev.length = 0; acc -= DT; }
+  acc = Math.min(0.1, acc + (t - last) / 1000); last = t; while (acc > DT) { const o = s.over; s.step(); if (s.over && !o) died = performance.now(); s.ev.length = 0; acc -= DT; }
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#ccc'; g.fillRect(0, 0, cv.width, cv.height); g.setTransform(S, 0, 0, S, ox, (0.8 - s.crane) * S);
   g.strokeStyle = '#a00'; g.lineWidth = 0.05; g.strokeRect(0, s.lineY(), 9, 0);
   for (const f of s.floors) for (const p of f.planks) if (!p.gone) { const r = Math.min(1, p.load / p.S), sg = r * 0.5; g.strokeStyle = r > 0.7 ? '#d00' : '#333'; g.lineWidth = 0.1 * p.tier; g.beginPath(); g.moveTo(p.x0 + 0.05, p.y); g.quadraticCurveTo((p.x0 + p.x1) / 2, p.y + sg * 2, p.x1 - 0.05, p.y); g.stroke(); }
-  const draw = (kind, x, y, a) => { const K = KIND[kind]; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = kind == 'safe' ? '#444' : '#888'; g.strokeStyle = '#222'; g.lineWidth = 0.04; g.beginPath(); K.r ? g.arc(0, 0, K.r, 0, 7) : g.rect(-K.w / 2, -K.h / 2, K.w, K.h); g.fill(); g.stroke(); g.restore(); };
-  for (const k of s.items) { const p = k.body.getPosition(); draw(k.kind, p.x, p.y, k.body.getAngle()); }
+  const draw = (kind, x, y, a, bad) => { const K = KIND[kind]; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = bad ? '#d00' : kind == 'safe' ? '#444' : '#888'; g.strokeStyle = '#222'; g.lineWidth = 0.04; g.beginPath(); K.r ? g.arc(0, 0, K.r, 0, 7) : g.rect(-K.w / 2, -K.h / 2, K.w, K.h); g.fill(); g.stroke(); g.restore(); };
+  for (const k of s.items) { const p = k.body.getPosition(); draw(k.kind, p.x, p.y, k.body.getAngle(), s.over && s.over.k === k); }
   if (!s.over) { draw(s.q[0], aim, s.crane + 0.3, 0); g.globalAlpha = 0.4; draw(s.q[1], 8.4, s.crane - 0.2, 0); g.globalAlpha = 1; }
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.font = `${S * 0.6}px sans-serif`; g.fillText((s.over ? 'over ' : '') + s.depth() + ' / ' + best, ox, S * 0.7); requestAnimationFrame(frame);
 } requestAnimationFrame(frame);

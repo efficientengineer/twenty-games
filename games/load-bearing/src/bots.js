@@ -3,27 +3,31 @@ global.planck = require('./planck.min.js');
 const { makeSim, KIND, W, rng } = require('./core.js');
 const mid = p => (p.x0 + p.x1) / 2, cl = x => Math.min(W, Math.max(0, x));
 const best = (s, f) => { let b = -1e9, r; for (const p of s.tops()) { const v = f(p); if (v > b) { b = v; r = p; } } return r; };
+const pileTop = (s, p) => { let y = p.y; for (const k of s.items) { const q = k.body.getPosition(), K = KIND[k.kind]; if (q.x > p.x0 && q.x < p.x1) y = Math.min(y, q.y - (K.r || K.h / 2)); } return y; };
 const BOT = {
   random: (s, r) => r() * W,
   still: () => W / 2,
   sweep: s => (s.drops % 3 + 0.5) * 3,
   bent: s => mid(best(s, p => p.load / p.S)),               // always the most bent
   top: s => mid(best(s, p => -p.n * 10 + p.load / p.S)),    // always the highest floor, then most bent, in the middle
-  edge: s => { const p = best(s, p => -p.n * 10 + p.load / p.S); return s.drops % 3 ? (s.drops % 2 ? p.x0 + 0.5 : p.x1 - 0.5) : mid(p); },
+  low: s => mid(best(s, p => pileTop(s, p))),                // wherever the pile is lowest, floors included
+  lowtop: s => mid(best(s, p => -p.n * 10 + pileTop(s, p))), // highest floor, lowest pile
+  need: s => mid(best(s, p => -p.n * 10 - Math.abs(p.S - p.load - KIND[s.q[0]].m))), // highest floor, closest match of weight to need
+  finish: s => mid(best(s, p => (p.load + KIND[s.q[0]].m * 1.5 > p.S ? 100 : 0) - p.n * 10 + p.load / p.S)), // break something if you can, else highest
 };
 // thoughtful: scores spots by fill, predicted snap, what falls with it, what it lands on, and headroom
-const WT = { urgent: 1, fill: 1, snap: 1, chain: 1, carry: 0, waste: 0, head: 1, hit: 1.4, edge: 0, next: 0 };
+const WT = { urgent: 1, fill: 1, snap: 0.99, chain: 0.27, carry: 0, waste: 0, head: 1.11, hit: 1.92, edge: 0, next: -0.54 }; // from tune.js, seeds 5000 to 5039
 function thinkWith(w) {
   return (s, r) => {
     const K = KIND[s.q[0]], m = K.m, m2 = KIND[s.q[1]].m, h = s.half(s.q[0]), L = s.lineY(); let bv = -1e9, bx = 0;
     const hiN = Math.min(...s.tops().map(p => p.n));
     for (let i = 0; i < 18; i++) {
       const x = 0.25 + i * 0.5; if (x < h || x > W - h) continue;
-      const col = s.under(x), p = col[0], lv = s.lever(p, x); let on = 0, topY = p.y;
+      const col = s.under(x), p = col[0], lv = 1; let on = 0, topY = p.y;
       for (const k of s.items) { const q = k.body.getPosition(), k2 = KIND[k.kind], kr = k2.r || k2.w / 2; if (q.x > p.x0 && q.x < p.x1 && q.y < p.y && q.y > p.y - 5) on += k.m; if (Math.abs(q.x - x) < kr + h - 0.1) topY = Math.min(topY, q.y - (k2.r || k2.h / 2)); }
       const head = topY - 2 * (K.r || K.h / 2) - L, eff = m * lv * w.hit; let v = -(p.n - hiN) * 3 * w.urgent - w.head * Math.max(0, 1.5 - head) * 2;
       if (p.load + eff > p.S) {
-        let c = 0, D = on + m; while (col[c + 1] && D * w.hit * s.lever(col[c + 1], x) > col[c + 1].S && c < 5) c++;
+        let c = 0, D = on + m; while (col[c + 1] && D * w.hit > col[c + 1].S && c < 5) c++;
         v += 2 * w.snap + w.chain * c + w.carry * on * 0.2 - w.waste * (p.load + m * lv - p.S) * 0.3;
         if (col[1] && c === 0 && (on + m + m2) * w.hit > col[1].S) v -= w.next;
       } else v += w.fill * (p.load + m * lv) / p.S + w.edge * (1 - lv) * m * 0.3;
