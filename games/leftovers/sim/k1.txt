@@ -1,0 +1,8 @@
+random      score     68 med    55 trays 3.9 moves 11.2 capped 0
+firstfit    score    134 med   116 trays 4.8 moves 12.6 capped 0
+bigfirst    score    117 med   101 trays 4.3 moves 12.8 capped 0
+smallfirst  score     60 med    51 trays 3.9 moves 10.9 capped 0
+greedypts   score    114 med   102 trays 4.3 moves 12.7 capped 0
+tidy        score     98 med    45 trays 5.3 moves 10.8 capped 0
+tidytray    score    100 med    44 trays 5.5 moves 10.9 capped 0
+bighole     score     55 med    46 trays 5.0 moves 9.3 capped 0
