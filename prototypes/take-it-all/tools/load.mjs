@@ -3,4 +3,4 @@ import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';im
 export const HERE=path.dirname(fileURLToPath(import.meta.url));export const PAGE=path.join(HERE,'../../',process.env.GAME||'take-it-all','index.html');
 export const RAPIER=createRequire(import.meta.url)('@dimforge/rapier3d-compat');const w=console.warn;console.warn=()=>{};await RAPIER.init();console.warn=w;
 const src=fs.readFileSync(PAGE,'utf8').match(/\/\/ ===== GAME RULES[\s\S]*?END OF RULES =====/)[0];
-export const g=new Function(src+'\n;return {TUNE,VEH,TOWER,ENEMY,GUN,buildMap,createSim,V,len,sub,add,mul,qrot,qyaw,dxz,clamp,angDiff,DEG}')();
+export const g=new Function(src+'\n;return {TUNE,VEH,TOWER,ENEMY,buildMap,createSim,V,len,sub,add,mul,qrot,qyaw,dxz,clamp,angDiff,DEG}')();

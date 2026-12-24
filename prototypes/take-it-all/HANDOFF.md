@@ -15,15 +15,17 @@ Continued on branch `claude/funny-darwin-s34iqf`, which contains `proto/take-it-
 Standing wishes from earlier: driving like GTA San Andreas (grippy, easy to turn, drift only on the handbrake, mild off-road penalty). Helicopter: W and S tilt, A and D roll, Q up, E down. Sound off by default and quiet. No menu: buttons on the main screen with a key each (changed after the first playtest). Esc must not be a game key. Fair for all four. Quick and rough first.
 
 ## Rules that work now
-- Each player starts with one repeater, and squads of 3 runners and 1 brute. Every 38 s the same squad leaves for each rival still standing.
+- Each player starts with a bike, and squads of 3 runners and 1 brute. Every 38 s the same squad leaves for each rival still standing.
 - One round a minute from 0:20 (`PLAN`): north and south, then east and west, then the middle. Paired places carry the same prize, so every player has one within reach.
-- A prize sits on a keeper. The killing blow takes it (`award`). Turrets appear on your base, units join every squad, upgrades count for all units, vehicles land beside you with turrets on.
+- A prize sits on a keeper. The killing blow takes it (`award`). Units join every squad, upgrades count for all units, vehicles land beside you with guns on (`PRIZE[..].v` and `.m`). There are no base turrets: the owner found them unrewarding, since bases are rarely attacked. Those prizes are now gun cars, an armed bike, a flak car and a siege truck.
+- Levels 1 to 18 (`LV`), League's shape: 180 + 100 x level for the next one, its growth formula, 20% more XP per level a victim is above you beyond the first. Units, keepers, vehicles, players and bases give XP to whoever lands the kill; squad kills count only within 45 m of you. At 18: +136% attack, +170% health, for you and your vehicles, not your squads.
 - Middle rounds: truck, brute, helicopter, a walker you take by standing there alone for 12 s, and the Titan at 14:20 and 20:20.
 - Eight super jumps (`map.supers`), two near each base. Each speeds you up and launches every vehicle on the same arc through a hanging crate, with a soft landing. One crate per base side, back 75 s after it is taken, over that side's other jump. The rider's own page spots the grab and sends `cr`; helicopters can't take crates. Every prize beyond the first that you are behind the leader makes you hurt keepers 15% more, up to double. The player with the fewest gets crates double.
-- Taking a base gives a brute and a cannon. Bases take 25% damage until 4:00, rising to full at 16:00, and crumble from 18:00.
+- Taking a base gives a brute and a truck. Bases have 8000 health and take 25% damage until 4:00, rising to full at 16:00, and crumble from 18:00.
 - A free bike (`S.freeBike`) so nobody is stuck on foot. My addition.
 - Bots ride for prizes and fight over them.
 
+- Shop code deleted. After levels, four bot matches took 16:13 to 20:21; at 10 minutes most bots were level 7 to 10. A watchdog moves bots that circle a waypoint.
 - The bike has a crosshair and shoots along `S.aim`.
 ## Done since the first handoff
 - Screens, world and wording match the rules. `targets()` and `nextUp()` feed the panel, compass, map and light beams.
@@ -34,7 +36,6 @@ Standing wishes from earlier: driving like GTA San Andreas (grippy, easy to turn
 
 ## To do
 1. Play it. All balance numbers come from bots, not people. Not yet tried with real people online.
-2. Remove the dead shop code once the owner has chosen this version over `four-bases`. Ask first.
 
 ## Tools
 In `tools/`: run `npm install` and `npx playwright install chromium` once.
