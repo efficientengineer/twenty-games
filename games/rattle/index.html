@@ -5,7 +5,7 @@
 </head><body><canvas id="c" aria-label="Rattle. Hold to squeeze the ball, drag to aim, release to fire, then move to catch it."></canvas><script>
 /*SIM*/
 const W=364,H=640,COLS=7,ROWS=10,CW=52,CH=44,GY=44,JY=510,JH=84,R=9,STEEL=99,DEAD=ROWS;
-const K={wall:14,rep:1,div:2,mint:6,mp:.18,cold:2,den:.6,hard:.3,hr:.003,hs:40,hh:5};
+const K={wall:14,rep:2,div:2,mint:6,mp:.18,cold:2,den:.66,hard:.3,hr:.003,hs:40,hh:5};
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function newRow(S){const n=S.made++,r=S.rnd,d=K.den+Math.min(.2,n*.006);let any=0,hardL=false,o=(DEAD-1)*COLS;
   for(let i=o+COLS-1;i>=COLS;i--)S.hp[i]=S.hp[i-COLS],S.mt[i]=S.mt[i-COLS];
@@ -14,11 +14,11 @@ function newRow(S){const n=S.made++,r=S.rnd,d=K.den+Math.min(.2,n*.006);let any=
     if(n>7&&a>.95)h=STEEL;
     S.hp[c]=h;S.mt[c]=h&&h<STEEL&&m<K.mp?1:0}
   if(!any)S.hp[3]=1}
-function newSim(seed,type){const S={rnd:rng(seed),hp:new Uint8Array(ROWS*COLS),mt:new Uint8Array(ROWS*COLS),made:0,cap:type===4?7:K.wall,wall:[0,0],nr:0,ring:false,side:0,heat:0,x:W/2,score:0,shots:0,chain:0,carry:0,best:0,type:type||0,dead:'',log:[]};
+function newSim(seed,type){const S={rnd:rng(seed),hp:new Uint8Array(ROWS*COLS),mt:new Uint8Array(ROWS*COLS),made:0,cap:K.wall,wall:[0,0],nr:0,ring:false,side:0,heat:0,x:W/2,score:0,shots:0,chain:0,carry:0,best:0,type:type||0,dead:'',log:[]};
   S.wall=[S.cap,S.cap];for(let i=0;i<5;i++)newRow(S);return S}
-function rattle(S){S.nr++;S.heat+=S.type===1?(S.nr<3?0:S.nr<6?1:2):1;S.wall[S.side]--;if(S.wall[S.side]<=0){S.dead=S.side?'right':'left';return}S.side^=1}
+function rattle(S){S.nr++;S.heat+=S.type===1?(S.nr>5?2:S.nr&1):1;S.wall[S.side]--;if(S.wall[S.side]<=0){S.dead=S.side?'right':'left';return}S.side^=1}
 function ball(S,a,heat){return{x:S.x,y:JY-4,dx:Math.sin(a),dy:-Math.cos(a),heat,cold:0,ref:0,t:0,vx:0,vy:0,left:K.cold,keep:0,done:0}}
-// wall types: 0 brick, 1 rubber, 2 wedge, 3 bell, 4 glass, 5 kettle, 6 fuse
+// wall types: 0 brick, 1 rubber, 2 wedge, 3 bell, 4 moss, 5 kettle, 6 fuse
 function fire(S,a){S.shots++;S.chain=0;S.carry=0;S.ring=S.type===3&&S.nr>=8;const h=S.heat;S.heat=0;S.nr=0;
   return S.type===2&&h>1?[ball(S,a-.16,Math.ceil(h/2)),ball(S,a+.16,h>>1)]:[ball(S,a,h)]}
 // returns cell index hit or -1
@@ -27,7 +27,7 @@ function hit(hp,x,y){const r0=Math.floor((y-R-GY)/CH),r1=Math.floor((y+R-GY)/CH)
     const L=c*CW,T=GY+r*CH,ex=x<L?L-x:x>L+CW?x-L-CW:0,ey=y<T?T-y:y>T+CH?y-T-CH:0,d=ex*ex+ey*ey;if(d<R*R&&d<bd){bd=d;q=i}}}return q}
 function smash(S,i,ev){S.chain++;S.score+=S.chain;if(S.mt[i])S.carry+=K.mint;if(ev)ev('break',i);S.hp[i]=0;S.mt[i]=0}
 function blast(S,i,ev){if(S.type!==6)return;if(ev)ev('blast',i);const r=i/COLS|0,c=i%COLS;
-  for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(y>=0&&y<ROWS&&x>=0&&x<COLS){const j=y*COLS+x,h=S.hp[j];if(h&&h!==STEEL){if(h<2)smash(S,j,ev);else S.hp[j]--}}}
+  for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if((x===c||y===r)&&y>=0&&y<ROWS&&x>=0&&x<COLS){const j=y*COLS+x,h=S.hp[j];if(h&&h!==STEEL){if(h<2)smash(S,j,ev);else S.hp[j]--}}}
 function chill(b){b.keep=b.heat;b.cold=1;const s=230;b.vx=b.dx*s*.8;b.vy=b.dy*s}
 // hot step, 4px
 function hot(S,b,ev){b.t+=4;
@@ -52,7 +52,7 @@ function cold(S,b,dt,ev){b.vy=Math.min(430,b.vy+900*dt);
     b.x=nx;b.y=ny}}
 function heal(S,n){while(n-->0){const i=S.wall[0]<=S.wall[1]?0:1;if(S.wall[i]>=S.cap)return;S.wall[i]++}}
 function land(S,caught,x,ev,keep){S.log.push(caught?S.chain:0);S.best=Math.max(S.best,S.chain);
-  if(caught){S.x=Math.max(69,Math.min(W-69,x));heal(S,(S.type===4?4:K.rep)+S.carry+Math.floor(S.chain/K.div));if(S.type===5)S.heat=keep||0}
+  if(caught){S.x=Math.max(69,Math.min(W-69,x));heal(S,S.type===4?S.carry*2:K.rep+S.carry+Math.floor(S.chain/K.div));if(S.type===5)S.heat=keep||0}
   for(let k=S.ring?1:0;k<(caught?1:2);k++){for(let c=0;c<COLS&&!S.dead;c++){const h=S.hp[(ROWS-1)*COLS+c];if(h){
       const i=c<3?0:c>3?1:S.wall[0]>=S.wall[1]?0:1;S.wall[i]--;if(ev)ev('fall',c,i);if(S.wall[i]<=0){S.wall[i]=0;S.dead=i?'right':'left';S.crushed=1}}}
     if(S.dead)return;newRow(S)}
@@ -62,8 +62,8 @@ function land(S,caught,x,ev,keep){S.log.push(caught?S.chain:0);S.best=Math.max(S
 const Y='#FFCB1F',I='#1C1238',P='#FFFFFF',B='#2E62FF',M='#12C98B',D='#FF2B4E';
 const cv=document.getElementById('c'),g=cv.getContext('2d'),{PI,sin,cos,min,max,abs,floor,random,atan2}=Math;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,F=n=>`900 ${n}px ui-rounded,"Arial Black",system-ui,sans-serif`;
-const NAMES=['brick','rubber','wedge','bell','glass','kettle','fuse'];
-const DOES=['plain and strong','long squeezes explode','splits in two','eight stops rows','thin, heals fast','keeps spare heat','last hit explodes'];
+const NAMES=['brick','rubber','wedge','bell','moss','kettle','fuse'];
+const DOES=['plain and strong','long squeezes explode','splits in two','eight stops rows','only green heals','keeps spare heat','last hit explodes'];
 const NEED=['','8 in one','squeeze 14 times','score 100','catch 10 straight','score 200','12 in one'];
 let sv;try{sv=JSON.parse(localStorage.rattle)}catch(e){}
 sv=Object.assign({un:1,type:0,best:[0,0,0,0,0,0,0],days:0,day:'',dbest:0,mute:0,calm:matchMedia('(prefers-reduced-motion:reduce)').matches?1:0},sv);
@@ -100,7 +100,8 @@ function music(){if(!A||A.state!=='running')return;const w=A.currentTime;if(nx<w
 
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function start(m){mode=m||mode;const day=today();let seed=random()*1e9|0,ty=sv.type;
-  if(mode==='daily'){seed=0;for(const c of day)seed=Math.imul(seed,31)+c.charCodeAt(0)|0;ty=floor(rng(seed^99)()*7);if(sv.day!==day){sv.day=day;sv.days++;sv.dbest=0;save()}}
+  if(mode==='daily'){seed=0;for(const c of day)seed=Math.imul(seed,31)+c.charCodeAt(0)|0;ty=floor(rng(seed^99)()*7);if(sv.day!==day){sv.day=day;sv.dbest=0}}
+  if(sv.last!==day){sv.last=day;sv.days++;save()}
   S=newSim(seed,ty);st='idle';balls=[];fall.length=0;ang=0;streak=0;pits[0].fill(0);pits[1].fill(0);zn=0;drop=-CH*2;fresh=0;deadBall=null;newBest=false;copied=0;jx=tx=clamp(jx||W/2,69,W-69);T=0;hint=0}
 start();
 function unlock(i){if(sv.un>>i&1)return;sv.un|=1<<i;fresh=i;save();toast=i;toastT=2.4;for(let k=0;k<4;k++)tone(note(5+k*2),.25,.15,'square',0,0,A?A.currentTime+k*.07:0)}
@@ -166,7 +167,7 @@ const PV={};
 function preview(){lit.fill(0);pn[0]=pn[1]=0;if(st!=='hold'||S.heat<=0)return;lhp.set(S.hp);lmt.set(S.mt);Object.assign(PV,S);PV.hp=lhp;PV.mt=lmt;PV.x=jx;const bs=fire(PV,ang);
   for(let j=0;j<bs.length;j++){const b=bs[j],p=pv[j];let n=0;while(!b.cold&&n<2096){hot(PV,b);p[n++]=b.x;p[n++]=b.y}pn[j]=n}
   for(let i=0;i<lit.length;i++)if(S.hp[i]!==lhp[i])lit[i]=1}
-function jaw(i){const hp=S.wall[i],f=clamp(1-hp/S.cap,0,1),d=i?1:-1,p=pits[i];let m=.01;for(let k=0;k<9;k++)m=max(m,p[k]);const w=S.type===4?20:30;
+function jaw(i){const hp=S.wall[i],f=clamp(1-hp/S.cap,0,1),d=i?1:-1,p=pits[i];let m=.01;for(let k=0;k<9;k++)m=max(m,p[k]);const w=30;
   if(hp<=0&&dieT){g.fillStyle=D;g.strokeStyle=I;g.lineWidth=4;g.lineJoin='round';for(const v of[-1,1]){g.beginPath();g.moveTo(d*q,v*JH/2);g.lineTo(d*(q+w),v*JH/2);g.lineTo(d*(q+w),v*JH*.2);g.lineTo(d*(q+w*.7),v*JH*.3);g.lineTo(d*(q+w*.4),v*JH*.16);g.lineTo(d*(q+w*.2),v*JH*.34);g.lineTo(d*q,v*JH*.27);g.closePath();g.fill();g.stroke()}return}
   g.save();g.translate(d*q+jolt[i],0);const low=hp<=3;if(low&&!sv.calm)g.translate(sin(time*60+i)*1.2,0);
   g.beginPath();g.moveTo(d*w,-JH/2);for(let k=0;k<=9;k++){const e=(p[min(k,8)]/m)*f*(w-3)*(k===0||k===9?.4:1);g.lineTo(d*(k%2?e:e*.75),-JH/2+k*JH/9)}g.lineTo(d*w,JH/2);g.closePath();
@@ -178,7 +179,7 @@ function icon(t,x,y,k,c){g.save();g.translate(x,y);g.scale(k,k);g.strokeStyle=g.
   if(t===1){g.moveTo(-10,9);g.lineTo(10,4);g.lineTo(-10,-1);g.lineTo(10,-6);g.lineTo(-4,-10)}
   if(t===2){g.moveTo(0,10);g.lineTo(0,0);g.lineTo(-9,-9);g.moveTo(0,0);g.lineTo(9,-9)}
   if(t===3){g.moveTo(-10,6);g.quadraticCurveTo(-7,4,-7,-2);g.quadraticCurveTo(-6,-10,0,-10);g.quadraticCurveTo(6,-10,7,-2);g.quadraticCurveTo(7,4,10,6);g.closePath();g.moveTo(-1,10);g.lineTo(1,10)}
-  if(t===4){g.moveTo(-5,-10);g.lineTo(-5,10);g.moveTo(5,-10);g.lineTo(5,10)}
+  if(t===4){g.moveTo(-9,0);g.lineTo(9,0);g.moveTo(0,-9);g.lineTo(0,9)}
   if(t===5){g.moveTo(-8,-3);g.lineTo(-8,9);g.lineTo(7,9);g.lineTo(7,-3);g.closePath();g.moveTo(7,3);g.lineTo(11,-2);g.moveTo(-3,-8);g.lineTo(-3,-11);g.moveTo(3,-8);g.lineTo(3,-11)}
   if(t===6){for(let i=0;i<8;i++){const a=i*PI/4;g.moveTo(cos(a)*4,sin(a)*4);g.lineTo(cos(a)*(i%2?8:11),sin(a)*(i%2?8:11))}}
   if(t==='lock'){g.strokeRect(-7,-1,14,10);g.moveTo(-4,-1);g.lineTo(-4,-6);g.quadraticCurveTo(0,-11,4,-6);g.lineTo(4,-1)}
@@ -203,7 +204,7 @@ function over(){const k=min(1,overT*4),y0=(1-k*(2-k))*-460;g.save();g.translate(
   text('days played '+sv.days,W/2,393,14,I);g.restore();
   if(overT>.35)thumb(W/2,JY-44,(sin(time*6)+1)/2,1)}
 function thumb(x,y,k){g.lineWidth=5;g.strokeStyle=I;g.fillStyle=P;g.beginPath();g.arc(x,y,15-k*4,0,7);g.fill();g.stroke();g.lineWidth=3;g.beginPath();g.arc(x,y,20+k*8,0,7);g.stroke()}
-function share(){const m=v=>v?v>11?'🔥':v>7?'🟧':v>3?'🟨':'🟦':'❌',L=S.log.map(m);let t='RATTLE '+(mode==='daily'?sv.day:NAMES[S.type])+'\n';for(let i=0;i<L.length;i+=8)t+=L.slice(i,i+8).join('')+'\n';t+=(S.crushed?'🧱':'💥')+' '+S.score+' · day '+max(1,sv.days);
+function share(){const m=v=>v?v>11?'🔥':v>7?'🟧':v>3?'🟨':'🟦':'❌',L=S.log.map(m);let t='RATTLE '+(mode==='daily'?sv.day:NAMES[S.type])+'\n';for(let i=0;i<L.length;i+=8)t+=L.slice(i,i+8).join('')+'\n';t+=(S.crushed?'🧱':'💥')+' '+S.score+' · day '+sv.days;
   const ok=()=>copied=time+1.6;if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>old(t,ok));else old(t,ok)}
 function old(t,ok){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
 function togMute(){sv.mute^=1;save();if(out)out.gain.value=sv.mute?0:.8}
