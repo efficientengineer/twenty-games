@@ -1,0 +1,25 @@
+
+# plain 1000 runs
+random            loot   7.0 fooled 1.7 all9   1% pass 50% give 12% take 8% hedge 30%
+always            loot   6.5 fooled 1.6 all9   1% pass 50% give 10% take 7% hedge 33%
+never             loot   6.4 fooled 1.4 all9   1% pass 100% give 0% take 0% hedge 0%
+newest            loot   9.1 fooled 5.5 all9  36% pass 67% give 33% take 0% hedge 0%
+newestTop         loot   9.9 fooled 5.6 all9  38% pass 66% give 34% take 0% hedge 0%
+danger            loot  33.5 fooled 8.8 all9  97% pass 77% give 23% take 0% hedge 0%
+lastOnly          loot  33.7 fooled 7.0 all9  61% pass 89% give 11% take 0% hedge 0%
+greedy            loot  40.5 fooled 6.2 all9  64% pass 47% give 27% take 26% hedge 0%
+dangerThenGreedy  loot  54.3 fooled 8.9 all9  97% pass 59% give 23% take 18% hedge 0%
+planner           loot  69.9 fooled 8.9 all9  97% pass 38% give 21% take 25% hedge 17%
+% of planner {"random":10,"always":9,"never":9,"newest":13,"newestTop":14,"danger":48,"lastOnly":48,"greedy":58,"dangerThenGreedy":78,"planner":100}
+# mirror 200 runs
+% of planner {"random":9,"always":8,"never":9,"newest":11,"newestTop":15,"danger":44,"lastOnly":44,"greedy":51,"dangerThenGreedy":71,"planner":100}
+# nose 200 runs
+% of planner {"random":9,"always":11,"never":8,"newest":11,"newestTop":11,"danger":42,"lastOnly":39,"greedy":67,"dangerThenGreedy":78,"planner":100}
+# twins 200 runs
+% of planner {"random":9,"always":9,"never":10,"newest":14,"newestTop":16,"danger":48,"lastOnly":47,"greedy":61,"dangerThenGreedy":76,"planner":100}
+# ties 200 runs
+% of planner {"random":23,"always":23,"never":19,"newest":15,"newestTop":16,"danger":49,"lastOnly":51,"greedy":81,"dangerThenGreedy":76,"planner":100}
+# few 200 runs
+% of planner {"random":9,"always":9,"never":7,"newest":15,"newestTop":17,"danger":52,"lastOnly":45,"greedy":61,"dangerThenGreedy":79,"planner":100}
+# pair 200 runs
+% of planner {"random":10,"always":9,"never":9,"newest":15,"newestTop":18,"danger":35,"lastOnly":27,"greedy":55,"dangerThenGreedy":83,"planner":100}

@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Not Me, Officer</title>
+<meta name="claude:search" content="A cartoon police line-up game where you are the culprit. Drag hats, eyes, ears, noses and mouths between your face and your neighbours' so the witness's sketch matches someone else. Keep more clues on your own face for more money. Bright yellow, one thumb or mouse, two-minute runs, daily line-up.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#ffcb2e;overscroll-behavior:none}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 </style></head><body><canvas id="c" aria-label="Not Me, Officer. Arrows choose a feature and a neighbour, Enter swaps, Space keeps your face."></canvas>
 <script id="engine">
-const NW=9,BEATS=[[1,1,1,1,1],[2,1,1,1],[2,2,1]],WT=[1,1,1,1,1],WN=[1,1,1,2,1]
+const NW=9,BEATS=[[1,1,1,1,1],[2,2,1],[3,2]],WT=[1,1,1,1,1],WN=[1,1,1,2,1]
 function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // tricks: mirror nose twins ties few pair
 function newRun(seed,trick){const g={r:rng(seed),trick,f:[],sk:null,tr:null,k:0,b:0,L:-1,w:0,loot:0,pool:3,cap:5,id:0,log:[]}
@@ -35,7 +36,7 @@ const FONT='900 PXpx ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui
 const font=n=>{n=Math.round(n);X.font=fonts[n]||(fonts[n]=FONT.replace('PX',n))}
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,back=t=>{t=cl(t)-1;return 1+2.7*t*t*t+1.7*t*t}
 const TR=['','mirror','nose','twins','ties','few','pair'],TN=['No trick','See next clue','Nose counts double','Twins share swaps','Ties go free','Fewer newcomers','Swaps take two'],NEED=[0,4,10,18,28,40,55]
-let S={best:0,fooled:0,days:[],trick:0,mute:0,calm:0,seen:0,dbest:{}}
+let S={bt:{},fooled:0,days:[],trick:0,mute:0,calm:0,seen:0,dbest:{}}
 try{Object.assign(S,JSON.parse(localStorage.getItem('nmo')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('nmo',JSON.stringify(S))}catch(e){}}
 const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
@@ -47,9 +48,9 @@ for(let i=0;i<5;i++)pos.push({x:0,y:0,r:0,tx:0,ty:0,tr:0})
 function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;wide=W>H*1.05;lay(1)}
 function lay(snap){const n=g.f.length-1,cx=wide?W*.6:W/2,sw=wide?W*.74:W
  let r=Math.min(sw/(n*2.35),wide?H*.092:H*.058);r=Math.min(r,sw/8.6)
- if(wide){sk.x=W*.135;sk.y=H*.46;sk.r=Math.min(W*.075,H*.15)}else{sk.x=W*.5;sk.r=Math.min(H*.06,W*.2);sk.y=H*.185}
+ if(wide){sk.x=W*.135;sk.y=H*.46;sk.r=Math.min(W*.075,H*.15)}else{sk.x=W*.5;sk.r=Math.min(H<700?H*.054:H*.06,W*.2);sk.y=H*.185}
  const m=pos[0];m.tx=cx;m.ty=wide?H*.675:H*.708;m.tr=wide?H*.13:Math.min(W*.215,H*.108)
- for(let i=1;i<=n;i++){const q=pos[i];q.tx=cx+(i-(n+1)/2)*Math.min(sw/n,r*3.6);q.ty=wide?H*.3:H*.425;q.tr=r}
+ for(let i=1;i<=n;i++){const q=pos[i];q.tx=cx+(i-(n+1)/2)*Math.min(sw/n,r*3.6);q.ty=wide?H*.3:H*.43;q.tr=r}
  bar.w=Math.min(W-32,340);bar.h=cl(H*.068,46,60);bar.x=cx-bar.w/2;bar.y=H-bar.h-cl(H*.025,10,24)
  if(snap)for(const q of pos){q.x=q.tx;q.y=q.ty;q.r=q.tr}}
 
@@ -97,8 +98,8 @@ function doSwap(c,i,fx,fy){if(!canSwap(g,c,i)){sfx.no();nudge=.4;clr();return}
  sfx.swap(a<b||count(g,0)>0&&a<0);buzz(12);S.seen=Math.max(S.seen,1);clr();ph='swap';T=0}
 const topOf=g=>{let b=0;for(let i=1;i<g.f.length;i++)b=Math.max(b,count(g,i));return b}
 function go(){if(lastBeat(g)){V=verdict(g);ph='ver';T=0;sfx.drum();V.hit=V.cg=V.py=0;V.close=V.p&&V.me>0&&topOf(g)-V.me===1}else{ph='talk';T=0;said=0}clr()}
-function finish(){ph='end';T=0;const walked=g.w>=NW;isBest=g.loot>S.best&&g.loot>0;if(g.loot>S.best)S.best=g.loot;if(daily)S.dbest={[today()]:Math.max(g.loot,S.dbest[today()]||0)}
- const b=S.fooled;S.fooled+=g.w;for(let i=1;i<7;i++)if(b<NEED[i]&&S.fooled>=NEED[i])newTrick=i;save();if(walked){sfx.free();g.sk.fill(-1);g.k=0;pos[0].ty=H*(wide?.45:.52);for(let i=1;i<g.f.length;i++)pos[i].tx=-W*.4;party()}}
+function finish(){ph='end';T=0;const walked=g.w>=NW;isBest=g.loot>(S.bt[g.trick]||0);if(isBest)S.bt[g.trick]=g.loot;if(daily)S.dbest={[today()]:Math.max(g.loot,S.dbest[today()]||0)}
+ const b=S.fooled;S.fooled+=g.w;for(let i=1;i<7;i++)if(b<NEED[i]&&S.fooled>=NEED[i])newTrick=i;save();if(walked){sfx.free();g.sk.fill(-1);g.k=0;pos[0].ty=H*(wide?.6:.52);for(let i=1;i<g.f.length;i++)pos[i].tx=-W*.4;party()}}
 const FACE=['😇','😏','😬','🥵','🤯','👑','👑']
 function story(){const c=g.log.map(x=>x<0?'👉':FACE[x]).join(''),d=today(),n=g.w,worst=Math.max(0,...g.log)
  return `Not Me, Officer${daily?` daily ${d/1e4|0}-${String((d/100|0)%100).padStart(2,0)}-${String(d%100).padStart(2,0)}`:g.trick?` (${TN[TR.indexOf(g.trick)]})`:''}\n${c}\n${n>=NW?`Framed all ${n} and walked`:`Framed ${n}, then they pointed at me`}. $${g.loot}${worst>1?`\nBoldest: walked past wearing ${worst} of their clues`:''}`}
@@ -133,12 +134,12 @@ function ring(c,side,t){t=cl(t/.22);if(t<=0)return;X.beginPath();X.ellipse(side*
 function face(x,y,r,f,i,o){const me=i===0,bob=Math.sin(now*(me?5:2.6)+i*1.9)*(me&&hot?.035:.018)
  X.save();X.translate(x,y);X.rotate(o.rot||0);X.scale(r,r*(1+bob));shut=((now*1.1+i*1.37)%3.6)<.12
  const d=Math.hypot(fin.x-x,fin.y-y)||1;lx=(fin.x-x)/d;ly=(fin.y-y)/d
- rr(-.72,.7,1.44,me?3.4:1.5,.5);pth(me?CRM:f.twin?VIO:INK);if(me){X.save();X.clip();X.fillStyle=INK;for(let k=0;k<6;k++)X.fillRect(-1,1.16+k*.5,2,.24);X.restore();rr(-.72,.7,1.44,3.4,.5);pth(0)}
- const v=o.v,hid=(c)=>{for(const q of fly)if(q.b===i&&q.c===c)return 1;return drag&&selF===i&&selC===c&&!pv},pt=c=>{if(v[c]<0)return;for(const q of c===2?SD:S0){X.save();X.translate(q*EX,AY[c]);if(hid(c))X.globalAlpha=.16;else if(o.wig&&selC===c)X.rotate(Math.sin(now*22)*.09);part(c,v[c],q||1);X.restore()}}
+ rr(-.72,.7,1.44,me?7:1.5,.5);pth(me?CRM:f.twin?VIO:INK);if(me){X.save();X.clip();X.fillStyle=INK;for(let k=0;k<13;k++)X.fillRect(-1,1.16+k*.5,2,.24);X.restore();rr(-.72,.7,1.44,7,.5);pth(0)}
+ const v=o.v,hid=(c)=>{for(const q of fly)if(q.b===i&&q.c===c)return 1;return drag&&selF===i&&selC===c&&!pv},pt=c=>{if(v[c]<0)return;for(const q of c===2?SD:S0){X.save();X.translate(q*EX,AY[c]);if(hid(c))X.globalAlpha=.16;else if(o.wig&&selC===c)X.rotate(Math.sin(now*22)*.09);if(selF===i&&selC===c&&!pv&&!drag){const z=1.18+Math.sin(now*9)*.07;X.scale(z,z)}part(c,v[c],q||1);X.restore()}}
  pt(2);X.beginPath();const sq=[1,1.05,.95,1.02][f.body];X.moveTo(-.95*sq,.1);X.bezierCurveTo(-1*sq,-1.12/sq,1*sq,-1.12/sq,.95*sq,.1);X.bezierCurveTo(1*sq,1.28,-1*sq,1.28,-.95*sq,.1);pth(CRM)
  pt(4);pt(1);pt(3);pt(0)
  if(me&&hot&&ph!=='end')for(let k=0;k<3;k++){const t=(now*1.1+k*.33)%1;X.globalAlpha=1-t;X.beginPath();const a=[-1.12,1.1,-.98][k],b=-.6+k*.12+t*.9;X.moveTo(a,b-.2);X.quadraticCurveTo(a+.16,b+.1,a,b+.12);X.quadraticCurveTo(a-.16,b+.1,a,b-.2);pth(TEAL,INK,.05);X.globalAlpha=1}
- RW=me?.85:1;if(g.k)for(let c=0;c<5;c++)if(v[c]===g.sk[c]&&!hid(c))for(const q of c===2?SD:S0){X.save();X.translate(q*EX,AY[c]);ring(c,q,pv?1:now-f.mt[c]);X.restore()}
+ RW=me?.85:1;if(g.k)for(let c=0;c<5;c++)if(v[c]===g.sk[c]&&!hid(c)){const q=c===2?1:0;X.save();X.translate(q*EX,AY[c]);ring(c,q,pv?1:now-f.mt[c]);X.restore()}
  X.restore()}
 const S0=[0],SD=[-1,1]
 function hand(x,y,a,s){X.save();X.translate(x,y);X.rotate(a);X.scale(s,s);X.lineJoin='round'
@@ -186,7 +187,7 @@ function paper(){const r=sk.r,q=Math.sin(now*1.3)*.012;X.save();X.translate(sk.x
  X.restore();rr(sk.x-r*.3,sk.y-r*2.18,r*.6,r*.36,4);pth(TEAL,INK,2.5)}
 const ORD=[2,4,1,3,0]
 function partAt(c,v,x,y,r){for(const q of c===2?SD:S0){X.save();X.translate(x+q*EX*r,y);X.scale(r,r);lx=ly=0;shut=0;part(c,v,q||1);X.restore()}}
-let dt=0,last=0
+let dt=0,last=0,cam=0
 function frame(ms){requestAnimationFrame(frame);dt=Math.min(.05,(ms-last)/1000||0);last=ms;step(dt);draw();music()}
 function step(d){if(ph==='pause')return;now+=d;if(hold>0){hold-=d;return}T+=d;idle+=d;shake*=.86;nudge=Math.max(0,nudge-d)
  for(let i=0;i<g.f.length;i++){const q=pos[i],k=1-Math.exp(-d*11);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;q.r+=(q.tr-q.r)*k}
@@ -207,10 +208,10 @@ function step(d){if(ph==='pause')return;now+=d;if(hold>0){hold-=d;return}T+=d;id
  if(V&&!V.hit){const w=cl(T/.4),j=Math.sin(now*70)*3*w;if(p===0){x+=q.r*.7*w;y+=j}else{y-=q.r*.7*w;x+=j}}else if(p>=0){const j=Math.sin(now*6)*q.r*.09;p?y-=j:x+=j}
  const k=1-Math.exp(-d*(V&&V.hit?60:13));fin.x+=(x-fin.x)*k;fin.y+=(y-fin.y)*k;fin.a+=(a-fin.a)*k
  if(V&&V.p&&T>1.15){q=pos[V.p];q.ty=-q.r*4}}
-function draw(){bn=0;X.setTransform(D,0,0,D,0,0);const jx=shake>.3?(Math.random()-.5)*shake:0,jy=shake>.3?(Math.random()-.5)*shake:0;X.save();X.translate(jx,jy)
- wall();const won=ph==='end'&&g.w>=NW;const vw=pv||g,me=pos[0],n=g.f.length
+function draw(){bn=0;X.setTransform(D,0,0,D,0,0);const jx=shake>.3?(Math.random()-.5)*shake:0,jy=shake>.3?(Math.random()-.5)*shake:0;const need=ph==='end'&&!wide?Math.max(0,pos[0].ty+pos[0].tr*1.15-(H-(newTrick?188:164))):0;cam+=(need-cam)*.15;X.save();X.translate(jx,jy-cam)
+ X.save();X.translate(0,cam);wall();X.restore();const won=ph==='end'&&g.w>=NW;const vw=pv||g,me=pos[0],n=g.f.length
  const armR=(wide?H*.05:H*.031);
- const side=fin.a>.8;if(!side)hand(fin.x,fin.y,fin.a,armR);if(!won)paper();else txt('NOT ME, OFFICER',W/2,H*(wide?.12:.17),Math.min(W*.095,64),CRM,0,INK)
+ const side=fin.a>.8;if(!side)hand(fin.x,fin.y,fin.a,armR);if(!won)paper();else txt('NOT ME, OFFICER',wide?me.x:W/2,wide?Math.max(64,H*.14):H*.17,Math.min(W*.095,H*.1,64),CRM,0,INK)
  for(let i=1;i<n;i++){const q=pos[i],o=FO;o.v=vw.f[i].v;o.rot=V&&V.p===i&&V.hit?Math.sin(now*30)*.07:0;o.wig=selC>=0&&selF===0&&canSwap(g,selC,i);const hov=tgt===i&&pv;face(q.x,q.y,q.r*(hov?1.14:1),g.f[i],i,o)
   if(V&&V.p===i&&V.hit&&T>.7)cage(q,cl((T-.7)/.12))}
  if(V&&V.hit&&V.p>0&&!side)hand(fin.x,fin.y,fin.a,armR)
@@ -221,7 +222,7 @@ function draw(){bn=0;X.setTransform(D,0,0,D,0,0);const jx=shake>.3?(Math.random(
  if(g.k&&said)for(let i=0;i<n;i++){const q=pos[i],c=count(vw,i),top=pick(vw)===i,z=i?cl(q.r*.4,13,24):cl(q.r*.3,17,30),x=i?q.x:q.x-q.r*1.5,y=i?q.y+q.r*1.42:q.y+q.r*.25;circ(x,y,z);pth(top?RED:'#fff',INK,3);txt(c,x,y+1,z*1.25,top?'#fff':INK)}
  for(const f of fly){const t=cl(T/.26),e=t*t*(3-2*t),a=pos[f.a],b=pos[f.b],x0=f.x||a.x,y0=f.x?f.y:a.y+AY[f.c]*a.r,x1=b.x,y1=b.y+AY[f.c]*b.r;partAt(f.c,f.v,lerp(x0,x1,e),lerp(y0,y1,e)-Math.sin(e*Math.PI)*(f.a?-26:26),lerp(a.r,b.r,e))}
  if(drag&&!pv&&selC>=0)partAt(selC,g.f[selF].v[selC],px,py-LIFT,me.r*.8)
- hud();if(hint())0
+ hint();hud()
  if(V&&V.py&&V.p&&T>1){const t=cl((T-1)/.6),y=me.y-me.r*(1.2+t*.5);if(V.pay)txt('+$'+V.pay,me.x,y,26+V.me*9,CRM,0,INK);else txt('clean',me.x,y,22,INK);if(V.close)txt('SO CLOSE',me.x,y-34-V.me*5,22,CRM,0,INK)}
  confetti();X.restore()
  if(ph==='end'&&T>.25)endCard();if(ph==='pause')pause();if(list)tricks()
@@ -244,8 +245,8 @@ function hint(){if(ph!=='play'||drag||selC>=0||S.seen>1||idle<.7)return;const gi
 function panel(x,y,w,h){rr(x,y+7,w,h,22);X.fillStyle=INK;X.fill();rr(x,y,w,h,22);pth(CRM,INK,4)}
 function endCard(){const lf=pos[0].tx+pos[0].tr*1.9,w=wide?Math.min(W-lf-12,400):Math.min(W-20,430),h=newTrick?172:148,x=wide?lf:W/2-w/2,t=back((T-.25)/.3),y=lerp(H+20,H-h-16,t),walk=g.w>=NW
  panel(x,y,w,h);txt(walk?'YOU WALKED':g.w?`FRAMED ${g.w}. THEN YOU.`:'IT WAS YOU',x+18,y+22,Math.min(20,w*.053),walk?TEAL:RED,'left');txt('$'+g.loot,x+w-18,y+30,30,INK,'right')
- const sub=isBest?'New best':daily?'Daily best $'+(S.dbest[today()]||0)+' · days played '+S.days.length:'Best $'+S.best;txt(sub,x+18,y+43,13,INK,'left')
- let q=y+56;if(newTrick){txt('New trick: '+TN[newTrick],x+18,q+9,16,VIO,'left');q+=24}
+ const sub=isBest?'New best':daily?'Daily best $'+(S.dbest[today()]||0)+' · days played '+S.days.length:'Best $'+(S.bt[g.trick]||0);txt(sub,x+18,y+43,13,INK,'left')
+ let q=y+56;if(newTrick){txt('New trick: '+TN[newTrick],x+18,q+9,Math.min(16,w*.052),VIO,'left');q+=24}
  btn('again',x+14,q,w-28,42,'AGAIN',TEAL,INK,22);const b=(w-28-16)/3;q+=54
  btn(daily?'free':'daily',x+14,q,b,30,daily?'FREE PLAY':'DAILY',YEL,INK,15);btn('share',x+22+b,q,b,30,'SHARE',CRM,INK,15);btn('tricks',x+30+2*b,q,b,30,'TRICKS',newTrick?VIO:CRM,newTrick?'#fff':INK,15)}
 function dim(){X.fillStyle=INK;X.globalAlpha=.72;X.fillRect(0,0,W,H);X.globalAlpha=1;bn=0}
@@ -259,6 +260,7 @@ const NR={f:-1,c:-1}
 function who(x,y){let b=1e9,w=-1;for(let i=0;i<g.f.length;i++){const q=pos[i],d=Math.min(Math.hypot(x-q.x,y-q.y),Math.hypot(x-q.x,y-LIFT-q.y))/q.r;if(d<1.5&&d<b){b=d;w=i}}return w}
 onpointerdown=e=>{if(!e.isPrimary)return;audio();px=sx=e.clientX;py=sy=e.clientY
  for(let i=bn-1;i>=0;i--){const b=B[i];if(px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h+6){if(ph==='end'&&T<.5)return;press(b.id);return}}
+ if(ph==='ver'&&V.py&&V.p&&!list){T=Math.max(T,1.65);return}
  if(ph!=='play'||list)return
  const w=near(px,py);if(selC>=0&&w.f>=0&&w.f!==selF&&(w.f===0||selF===0)){doSwap(selC,w.f||selF);return}
  if(w.f<0){clr();return}if(g.pool<=0){sfx.no();nudge=.4;return}
