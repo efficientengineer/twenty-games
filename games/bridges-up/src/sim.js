@@ -6,8 +6,8 @@ const VEH = {
 const SHIP = { dinghy: 2.2, tug: 3.6, sloop: 5.2, clipper: 9, tanker: 4.6, blimp: 0 }
 const CEIL = 0.72, BRIDGES = {
   plain: { up: 46, dn: 40, kup: 9, kdn: 5, flick: 0.5 },
-  spring: { up: 74, dn: 34, kup: 14, kdn: 4, flick: 1.05 },
-  feather: { up: 52, dn: 20, kup: 9, kdn: 7, flick: 0.5 },
+  spring: { up: 52, dn: 42, kup: 11, kdn: 6, flick: 0.9 },
+  feather: { up: 46, dn: 25, kup: 9, kdn: 8, flick: 0.5 },
 }
 const win = s => s.k === 'tanker' ? 0.75 : 0.28
 
@@ -43,20 +43,20 @@ class Sim {
     const d = this.t
     while (this.tc < this.t + 7) {
       const T = this.tc
-      const k = this.n < 2 ? 'car' : this.pick({ car: 5, bus: T > 9 ? 4 : 0, truck: T > 24 ? 3 : 0, bike: this.on('bike') && T > 16 ? 3 : 0, amb: this.on('amb') && T > 12 ? 2 : 0 })
+      const k = this.n < 2 ? 'car' : this.pick({ car: Math.max(1.5, 5 - T * 0.07), bus: T > 9 ? 4 : 0, truck: T > 22 ? 4 : 0, bike: this.on('bike') && T > 16 ? 3 : 0, amb: this.on('amb') && T > 12 ? 2 : 0 })
       this.cars.push({ k, v: VEH[k].v, T, mode: 0, s: 0, x: 0, y: 0, vx: 0, vy: 0, rot: 0, apex: 0, over: null, id: this.n++, top: topAngle(VEH[k].v), t: 0 })
-      const p = Math.max(1.35, 3 - T * 0.012)
+      const p = Math.max(1.35, 3.05 - T * 0.009)
       this.tc += p * (0.75 + this.r() * 0.5)
     }
     while (this.ts < this.t + 7) {
       let T = this.ts
-      const k = this.ns < 1 ? 'tug' : this.pick({ dinghy: 2, tug: 3, sloop: T > 14 ? 4 : 0, clipper: T > 30 ? 3 : 0, tanker: this.on('tanker') && T > 18 ? 2.5 : 0, blimp: this.on('blimp') && T > 20 ? 2.5 : 0 })
+      const k = this.ns < 1 ? 'tug' : this.pick({ dinghy: 2, tug: 3, sloop: T > 14 ? 4 : 0, clipper: T > 30 ? 4 : 0, tanker: this.on('tanker') && T > 18 ? 2.5 : 0, blimp: this.on('blimp') && T > 20 ? 2.5 : 0 })
       const nd = k === 'blimp' ? 0 : need(SHIP[k]), W = win({ k }), pv = this.ships[this.ships.length - 1]
       if (pv && (k === 'blimp' && pv.need > CEIL - 0.1 || pv.k === 'blimp' && nd > CEIL - 0.1)) T += 0.9
       // a mast and a vehicle that cannot share an angle never arrive together
       for (let i = 0; i < 4; i++) for (const c of this.cars) { const tip = c.T + 0.9; if (c.top < nd + 0.06 && Math.abs(tip - T) < W + 0.67) T = tip + W + 0.67 }
       this.ships.push({ k, h: SHIP[k], T, need: nd, done: 0, id: this.ns++ })
-      const p = Math.max(2.3, 5.4 - T * 0.03)
+      const p = Math.max(2.5, 5.4 - T * 0.02)
       this.ts = T + p * (0.75 + this.r() * 0.5)
     }
   }

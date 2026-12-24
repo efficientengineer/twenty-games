@@ -172,7 +172,7 @@ function end() {
   if (daily) { const ds = mem.get('days', []); if (!ds.includes(dayKey())) { ds.push(dayKey()); mem.set('days', ds) } }
   const nx = UNLOCKS.find(u => life < u[0])
   $('why').textContent = WHY[sim.cause.type]; $('fs').textContent = sim.score
-  $('fb').textContent = sim.score > old && old ? 'New best' : 'Best ' + Math.max(old, sim.score) + ' · ' + sim.st.over + ' over ships' + (daily ? ' today · ' + mem.get('days', []).length + ' days played' : '')
+  $('fb').textContent = sim.score > old && old ? 'New best' : 'Best ' + Math.max(old, sim.score) + ' · ' + sim.st.over + ' over ships' + (daily ? ' · day ' + mem.get('days', []).length : '')
   $('un').innerHTML = newU.length ? newU.map(u => `<b>${u[2]} ${u[3]}</b>`).join('') : nx ? `<i style="--p:${100 * life / nx[0]}%"></i><span>${nx[0] - life} jumps to ${nx[2]}</span>` : ''
   drawBridges(); setTimeout(() => { if (sim.over) $('end').classList.add('on') }, 1700)
 }
@@ -184,7 +184,7 @@ function drawBridges() {
 function share() {
   const M = { '^': '🚌', O: '⛵', _: '➖', x: '💥' }, l = sim.log.slice(-40).map(k => M[k]); let g = ''
   l.forEach((e, i) => g += e + (i % 10 === 9 ? '\n' : ''))
-  const t = `Bridges Up ${daily ? 'daily ' + dayKey() : ''}\n${sim.score} points, ${sim.st.over} over ships\n${g.trim()}`
+  const t = `Bridges Up${daily ? ' daily ' + dayKey() : ''}\n${sim.score} points, ${sim.st.over} over ships\n${g.trim()}`
   const ok = () => { $('sh').textContent = 'Copied'; setTimeout(() => $('sh').textContent = 'Share', 1200) }
   const fb = () => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); ok() }
   navigator.clipboard ? navigator.clipboard.writeText(t).then(ok, fb) : fb()
@@ -226,7 +226,7 @@ function placeCar(c, o, dt) {
   else {
     c.dead += dt; const t = c.dead
     if (c.x > EDGE - 0.5) { o.position.set(Math.min(c.x, EDGE + 1.2), 0.2 + Math.abs(Math.sin(Math.min(t, 0.8) * 4)) * 1.2, 0.6); o.rotation.set(0, -t * 0.6 > -1 ? -t * 0.6 : -0.6, lerp(o.rotation.z, 0.5, 0.1)); return }
-    const y = c.y - 0, z = Math.min(4.4, t * 9)
+    const y = c.y, z = Math.min(5, t * 9); c.x = lerp(c.x, Math.max(2.8, Math.min(6.8, c.x)), 1 - Math.exp(-dt * 6))
     if (y < SEA - 0.6) { if (!c.spl) { c.spl = 1; burst(c.x, SEA, z, 22, C.white, 5, 11); noise(0.6, 0.35, 900, 250, 0.4); shake = Math.max(shake, 0.4) } const b = SEA - 1 + Math.sin(t * 3) * 0.25; o.position.set(c.x, Math.max(y, b - Math.max(0, t - 2.2) * 2), z); o.rotation.set(0.3, 0, lerp(o.rotation.z, -0.9, 0.08)); return }
     o.position.set(c.x, y, z); o.rotation.z += dt * (c.back ? 2.5 : -3); return
   }
@@ -280,7 +280,7 @@ function frame(now) {
   shake *= Math.exp(-dt * 7); zoom = lerp(zoom, overT ? 1 : 0, 1 - Math.exp(-dt * (overT ? 9 : 5)))
   const sk = calm ? 0 : shake * 0.5, zx = overT || zoom > 0.02 ? (endX - cx) * 0.35 * zoom : 0
   cam.position.set(cx + zx + Math.sin(clock * 71) * sk, cy + Math.cos(clock * 83) * sk, cz * (1 - 0.14 * zoom)); cam.lookAt(cx + zx, ly - (W < H ? 5 : 2) * zoom, 0)
-  if (overT) { const o = sim.cause.o; endX = Math.max(3, Math.min(17, o.dx ?? 7)) }
+  if (overT) { const o = sim.cause.o; endX = Math.max(3, Math.min(sim.cause.type === 'long' ? 22 : 12, o.dx ?? 7)) }
   R.render(scene, cam)
   for (const f of floats) if (f.t < 1.2) { f.t += dt; v3.set(f.x, f.y + f.t * 2.5, 0).project(cam); const x = (v3.x * 0.5 + 0.5) * W, y = (0.5 - v3.y * 0.5) * H, s = f.t < 0.12 ? 0.4 + f.t * 6.5 : 1.18 - Math.min(0.18, f.t * 0.4); f.d.style.transform = `translate(${Math.max(60, Math.min(W - 60, x))}px,${y}px) translate(-50%,-50%) scale(${s * fs})`; f.d.style.opacity = f.t > 0.9 ? Math.max(0, (1.2 - f.t) / 0.3) : 1 }
 }
