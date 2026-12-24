@@ -31,7 +31,7 @@ function tray(r,lo=17,hi=23){for(;;){let m=FULL;const want=lo+(r()*(hi-lo+1)|0);
     const out=FULL&~m;let e=out&EDGE,p;do{p=e;e=grow(e)&out}while(e!=p);if(e==out)return m}}
 const growD=m=>{const h=m|(m&~R)<<1|(m&~L)>>1;return h|h<<5&FULL|h>>5};
 const small=t=>[4,4,t<3?1:3,t<8?0:1];
-const CFG={slots:5,k:t=>t<3?1:t<12?2:t<22?3:4,mix:small,start:3,lo0:11,hi0:13,lo:17,hi:23,clean:50};
+const CFG={slots:5,k:t=>t<1?1:t<12?2:t<22?3:4,mix:small,start:3,lo0:11,hi0:13,lo:17,hi:23,clean:50};
 class Game{constructor(seed,cfg){this.cfg={...CFG,...cfg};const c=this.cfg,r=this.r=rng(seed);this.t=0;this.score=0;this.used=0;this.corked=0;this.snips=c.snip?1:0;
     this.tray=tray(r,c.lo0,c.hi0);this.next=tray(r,c.lo,c.hi);this.free=this.tray;
     this.rack=[];if(c.cork)this.rack.push(this.cork());for(let i=0;i<c.start;i++)this.rack.push({s:deal(r,c.mix(0)),rot:0,from:0});this.inc=this.mk();this.over=false}

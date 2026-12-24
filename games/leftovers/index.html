@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Leftovers</title>
+<meta name="claude:search" content="A tray-packing puzzle game. Drag blocks into a tray; when nothing else fits, every hole left over drops out as a block you must place in the next tray. Bright yellow, chunky blocks with faces. Similar to polyomino packing and block puzzle games. Has a daily seed.">
 <meta name="description" content="Every hole you leave is a piece you must place next.">
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#FFC83D;overscroll-behavior:none}canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:repeating-linear-gradient(135deg,#FFC83D 0 62px,#FFD261 62px 124px);overscroll-behavior:none}canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}</style>
 </head><body><canvas id="c" tabindex="0" aria-label="Leftovers, a tray packing game. Keys: 1 to 6 pick a piece, arrows move, R rotates, Enter places."></canvas>
 <script>
 /*ENGINE*/
@@ -40,7 +41,7 @@ function tray(r,lo=17,hi=23){for(;;){let m=FULL;const want=lo+(r()*(hi-lo+1)|0);
     const out=FULL&~m;let e=out&EDGE,p;do{p=e;e=grow(e)&out}while(e!=p);if(e==out)return m}}
 const growD=m=>{const h=m|(m&~R)<<1|(m&~L)>>1;return h|h<<5&FULL|h>>5};
 const small=t=>[4,4,t<3?1:3,t<8?0:1];
-const CFG={slots:5,k:t=>t<3?1:t<12?2:t<22?3:4,mix:small,start:3,lo0:11,hi0:13,lo:17,hi:23,clean:50};
+const CFG={slots:5,k:t=>t<1?1:t<12?2:t<22?3:4,mix:small,start:3,lo0:11,hi0:13,lo:17,hi:23,clean:50};
 class Game{constructor(seed,cfg){this.cfg={...CFG,...cfg};const c=this.cfg,r=this.r=rng(seed);this.t=0;this.score=0;this.used=0;this.corked=0;this.snips=c.snip?1:0;
     this.tray=tray(r,c.lo0,c.hi0);this.next=tray(r,c.lo,c.hi);this.free=this.tray;
     this.rack=[];if(c.cork)this.rack.push(this.cork());for(let i=0;i<c.start;i++)this.rack.push({s:deal(r,c.mix(0)),rot:0,from:0});this.inc=this.mk();this.over=false}
@@ -247,7 +248,7 @@ function gapDraw(q,k,wob){ // a hole that is about to become a piece
 }
 function mini(s,x,y,w,h,c,line){const p=path(s.c,s.k),a=Math.max(...s.c.map(q=>q[0]))+1,b=Math.max(...s.c.map(q=>q[1]))+1,k=Math.min(w/a,h/b,12);X.save();X.translate(x-a*k/2,y-b*k/2);X.scale(k,k);if(line){X.strokeStyle=c;X.lineWidth=.22;X.stroke(p)}else{X.fillStyle=c;X.fill(p)}X.restore()}
 function button(x,y,w,h,s,f,c,on){btns.push({x:x-3,y:y-3,w:w+6,h:h+6,f});rr(x,y+4,w,h,14,DARK[c||INK]);rr(x,y,w,h,14,c||INK,on);if(s)txt(s,x+w/2,y+h/2+1,Math.min(21,h*.42,w/s.length*1.55),c==CREAM?INK:CREAM,'center')}
-const MOD=[['mirror',5,'Mirror','holes flip over'],['glue',15,'Glue','corners stick'],['cork',30,'Cork','plug comes back'],['snip',50,'Scissors','cut one piece'],['crumbs',75,'Crumbs','single holes vanish'],['six',100,'Six pack','small trays']];
+const MOD=[['mirror',4,'Mirror','holes flip over'],['glue',10,'Glue','corners stick'],['cork',18,'Cork','plug comes back'],['snip',28,'Scissors','cut one piece'],['crumbs',40,'Crumbs','single holes vanish'],['six',55,'Six pack','small trays']];
 function icon(n,x,y,s,c){X.save();X.translate(x,y);X.scale(s,s);X.fillStyle=X.strokeStyle=c;X.lineWidth=.12;X.lineCap='round';X.beginPath();
   if(n=='mirror'){X.moveTo(-.12,-.38);X.lineTo(-.12,.38);X.lineTo(-.5,.38);X.closePath();X.fill();X.beginPath();X.moveTo(.12,-.38);X.lineTo(.12,.38);X.lineTo(.5,.38);X.closePath();X.stroke()}
   if(n=='glue'){X.rect(-.42,-.42,.42,.42);X.rect(0,0,.42,.42);X.fill()}
@@ -261,8 +262,8 @@ function columns(x,y,w,h){ // one column per tray, one block per hole
   a.forEach((v,i)=>{const l=i==a.length-1&&g.over;for(let j=0;j<Math.max(1,Math.min(v,6));j++)rr(x0+i*bw,y+h-(j+1)*k,bw*.82,k*.82,3,v?(l?RED:(hist.length-a.length+i)&1?BLUE:TEAL):null,v?null:INK)})}
 function panel(){
   const o=phase=='over',e=o?Math.min(1,(pt-1.5)/.22):1;if(e<=0)return;
-  const w=Math.min(VW-20,380),h=Math.min(VH-20,o?394:250),bot=land?VH:slots[0][1]-pips[0][3]-10,x=land?Math.max(10,Math.min(TX+C*2.5-w/2,pips[0][0]-pips[0][2]/2-w-18)):(VW-w)/2,y0=land?(VH-h)/2:Math.max(8,Math.min((bot-h)/2+8,bot-h)),y=y0+(1-e)*50,tight=h<400&&o,m=16;
-  X.globalAlpha=e;rr(x,y+7,w,h,24,DARK[INK]);X.lineWidth=5;rr(x,y,w,h,24,CREAM,INK);let q=y+14;const iw=w-m*2;
+  const w=Math.min(VW-20,380),h=Math.min(VH-20,o?364:250),bot=land?VH:slots[0][1]-pips[0][3]-10,x=land?Math.max(10,Math.min(TX+C*2.5-w/2,pips[0][0]-pips[0][2]/2-w-18)):(VW-w)/2,y0=land?(VH-h)/2:Math.max(8,Math.min((bot-h)/2+8,bot-h)),y=y0+(1-e)*50,sc=land&&VH>640?Math.min(1.45,VH/620):1,ox=(x+w/2)*(1-sc),oy=(y0+h/2)*(1-sc),b0=btns.length,tight=h<400&&o,m=16;
+  X.save();X.translate(ox,oy);X.scale(sc,sc);X.globalAlpha=e;rr(x,y+7,w,h,24,DARK[INK]);X.lineWidth=5;rr(x,y,w,h,24,CREAM,INK);let q=y+14;const iw=w-m*2;
   if(o){
     const z=tight?40:60;txt(g.score,x+m+4,q+z*.52,z,INK);
     txt(newBest?'new best':'best '+(store.best[mode=='daily'?'d'+runDay:g.mod||'free']||0),x+w-m-4,q+z*.3,17,newBest?TEAL:INK,'right');
@@ -281,6 +282,7 @@ function panel(){
     button(x+m,q,hw,44,store.mute?'Sound off':'Sound on',mute,INK);button(x+m+hw+10,q,hw,44,store.calm?'Shake low':'Shake on',()=>{store.calm^=1;save()},INK);q+=58;
     button(x+m,q,hw,44,mode=='daily'?'Free play':'Daily',()=>start(mode=='daily'?'free':'daily'),INK);button(x+m+hw+10,q,hw,44,'Restart',()=>start(),INK);
   }
+  X.restore();if(sc>1)for(let i=b0;i<btns.length;i++){const b=btns[i];b.x=b.x*sc+ox;b.y=b.y*sc+oy;b.w*=sc;b.h*=sc}
   X.globalAlpha=1;
 }
 let copied=0,tip='',why='',runTrays0=0;
@@ -291,8 +293,7 @@ let lastShare='';
 function copy(s,ok){const old=()=>{const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove();cv.focus()};if(navigator.clipboard)navigator.clipboard.writeText(s).then(ok,old);else old()}
 const ease=t=>1-(1-t)**3;
 function draw(dt){
-  btns=[];X.setTransform(DPR,0,0,DPR,0,0);X.fillStyle=YEL;X.fillRect(0,0,VW,VH);
-  X.fillStyle='#FFD261';const sw=90,off=store.calm?0:T*8%(sw*2);for(let x=-VH-sw*2+off;x<VW;x+=sw*2){X.beginPath();X.moveTo(x,VH);X.lineTo(x+VH,0);X.lineTo(x+VH+sw,0);X.lineTo(x+sw,VH);X.fill()}
+  btns=[];X.setTransform(DPR,0,0,DPR,0,0);X.clearRect(0,0,VW,VH);
   if(shake>.2){X.translate(Math.sin(T*71)*shake*.6,Math.cos(T*83)*shake*.6);shake*=Math.exp(-11*dt)}
   slide=Math.min(1,slide+dt/.36);const danger=V.load>g.cfg.slots&&(g.used>0||hov),over=phase=='over',e=ease(Math.max(0,slide));
   // next tray
@@ -300,7 +301,7 @@ function draw(dt){
   if(V.nf&&!over&&(g.used||hov)){X.globalAlpha=.75+.25*Math.sin(T*5);wells(V.nf,nx.x,nx.y,nk,(g.t+1)&1?TEAL:BLUE);X.globalAlpha=1}
   // score
   shown+=(g.score-shown)*(1-Math.exp(-12*dt));if(!over||pt<1)txt(Math.round(shown),hud.x,hud.y+hud.s*.5,hud.s,INK);
-  if(!over||pt<1)txt((mode=='daily'?'daily · ':'')+'tray '+(g.t+(over?0:1)),hud.x+2,hud.y+hud.s+9,15,INK);
+  if(!over||pt<1)txt((mode=='daily'?'daily · ':'')+'tray '+(g.t+(over?0:1)),hud.x+2,hud.y+hud.s+9,Math.max(15,hud.s*.27),INK);
   X.lineWidth=5;X.strokeStyle=INK;X.lineCap='round';const b=btnP;if(!paused&&!over){btns.push({...b,f:()=>{paused=1;held=hov=null;view()}});X.beginPath();X.moveTo(b.x+16,b.y+13);X.lineTo(b.x+16,b.y+31);X.moveTo(b.x+28,b.y+13);X.lineTo(b.x+28,b.y+31);X.stroke()}
   if(g.cfg.snip&&!over&&!paused){const bx=btnS.x,by=btnS.y,can=V.can,pu=can&&V.ending?1+.08*Math.sin(T*9):1;X.lineWidth=3;rr(bx,by,46,46,14,snipOn?YEL:CREAM,INK);X.globalAlpha=can?1:.25;icon('snip',bx+23,by+23,28*pu,INK);X.globalAlpha=1;btns.push({x:bx,y:by,w:46,h:46,f:()=>{if(can)snipOn^=1;else sfx.no()}})}
   // trays
