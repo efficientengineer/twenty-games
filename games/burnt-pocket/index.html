@@ -37,7 +37,7 @@ const MODES=[
  {id:'stick',m:1,hr:.98,cap:12,stick:1},
  {id:'wide',m:1,hr:1.25,cap:9},
  {id:'wrap',m:1,hr:.98,cap:12,wrap:1},
- {id:'pull',m:1,hr:.98,cap:12,pull:1},
+ {id:'pull',m:1,hr:.98,cap:9,pull:1},
  {id:'tilt',m:1,hr:.98,cap:12,tilt:6}];
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function mk(){return{n:1,x:new Float64Array(MAXN),y:new Float64Array(MAXN),vx:new Float64Array(MAXN),vy:new Float64Array(MAXN),on:new Uint8Array(MAXN),hx:0,hy:0,sx:0,sy:0,pots:0,scr:0,hits:0,cueHits:0,t:0,shot:0,mx:new Float64Array(6),my:new Float64Array(6),mn:0,seed:0,mode:MODES[0],ev:null}}
@@ -61,7 +61,7 @@ function shoot(s,a,p){s.vx[0]=Math.cos(a)*VMAX*p;s.vy[0]=Math.sin(a)*VMAX*p;s.sx
 function step(s){const {x,y,vx,vy,on,n,mode:M}=s;let mv=false;s.t+=DT;const h2=(M.hr-.06)**2;
  for(let i=0;i<n;i++){if(!on[i])continue;let sp=vx[i]*vx[i]+vy[i]*vy[i];if(sp===0)continue;mv=true;sp=Math.sqrt(sp);
   const ns=sp-DEC*DT;if(ns<=0){vx[i]=vy[i]=0;continue}const f=ns/sp;vx[i]*=f;vy[i]*=f;if(M.tilt)vy[i]+=M.tilt*DT;
-  if(M.pull){const dx=s.hx-x[i],dy=s.hy-y[i],d=Math.sqrt(dx*dx+dy*dy);if(d<3.4&&d>.1){const q=(3.4-d)*13*DT/d;vx[i]+=dx*q;vy[i]+=dy*q}}
+  if(M.pull){const dx=s.hx-x[i],dy=s.hy-y[i],d=Math.sqrt(dx*dx+dy*dy);if(d<3.4&&d>.1){const q=(3.4-d)*8*DT/d;vx[i]+=dx*q;vy[i]+=dy*q}}
   x[i]+=vx[i]*DT;y[i]+=vy[i]*DT;
   if(M.wrap){if(x[i]<0)x[i]+=W;else if(x[i]>W)x[i]-=W;if(y[i]<0)y[i]+=H;else if(y[i]>H)y[i]-=H}else{
   let w=0;if(x[i]<R){x[i]=2*R-x[i];vx[i]*=-.86;w=1}else if(x[i]>W-R){x[i]=2*(W-R)-x[i];vx[i]*=-.86;w=1}
@@ -92,7 +92,7 @@ const c=$('c'),g=c.getContext('2d'),cl=document.createElement('canvas'),cg=cl.ge
 let D={best:{},open:['plain'],seen:[],days:0,day:0,dayBest:0,mute:false,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,cue:'plain',runs:0};
 try{Object.assign(D,JSON.parse(localStorage.getItem('burnt-pocket')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('burnt-pocket',JSON.stringify(D))}catch(e){}};
-const CUES={plain:['Plain cue',''],heavy:['Ploughs through','Score 8'],stick:['Stops on contact','Burn under four'],wide:['Big hole, rack 9','Pot four together'],wrap:['Walls wrap round','Score 15'],pull:['Hole pulls','Score 25'],tilt:['Table tilts','Last 20 shots']};
+const CUES={plain:['Plain cue',''],heavy:['Ploughs through','Score 8'],stick:['Stops on contact','Burn under four'],wide:['Big hole, rack 9','Pot four together'],wrap:['Walls wrap round','Score 15'],pull:['Hole pulls, rack 9','Score 25'],tilt:['Table tilts','Last 20 shots']};
 const IC={plain:'<circle cx="12" cy="12" r="8"/>',heavy:'<circle cx="9" cy="12" r="6" fill="currentColor"/><path d="M17 7l5 5-5 5"/>',stick:'<circle cx="8" cy="12" r="5"/><path d="M15 3v18M20 3v18"/>',wide:'<circle cx="12" cy="12" r="9.5" fill="currentColor"/>',wrap:'<path d="M2 12h6M16 12h6M5 8l-3 4 3 4M19 8l3 4-3 4"/>',pull:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M2 2l5 5M22 2l-5 5M2 22l5-5M22 22l-5-5"/>',tilt:'<path d="M3 5l18 6M12 13v8M8 17l4 4 4-4"/>'};
 const svg=s=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+s+'</svg>';
 // ---- layout: portrait table with the panel under it, or the table turned on its side with the panel beside it
