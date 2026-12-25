@@ -32,6 +32,7 @@ A separate experiment grown from `take-it-all` (which stays playable). It was "T
 - Most ramps are double (`k.two`): a twin (`k.rev`) faces the other way across an 11 m gap, with a shorter arc (26 along, 14 up). Island and mountain-top ramps are single. Crates hang only on the first side.
 - Touch (`TOUCH`, `stick`, `#touch`; `?touch` forces it on a desktop): left thumb is an analog stick, right thumb looks, buttons send the same key events as the keyboard. The stick gives gas unless pulled back; in the air it flips and spins. Phones start at a lower resolution. Test with `open(q,dev)` in `tools/page.mjs`.
 - Line of sight (`open`): bot rifles and vehicle guns need a clear line past hills, walls, trees and wagons; ranged units only past hills, and walk closer when it is blocked.
+- Air strike (`S.callStrike`, `strikes`, `drawStrikes`): T readies it, the next shot sticks a marker to a unit, vehicle, player, base, wagon or the ground. After 2 s, 10 s of bombs in 17 m follow the marker about .35 s behind. Centre damage in total: 1400 base, 400 on foot, 1800 the rest. Order `k`: x, z, kind, id. Works on foot and on a bike.
 - What is said: rules send `msg` events; `big` ones go to the narrator (`say`, spoken only when the sound is on), the rest to the log at the top left that fades (`logLine`). `near()` is one thin line with a progress bar, only close to a prize.
 - `relink()`: links pass through fallen bases to the living ones behind them.
 - `PLAN` says what lands where each minute.
