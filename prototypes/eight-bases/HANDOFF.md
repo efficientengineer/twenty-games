@@ -14,6 +14,8 @@ A separate experiment grown from `take-it-all` (which stays playable). It was "T
 - Terrain, noise and road rasters use wrapped indexes, so the height meets itself at the seams.
 - Physics ground and solid things reach 200 m past every side. `seam()` moves you, your vehicle and vehicles within 150 m of you across together, once you are 20 m past a side. Everything else is kept inside the square.
 - Drawing: `present()` puts every object at its copy nearest the camera; instanced meshes, particles and skid marks do the same in the shader. Fog closes at 640 m, before the far side of the world would show twice.
+- The corner map is a dome that turns with the camera: true scale for 150 m, then `squash()` presses the rest of the world into the rim, so all bases always show. It is not a true globe: a world that wraps both ways is a doughnut. The Tab map stays flat, north up.
+- `BEND` in the shaders lowers everything past 190 m by distance squared, a small planet look. Only the picture bends: rifle range is 170 m, so aim stays true.
 - Layout: a 4 by 4 grid, bases and zones like the colours of a chess board. Every base sees the same thing: 4 links of 509 m (2 paved, 2 dirt), and 2 mountains, 1 crater and 1 island, each 360 m away. Camps sit halfway along paved roads.
 - `relink()`: links pass through fallen bases to the living ones behind them.
 - `PLAN` says what lands where each minute.
