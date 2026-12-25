@@ -17,6 +17,8 @@ A separate experiment grown from `take-it-all` (which stays playable). It was "T
 - The corner map is a dome that turns with the camera: true scale for 150 m, then `squash()` presses the rest of the world into the rim, so all bases always show. It is not a true globe: a world that wraps both ways is a doughnut. The Tab map stays flat, north up.
 - `BEND` in the shaders lowers everything past 190 m by distance squared, a small planet look. Only the picture bends: rifle range is 170 m, so aim stays true.
 - Layout: a 4 by 4 grid, bases and zones like the colours of a chess board. Every base sees the same thing: 4 links of 509 m (2 paved, 2 dirt), and 2 mountains, 1 crater and 1 island, each 360 m away. Camps sit halfway along paved roads.
+- Two armored trains (`trainStep`, `railAt`, `S.cars`) run for ever, one on each paved loop through four bases. Their place follows from `S.t` alone, so nothing is sent for it. Shoot out both guns (`gunner` units, tied to a wagon by `to`), then be the only one on the roof for 8 s. F within 7 m climbs on. Bots count when they ride beside the vault. New cargo 110 s after a robbery. Trains crush units and people on the track.
+- What is said: rules send `msg` events; `big` ones go to the narrator (`say`, spoken only when the sound is on), the rest to the log at the top left that fades (`logLine`). `near()` shows what to do, only close to a prize.
 - `relink()`: links pass through fallen bases to the living ones behind them.
 - `PLAN` says what lands where each minute.
 - Online: one message is 4 KB, so `packUnits` sends the units that waited longest, those near people first.
