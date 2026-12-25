@@ -560,8 +560,12 @@ function createSim(RAPIER,opt={}){
     foes(v.o,(k,o,x,z,r)=>{if(hit||Math.hypot(wr(x-p.x),wr(z-p.z))>r+1.3)return;const y=k==='e'?o.y:k==='v'?o.pos.y-1:k==='p'?PL[o].av.y:o.y,t=k==='e'?ENEMY[o.type].h:k==='c'?6:2.2;if(p.y>y-1&&p.y<y+t+1)hit=1});
     if(!hit)nearProps(p.x,p.z,o=>{if(!hit&&o.t!=='rock'&&Math.hypot(wr(o.x-p.x),wr(o.z-p.z))<(o.t==='tree'?.9:o.r+.5)&&p.y<o.y+(o.h||1.5)){hit=1;breakProp(o,v,v.vel)}});
     if(hit)explodeVehicle(v,'crash')}
-  function jetBlast(o,x,y,z){const p=V(x,y,z),D3=(X,Y,Z,t)=>Math.hypot(wr(X-x),Math.max(Y-y,y-Y-t,0),wr(Z-z));barrelsBy(p,13);minesBy(p,13,o,id=>hitMine(id,99,o));
-    foes(o,(k,q,X,Z,r)=>{const D=D3(X,k==='p'?PL[q].av.y:k==='v'?q.pos.y-.8:q.y,Z,k==='e'?ENEMY[q.type].h:k==='c'?6:1.8)-r;if(D<13)hurt(k,q,{e:5000,v:2400,p:700,c:3500}[k]*clamp(1.15-D/13,.15,1),o)})}
+  // every vehicle blows up when it dies, the bigger the harder, and hurts all but its owner's side
+  const BOMB=S.BOMB={bike:{r:7,e:160,v:130,p:45,c:150},car:{r:9,e:500,v:300,p:85,c:500},heli:{r:9,e:500,v:300,p:85,c:500},truck:{r:12,e:1000,v:420,p:110,c:1000}};
+  // jumped out of at speed (v.loose): it rolls on and goes off on the first rival or hard thing it meets
+  function looseHits(v){if(v.driver||S.t>v.loose||v.speed<6){v.loose=0;return}const p=v.pos;let hit=0;foes(v.o,(k,o,x,z,r)=>{if(k==='c'?o.i===v.o:0)return;const y=k==='e'?o.y:k==='v'?o.pos.y-1:k==='p'?PL[o].av.y:o.y;if(Math.hypot(wr(x-p.x),wr(z-p.z))<r+v.d.half[2]+.6&&Math.abs(p.y-y)<4)hit=1});if(hit)explodeVehicle(v,'crash')}
+  function jetBlast(o,x,y,z,B={r:13,e:5000,v:2400,p:700,c:3500}){const p=V(x,y,z),D3=(X,Y,Z,t)=>Math.hypot(wr(X-x),Math.max(Y-y,y-Y-t,0),wr(Z-z));barrelsBy(p,B.r);minesBy(p,B.r,o,id=>hitMine(id,99,o));
+    foes(o,(k,q,X,Z,r)=>{const D=D3(X,k==='p'?PL[q].av.y:k==='v'?q.pos.y-.8:q.y,Z,k==='e'?ENEMY[q.type].h:k==='c'?6:1.8)-r;if(D<B.r)hurt(k,q,B[k]*clamp(1.15-D/B.r,.15,1),o)})}
   const NOIN={f:0,b:0,l:0,r:0,up:0,down:0,q:0,e:0,jump:0,shift:0,mx:0,my:0};
   function breakProp(p,v,vel){p.alive=false;if(p.col){p.col.forEach(c=>world.removeCollider(c,false));p.col=null}ev('smash',{t:p.t,p:V(p.x,p.y,p.z),v:vel,i:props.indexOf(p),h:p.h})}
   function propHits(v){
@@ -576,9 +580,8 @@ function createSim(RAPIER,opt={}){
   function hurtVehicle(v,dmg,why){if(!(dmg>0)||!v.alive||v.remote||S.t<(v.safe||0)||P.vehicle===v&&S.t<P.safe)return;v.hp-=dmg;v.hurt=1;if(v.hp<=0)explodeVehicle(v,why)}
   S.hurtVehicle=hurtVehicle;
   function explodeVehicle(v,why){
-    if(!v.alive)return;v.alive=false;const p=v.body.translation();if(v.d.jet){ev('jboom',{p:{...p}});if(v.hot){const c=['jb',r1(wr(p.x)),r1(p.y),r1(wr(p.z))];v.bot?exec(v.o,c):S.cmd(c)}if(P.vehicle===v){leave(v,true);P.safe=0;P.glide=0;hurtPlayer(9999,why==='fuse'?'your jetpack ran out':'your jetpack blew up')}}else ev('boom',{p:{...p},r:7,big:1});barrelsBy(p,7);if(!v.d.jet&&v.o===S.me&&(P.vehicle===v||v.mounts.some(m=>m.tower)))ev('msg',{t:'Your '+(P.vehicle===v?'':'parked ')+v.d.name.toLowerCase()+' was destroyed ('+(({crash:'crash',brute:'brute',runner:'swarmed',flyer:'flyers',hunter:'hunter',boss:'boss',tree:'crash',water:'sank'})[why]||why||'damage')+')',bad:1});
+    if(!v.alive)return;v.alive=false;const p=v.body.translation();if(v.d.jet){ev('jboom',{p:{...p}});if(v.hot){const c=['jb',r1(wr(p.x)),r1(p.y),r1(wr(p.z))];v.bot?exec(v.o,c):S.cmd(c)}if(P.vehicle===v){leave(v,true);P.safe=0;P.glide=0;hurtPlayer(9999,why==='fuse'?'your jetpack ran out':'your jetpack blew up')}}else{ev('boom',{p:{...p},r:BOMB[v.type].r,big:1});if(why!=='water'){const c=['vb',v.type,r1(wr(p.x)),r1(p.y),r1(wr(p.z))];v.bot?exec(v.o,c):S.cmd(c)}}if(!v.d.jet&&v.o===S.me&&(P.vehicle===v||v.mounts.some(m=>m.tower)))ev('msg',{t:'Your '+(P.vehicle===v?'':'parked ')+v.d.name.toLowerCase()+' was destroyed ('+(({crash:'crash',brute:'brute',runner:'swarmed',flyer:'flyers',hunter:'hunter',boss:'boss',tree:'crash',water:'sank'})[why]||why||'damage')+')',bad:1});
     if(P.vehicle===v){leave(v,true);hurtPlayer(45,'your '+v.d.name.toLowerCase()+' blew up')}
-    for(const e of [...S.enemies])if(e.o!==v.o){const D=Math.hypot(wr(e.x-p.x),wr(e.z-p.z));if(D<7)hitEnemy(e,120*(1-D/9),'shell','ram',null,v.o)}
     if(v.bot)exec(v.o,['dead',v.id,v.type,1]);else S.cmd(['dead',v.id,v.type]);for(const m of v.mounts)m.tower=null;if(!S.vehicles.includes(v))return; // the blast can win its bot a new ride, which already took this one away
     world.removeRigidBody(v.body);S.vehicles.splice(S.vehicles.indexOf(v),1);near.delete(v)}
   function leave(v,silent){
@@ -586,7 +589,7 @@ function createSim(RAPIER,opt={}){
     const off=v.d.half[0]+.75;let best=null;for(const s of [1,-1,1.8,-1.8]){const x=p.x+l.x*off*s,z=p.z+l.z*off*s,y=groundAt(x,z,p.y+1.5);if(!best||Math.abs(y-p.y)<Math.abs(best.y-p.y)-.6)best={x,z,y}}
     P.pos=V(best.x,Math.max(best.y,p.y-1),best.z);P.vel=V(vel.x,Math.max(vel.y,0)+(len(vel)>5?2.5:0),vel.z);P.onGround=false;P.exitCool=.3;if(v.fl)P.glide=S.t+16;
     const f=qrot(q,V(0,0,-1));P.yaw=v.d.jet?jy:Math.atan2(-f.x,-f.z);P.pitch=-.05;pbody.setNextKinematicTranslation(add(P.pos,V(0,.9,0)));
-    if(v.d.lean){v.fallen=len(vel)>3;v.ghostRide=len(vel)>3?.0:1e9}
+    const lo=!silent&&!v.d.jet&&len(vel)>12;v.loose=lo?S.t+6:0;if(v.d.lean){v.fallen=!lo&&len(vel)>3;v.ghostRide=v.fallen?0:1e9}
     for(const k of S.strikes)if(k.k==='v'&&k.id===v.id)S.spare.add(k.n);
     if(!silent){ev('exit',{p:{...P.pos}});if(len(vel)>16)hurtPlayer((len(vel)-16)*2.2,'jumping out at speed')}}
   S.leave=()=>leave(P.vehicle);
@@ -615,11 +618,13 @@ function createSim(RAPIER,opt={}){
       for(const v of [...S.vehicles]){if(v.parked||!v.alive)continue;const a=v.body.linvel(),dy=a.y-v.lastV.y+TUNE.gravity*h,dv=len(V(wr(a.x-v.lastV.x),dy*(dy>0&&v.upY>.6&&!v.d.heli?.3:1),wr(a.z-v.lastV.z)));v.hitAcc=(v.hitAcc||0)*.82+dv;
         if(v.d.jet){if(v.hot&&v.hitAcc>10)explodeVehicle(v,'crash');continue}
         if(v.hitCool>0){v.hitCool-=h;continue}
+        if(v.loose&&v.hitAcc>7&&S.t>v.loose-5.7){explodeVehicle(v,'crash');continue}
         const thr=v.d.heli?4.5:v.type==='truck'?5:5.5;
         if(v.hitAcc>thr){const x=Math.min(v.hitAcc,Math.max(len(v.lastV),...S.vehicles.filter(o=>o!==v&&dxz(o.pos,v.pos)<9).map(o=>len(o.vel)))*1.15+2);v.hitCool=.35;v.hitAcc=0;v.trk=v.tw=null;ev('crash',{dv:x,p:{...v.body.translation()},id:v.id,type:v.type});v.lastCrash=x;
           if(v.d.lean&&v.driver&&x>(upOf(v.o,'bike')==='armor'?16:8.5)&&P.vehicle===v){hurtVehicle(v,x*1.2,'crash');if(v.alive)throwRider(v,x)}else hurtVehicle(v,Math.max(0,x-thr+1)**1.35*(v.d.heli?4.2:v.type==='truck'?2:1.6),'crash')}}
     }
     S.input.mx=S.input.my=0;
+    for(const v of [...S.vehicles])if(v.loose&&v.alive&&!v.remote)looseHits(v);
     for(const v of [...S.vehicles]){if(!v.alive)continue;
       v.hurt=Math.max(0,(v.hurt||0)-DT*3);const p=v.pos=v.body.translation();v.q=v.body.rotation();v.vel=v.remote?(v.nv||V()):v.body.linvel();if(v.remote){v.upY=qrot(v.q,V(0,1,0)).y;v.hurt=0;continue}
       if(v.d.jet){jetHits(v);if(!v.alive)continue}if(p.y<map.hfast(p.x,p.z)-1.5){rightUp(v);v.falls++;v.body.setLinvel(V(),true)}
@@ -1019,7 +1024,7 @@ function createSim(RAPIER,opt={}){
     else if(a==='mn'){if(p.inv[2]>0&&isFinite(x)&&isFinite(y)&&isFinite(z)){p.inv[2]--;const L=S.mines.filter(m=>m.o===o);if(L.length>2)S.mines.splice(S.mines.indexOf(L[0]),1);S.mines.push({n:S.sn=(S.sn||0)+1,o,x:wr(x),z:wr(y),a:z,m:31,s:31,d:0,e:0,t:120})}}
     else if(a==='hp')hook(o,[x,y,z,w,q]);else if(a==='hx'){const i=S.ropes.findIndex(r=>r.o===o);if(i>=0)S.ropes.splice(i,1)}
     else if(a==='bu'){if(FITS.includes(y)&&RIDE[x])PL[o].ups={...PL[o].ups,[RIDE[x]]:y}}else if(a==='bf'){for(const t of [...S.towers])if(t.vid===x&&t.slot===z)dropTower(t);const T=PRIZE[y]?.t;if(T)S.towers.push(newTower(S.uid=(S.uid||0)%60000+1,T,o,x,z));}else if(a==='po'){const ok=v=>Array.isArray(v)&&v.length===3&&v.every(isFinite);if((x===0||x===1)&&[y,z,w].every(ok)){const P=S.ports[o]??={p:[null,null]};P.v=q;if(!x)P.p[1]=null;P.p[x]=[y,z,w]}}
-    else if(a==='jb'){if(isFinite(x)&&isFinite(y)&&isFinite(z))jetBlast(o,x,y,z)}
+    else if(a==='vb'){if(BOMB[x]&&[y,z,w].every(isFinite))jetBlast(o,y,z,w,BOMB[x])}else if(a==='jb'){if(isFinite(x)&&isFinite(y)&&isFinite(z))jetBlast(o,x,y,z)}
     else if(a==='tk'){if(S.t>(p.tkT||0)){p.tkT=S.t+1;gain(o,clamp(x,0,120))}}
     else if(a==='lt'){const b=S.loot.find(b=>b.n===x);if(b)takeBag(o,b)}
     else if(a==='lo'){const L=S.lots[x];if(L&&L.on&&L.k===y)takeLot(o,L)}
@@ -1261,7 +1266,7 @@ function createSim(RAPIER,opt={}){
     v:(L=>bin(L.length,21,(d,o,i)=>{const v=L[i],q=v.q,w=v.vel;d.setUint16(o,v.id);d.setUint8(o+2,VT.indexOf(v.type)&3|(v.d.jet?32:0)|v.o<<2|(v.bot?64:0)|(v.driver?128:0));d.setUint8(o+3,Math.max(1,Math.round(v.hp/v.maxHp*255)));d.setInt16(o+4,wr(v.pos.x)*32);d.setInt16(o+6,v.pos.y*64);d.setInt16(o+8,wr(v.pos.z)*32);[q.x,q.y,q.z,q.w].forEach((x,k)=>d.setInt16(o+10+k*2,x*32767));[w.x,w.y,w.z].forEach((x,k)=>d.setInt8(o+18+k,clamp(x*2,-127,127)))}))(S.vehicles.filter(v=>!v.remote))}};
   S.netPeer=(seat,m)=>{if(!m||!Array.isArray(m.a)||typeof m.v!=='string')return;const a=m.a;PL[seat].av={x:+a[0],y:+a[1],z:+a[2],yaw:+a[3],pitch:+a[4],hp:+a[5],vid:+a[6],on:!!a[7],safe:a[7]===2,fire:!!a[8]};const see=new Set();
     unbin(m.v.slice(0,2000),21,(d,q)=>{const id=d.getUint16(q),b=d.getUint8(q+2),o=b>>2&7,x=d.getInt16(q+4)/32,y=d.getInt16(q+6)/64,z=d.getInt16(q+8)/32;if(o>=NP)return;see.add(id);let v=S.vehicles.find(v=>v.id===id);if(v&&!v.remote)return;if(!v)v=makeVehicle(VT[b&32?4:b&3],x,z,0,{id,o,bot:!!(b&64),remote:true,y,lift:0});v.src=seat;v.net={p:V(x,y,z),q:{x:d.getInt16(q+10)/32767,y:d.getInt16(q+12)/32767,z:d.getInt16(q+14)/32767,w:d.getInt16(q+16)/32767},v:V(d.getInt8(q+18)/2,d.getInt8(q+19)/2,d.getInt8(q+20)/2),age:0};v.hp=v.maxHp*d.getUint8(q+3)/255;v.driver=!!(b&128)});
-    for(const v of [...S.vehicles])if(v.remote&&v.src===seat&&!see.has(v.id)){ev(v.d.jet?'jboom':'boom',{p:{...v.pos},r:6,big:1});removeVehicle(v)}};
+    for(const v of [...S.vehicles])if(v.remote&&v.src===seat&&!see.has(v.id)){ev(v.d.jet?'jboom':'boom',{p:{...v.pos},r:BOMB[v.type]?.r,big:1});removeVehicle(v)}};
   S.netCmds=(seat,l)=>{if(!Array.isArray(l))return;for(const [n,c] of l)if(n===S.acks[seat]+1||n>S.acks[seat]&&S.acks[seat]===0){try{exec(seat,c)}catch{}S.acks[seat]=n}};
   S.unseat=seat=>{PL[seat].bot=true;PL[seat].av=null;for(const v of [...S.vehicles])if(v.remote&&v.src===seat)removeVehicle(v)};
   S.promote=()=>{S.auth=true;for(const p of PL)p.bb=p.i===S.star?0:p.got;for(const c of S.ob.cr)c.n=c.i<0?xn(S.crAt(c)):Math.floor((S.t-CRF)/CRE);for(const e of S.enemies){if(e.o===NEU){e.quiet=0;continue}reroute(e)}for(const p of S.pend)exec(S.me,p.c);S.pend=[]};
