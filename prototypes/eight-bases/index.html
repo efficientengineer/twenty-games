@@ -1182,23 +1182,23 @@ function drawMap(c,W,cx,cz,R,z,big,yaw=0){const k=big?W/R/2:DA*(W/2-20)/D0,X=x=>
   const arc=(x,y,r,f,col,w)=>{c.strokeStyle='#10181f';c.lineWidth=w+4;c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(x,y,r,-Math.PI/2,-Math.PI/2+clamp(f,0,1)*2*Math.PI);c.stroke()},txt=(s,x,y,z,col)=>{c.font='700 '+z+'px "Barlow Condensed",Arial';c.lineWidth=6;c.strokeStyle='#10181f';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)};
   // the web: yours in white, everyone else's faint
   if(big)for(const o of S.cores)if(o.alive)for(const j of S.rivals(o.i))if(o.i<j){const q=S.cores[j],me=o.i===S.me||j===S.me;c.strokeStyle=me?'#fff':'#ffffff2e';c.lineWidth=me?6:3;c.setLineDash(me?[16,12]:[6,12]);for(const [a,b] of [[o,q],[q,o]]){c.beginPath();c.moveTo(X(a.x),Y(a.z));c.lineTo(X(a.x)+wr(b.x-a.x)*k,Y(a.z)+wr(b.z-a.z)*k);c.stroke()}}c.setLineDash([]);
-  for(const e of S.enemies){if(e.o===NEU||e.type==='boss'||!IN(e.x,e.z))continue;c.fillStyle=CSTR[e.o];c.beginPath();c.arc(...pt(e.x,e.z),e.type==='brute'?6:4,0,7);c.fill()}
+  // units and vehicles: plain dots in the owner's colour, bigger for bigger things
+  const dot=(p,r,col,edge='#000',w=2)=>{const [x,y]=pt(p.x,p.z);c.beginPath();c.arc(x,y,r*Z(p.x,p.z),0,7);c.fillStyle=col;c.fill();c.strokeStyle=edge;c.lineWidth=w;c.stroke()};
+  for(const e of S.enemies)if(e.o!==NEU&&e.type!=='boss'&&IN(e.x,e.z))dot(e,{runner:4.5,flyer:5.5,hunter:6.5,brute:8.5}[e.type],CSTR[e.o]);
   for(const j of map.supers)if(IN(j.x,j.z,330)){c.save();c.translate(...pt(j.x,j.z));c.rotate(Math.atan2(j.uz,j.ux)+yaw);{const m=Z(j.x,j.z);c.scale(m*.9,m*.9)}c.strokeStyle='#ff5f86';c.lineWidth=4;for(const d of [-12,-4,4]){c.beginPath();c.moveTo(d-5,-7);c.lineTo(d+2,0);c.lineTo(d-5,7);c.stroke()}c.restore()}
   for(const s of S.strikes){c.strokeStyle='#ff4030';c.lineWidth=5;c.beginPath();c.arc(...pt(s.x,s.z),17*k,0,7);c.stroke()}
   for(const t of coming())if((big||t.in<30)&&IN(t.x,t.z)){const [x,y]=pt(t.x,t.z),q=Z(t.x,t.z);badge(c,x,y,16*q,t.pz,CSTR[NEU],true);if(IN(t.x,t.z,300))txt(clk(Math.ceil(t.in)),x,y+38*q,24,CSTR[NEU])}
   for(const t of targets().sort((a,b)=>b.D-a.D))if(t.k!=='t'&&IN(t.x,t.z,t.k==='c'?420:9999)){const [x,y]=pt(t.x,t.z),q=Z(t.x,t.z);if(!IN(t.x,t.z,450)){c.fillStyle='#10181f';c.fillRect(x-7,y-7,14,14);c.fillStyle=CSTR[NEU];c.fillRect(x-4,y-4,8,8);continue}if(t.k==='c'){badge(c,x,y,13*q,t.pz,'#fff');continue}arc(x,y,28*q,t.f,t.k==='w'?t.col:'#ff5a45',6*q);badge(c,x,y,18*q,t.pz,CSTR[NEU])}
-  // hazards, close by only
-  for(const b of S.booms)if(b.up&&IN(b.x,b.z,160)){c.fillStyle='#10181f';c.beginPath();const [x,y]=pt(b.x,b.z);c.arc(x,y,7,0,7);c.fill();c.fillStyle='#ff4a33';c.beginPath();c.arc(x,y,5,0,7);c.fill()}
+  // spikes, close by only. Barrels stay off the map: red dots would read as the red player's units
   for(const k of map.spikes)if(IN(k.x,k.z,160)){const [x,y]=pt(k.x,k.z);c.fillStyle=S.spikeUp(k)?'#ff4a33':'#dfe6ea';c.strokeStyle='#10181f';c.lineWidth=3;c.beginPath();c.moveTo(x-9,y+6);c.lineTo(x-4.5,y-7);c.lineTo(x,y+4);c.lineTo(x+4.5,y-7);c.lineTo(x+9,y+6);c.closePath();c.stroke();c.fill()}
   // the trains: hollow while they are empty
   S.tc.forEach((T,i)=>{const t=targets().find(t=>t.tr===i),[x,y]=pt(T[2].x,T[2].z),q=Z(T[2].x,T[2].z)*1.1;for(const w of T){c.fillStyle=t?YEL:'#c9d2d6';c.beginPath();c.arc(...pt(w.x,w.z),5*q,0,7);c.fill()}if(t)arc(x,y,28*q,t.f,t.g?'#ff5a45':t.col,6*q);badge(c,x,y,19*q,'train',t?YEL:'#c9d2d6',!t)});
-  // bases: health is the ring. All of them always show; the ones not linked to you are dim
-  const mine=S.rivals(S.me);for(const o of S.cores){const [x,y]=pt(o.x,o.z),q=Z(o.x,o.z)*1.12;c.globalAlpha=big||o.i===S.me||mine.includes(o.i)?1:.5;
-    if(!o.alive){badge(c,x,y,15*q,'base','#6b767d');c.strokeStyle='#ff5a45';c.lineWidth=6;c.beginPath();c.moveTo(x-15*q,y-15*q);c.lineTo(x+15*q,y+15*q);c.moveTo(x+15*q,y-15*q);c.lineTo(x-15*q,y+15*q);c.stroke();continue}
-    if(threat(o)&&S.t%1<.5&&o.i===S.me){c.fillStyle='#ff4030';c.beginPath();c.arc(x,y,40*q,0,7);c.fill()}c.fillStyle=o.i===S.me?'#fff':'#10181f';c.beginPath();c.arc(x,y,31*q,0,7);c.fill();arc(x,y,27*q,o.hp/o.maxHp,CSTR[o.i],7*q);c.fillStyle=CSTR[o.i];c.beginPath();c.arc(x,y,21*q,0,7);c.fill();glyph(c,x,y,13*q,'base','#10181f');if(big)txt(o.i===S.me?'You':S.players[o.i].name.replace(' bot',''),x,y+56*z,26,CSTR[o.i])}c.globalAlpha=1;
-  for(const e of S.enemies)if(e.type==='boss'&&IN(e.x,e.z,9999))badge(c,...pt(e.x,e.z),17*Z(e.x,e.z),'walker',CSTR[e.o]);
-  for(const v of S.vehicles){if(v===S.player.vehicle||!IN(v.pos.x,v.pos.z))continue;badge(c,...pt(v.pos.x,v.pos.z),(v.type==='bike'?11:14)*Z(v.pos.x,v.pos.z),v.type,CSTR[v.o])}
-  for(const p of S.players)if(p.i!==S.me&&p.av&&p.av.on&&!p.av.vid&&IN(p.av.x,p.av.z)){c.fillStyle=CSTR[p.i];c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(...pt(p.av.x,p.av.z),7,0,7);c.fill();c.stroke()}
+  // bases: a circle in the owner's colour, yours with a white edge. All of them always show; the ones not linked to you are dim. The big map adds health and names
+  const mine=S.rivals(S.me);for(const o of S.cores){const me=o.i===S.me;c.globalAlpha=big||me||mine.includes(o.i)?1:.5;if(!o.alive){dot(o,11,'#6b767d');continue}
+    if(me&&threat(o)&&S.t%1<.5)dot(o,32,'#ff4030');dot(o,20,CSTR[o.i],me?'#fff':'#000',me?5:2);if(big){const [x,y]=pt(o.x,o.z);arc(x,y,29*z,o.hp/o.maxHp,CSTR[o.i],6*z);txt(me?'You':S.players[o.i].name.replace(' bot',''),x,y+58*z,26,CSTR[o.i])}}c.globalAlpha=1;
+  for(const v of S.vehicles)if(v!==S.player.vehicle&&IN(v.pos.x,v.pos.z))dot(v.pos,{bike:7.5,car:10,heli:11,truck:13}[v.type],CSTR[v.o]);
+  for(const e of S.enemies)if(e.type==='boss')dot(e,16,CSTR[e.o]);
+  for(const p of S.players)if(p.i!==S.me&&p.av&&p.av.on&&!p.av.vid&&IN(p.av.x,p.av.z))dot(p.av,6,CSTR[p.i]);
   if(!big){const x=W/2+Q*RR,y=W/2-C*RR;c.fillStyle='#10181f';c.beginPath();c.arc(x,y,17,0,7);c.fill();txt('N',x,y+9,26,'#fff')}
   const P=S.player,y=P.vehicle?vyaw(P.vehicle):P.yaw;c.save();c.translate(...pt(P.pos.x,P.pos.z));c.rotate(yaw-y);c.scale(z,z);c.fillStyle='#fff';c.strokeStyle='#10181f';c.lineWidth=4;c.beginPath();c.moveTo(0,-19);c.lineTo(13,14);c.lineTo(0,7);c.lineTo(-13,14);c.closePath();c.fill();c.stroke();c.restore()}
 // ---- no menu: two buttons on the screen with keys, and a pause screen with sound and help
