@@ -20,7 +20,8 @@ A separate experiment grown from `take-it-all` (which stays playable). It was "T
 - Two armored trains (`trainStep`, `railAt`, `S.cars`) run for ever, one on each paved loop through four bases. Their place follows from `S.t` alone, so nothing is sent for it. Shoot out both guns (`gunner` units, tied to a wagon by `to`), then be the only one on the roof for 8 s. F within 7 m climbs on. Bots count when they ride beside the vault. New cargo 110 s after a robbery. Trains crush units and people on the track.
 - Hazards (`map.booms`, `map.spikes`, `hazardStep`), laid out the same for every base. Spikes follow the clock (4.2 s, up for the last 1.6), so nothing is sent; each page hurts its own rider, squads ignore them, bots wait. Red barrels: the war page decides, one bit each travels in `bm`; they hurt everyone near, light each other, and return after 45 s.
 - The narrator is plain, like League of Legends: a few words, no advice ("Trains loading in 30 seconds", "Base under attack"). The owner found instructions too much.
-- What is said: rules send `msg` events; `big` ones go to the narrator (`say`, spoken only when the sound is on), the rest to the log at the top left that fades (`logLine`). `near()` shows what to do, only close to a prize.
+- A vehicle you win seats you at once (`takeSeat`), clear of any train (`byTrain`); the old one is left standing on the ground.
+- What is said: rules send `msg` events; `big` ones go to the narrator (`say`, spoken only when the sound is on), the rest to the log at the top left that fades (`logLine`). `near()` is one thin line with a progress bar, only close to a prize.
 - `relink()`: links pass through fallen bases to the living ones behind them.
 - `PLAN` says what lands where each minute.
 - Online: one message is 4 KB, so `packUnits` sends the units that waited longest, those near people first.

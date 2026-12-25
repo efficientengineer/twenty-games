@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9cc3dc;color:#fff;fon
 canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000b;display:none}
 .box{background:#10181fc4;border-radius:6px;padding:10px 14px;text-shadow:none}
-#tl{position:absolute;left:18px;top:14px;width:340px}#clock{font-size:38px;font-weight:700;line-height:1}#log{margin-top:8px;font-size:18px}#log div{display:flex;gap:7px;align-items:center;margin-bottom:4px;transition:opacity .8s;width:fit-content;max-width:340px;background:#10181f99;border-radius:5px;padding:3px 9px 3px 4px;text-shadow:none}#log div.nz{padding-left:9px}#log svg{width:22px;height:22px;flex:none;display:block}#log .bad{color:#ffb3a4}#say{position:absolute;left:50%;top:92px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;max-width:620px;width:max-content;font-size:24px;line-height:1.15;opacity:0;transition:opacity .25s;background:#10181fe0}#say b{font-weight:700}#say svg{width:40px;height:40px;display:block}#say.bad b{color:#ff9a86}#near{position:absolute;left:50%;bottom:196px;transform:translateX(-50%);width:300px;display:none;grid-template-columns:34px minmax(0,1fr);gap:0 10px;align-items:center;font-size:18px}#near svg{width:34px;height:34px;display:block}#near .bar{height:7px;margin-top:4px}#own{font-size:17px;margin-bottom:7px;color:#dff0ff}
+#tl{position:absolute;left:18px;top:14px;width:340px}#clock{font-size:38px;font-weight:700;line-height:1}#log{margin-top:8px;font-size:18px}#log div{display:flex;gap:7px;align-items:center;margin-bottom:4px;transition:opacity .8s;width:fit-content;max-width:340px;background:#10181f99;border-radius:5px;padding:3px 9px 3px 4px;text-shadow:none}#log div.nz{padding-left:9px}#log svg{width:22px;height:22px;flex:none;display:block}#log .bad{color:#ffb3a4}#say{position:absolute;left:50%;top:92px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;max-width:620px;width:max-content;font-size:24px;line-height:1.15;opacity:0;transition:opacity .25s;background:#10181fe0}#say b{font-weight:700}#say svg{width:40px;height:40px;display:block}#say.bad b{color:#ff9a86}#near{position:absolute;left:50%;bottom:192px;transform:translateX(-50%);width:200px;display:none;text-align:center;font-size:20px;font-weight:700;line-height:1.1;white-space:nowrap}#near .bar{height:3px;margin-top:5px;border-radius:0}#own{font-size:17px;margin-bottom:7px;color:#dff0ff}
 #compass{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:560px;height:64px}
 #tr{position:absolute;right:16px;top:16px;padding:0;background:none}#mini{width:290px;height:290px;display:block}#mkey{position:absolute;left:0;bottom:0;font-size:15px}#big{position:absolute;left:50%;top:50%;width:720px;height:720px;transform:translate(-50%,-50%);border:3px solid #10181f;border-radius:8px;display:none;z-index:3}
 .bar{height:10px;background:#0009;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#7fd6ff}
@@ -38,7 +38,7 @@ button{font:inherit;font-weight:700;font-size:26px;border:0;border-radius:6px;pa
 </style></head><body>
 <canvas id="view" tabindex="0"></canvas>
 <div id="hud"><div id="hurt"></div>
-<div id="tl"><div id="clock"></div><div id="log"></div></div><div id="say" class="box" aria-live="polite"><span></span><b></b></div><div id="near" class="box"></div>
+<div id="tl"><div id="clock"></div><div id="log"></div></div><div id="say" class="box" aria-live="polite"><span></span><b></b></div><div id="near"></div>
 <canvas id="compass" width="1120" height="128"></canvas>
 <div id="tr" class="box"><canvas id="mini" width="580" height="580"></canvas><div id="mkey"><kbd>Tab</kbd></div></div><canvas id="big" width="1400" height="1400"></canvas>
 <svg id="cross" viewBox="0 0 26 26"><path d="M13 2v7M13 17v7M2 13h7M17 13h7" stroke="#fff" stroke-width="2"/><circle cx="13" cy="13" r="1.4" fill="#fff"/></svg><div id="hitm">+</div><div id="xp"></div>
@@ -643,7 +643,7 @@ function createSim(RAPIER,opt={}){
     runners:{n:'2 more runners',d:'join every squad',k:'u',a:[2,0,0,0]},brute:{n:'Another brute',d:'joins every squad',k:'u',a:[0,1,0,0]},flyers:{n:'A flyer',d:'joins every squad',k:'u',a:[0,0,1,0]},hunters:{n:'A hunter',d:'joins every squad',k:'u',a:[0,0,0,1]},
     attack:{n:'Attack upgrade',d:'your units hit 20% harder',k:'s',i:0},armor:{n:'Armor upgrade',d:'your units last 20% longer',k:'s',i:1},speed:{n:'Speed upgrade',d:'your units move 15% faster',k:'s',i:2},
     rapid:{n:'Rapid rifle',d:'your gun fires faster',k:'g'},pierce:{n:'Piercing rifle',d:'your gun cuts through armor',k:'g'},launcher:{n:'Grenade launcher',d:'fire it with G',k:'g'},
-    gunbike:{n:'Armed bike',d:'with a repeater, lands beside you',k:'v',v:'bike',m:['repeater']},car:{n:'Gun car',d:'with a repeater, lands beside you',k:'v',v:'car',m:['repeater']},flak:{n:'Flak car',d:'shoots down flyers and helicopters',k:'v',v:'car',m:['flak']},
+    gunbike:{n:'Armed bike',d:'with a repeater',k:'v',v:'bike',m:['repeater']},car:{n:'Gun car',d:'with a repeater',k:'v',v:'car',m:['repeater']},flak:{n:'Flak car',d:'shoots down flyers and helicopters',k:'v',v:'car',m:['flak']},
     truck:{n:'Armored truck',d:'with a cannon and a repeater',k:'v',v:'truck',m:['cannon','repeater']},siege:{n:'Siege truck',d:'with two cannons and a repeater',k:'v',v:'truck',m:['cannon','cannon','repeater']},heli:{n:'Helicopter',d:'with a repeater and flak',k:'v',v:'heli',m:['repeater','flak']},
     strike:{n:'Air strike',d:'get out and press T to aim it',k:'x'},walker:{n:'Walker',d:'marches on the strongest rival',k:'w'},titan:{n:'The Titan',d:'double squads, 50% stronger, for 2:30',k:'b'}};
   // one round a minute. m: on top of the four mountains, c: in the two craters, k: a camp halfway along every paved road, x: the two islands
@@ -661,7 +661,13 @@ function createSim(RAPIER,opt={}){
   S.award=award;
   // the owner's own page hands out what lives there: vehicles and gun parts
   function collect(){const p=PL[S.me];for(const [n,pz] of p.aw){if(n<=(S.took||0))continue;S.took=n;const P=PRIZE[pz];if(!P||p.bot)continue;if(P.k==='g'){S.gun[pz]=Math.min(3,S.gun[pz]+1);S.gun.ammo=gunStats().ammoMax}if(P.k==='v')giveRide(pz)}}
-  function giveRide(pz){const type=PRIZE[pz].v;if(!P.alive){S.owed=(S.owed||[]).concat(pz);return}const m=S.mine();if(m.length>=5){const o=m.filter(v=>v!==P.vehicle)[0];removeVehicle(o);S.cmd(['dead',o.id,0])}const v=S.dropRide(type);if(v)PRIZE[pz].m.forEach((t,k)=>S.cmd(['m',v.id,k,t]))}
+  function giveRide(pz){const type=PRIZE[pz].v;if(!P.alive){S.owed=(S.owed||[]).concat(pz);return}const m=S.mine();if(m.length>=5){const o=m.filter(v=>v!==P.vehicle)[0];removeVehicle(o);S.cmd(['dead',o.id,0])}const v=S.dropRide(type);if(v){PRIZE[pz].m.forEach((t,k)=>S.cmd(['m',v.id,k,t]));takeSeat(v)}}
+  // a vehicle you win seats you at once and keeps your speed. The one you were in stays behind, standing on the ground
+  function takeSeat(v){const o=P.vehicle,w=P.tr?tvel(S.tc[P.tr[0]][P.tr[1]]):o?o.body.linvel():V();P.tr=null;
+    if(o){leave(o,true);unpark(o);const p=o.body.translation(),y=groundAt(p.x,p.z,p.y+1,o.body);if(p.y-y>2.5)o.body.setTranslation(V(p.x,y+(o.d.heli?1:o.d.half[1]+o.d.r+.35),p.z),true);o.body.setLinvel(V(),true);o.body.setAngvel(V(),true);o.fallen=false}
+    P.exitCool=.3;enter(v);if(!v.d.heli){const f=qrot(v.body.rotation(),V(0,0,-1)),q=clamp(w.x*f.x+w.z*f.z,0,15);v.body.setLinvel(V(f.x*q,0,f.z*q),true)}}
+  // too close to a train, or on the track ahead of one
+  const byTrain=(x,z,r)=>S.tc.some(T=>T.some((c,i)=>{const [A,B]=loc(c,{x,z});return Math.abs(B)<2.6+r&&A>-c.L/2-r&&A<c.L/2+(i?r:45)}));
   S.freeBike=()=>{if(S.t<(S.bikeAt||0)||!P.alive)return;S.bikeAt=S.t+15;for(const v of S.mine())if(v.type==='bike'&&v!==P.vehicle&&!v.mounts[0].tower){removeVehicle(v);S.cmd(['dead',v.id,0])}S.dropRide('bike')};
   function monster(type,x,z,hp){const e={id:S.uid=(S.uid||0)%60000+1,type,o:NEU,to:0,x,z,y:Math.max(map.hfast(x,z),-.4),hp,maxHp:hp,way:[],wp:0,off:0,yaw:0,atk:1,flash:0,ph:0,vx:0,vz:0,quiet:0};S.enemies.push(e);return e}
   const here=S.here=(x,z,r)=>{const T=new Set();for(const p of PL)if(alive(p.i)&&p.av&&p.av.on&&Math.hypot(wr(p.av.x-x),wr(p.av.z-z))<r)T.add(p.i);for(const v of S.vehicles)if(v.bot&&alive(v.o)&&Math.hypot(wr(v.pos.x-x),wr(v.pos.z-z))<r)T.add(v.o);return[...T]};
@@ -748,8 +754,8 @@ if(!S.crSaid&&o.cr.some(c=>c.on)){S.crSaid=1;ev('msg',{t:'Crates are up',big:1})
   const newTower=(id,type,o,vid,slot)=>({id,type,o,x:0,y:0,z:0,vid,slot,cool:0,yaw:0,pitch:0,on:true});
   S.mine=()=>S.vehicles.filter(v=>v.o===S.me&&!v.bot);
   S.dropRide=type=>{if(P.out)return;if(!P.alive)return ev('deny',{t:'Wait until you are back'});
-    let best=null;const d=VEH[type],r0=d.half[2]+3,yy=P.vehicle?Math.atan2(-qrot(P.vehicle.q,V(0,0,-1)).x,-qrot(P.vehicle.q,V(0,0,-1)).z):P.yaw;
-    for(let i=0;i<48&&!best;i++){const a=yy+(i%2?-1:1)*Math.ceil(i%16/2)*.4-Math.PI*.06,R=r0+(i>>4)*4,px=P.pos.x-Math.sin(a)*R,pz=P.pos.z-Math.cos(a)*R,n=map.normal(px,pz);if(n.y<.8||map.height(px,pz)<.2||S.vehicles.some(v=>dxz(v.pos,V(px,0,pz))<v.d.half[2]+d.half[2]+.8))continue;
+    let best=null;const d=VEH[type],r0=d.half[2]+3,yy=P.tr?S.tc[P.tr[0]][P.tr[1]].yaw:P.vehicle?Math.atan2(-qrot(P.vehicle.q,V(0,0,-1)).x,-qrot(P.vehicle.q,V(0,0,-1)).z):P.yaw;
+    for(let i=0;i<48&&!best;i++){const a=yy+(i%2?-1:1)*Math.ceil(i%16/2)*.4-Math.PI*.06,R=r0+(i>>4)*4,px=P.pos.x-Math.sin(a)*R,pz=P.pos.z-Math.cos(a)*R,n=map.normal(px,pz);if(n.y<.8||byTrain(px,pz,d.half[2])||map.height(px,pz)<.2||S.vehicles.some(v=>dxz(v.pos,V(px,0,pz))<v.d.half[2]+d.half[2]+.8))continue;
       let bad=false;nearProps(px,pz,p=>{if((p.t==='tree'||p.t==='rock')&&Math.hypot(wr(p.x-px),wr(p.z-pz))<d.half[2]+p.r+.5)bad=true});if(bad)continue;const y=map.height(px,pz)+1.4;if(world.intersectionWithShape(V(px,y+.4,pz),qyaw(yy),new RAPIER.Cuboid(d.half[0]+.3,.6,d.half[2]+.3),undefined,G(0xffff,STATIC)))continue;best=[px,pz]}
     best??=[P.pos.x-Math.sin(yy)*r0,P.pos.z-Math.cos(yy)*r0];const v=makeVehicle(type,best[0],best[1],yy,{y:groundAt(best[0],best[1],P.pos.y+3)});ev('dropped',{p:V(best[0],v.pos.y,best[1]),type});return v};
   function removeVehicle(v){v.alive=false;for(const m of v.mounts)m.tower=null;world.removeRigidBody(v.body);S.vehicles.splice(S.vehicles.indexOf(v),1);near.delete(v)}S.removeVehicle=removeVehicle;
@@ -1124,10 +1130,10 @@ function nextUp(){const k=S.ob.k;if(k>=S.PLAN.length)return null;return{k,in:Mat
 function coming(){const N=nextUp(),L=[];if(N)for(const e of N.e)for(const i of e.s)if(!S.ob.live.some(l=>l.s===i)){const q=S.SITES[i];L.push({k:'n',pz:e.pz,n:e.n+' in '+Math.ceil(N.in)+' s',in:N.in,x:q.x,z:q.z,D:Math.hypot(wr(q.x-S.player.pos.x),wr(q.z-S.player.pos.z)),col:CSTR[NEU]})}return L}
 // close to a prize: what to do, and how far along it is
 const YEL='#fff04d';
-function near(){const P=S.player,n=$('near'),t=P.alive&&!P.out&&targets().filter(t=>t.k!=='c'&&t.D<{w:45,p:70,t:55}[t.k]).sort((a,b)=>a.D-b.D)[0];n.style.display=t?'grid':'none';if(!t)return;let h='';
-  if(t.k==='p')h='Kill the keeper'+(S.behind(S.me)?', you hurt it '+Math.round(S.behind(S.me)*100)+'% more':'');else if(t.k==='t'&&t.g)h=t.g===2?'Shoot out both guns':'One gun left';
-  else{const L=t.k==='t'?S.aboard(t.tr):S.here(t.x,t.z,S.holdR(t.z0)),me=L.includes(S.me);h=me?L.length>1?'Contested: drive them off':t.k==='t'?'Stay on top':'Stay in the ring':L.length?S.players[L[0]].name+' is taking it':t.k==='t'?'Ride on top alone for 8 s':'Hold the ring alone for '+(t.z0==='x'?12:8)+' s'}
-  n.innerHTML=svgIcon(t.pz,YEL)+'<div><b>'+t.n+'</b><br>'+h+'<div class="bar"><i style="width:'+t.f*100+'%;background:'+t.col+'"></i></div></div>'}
+function near(){const P=S.player,n=$('near'),t=P.alive&&!P.out&&targets().filter(t=>t.k!=='c'&&t.D<{w:45,p:70,t:55}[t.k]).sort((a,b)=>a.D-b.D)[0];n.style.display=t?'block':'none';if(!t)return;let h='';
+  if(t.k==='p')h='Kill the keeper';else if(t.k==='t'&&t.g)h=t.g===2?'Destroy both guns':'Destroy the last gun';
+  else{const L=t.k==='t'?S.aboard(t.tr):S.here(t.x,t.z,S.holdR(t.z0)),T=t.z0==='x'?12:8;h=L.includes(S.me)?L.length>1?'Contested':'Hold '+Math.ceil(T*(1-(t.who===S.me?t.f:0)))+' s':L.length?S.players[L[0]].name+' is taking it':t.k==='t'?'Get on top':'Enter the ring'}
+  n.innerHTML='<span></span><div class="bar"><i style="width:'+clamp(t.f,0,1)*100+'%;background:'+t.col+'"></i></div>';n.firstChild.textContent=h}
 // the narrator: one line at a time, read aloud when the sound is on. What was said scrolls on in the log at the left, then fades
 let SQ=[],cur=null,sayT=0,over=0,voice=true,lastHit=-99,hpSaid=1;try{voice=localStorage.getItem('od-voice')!=='0'}catch{}const SY=window.speechSynthesis;
 function hush(){SQ=[];cur=null;sayT=0;$('say').style.opacity=0;$('log').innerHTML='';lastHit=-99;hpSaid=1;try{SY?.cancel()}catch{}}
