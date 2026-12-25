@@ -587,6 +587,7 @@ function createSim(RAPIER,opt={}){
     P.pos=V(best.x,Math.max(best.y,p.y-1),best.z);P.vel=V(vel.x,Math.max(vel.y,0)+(len(vel)>5?2.5:0),vel.z);P.onGround=false;P.exitCool=.3;if(v.fl)P.glide=S.t+16;
     const f=qrot(q,V(0,0,-1));P.yaw=v.d.jet?jy:Math.atan2(-f.x,-f.z);P.pitch=-.05;pbody.setNextKinematicTranslation(add(P.pos,V(0,.9,0)));
     if(v.d.lean){v.fallen=len(vel)>3;v.ghostRide=len(vel)>3?.0:1e9}
+    for(const k of S.strikes)if(k.k==='v'&&k.id===v.id)S.spare.add(k.n);
     if(!silent){ev('exit',{p:{...P.pos}});if(len(vel)>16)hurtPlayer((len(vel)-16)*2.2,'jumping out at speed')}}
   S.leave=()=>leave(P.vehicle);
   function throwRider(v,dv){leave(v,true);v.fallen=true;v.ghostRide=0;const vel=v.lastV;P.vel=V(vel.x*.75,4+dv*.22,vel.z*.75);P.pos.y+=.8;ev('thrown',{p:{...P.pos}});hurtPlayer(Math.min(45,dv*1.7),'thrown off the bike')}
@@ -704,7 +705,7 @@ function createSim(RAPIER,opt={}){
     const I=S.input,mx=100*LV.hp(level(S.me));if(mx>P.max){if(P.alive)P.hp+=mx-P.max;P.max=mx}P.hurtT+=DT;P.exitCool=Math.max(0,(P.exitCool||0)-DT);
     const pd=PL[S.me].pd;if(pd>S.pdSeen)hurtPlayer(pd-S.pdSeen,S.t<(S.bwT||0)?'an exploding barrel':S.t<(S.kwT||0)?'the keeper':'enemy fire');S.pdSeen=pd;
     if(!P.alive||P.vehicle)P.tr=null;
-    if(!P.alive){P.dead-=DT;if(P.dead<=0){const c=cores[S.me];P.pos=V(c.x+7,c.y+.1,c.z+7);P.vel=V();P.hp=P.max;P.alive=true;P.fl=0;P.safe=S.t+8;S.bikeAt=0;S.freeBike();ev('msg',{t:'Respawned'})}return}
+    if(!P.alive){P.dead-=DT;if(P.dead<=0){const c=cores[S.me];P.pos=V(c.x+7,c.y+.1,c.z+7);P.vel=V();P.hp=P.max;P.alive=true;P.fl=0;P.safe=S.t+8;S.bikeAt=0;const b=S.freeBike();if(b)takeSeat(b);ev('msg',{t:'Respawned'})}return}
     if(P.hurtT>5)P.hp=Math.min(P.max,P.hp+DT*.14*P.max);
     if(P.vehicle){P.pos=add(P.vehicle.pos,V(0,0,0));pbody.setNextKinematicTranslation(V(P.pos.x,-60,P.pos.z));return}
     if(P.puppet){pbody.setNextKinematicTranslation(add(P.pos,V(0,.9,0)));return}
@@ -754,7 +755,7 @@ function createSim(RAPIER,opt={}){
   // ---- the four-way war. One page (S.auth) runs units, prizes and levels; the others show what it sends.
   const PL=S.players=map.outposts.map((o,i)=>({i,name:o.name,bot:true,xp:0,pd:0,hit:-1,hitT:-99,think:3+i,av:null,kills:0}));
   const level=S.level=i=>PL[i]?LV.of(PL[i].xp):Math.max(...PL.map(p=>LV.of(p.xp)));S.LV=LV;
-  S.pend=[];S.kl=[];S.seq=1;S.hits=new Map();S.vd={};S.vq={};S.vh={};S.strikes=[];S.mines=[];S.pdSeen=0;S.acks=Array(NP).fill(0);S.doom=0;
+  S.pend=[];S.kl=[];S.seq=1;S.hits=new Map();S.vd={};S.vq={};S.vh={};S.strikes=[];S.spare=new Set();S.mines=[];S.pdSeen=0;S.acks=Array(NP).fill(0);S.doom=0;
   S.cmd=c=>{if(S.auth)exec(S.me,c);else S.pend.push({n:S.seq++,c})};
   const alive=i=>cores[i].alive;S.alive=alive;
   const modDmg=(e,dmg,kind)=>{const E=ENEMY[e.type];if(kind==='ap'&&!E.armor)dmg*=.35;if(E.armor)dmg*=kind==='bullet'?E.armor:kind==='gun'?Math.max(E.gun||E.armor*.9,gunStats().armor):kind==='boom'?.6:1;return dmg/tough(e)};
@@ -858,7 +859,7 @@ function createSim(RAPIER,opt={}){
     P.exitCool=.3;enter(v);if(!v.d.heli){const f=qrot(v.body.rotation(),V(0,0,-1)),q=clamp(w.x*f.x+w.z*f.z,0,15);v.body.setLinvel(V(f.x*q,0,f.z*q),true)}}
   // too close to a train, or on the track ahead of one
   const byTrain=(x,z,r)=>S.tc.some(T=>T.some((c,i)=>{const [A,B]=loc(c,{x,z});return Math.abs(B)<2.6+r&&A>-c.L/2-r&&A<c.L/2+(i?r:45)}));
-  S.freeBike=()=>{if(S.t<(S.bikeAt||0)||!P.alive)return;S.bikeAt=S.t+10;for(const v of S.mine())if(v.type==='bike'&&v!==P.vehicle){removeVehicle(v);S.cmd(['dead',v.id,0])}S.dropRide('bike')};
+  S.freeBike=()=>{if(S.t<(S.bikeAt||0)||!P.alive)return;S.bikeAt=S.t+10;for(const v of S.mine())if(v.type==='bike'&&v!==P.vehicle){removeVehicle(v);S.cmd(['dead',v.id,0])}return S.dropRide('bike')};
   function monster(type,x,z,hp){const e={id:S.uid=(S.uid||0)%60000+1,type,o:NEU,to:0,x,z,y:Math.max(map.hfast(x,z),-.4),hp,maxHp:hp,way:[],wp:0,off:0,yaw:0,atk:1,flash:0,ph:0,vx:0,vz:0,quiet:0};S.enemies.push(e);return e}S.mon=monster;
   const here=S.here=(x,z,r,k)=>{const T=new Set(),at=y=>k==='f'?y>map.SKY-2:y<map.SKY-7;for(const p of PL)if(alive(p.i)&&p.av&&p.av.on&&at(p.av.y)&&Math.hypot(wr(p.av.x-x),wr(p.av.z-z))<r)T.add(p.i);for(const v of S.vehicles)if(v.bot&&alive(v.o)&&at(v.pos.y)&&Math.hypot(wr(v.pos.x-x),wr(v.pos.z-z))<r)T.add(v.o);return[...T]};
   function objectives(){const o=S.ob;for(const p of PL)if(p.ti>0)p.ti=Math.max(0,p.ti-DT);
@@ -1014,7 +1015,7 @@ function createSim(RAPIER,opt={}){
   // ---- everyone sends the same short orders; the war page carries them out
   function exec(o,[a,x,y,z,w,q=0]){const p=PL[o];if(!alive(o)&&a!=='h'&&a!=='dead')return;
     if(a==='m'){if(!S.towers.some(t=>t.vid===x&&t.slot===y))S.towers.push(newTower(S.uid=(S.uid||0)%60000+1,z,o,x,y))}
-    else if(a==='k'){if(p.inv[q]>0&&q!==2&&q!==4&&q<8&&isFinite(x)&&isFinite(y)){p.inv[q]--;const a=shooter(o);S.strikes.push({n:S.sn=(S.sn||0)+1,o,i:q,x:wr(x),z:wr(y),t:LIFE[q]+(a?clamp(1.5+Math.hypot(wr(x-a.x),wr(y-a.z))/140,1.5,4.5):1.5),k:z||'',id:w??0})}}
+    else if(a==='k'){if(p.inv[q]>0&&q!==2&&q<7&&isFinite(x)&&isFinite(y)){p.inv[q]--;const a=shooter(o);S.strikes.push({n:S.sn=(S.sn||0)+1,o,i:q,x:wr(x),z:wr(y),t:LIFE[q]+(a?clamp(1.5+Math.hypot(wr(x-a.x),wr(y-a.z))/140,1.5,4.5):1.5),k:z||'',id:w??0})}}
     else if(a==='mn'){if(p.inv[2]>0&&isFinite(x)&&isFinite(y)&&isFinite(z)){p.inv[2]--;const L=S.mines.filter(m=>m.o===o);if(L.length>2)S.mines.splice(S.mines.indexOf(L[0]),1);S.mines.push({n:S.sn=(S.sn||0)+1,o,x:wr(x),z:wr(y),a:z,m:31,s:31,d:0,e:0,t:120})}}
     else if(a==='hp')hook(o,[x,y,z,w,q]);else if(a==='hx'){const i=S.ropes.findIndex(r=>r.o===o);if(i>=0)S.ropes.splice(i,1)}
     else if(a==='bu'){if(FITS.includes(y)&&RIDE[x])PL[o].ups={...PL[o].ups,[RIDE[x]]:y}}else if(a==='bf'){for(const t of [...S.towers])if(t.vid===x&&t.slot===z)dropTower(t);const T=PRIZE[y]?.t;if(T)S.towers.push(newTower(S.uid=(S.uid||0)%60000+1,T,o,x,z));}else if(a==='po'){const ok=v=>Array.isArray(v)&&v.length===3&&v.every(isFinite);if((x===0||x===1)&&[y,z,w].every(ok)){const P=S.ports[o]??={p:[null,null]};P.v=q;if(!x)P.p[1]=null;P.p[x]=[y,z,w]}}
@@ -1063,20 +1064,29 @@ function createSim(RAPIER,opt={}){
     if(k==='b'){const b=BM[i];b.v??=V();return{m:220,v:b.v,go:S.auth?d=>{b.v=add(b.v,d)}:null}}
     if(k==='e'){const e=S.enemies.find(e=>e.id===i),E=e&&ENEMY[e.type],m=e&&E.spd&&e.o!==NEU?E.mass*1000:INF;return{m,v:V(e?.vx||0,0,e?.vz||0),e,go:S.auth&&m<INF?(d,x,n)=>{const q=Math.min(x,15*DT);e.x=wr(e.x+n.x*q);e.z=wr(e.z+n.z*q)}:null}}
     return{m:INF,v:V()}};
-  function ropeStep(){for(const r of [...S.ropes]){const me=r.o===S.me,off=()=>me?S.letGo():S.auth&&S.ropes.splice(S.ropes.indexOf(r),1),A=endAt(r.a),B=endAt(r.b);r.t+=DT;if(!A||!B||!alive(r.o)||r.t>(PL[r.o].bot?1.5:7)||me&&(P.vehicle?.id!==r.a[1]||P.vehicle.lp)){off();continue}if(r.t<.1)continue;
-    const d=V(wr(B.x-A.x),B.y-A.y,wr(B.z-A.z)),D=len(d)||.01,n=mul(d,1/D),a=body(r.a,r.o),b=body(r.b,r.o),sh=b.m===INF?1:b.m/(a.m+b.m),low=d.y<6||r.b[0]&&r.b[0]!=='s',lo=low?0:8;if(D>GR+35){off();continue}
-    r.L=clamp(D,lo,r.L);const v=a.c;
+  function ropeStep(){for(const r of [...S.ropes]){const me=r.o===S.me,off=()=>me?S.letGo():S.auth&&S.ropes.splice(S.ropes.indexOf(r),1),A=endAt(r.a),B=endAt(r.b);r.t+=DT;if(!A||!B||!alive(r.o)||PL[r.o].bot&&r.t>1.5||me&&P.vehicle?.id!==r.a[1]){off();continue}if(r.t<.1||me&&P.vehicle.lp)continue;
+    const d=V(wr(B.x-A.x),B.y-A.y,wr(B.z-A.z)),D=len(d)||.01,n=mul(d,1/D),a=body(r.a,r.o),b=body(r.b,r.o),sh=b.m===INF?1:b.m/(a.m+b.m),low=r.low??=d.y<6||!!r.b[0]&&r.b[0]!=='s',lo=low?0:8;if(PL[r.o].bot&&D>GR+35){off();continue}
+    const v=a.c;
+    // a held rope never breaks: it reels in until you are there or past it, then keeps its length and springs back, so you swing, orbit or tow
+    if(!PL[r.o].bot){const rel=add(a.v,mul(b.v,-1)),k=dot(rel,n);if(k>10)r.go=1;if(!r.in&&(D<(sh>.5?10+len(rel)*.12:8)||r.go&&k<0&&D<40)){r.in=1;r.L=Math.max(D,sh>.5?12:8);if(sh>.5&&a.go&&low&&!r.b[0]&&v){const u=v.body.linvel();v.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true)}else if(sh<=.5&&b.go)b.go(mul(n,Math.max(0,k<0?-k:0)),0,mul(n,-1))}
+      if(b.c&&sh<1)b.c.hitCool=Math.max(b.c.hitCool||0,.4);
+      if(r.in){const F=Math.min(160,Math.max(0,D-r.L)*14);
+        if(a.go&&v&&sh>.02){const u=v.body.linvel(),l2=u.x*u.x+u.z*u.z,I=S.input;let g=mul(n,F*sh*DT);if(!v.ground&&sh>.4){if(d.y>2)g.y+=TUNE.gravity*.3*DT;if(me&&S.cam){g.x+=S.cam.d.x*12*DT;g.z+=S.cam.d.z*12*DT}if(!v.d.heli)v.rt=me&&(I.f||I.b||I.l||I.r)?0:S.t+.4}
+          else if(F&&l2>36&&sh>.4){const w=v.body.angvel();v.body.setAngvel(V(w.x,clamp((u.z*n.x-u.x*n.z)*F*sh/l2,-3.5,3.5),w.z),true)}
+          if(sh>.4){const w=add(u,g),l=len(w),c=Math.max(46,len(u)-20*DT);if(l>c)g=sub(mul(w,c/l),u)}v.hitCool=Math.max(v.hitCool||0,.4);a.go(g,2)}
+        if(b.go&&sh<1&&F)b.go(mul(n,-F*(1-sh)*DT),(1-sh)*34*DT,mul(n,-1))}}
+    if(!r.in){r.L=clamp(D,lo,r.L);
     if(a.go&&v){const u=a.v,k=dot(u,n);let g=V();if(D>lo&&k<44)g=mul(n,60*sh*DT);if(k<0&&D>r.L-.1)g=add(g,mul(n,-k*sh*(low?.3:1)));if(!v.ground&&sh>.4){g.y+=TUNE.gravity*.6*DT;if(me&&S.cam)g=add(g,mul(S.cam.d,12*DT));if(!v.d.heli)v.rt=S.t+.4;const h=v.pos.y-map.hfast(v.pos.x,v.pos.z);if(low&&h<2.2&&u.y<2)g.y+=30*DT}if(sh>.4){const w=add(u,g),l=len(w),c=Math.max(46,len(u)-20*DT);if(l>c)g=sub(mul(w,c/l),u)}v.hitCool=Math.max(v.hitCool||0,.4);a.go(g,2)}
-    if(b.go&&sh<1)b.go(mul(n,-Math.min(1,Math.max(0,34+dot(b.v,n))*.1)*70*(1-sh)*DT),(1-sh)*34*DT,mul(n,-1));
-    // there: a hop over it with all the speed
-    if((me||PL[r.o].bot&&S.auth)&&low&&D<(sh>.5?5+len(a.v)*.12:5.5)){if(sh>.5&&a.go&&!r.b[0]){const u=a.c.body.linvel();a.c.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true)}off();continue}
+    if(b.go&&sh<1)b.go(mul(n,-Math.min(1,Math.max(0,34+dot(b.v,n))*.1)*70*(1-sh)*DT),(1-sh)*34*DT,mul(n,-1))}
+    // there, for a bot: a hop over it with all the speed
+    if(PL[r.o].bot&&S.auth&&low&&D<(sh>.5?5+len(a.v)*.12:5.5)){if(sh>.5&&a.go&&!r.b[0]){const u=a.c.body.linvel();a.c.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true)}off();continue}
     if(S.auth&&r.b[0]==='v'){const v=S.vehicles.find(v=>v.id===r.b[1]);if(v&&v.o!==r.o&&!guarded(v)){S.vh[v.id]=r.o;S.vq[v.id]=false;PL[v.o].hit=r.o;PL[v.o].hitT=S.t;PL[v.o].hitQ=false}}}
     if(S.auth)BM.forEach((b,i)=>{if(!b.v||!b.kb)return;if(!b.up){b.v=null;return}const gy=map.hfast(b.x,b.z);b.v.y-=TUNE.gravity*DT;b.x=wr(b.x+b.v.x*DT);b.z=wr(b.z+b.v.z*DT);b.y+=b.v.y*DT;const g2=map.hfast(b.x,b.z);if(b.y<=g2){b.y=g2;b.v.y=Math.max(b.v.y,0);const k=Math.exp(-1.5*DT);b.v.x*=k;b.v.z*=k}})}
   // ---- meteor and vortex bomb: both drag in everything around, hard, then the first drops a meteor on it (r: its reach) and the second throws it all out again; what was thrown is hurt when it lands
   const flung=[];S.VX=VX;function vortex(s){const X=VX[s.i-5],T=LIFE[s.i]-s.t,R=AREA[s.i],me=s.i===5,C=V(s.x,s.m?s.m.y:up(s)?map.SKY:Math.max(map.hfast(s.x,s.z),0),s.z),rel=p=>{const x=wr(C.x-p.x),z=wr(C.z-p.z),D=Math.hypot(x,z);return{x:x/(D||1),z:z/(D||1),D}},mine=v=>!v.remote&&!guarded(v)&&!v.lp&&Math.abs(v.pos.y-C.y)<45,tied=(k,id)=>s.k===k&&s.id===id;
     if(T<X.end){for(const v of S.vehicles){if(!mine(v)||tied('v',v.id))continue;const q=rel(v.pos);if(q.D>R)continue;if(v.parked)unpark(v);const p=v.body.translation(),w=Math.min(lerp(26,15,q.D/R)*(v.d.mass>3000?.75:1)*DT,Math.max(0,q.D-3)),t=q.D>4?6*DT:0,a=p.x+q.x*w-q.z*t,b=p.z+q.z*w+q.x*t,dg=map.hfast(a,b)-map.hfast(p.x,p.z);
         v.body.setTranslation(V(a,p.y+(v.d.heli?clamp(C.y+5-p.y,-14,14)*DT:Math.max(0,dg)),b),true);v.soft=S.t+2;v.softV=6;v.fl=0}
-      if(P.alive&&!P.vehicle&&!P.puppet&&!P.out&&S.t>P.safe&&!tied('p',S.me)&&Math.abs(P.pos.y-C.y)<30){const q=rel(P.pos);if(q.D<R){const i=Math.min(q.D*3,lerp(16,6.5,q.D/R));P.pull=V(q.x*i-q.z*3,0,q.z*i+q.x*3)}}
+      if(P.alive&&!P.vehicle&&!P.puppet&&!P.out&&S.t>P.safe&&!tied('p',S.me)&&!S.spare.has(s.n)&&Math.abs(P.pos.y-C.y)<30){const q=rel(P.pos);if(q.D<R){const i=Math.min(q.D*3,lerp(16,6.5,q.D/R));P.pull=V(q.x*i-q.z*3,0,q.z*i+q.x*3)}}
       if(S.auth){for(const e of S.enemies){const E=ENEMY[e.type];if(!E.spd||e.o===NEU||e.gone||e.hp<=0||tied('e',e.id))continue;const q=rel(e);if(q.D>R||q.D<2.5||Math.abs(e.y-C.y)>35)continue;const w=(e.type==='boss'?4:e.type==='brute'?11:18)*DT;e.x=wr(e.x+q.x*w-q.z*w*.3);e.z=wr(e.z+q.z*w+q.x*w*.3)}
         if(!me&&(s.c=(s.c||0)-DT)<=0){s.c=.5;foes(s.o,(k,o,x,z)=>{if(k!=='c'&&Math.hypot(wr(x-C.x),wr(z-C.z))<R&&Math.abs((k==='p'?PL[o].av.y:k==='v'?o.pos.y:o.y)-C.y)<35)hurt(k,o,k==='p'?4:k==='v'?8:40,s.o)})}}
       return}
@@ -1099,7 +1109,7 @@ function createSim(RAPIER,opt={}){
       if(q.fling){const l=Math.hypot(m.x,m.z)||1,w=Math.max(l,40);v.body.setLinvel(V(m.x/l*w,Math.max(m.y,0)+15,m.z/l*w),true);v.soft=S.t+7;v.softV=6;v.latJ=1;ev('fling',{p:{...v.pos},own:v===P.vehicle});continue}
       if(v.parked)unpark(v);if(q.on&&len(m)<46)v.body.setLinvel(add(m,mul(q.e,30*DT)),true);
       const w=(q.k>BAND?2.5:lerp(12,8,q.k/BAND))*big*DT,p=v.body.translation(),d=Math.min(w,Math.max(0,q.D-1.5)),a=p.x+q.n.x*d,b=p.z+q.n.z*d;v.body.setTranslation(V(a,Math.max(p.y+Math.max(0,map.hfast(a,b)-map.hfast(p.x,p.z)),0)+(v.d.heli?clamp(C.y+3-p.y,-6,6)*DT:0),b),true)}
-    if(P.alive&&!P.vehicle&&!P.puppet&&!P.out&&S.t>P.safe&&!(s.k==='p'&&s.id===S.me)){const tot=P.pull?add(P.vel,P.pull):P.vel,q=ride(P,P.pos,V(P.vel.x+(P.gvP?.x||0),0,P.vel.z+(P.gvP?.z||0)),[9,2.5]);P.gvP=null;
+    if(P.alive&&!P.vehicle&&!P.puppet&&!P.out&&S.t>P.safe&&!(s.k==='p'&&s.id===S.me)&&!S.spare.has(s.n)){const tot=P.pull?add(P.vel,P.pull):P.vel,q=ride(P,P.pos,V(P.vel.x+(P.gvP?.x||0),0,P.vel.z+(P.gvP?.z||0)),[9,2.5]);P.gvP=null;
       if(q?.fling){const l=Math.hypot(tot.x,tot.z)||1;P.vel=V(-q.n.x*8+tot.x/l*20,15,-q.n.z*8+tot.z/l*20);P.onGround=false;P.glide=S.t+6;ev('fling',{p:{...P.pos},own:true})}
       else if(q){P.gvP=q.on?mul(q.e,Math.min(12,q.k*4+P.gvT*14)):V();const i=q.k>BAND?2.2:Math.min(q.D*3,lerp(11,8.5,q.k/BAND));P.pull=add(P.gvP,mul(q.n,i))}}
     if(!S.auth)continue;for(const e of S.enemies){const E=ENEMY[e.type];if(!E.spd||e.o===NEU||e.gone||e.hp<=0||s.k==='e'&&s.id===e.id)continue;const X=wr(C.x-e.x),Z=wr(C.z-e.z),D=Math.hypot(X,Z);if(D>R||D<1.5||Math.abs(e.y-C.y)>18)continue;const w=(e.type==='boss'?2:e.type==='brute'?6:10)*DT;e.x=wr(e.x+X/D*w);e.z=wr(e.z+Z/D*w)}
@@ -1185,7 +1195,7 @@ function createSim(RAPIER,opt={}){
       if(M.m!==M.s){for(let j=0;j<5;j++)if((M.s&~M.m)>>j&1){const q=mineAt(M,j);ev('mine',{p:q});for(const v of S.vehicles)if(!v.remote&&v.o!==M.o&&dxz(v.pos,q)<6&&Math.abs(v.pos.y-q.y)<4)v.body.applyImpulse(V(0,v.d.mass*7,0),true);
           if(S.auth)foes(M.o,(k,o,x,z,r,air)=>{const D=Math.hypot(wr(x-q.x),wr(z-q.z))-r;if(air||k==='c'||k==='e'&&o.o===NEU||D>6)return;hurt(k,o,(k==='e'?o.type==='boss'?1100:450:k==='p'?110:280)*clamp(1.3-D/6,.3,1),M.o)})}M.s=M.m}
       if(!alive(M.o)||S.auth&&M.d===31&&S.t>M.gone)S.mines.splice(i,1)}}
-  function strikes(){mines();for(const v of S.vehicles){if(S.strikes.length&&inField(v.pos,v.o))v.empT=S.t+2.5;v.emp=S.t<(v.empT||0)}for(let i=S.strikes.length-1;i>=0;i--){const s=S.strikes[i];s.t-=DT;if(s.t<=0){S.strikes.splice(i,1);continue}
+  function strikes(){mines();for(const v of S.vehicles){if(S.strikes.length&&inField(v.pos,v.o))v.empT=S.t+2.5;v.emp=S.t<(v.empT||0)}for(let i=S.strikes.length-1;i>=0;i--){const s=S.strikes[i];s.t-=DT;if(s.t<=0){S.strikes.splice(i,1);continue}if(s.k==='p'&&PL[s.id]?.av?.vid&&S.vehicles.some(v=>v.id===PL[s.id].av.vid)){s.k='v';s.id=PL[s.id].av.vid}
     if(s.t>LIFE[s.i]){const q=s.k&&s.k!=='s'&&tagged(s.k,s.id),a=s.a?0:shooter(s.o);s.F??=s.t-LIFE[s.i];s.a??=a?V(a.x,a.y,a.z):V(s.x,30,s.z);if(q){s.m=q;s.x=q.x;s.z=q.z}continue}
     if(s.i===3&&!s.d){s.d=1;if(S.auth){if(!turn(s.o,s.x,s.z))PL[s.o].inv[3]++;s.k=''}}
     const q=s.k&&s.k!=='s'&&tagged(s.k,s.id);if(q){s.m=q;const f=1-Math.exp(-DT/.35);s.x=wr(s.x+wr(q.x-s.x)*f);s.z=wr(s.z+wr(q.z-s.z)*f)}else{s.k=up(s)?'s':'';s.m=null}
@@ -1219,7 +1229,7 @@ function createSim(RAPIER,opt={}){
     {const on=new Set();for(const [i,x,z,y] of d.kb){const b=BM[i];if(x==null){b.up=b.seen=0;continue}on.add(i);if(!b.up){Object.assign(b,{up:1,seen:1,exp:S.t+24,fuse:0});for(const q of BM)if(!q.kb&&!q.up&&q.seen&&dxz(q,{x,z})<4)q.seen=0}b.x=x;b.z=z;b.y=y}BM.forEach((b,i)=>{if(b.kb&&!on.has(i))b.up=0})}
     d.lo.forEach((n,i)=>{const L=S.lots[i],k=n>>1,on=n&1,was=L.k;L.k=k/9|0;L.by=k%9-1;if(on!==L.on)for(const c of L.col)c.setEnabled(!!on);L.on=on;if(!on)L.at=S.t+lotT(L);if(S.lk&&L.k>was&&L.by===S.me)giveRide(S.lotKind(L,L.k-1),L)});S.lk=1;
     S.ports=d.po.map((q,o)=>o===S.me&&S.poH>S.t?S.ports[o]:q&&{v:q[0],p:[q[1],q[2]]});
-    S.ropes=[...S.ropes.filter(r=>r.o===S.me),...d.rp.filter(r=>r[1]!==S.me).map(([n,o,a,b,t,L])=>{const q=S.ropes.find(r=>r.n===n);if(!q)ev('hook',{p:endAt(b)||endAt(a)||V(),n});return{n,o,a,b,t,L:q?q.L:L}})];
+    S.ropes=[...S.ropes.filter(r=>r.o===S.me),...d.rp.filter(r=>r[1]!==S.me).map(([n,o,a,b,t,L])=>{const q=S.ropes.find(r=>r.n===n);if(!q)ev('hook',{p:endAt(b)||endAt(a)||V(),n});return{...q,n,o,a,b,t,L:q?q.L:L}})];
     S.tele=d.tl.map(([n,k,x,z,r,t,id,i])=>{S.tn=Math.max(S.tn||0,n);const e=S.enemies.find(e=>e.id===id);return S.tele.find(q=>q.n===n)||{n,k,x,z,r,t,id,i,x0:e?e.x:x,z0:e?e.z:z,y0:(e?e.y:map.hfast(x,z))+5}});
     const by=new Map(S.enemies.map(e=>[e.id,e]));unbin(d.U,8,(v,q)=>{const id=v.getUint16(q),b=v.getUint16(q+2),x=v.getInt16(q+4)/32,z=v.getInt16(q+6)/32,type=UT[b&15];let e=by.get(id);if(!type)return;if(!e||e.type!==type||e.gone){e={id,type,o:b>>4&15,x,z,y:map.hfast(x,z)+(ENEMY[type].air?11:0),maxHp:ENEMY[type].hp,way:[],wp:0,off:0,yaw:0,atk:rand(),flash:0,ph:rand()*6,vx:0,vz:0,ox:x,oz:z,nt:d.t-.1};S.enemies.push(e)}
       const hp=(b>>11)/31*e.maxHp,gap=Math.max(.05,d.t-e.nt);if(hp<e.hp-2)e.flash=1;e.hp=hp;e.o=b>>4&15;e.to=b>>8&7;const m=ENEMY[type].spd*1.6;e.vx=clamp(wr(x-e.ox)/gap,-m,m);e.vz=clamp(wr(z-e.oz)/gap,-m,m);e.ox=e.tx=x;e.oz=e.tz=z;e.nt=d.t});
@@ -1453,14 +1463,14 @@ function newGame(seat,auth){
   for(const g of PR.values())scene.remove(g);PR.clear();for(const m of [...vm.values(),...tm.values(),...coreM,...ghosts.filter(Boolean)])m.parent?.remove(m);vm.clear();tm.clear();coreM=[];ghosts=[];for(const q of SK.values())for(const m of [q.ring,q.beam,q.pin,...q.jets])scene.remove(m);SK.clear();for(const q of FK.values())scene.remove(q.d,q.r);FK.clear();for(const g of MK.values())scene.remove(g);MK.clear();for(let i=0;i<SCN;i++)SCO.setMatrixAt(i,ZERO);SCO.instanceMatrix.needsUpdate=true;wt=0;FIRE=[];sa.fill(0);sg.attributes.al.needsUpdate=true;UM.count=0;
   if(S)S.world.free();S=window.S=createSim(RAPIER,{map,setup:SETUP,me:seat,auth});S.players[seat].bot=false;buildProps();ended=false;setPlacing(null);idle.g.forEach(g=>scene.remove(g));
   for(const c of S.cores){const g=new Group();g.position.set(c.x,c.y,c.z);const col=c.o.color;B(5,.8,5,0x73787d,0,.4,0,g);const b=B(3.2,4.4,3.2,mat(col,{emissive:col,emissiveIntensity:.25}),0,3,0,g);C(.12,.12,16,0xe8e8e2,0,10,0,g);const f=B(3.4,1.8,.08,mat(col,{emissive:col,emissiveIntensity:.35}),1.75,17,0,g);g.gun=gunModel('cannon');g.gun.head.children[0].material=M(0x4a525a);g.gun.position.y=5.2;g.gun.scale.setScalar(2);g.add(g.gun);g.b=b;g.f=f;scene.add(g);coreM.push(g)}
-  const P=S.player,o=map.outposts[seat],w=S.lane(seat,S.rivals(seat)[0]),q=w[3];P.pos=V(lerp(o.x,w[2].x,.55),0,lerp(o.z,w[2].z,.55));P.pos.y=map.height(P.pos.x,P.pos.z);P.yaw=Math.atan2(-(wr(q.x-P.pos.x)),-(wr(q.z-P.pos.z)));const f=S.look(P.yaw-.42,0);S.makeVehicle('bike',P.pos.x+f.x*4.6,P.pos.z+f.z*4.6,P.yaw+.5);
+  const P=S.player,o=map.outposts[seat],w=S.lane(seat,S.rivals(seat)[0]),q=w[3];P.pos=V(lerp(o.x,w[2].x,.55),0,lerp(o.z,w[2].z,.55));P.pos.y=map.height(P.pos.x,P.pos.z);P.yaw=Math.atan2(-(wr(q.x-P.pos.x)),-(wr(q.z-P.pos.z)));S.enter(S.makeVehicle('bike',P.pos.x,P.pos.z,P.yaw));
   P.curp=P.prev=null;CP=null;S.step();camYaw=P.yaw;seen={};hush();names();$('hud').style.display='block';$('start').style.display=$('end').style.display='none';running=true;last=0;acc=0;held=false;tick(performance.now());navigator.userActivation?.isActive===false?pause():lock()}
 // ---- input
 const K={};const cv=$('view');
 function lock(){if(dragMode)return;try{const r=cv.requestPointerLock();r?.catch?.(noLock)}catch{noLock()}}
 let everLocked=false;function noLock(){if(held||document.pointerLockElement)return;if(everLocked){pause();return}if(!dragMode){dragMode=true;$('paused').style.display='none'}}
 document.addEventListener('pointerlockerror',noLock);
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked){everLocked=true;if(held)document.exitPointerLock()}if(!locked){for(const k in K)K[k]=0;mouse.l=mouse.r=0}if(!locked&&!dragMode&&$('tune').style.display!=='block')pause()});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked){everLocked=true;if(held)document.exitPointerLock()}if(!locked){for(const k in K)K[k]=0;mouse.l=mouse.r=0;S?.letGo()}if(!locked&&!dragMode&&$('tune').style.display!=='block')pause()});
 $('paused').onclick=e=>{if(!e.target.closest('.box'))resume()};cv.addEventListener('mousedown',()=>{if(running&&!locked&&!ended&&!held)lock()});
 const mouse={l:0,r:0,x:0,y:0};
 addEventListener('mousemove',e=>{if(!running||ended||!(locked||dragMode&&(e.buttons||0)))return;const s=.0021*(mouse.r&&!S.player.vehicle?.6:1);look(clamp(e.movementX,-160,160),clamp(e.movementY,-160,160),s)});
@@ -1469,7 +1479,7 @@ function look(dx,dy,s){const v=S.player.vehicle;const pv=placing&&placing.i!==2;
 addEventListener('mousedown',e=>{if(!running||ended||!(locked||dragMode))return;if(placing){if(e.button===0)place();else if(e.button===2)setPlacing(null);return}if(e.button===0)mouse.l=1;if(e.button===2){if(rmb())poDown();else mouse.r=1}});
 addEventListener('wheel',e=>{if(placing?.i===2)placing.a+=e.deltaY>0?.2:-.2;else if(placing)placing.z=clamp(placing.z*(e.deltaY>0?1.2:1/1.2),7,50)},{passive:true});const rmb=()=>S.player.vehicle?.por||S.player.vehicle?.gra;function poDown(){if(S.player.vehicle.gra){if(S.grapple()){tone(300,90,.2,.4*1,'square');noise(.25,3000,300,.5)}return}if(S.portalAim()?.fl)S.portal();else S.poT=S.t}function poFire(){if(S?.myRope())S.letGo();if(S?.poT==null)return;if(S.player.vehicle?.por&&!placing)S.portal();S.poT=null}
 addEventListener('mouseup',e=>{if(e.button===2)poFire()});addEventListener('mouseup',e=>{if(e.button===0)mouse.l=0;if(e.button===2)mouse.r=0});addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('blur',()=>{$('big').style.display='none';for(const k in K)K[k]=0;mouse.l=mouse.r=0});
+addEventListener('blur',()=>{$('big').style.display='none';for(const k in K)K[k]=0;mouse.l=mouse.r=0;S?.letGo()});
 for(const t of ['keydown','keyup','keypress'])addEventListener(t,e=>{if(e.key==='Escape'&&running){e.preventDefault();e.stopImmediatePropagation()}},true); // keep Esc from reaching the app around the game
 addEventListener('keydown',e=>{const inUi=/BUTTON|INPUT/.test(e.target.tagName);if(e.code==='Tab'&&running||['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&!inUi)e.preventDefault();if(e.code==='Backquote'){e.preventDefault();tunePanel();return}
   if(!running||ended||e.repeat)return;if(e.code==='KeyP'){held?resume():pause();return}
