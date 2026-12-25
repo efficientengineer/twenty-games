@@ -70,9 +70,9 @@ const TUNE_RANGE = {
 };
 const VEH = {
   bike:  { name:'Motorbike', mass:240, half:[.22,.38,.85], hub:.02, com:-.22, r:.34, rest:.42, track:0, axles:[-.72,.72], drive:[0,1], force:2800, power:62000, hp:90, mountPos:[[0,.54,.75]], lean:true, seat:[0,.75,.15], surf:{asphalt:1,dirt:.95,trail:.95,grass:.86}, drag:{asphalt:0,dirt:.004,trail:.004,grass:.015}, grip:.95, steer:26, ramK:1, hz:1.2, cam:[4.8,1.9] },
-  car:   { name:'Car', mass:1200, half:[.95,.34,2.1], hub:-.05, com:-.32, r:.36, rest:.36, track:.86, axles:[-1.35,1.3], drive:[.25,.75], force:11500, power:330000, hp:240, mountPos:[[0,.77,.5]], seat:[-.4,.4,0], surf:{asphalt:1,dirt:.92,trail:.9,grass:.86}, drag:{asphalt:0,dirt:.008,trail:.012,grass:.025}, grip:1, steer:38, ramK:1, hz:1, cam:[6.6,2.3] },
+  car:   { name:'Car', mass:1200, half:[.95,.34,2.1], hub:-.05, com:-.32, r:.36, rest:.36, track:.86, axles:[-1.35,1.3], drive:[.25,.75], force:11500, power:330000, hp:340, mountPos:[[0,.77,.5]], seat:[-.4,.4,0], surf:{asphalt:1,dirt:.92,trail:.9,grass:.86}, drag:{asphalt:0,dirt:.008,trail:.012,grass:.025}, grip:1, steer:38, ramK:1, hz:1, cam:[6.6,2.3] },
   truck: { name:'Armored truck', mass:5200, half:[1.35,.75,3.1], hub:-.3, com:-.85, r:.62, rest:.55, track:1.2, axles:[-2.1,.6,2.1], drive:[.34,.33,.33], force:29000, power:560000, hp:1000, mountPos:[[0,1.44,-1.5],[0,.82,.7],[0,.82,2.3]], seat:[-.6,1,-1.6], surf:{asphalt:.95,dirt:.93,trail:.9,grass:.88}, drag:{asphalt:0,dirt:.003,trail:.005,grass:.01}, grip:.78, steer:38, ramK:1, hz:.85, cam:[10.5,4] },
-  heli:  { name:'Helicopter', mass:1800, half:[.95,.8,1.9], hp:240, mountPos:[[-1.25,-.75,0],[1.25,-.75,0]], seat:[-.4,.2,-.8], heli:true, com:-.3, cam:[11,3.6] }
+  heli:  { name:'Helicopter', mass:1800, half:[.95,.8,1.9], hp:300, mountPos:[[-1.25,-.75,0],[1.25,-.75,0]], seat:[-.4,.2,-.8], heli:true, com:-.3, cam:[11,3.6] }
 };
 const TOWER = { // guns that sit on vehicles
   repeater:{ range:34, dmg:8, rate:6, air:1, ground:1, kind:'bullet' },
@@ -80,10 +80,10 @@ const TOWER = { // guns that sit on vehicles
   flak:    { range:50, dmg:24, rate:2.6, air:1, ground:0, kind:'shell', splash:5 }
 };
 const ENEMY = { // xp goes to whoever kills it
-  runner:{ hp:46, spd:7.2, r:.6, h:1.9, dmg:8, every:.8, reach:8, aggro:15, hitsAir:1, kind:'bullet', siege:.8, xp:22, mass:.08 },
-  brute: { hp:480, spd:4.6, r:1.3, h:3.4, dmg:52, every:1.4, reach:1.4, aggro:11, kind:'shell', siege:1.3, xp:75, armor:.3, mass:2.2 },
-  flyer: { hp:80, spd:10, r:.9, h:1, dmg:17, every:.9, reach:13, aggro:20, hitsAir:1, kind:'shell', siege:.6, xp:35, air:true, mass:.1 },
-  hunter:{ hp:190, spd:13, r:.95, h:1.4, dmg:30, every:.8, reach:1.2, aggro:30, kind:'shell', siege:.5, xp:45, mass:.5 },
+  runner:{ hp:105, war:2.28, foe:1.7, spd:7.2, r:.6, h:1.9, dmg:8, every:.8, reach:8, aggro:15, hitsAir:1, kind:'bullet', siege:.8, xp:22, mass:.3 },
+  brute: { hp:680, war:1.42, foe:1.3, gun:.5, spd:4.6, r:1.3, h:3.4, dmg:52, every:1.4, reach:1.4, aggro:11, kind:'shell', siege:1.3, xp:75, armor:.3, mass:2.2 },
+  flyer: { hp:150, war:1.88, foe:1.3, spd:10, r:.9, h:1, dmg:17, every:.9, reach:13, aggro:20, hitsAir:1, kind:'shell', siege:.6, xp:35, air:true, mass:.1 },
+  hunter:{ hp:330, war:1.74, foe:1.2, spd:13, r:.95, h:1.4, dmg:30, every:.8, reach:1.2, aggro:30, kind:'shell', siege:.5, xp:45, mass:.5 },
   boss:  { hp:2600, spd:4.2, r:3.2, h:15, dmg:170, every:1.6, reach:3, aggro:16, kind:'shell', siege:1.5, xp:500, armor:.4, mass:60 },
   beast: { hp:2200, spd:0, r:2.6, h:5.5, dmg:10, every:.75, reach:13, aggro:18, hitsAir:1, kind:'bullet', siege:1, xp:260, armor:.6, mass:60 },
   gunner:{ hp:520, spd:0, r:1.2, h:2, dmg:7, every:.45, reach:34, aggro:34, hitsAir:1, kind:'bullet', siege:1, xp:160, armor:.7, mass:60 },
@@ -500,10 +500,10 @@ function createSim(RAPIER,opt={}){
     for(const e of S.enemies){if(e.o===v.o||e.gone)continue;const E=ENEMY[e.type],dy=e.y-(p.y-1);if(dy>2.6||dy<-E.h-1)continue;const dx=wr(e.x-p.x),dz=wr(e.z-p.z);if(dx*dx+dz*dz>60)continue;
       const a=dx*f.x+dz*f.z,b=dx*r.x+dz*r.z;if(Math.abs(a)>v.d.half[2]+E.r+sp*.02||Math.abs(b)>v.d.half[0]+E.r)continue;
       const rel=(vel.x-(e.vx||0))*dx+(vel.z-(e.vz||0))*dz;if(rel<=0||S.t-(e.ramT||-9)<(E.mass>50?1.5:.35))continue;e.ramT=S.t;
-      const M=v.d.mass/1000,k=M/(M+E.mass),dv=sp*(1-k)*1.05,dmg=Math.min(sp*sp*Math.min(M,3)*.55+sp*3,E.mass>50?90:1e9);if(P.vehicle===v)P.safe=0;
+      const M=v.d.mass/1000,k=M/(M+E.mass),dv=sp*(1-k)*1.05,dmg=Math.min(sp*{bike:1.6,car:3.4,truck:11,heli:3}[v.type]*LV.atk(level(v.o)),E.mass>50?90:1e9);if(P.vehicle===v)P.safe=0;
       hitEnemy(e,dmg*(E.armor?.8:1),'ram','ram',vel,v.o);S.stats.rams++;
       v.body.setLinvel(mul(vel,k),true);ev('ram',{p:V(e.x,e.y,e.z),v:{...vel},type:e.type,dead:e.hp<=0});
-      if(v.type!=='truck')hurtVehicle(v,E.mass>1?dv*5:sp*.12,e.type);else if(E.mass>1)hurtVehicle(v,dv*3,e.type);
+      if(v.type!=='truck')hurtVehicle(v,E.mass>1?dv*5:sp*(v.type==='bike'?.8:1.1),e.type);else hurtVehicle(v,E.mass>1?dv*4:sp*.7,e.type);
       if(!v.alive)return;if(v.type==='bike'&&E.mass>1&&dv>8&&P.vehicle===v){throwRider(v,dv);return}}}
   // ---- two armored trains that never stop. Where they are follows from the clock alone, so every page agrees without sending anything.
   // wagons: engine, gun, vault, gun: [metres behind the engine, length]
@@ -594,7 +594,7 @@ function createSim(RAPIER,opt={}){
   S.pend=[];S.kl=[];S.seq=1;S.hits=new Map();S.vd={};S.vh={};S.strikes=[];S.pdSeen=0;S.acks=Array(NP).fill(0);S.doom=0;
   S.cmd=c=>{if(S.auth)exec(S.me,c);else S.pend.push({n:S.seq++,c})};
   const alive=i=>cores[i].alive;S.alive=alive;
-  const modDmg=(e,dmg,kind)=>{const E=ENEMY[e.type];if(kind==='ap'&&!E.armor)dmg*=.35;if(E.armor)dmg*=kind==='bullet'?E.armor:kind==='gun'?Math.max(E.armor*.9,gunStats().armor):kind==='boom'?.6:1;return dmg/tough(e.o)};
+  const modDmg=(e,dmg,kind)=>{const E=ENEMY[e.type];if(kind==='ap'&&!E.armor)dmg*=.35;if(E.armor)dmg*=kind==='bullet'?E.armor:kind==='gun'?Math.max(E.gun||E.armor*.9,gunStats().armor):kind==='boom'?.6:1;return dmg/tough(e.o)};
   function hitEnemy(e,dmg,kind,src,vel,by=S.me){if(e.hp<=0||e.o===by)return;const cosmetic=!S.auth&&src==='mount';if(cosmetic)return;dmg=modDmg(e,dmg,kind);e.flash=1;if(S.auth)hurt('e',e,dmg,by,vel);else{e.hp=Math.max(1,e.hp-dmg);queueHit('e',e.id,dmg)}}
   S.hitEnemy=hitEnemy;
   function queueHit(k,id,d){const q=k+id;S.hits.set(q,(S.hits.get(q)||0)+d)}
@@ -721,8 +721,8 @@ if(!S.crSaid&&o.cr.some(c=>c.on)){S.crSaid=1;ev('msg',{t:'Crates are up',big:1,p
         foes(e.o,(k,o,x,z,r,air)=>{if(air&&!E.hitsAir)return;const pv=k==='p'||k==='v',D=Math.hypot(wr(x-e.x),wr(z-e.z))-r,help=pv&&S.t<(e.help||0)&&(k==='p'?o:o.o)===e.helpO;if(D>(pv?SQUAD[e.type][base&&!help?1:0]:E.aggro)||pv&&S.t<(e.off2||0)&&D>SQUAD[e.type][1])return;const q=D+(help?0:k==='e'?100:pv?200:300);if(q<b){b=q;e.tgt=[k,o]}})}
       else if(e.look<=0){e.look=.35;let b=1e9;e.tgt=null;foes(e.o,(k,o,x,z,r,air)=>{if(air&&!E.hitsAir)return;const D=Math.hypot(wr(x-e.x),wr(z-e.z))-r;if(D>E.aggro)return;const s=D+LIKE[e.type][k];if(s<b){b=s;e.tgt=[k,o]}})}
       let tx,tz,stop=0;const T=e.tgt,tp=T&&spotOf(T);
-      if(tp){tx=tp.x;tz=tp.z;const D=Math.hypot(wr(tx-e.x),wr(tz-e.z))-tp.r-E.r;const pv=T[0]==='p'||T[0]==='v';e.held=D<(pv&&SQUAD[e.type]?SQUAD[e.type][1]:E.reach);if(e.held){stop=1;e.atk-=DT;if(e.atk<=0){e.atk=E.every;e.swing=1;const d=E.dmg*power(e.o),far=E.reach>5,sp=pv?T[0]==='v'?len(T[1].vel):PL[T[1]].spd||0:0,miss=pv&&far&&rand()<clamp(sp*.03,0,.7),m=miss?2.5:0;if(far)ev('zap',{o:V(e.x,e.y+(E.air?0:1.2),e.z),e:V(tp.x+(rand()-.5)*2*m,tp.y+m*.3,tp.z+(rand()-.5)*2*m),t:e.o});else ev('swing',{type:e.type,p:V(e.x,e.y+1,e.z)});
-          if(S.auth&&!miss){const f=T[0]==='e'?modDmg(T[1],d,E.kind):d*(T[0]==='c'?E.siege:T[0]==='p'&&SQUAD[e.type]?.7:1);hurt(T[0],T[1],f,e.o);if(e.type==='brute'||e.type==='boss')for(const q of S.enemies)if(q.o!==e.o&&q!==T[1]&&!ENEMY[q.type].air&&Math.hypot(wr(q.x-tx),wr(q.z-tz))<3.2)hurt('e',q,d*.6,e.o)}}}}
+      if(tp){tx=tp.x;tz=tp.z;const D=Math.hypot(wr(tx-e.x),wr(tz-e.z))-tp.r-E.r;const pv=T[0]==='p'||T[0]==='v';e.held=D<(pv&&SQUAD[e.type]?SQUAD[e.type][1]:E.reach);if(e.held){stop=1;e.atk-=DT;if(e.atk<=0){e.atk=E.every;e.swing=1;const d=E.dmg*power(e.o),far=E.reach>5,sp=pv?T[0]==='v'?len(T[1].vel):PL[T[1]].spd||0:0,miss=pv&&far&&rand()<clamp(sp*.018,0,.55),m=miss?2.5:0;if(far)ev('zap',{o:V(e.x,e.y+(E.air?0:1.2),e.z),e:V(tp.x+(rand()-.5)*2*m,tp.y+m*.3,tp.z+(rand()-.5)*2*m),t:e.o});else ev('swing',{type:e.type,p:V(e.x,e.y+1,e.z)});
+          if(S.auth&&!miss){const f=T[0]==='e'?modDmg(T[1],d,E.kind)*(ENEMY[T[1].type].war||1):d*(T[0]==='c'?E.siege:E.foe||1);hurt(T[0],T[1],f,e.o);if(e.type==='brute'||e.type==='boss')for(const q of S.enemies)if(q.o!==e.o&&q!==T[1]&&!ENEMY[q.type].air&&Math.hypot(wr(q.x-tx),wr(q.z-tz))<3.2)hurt('e',q,d*.6*(ENEMY[q.type].war||1),e.o)}}}}
       else if(!E.spd){tx=e.x;tz=e.z}
       else if(!S.auth){tx=e.x+e.vx;tz=e.z+e.vz}
       else{if(!alive(e.to)){const b=e.to,n={};for(const q of S.enemies)if(q.o===e.o)n[q.to]=(n[q.to]||0)+1;{const c=x=>(n[x]||0)*60+dxz(cores[b],cores[x]);e.to=[...rivals(e.o)].sort((x,y)=>c(x)-c(y))[0]??b}if(alive(e.to)&&e.to!==e.o){e.way=[...e.way.slice(e.wp),...S.lane(b,e.to)];e.wp=0}}
@@ -749,7 +749,7 @@ if(!S.crSaid&&o.cr.some(c=>c.on)){S.crSaid=1;ev('msg',{t:'Crates are up',big:1,p
       if(!t.tgt)continue;const s=spotOf(t.tgt),aim=Math.atan2(-(wr(s.x-t.x)),-(wr(s.z-t.z))),dd=Math.hypot(wr(s.x-t.x),wr(s.z-t.z));t.yaw+=clamp(angDiff(aim,t.yaw),-DT*9,DT*9);t.pitch=Math.atan2(s.y-t.y-1.3,dd);
       if(t.cool<=0&&Math.abs(angDiff(aim,t.yaw))<.25){t.cool=1/T.rate;t.kick=1;const dmg=T.dmg*LV.atk(level(t.o)),miss=rand()<clamp(t.mov*.022,0,.6)+(dd/T.range)*.1,end=V(s.x+(miss?(rand()-.5)*5:0),s.y,s.z+(miss?(rand()-.5)*5:0));
         ev('tshot',{type:t.type,o:V(t.x-Math.sin(t.yaw)*1.2,t.y+.5,t.z-Math.cos(t.yaw)*1.2),e:end,id:t.id});if(T.splash)ev('pop',{p:end,r:T.splash,air:!T.ground});
-        if(S.auth){const [k,o]=t.tgt;if(k!=='e'){if(!miss)hurt(k,o,dmg*(k==='p'?.35:k==='v'?(t.type==='repeater'?.5:.8):.6),t.o)}else if(T.splash){for(const e of [...S.enemies]){const E=ENEMY[e.type];if(e.o===t.o||(E.air?!T.air:!T.ground))continue;const D=Math.hypot(wr(e.x-end.x),e.y+(E.air?0:E.h/2)-end.y,wr(e.z-end.z))-E.r;if(D<T.splash)hurt('e',e,modDmg(e,dmg*clamp(1.25-D/T.splash,.3,1),T.kind),t.o)}}else if(!miss)hurt('e',o,modDmg(o,dmg,T.kind),t.o)}}}}
+        if(S.auth){const [k,o]=t.tgt;if(k!=='e'){if(!miss)hurt(k,o,dmg*(k==='c'?.6:t.type==='repeater'?(k==='p'?1:1.1):k==='p'?.75:.8),t.o)}else if(T.splash){for(const e of [...S.enemies]){const E=ENEMY[e.type];if(e.o===t.o||(E.air?!T.air:!T.ground))continue;const D=Math.hypot(wr(e.x-end.x),e.y+(E.air?0:E.h/2)-end.y,wr(e.z-end.z))-E.r;if(D<T.splash)hurt('e',e,modDmg(e,dmg*clamp(1.25-D/T.splash,.3,1),T.kind),t.o)}}else if(!miss)hurt('e',o,modDmg(o,dmg,T.kind),t.o)}}}}
   // ---- everyone sends the same short orders; the war page carries them out
   function exec(o,[a,x,y,z,w]){const p=PL[o];if(!alive(o)&&a!=='h'&&a!=='dead')return;
     if(a==='m'){if(!S.towers.some(t=>t.vid===x&&t.slot===y))S.towers.push(newTower(S.uid=(S.uid||0)%60000+1,z,o,x,y))}
@@ -1182,23 +1182,27 @@ const svgIcon=(k,bg,ink='#10181f')=>'<svg viewBox="-5 -5 34 34"><rect x="-4" y="
 function glyph(c,x,y,r,k,ink){c.save();c.translate(x-r,y-r);c.scale(r/12,r/12);c.fillStyle=ink;c.fill(IP[k]??=new Path2D(ICON[k]));c.restore()}
 function badge(c,x,y,r,k,col,hollow){c.beginPath();c.roundRect(x-r,y-r,2*r,2*r,r*.4);c.fillStyle=hollow?'#10181f':col;c.fill();c.strokeStyle=hollow?col:'#10181f';c.lineWidth=r*.14;c.stroke();glyph(c,x,y,r*.76,k,hollow?col:'#10181f')}
 // the map: plain ground with the river and roads, and an icon for everything that matters
-// the map is a globe that never turns: north is up and you move across it, off one rim and in at the opposite one. The main road from corner to corner is the border between the light side (north east) and the dark side (south west), so leaving over the rim always changes sides
+// the world has a light and a dark side, each a band that runs round it. Both borders follow a paved main road
 const ME=720,paint=N=>{const m=document.createElement('canvas');m.width=m.height=SIZE;const c=m.getContext('2d'),X=x=>x+ME;c.fillStyle=N?'#24322c':'#98a596';c.fillRect(0,0,SIZE,SIZE);c.lineCap=c.lineJoin='round';
   c.strokeStyle=N?'#33566a':'#6d93a6';c.lineWidth=34;for(const s of map.isles){c.beginPath();c.arc(X(s.x),X(s.z),79,0,7);c.stroke()}
   for(const q of map.cells)for(const [w,col] of q.m?N?[[92,'#2c3a34'],[66,'#3a4842'],[44,'#4e5b55'],[25,'#6e7a75']]:[[92,'#a0aa9d'],[66,'#abb3a9'],[44,'#bcc2ba'],[25,'#d6dad4']]:N?[[62,'#41392f'],[50,'#322b25'],[28,'#211c19']]:[[62,'#8f8572'],[50,'#7b7060'],[28,'#5d5347']]){c.fillStyle=col;c.beginPath();c.arc(X(q.x),X(q.z),w,0,7);c.fill()}
   const ln=(pts,w,col)=>{c.strokeStyle=col;c.lineWidth=w;for(const [ox,oy] of T9){c.beginPath();pts.forEach((p,i)=>c[i?'lineTo':'moveTo'](X(p.x)+ox*SIZE,X(p.z)+oy*SIZE));c.stroke()}};
   for(const [t,w,col] of [['dirt',7,N?'#5d5f4c':'#bfc1ad'],['asphalt',10,N?'#7e8883':'#5f6966']])for(const p of map.paths)if(p.type===t)ln(p.pts,w,col);for(const p of map.rails)ln(p.pts,3,N?'#8f8a78':'#4a4a42');return m},mapBg=paint(0);
-{const c=mapBg.getContext('2d'),L=map.paths.filter(p=>p.type==='asphalt'&&p.pts.every(q=>Math.abs(wr(q.x-q.z))<110)).flatMap(p=>p.pts.map(q=>[wr(q.x),wr(q.z)])).filter(([x,z])=>Math.abs(x-z)<200).sort((a,b)=>a[0]+a[1]-b[0]-b[1]),go=()=>{c.beginPath();c.moveTo(0,0);for(const [x,z] of L)c.lineTo(x+ME,z+ME);c.lineTo(SIZE,SIZE)};
-  c.save();go();c.lineTo(0,SIZE);c.closePath();c.clip();c.drawImage(paint(1),0,0);c.restore();c.lineJoin='round';for(const [w,col] of [[17,'#dcdccb'],[10,'#5f6966']]){go();c.lineWidth=w;c.strokeStyle=col;c.stroke()}}
-// GL: the square world, -1 to 1 each way, onto a disc with the middle swelling toward you. UG: back again
-const GL=(x,y)=>{const u=x*Math.sqrt(1-y*y/2),v=y*Math.sqrt(1-x*x/2),q=1.16-.16*(u*u+v*v);return[u*q,v*q]},UG=(u,v)=>{const h=Math.hypot(u,v);let q=h;for(let i=0;i<6;i++)q-=(q*(1.16-.16*q*q)-h)/(1.16-.48*q*q);const k=h?q/h:1;u*=k;v*=k;const a=2+u*u-v*v,b=2-u*u+v*v,t=2*Math.SQRT2,w=x=>Math.sqrt(Math.max(0,x));return[(w(a+t*u)-w(a-t*u))/2,(w(b+t*v)-w(b-t*v))/2]};
-const GLOBE=W=>{const n=W-24,R=n/2,m=document.createElement('canvas');m.width=m.height=W;const c=m.getContext('2d'),im=c.createImageData(W,W),out=new Uint32Array(im.data.buffer),l=W<800?1:0,w=SIZE>>l,q=document.createElement('canvas');q.width=q.height=w;const qx=q.getContext('2d');qx.imageSmoothingQuality='high';qx.drawImage(mapBg,0,0,w,w);const src=new Uint32Array(qx.getImageData(0,0,w,w).data.buffer);
-  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const u=(i+.5-W/2)/R,v=(j+.5-W/2)/R;if(u*u+v*v>=1)continue;const [x,y]=UG(u,v);out[j*W+i]=src[clamp((y+1)/2*w|0,0,w-1)*w+clamp((x+1)/2*w|0,0,w-1)]}c.putImageData(im,0,0);
-  const H=W/2;c.save();c.beginPath();c.arc(H,H,R,0,7);c.clip();
-  let g=c.createRadialGradient(H*1.3,H*.62,R*.05,H,H,R);g.addColorStop(0,'#ffffff30');g.addColorStop(.5,'#ffffff06');g.addColorStop(.8,'#00000018');g.addColorStop(1,'#000806a0');c.fillStyle=g;c.fillRect(0,0,W,W);c.restore();
-  c.strokeStyle='#10181f';c.lineWidth=W/58;c.beginPath();c.arc(H,H,R,0,7);c.stroke();g=c.createLinearGradient(H+1,H-1,H-1,H+1);g.addColorStop(0,'#e4e6da');g.addColorStop(1,'#6d7f78');c.strokeStyle=g;c.lineWidth=W/145;c.stroke();return m},GB={};
+{const c=mapBg.getContext('2d'),road=o=>{const L=map.paths.filter(p=>p.type==='asphalt'&&p.pts.every(q=>Math.abs(wr(q.x-q.z-o))<110)).flatMap(p=>p.pts.map(q=>{const d=wr(q.x-q.z-o);return[wr(q.z+(d+o)/2),d+o]})).sort((a,b)=>a[0]-b[0]);return[-SIZE,0,SIZE].flatMap(k=>L.map(([s,d])=>[s+k+d/2+ME,s+k-d/2+ME]))},A=road(0),B=road(-ME),go=(L,k)=>L.forEach(([x,z])=>c.lineTo(x+k,z)),nt=paint(1);
+  for(const k of [-SIZE,0,SIZE]){c.save();c.beginPath();go(A,k);go([...B].reverse(),k);c.closePath();c.clip();c.drawImage(nt,0,0);c.restore()}
+  c.lineJoin='round';for(const [w,col] of [[17,'#dcdccb'],[10,'#5f6966']])for(const L of [A,B])for(const k of [-SIZE,0,SIZE]){c.beginPath();go(L,k);c.lineWidth=w;c.strokeStyle=col;c.stroke()}}
+// the map is a globe with you in the middle, and it turns with the camera: true scale for the first 150 m, then the rest of the world squeezed toward the rim. 1018 m is the farthest any two points can be apart
+const D0=150,D1=SIZE*Math.SQRT1_2,DOMES={},dome=W=>DOMES[W]??=(()=>{const big=W>800,A=big?.3:.46,s=A/D0*(D1-D0)/(1-A),squash=d=>{if(d<=D0)return d/D0*A;const t=(d-D0)/(D1-D0);return A+(1-A)*t*s/(1+(s-1)*t)},un=q=>{if(q<=A)return q/A*D0;const g=(q-A)/(1-A);return D0+(D1-D0)*g/(s-(s-1)*g)};
+  const n=(LOW?200:360)*(big?2:1),R=n/2,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),out=new Uint32Array(im.data.buffer),mip=[0,1,2,3].map(l=>{const m=document.createElement('canvas');m.width=m.height=SIZE>>l;const q=m.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(mapBg,0,0,SIZE>>l,SIZE>>l);return new Uint32Array(q.getImageData(0,0,SIZE>>l,SIZE>>l).data.buffer)});
+  // each dot of the picture: where it is, straight ahead being up, and which smaller copy of the map to read
+  const I=[],U=[],B=[],L=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=i-R+.5,v=j-R+.5,h=Math.hypot(u,v),q=h/R;if(q>=1)continue;const d=un(q),step=un(Math.min(1,q+1/R))-d;I.push(j*n+i);U.push(u/h*d);B.push(v/h*d);L.push(clamp(Math.round(Math.log2(Math.max(1,step))),0,3))}
+  const a=Float32Array.from(U),b=Float32Array.from(B),id=Uint32Array.from(I),lv=Uint8Array.from(L);
+  return{A,squash,draw(cx,cz,yaw){const C=Math.cos(yaw),Q=Math.sin(yaw),ox=cx+ME+SIZE*2,oz=cz+ME+SIZE*2;for(let k=0;k<id.length;k++){const l=lv[k],w=SIZE>>l,X=((ox+a[k]*C+b[k]*Q)|0)%SIZE>>l,Z=((oz-a[k]*Q+b[k]*C)|0)%SIZE>>l;out[id[k]]=mip[l][Z*w+X]}x.putImageData(im,0,0);return c}}})();
+const mapYaw=()=>{const f=cam.getWorldDirection(v3);return Math.atan2(-f.x,-f.z)};
 const drawBig=()=>drawMap($('big').getContext('2d'),1400,1.15,1);
-function drawMap(c,W,z,big){const RR=W/2-12,k=RR/ME,pt=(x,y)=>{const [u,v]=GL(wr(x)/ME,wr(y)/ME);return[W/2+u*RR,W/2+v*RR]},turn=(x,z,ux,uz)=>{const [a,b]=pt(x-ux*4,z-uz*4),[d,e]=pt(x+ux*4,z+uz*4);return Math.hypot(d-a,e-b)>40?Math.atan2(uz,ux):Math.atan2(e-b,d-a)},me=S.player.pos,far=(x,y)=>Math.hypot(wr(x-me.x),wr(y-me.z)),IN=(x,y,m=300)=>big||far(x,y)<m,Z=()=>z;c.lineJoin='round';c.textAlign='center';c.clearRect(0,0,W,W);c.drawImage(GB[W]??=GLOBE(W),0,0);
+function drawMap(c,W,z,big){const H=W/2,RR=H-12,dm=dome(W),yaw=mapYaw(),C=Math.cos(yaw),Q=Math.sin(yaw),k=dm.A*RR/D0,pt=(x,y)=>{const a=wr(x-me.x),b=wr(y-me.z),d=Math.hypot(a,b)||1,m=dm.squash(d)*RR/d;return[H+(a*C-b*Q)*m,H+(a*Q+b*C)*m]},turn=(x,z,ux,uz)=>{const [a,b]=pt(x-ux*4,z-uz*4),[d,e]=pt(x+ux*4,z+uz*4);return Math.atan2(e-b,d-a)},me=S.player.pos,far=(x,y)=>Math.hypot(wr(x-me.x),wr(y-me.z)),IN=(x,y,m=300)=>big||far(x,y)<m,Z=(x,y)=>z*(1.06-.4*dm.squash(far(x,y))**2);c.lineJoin='round';c.textAlign='center';c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(H,H,RR,0,7);c.clip();c.drawImage(dm.draw(wr(me.x),wr(me.z),yaw),H-RR,H-RR,2*RR,2*RR);
+  {const g=c.createRadialGradient(H*.8,H*.7,RR*.05,H,H,RR);g.addColorStop(0,'#ffffff24');g.addColorStop(.55,'#ffffff06');g.addColorStop(.8,'#00000020');g.addColorStop(1,'#000806b0');c.fillStyle=g;c.fillRect(0,0,W,W)}c.restore();
+  c.strokeStyle='#10181f';c.lineWidth=W/58;c.beginPath();c.arc(H,H,RR,0,7);c.stroke();c.strokeStyle='#a9b5ab';c.lineWidth=W/190;c.stroke();
   // landmarks: peaks, craters and islands, always upright and always shown
   for(const s of map.sites)if(s.k!=='k'){const [x,y]=pt(s.x,s.z),q=big?1.05:.72;c.save();c.translate(x,y);c.scale(q,q);c.strokeStyle='#10181f';c.lineWidth=4;const poly=(p,f)=>{c.beginPath();p.forEach(([a,b],i)=>c[i?'lineTo':'moveTo'](a,b));c.closePath();c.fillStyle=f;c.fill()};
     if(s.k==='m'){poly([[-36,24],[-7,-34],[8,-10],[15,-19],[38,24]],'#6d777a');c.stroke();poly([[-7,-34],[8,-10],[15,-19],[38,24],[4,24]],'#4d575a');poly([[-7,-34],[-19,-10],[-11,-14],[-6,-6],[0,-13],[6,-13]],'#eef0ec');poly([[15,-19],[10,-11],[15,-8],[21,-8]],'#eef0ec')}
@@ -1226,7 +1230,8 @@ function drawMap(c,W,z,big){const RR=W/2-12,k=RR/ME,pt=(x,y)=>{const [u,v]=GL(wr
   for(const e of S.enemies)if(e.type==='boss')dot(e,16,CSTR[e.o]);
   for(const p of S.players)if(p.i!==S.me&&p.av&&p.av.on&&!p.av.vid&&IN(p.av.x,p.av.z))dot(p.av,6,CSTR[p.i]);
   for(const p of PINGS){const a=Math.max(0,S.t-p.t),f=a*1.5%1;for(const q of spots(p)){const [x,y]=pt(q.x,q.z);c.globalAlpha=1-f;c.strokeStyle=p.col;c.lineWidth=5;c.beginPath();c.arc(x,y,14+34*f,0,7);c.stroke();c.globalAlpha=1;badge(c,x,y,a*3%1<.6?18:14,p.pz,p.col)}}
-  const P=S.player,y=P.vehicle?vyaw(P.vehicle):P.yaw;{c.save();c.translate(...pt(P.pos.x,P.pos.z));c.rotate(turn(P.pos.x,P.pos.z,-Math.sin(y),-Math.cos(y))+Math.PI/2);c.scale(z*1.3,z*1.3);
+  {const x=H+Q*RR,y=H-C*RR,q=big?1.3:1;c.fillStyle='#10181f';c.beginPath();c.arc(x,y,17*q,0,7);c.fill();txt('N',x,y+9*q,26*q,'#fff')}
+  const P=S.player,y=P.vehicle?vyaw(P.vehicle):P.yaw;{c.save();c.translate(...pt(P.pos.x,P.pos.z));c.rotate(yaw-y);c.scale(z*1.3,z*1.3);
   // you: what you look at, a white disc, and an arrow in your colour
   const g=c.createRadialGradient(0,0,8,0,0,85);g.addColorStop(0,'#ffffff90');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.arc(0,0,85,-Math.PI/2-.5,-Math.PI/2+.5);c.fill();c.beginPath();c.arc(0,0,21,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#10181f';c.lineWidth=3;c.stroke();c.fillStyle=CSTR[S.me];c.beginPath();c.moveTo(0,-19);c.lineTo(9.500,11);c.lineTo(0,7.500);c.lineTo(-9.500,11);c.closePath();c.fill();c.lineWidth=2.5;c.stroke();c.restore()}}
 // ---- no menu: two buttons on the screen with keys, and a pause screen with sound and help
