@@ -756,7 +756,7 @@ function createSim(RAPIER,opt={}){
         const q=SITES[s],big=pz==='titan',hp=big?13000:z==='m'?900+k*150:520+k*100;o.live.push({s,pz,id:held(z,pz)?0:monster(big?'titan':'beast',q.x,q.z,hp).id,hp:1,by:-1,who:-1})}}
     for(let i=o.live.length-1;i>=0;i--){const l=o.live[i],q=SITES[l.s];
       if(!l.id){if(l.hp>=1&&l.who<0)l.hp=0;const h=here(q.x,q.z,S.holdR(q.k),q.k),T=q.k==='x'?12:8;if(h.length===1){if(l.who!==h[0]){l.hp=Math.max(0,l.hp-DT*.25);if(l.hp<=0)l.who=h[0]}else l.hp+=DT/T}else if(!h.length)l.hp=Math.max(0,l.hp-DT/20);
-        if(l.hp>=1){const me=l.who;o.live.splice(i,1);if(l.pz==='walker'){for(const c of cores)if(c.alive&&c.i!==me){const e=spawn('boss',me,c.i);e.hp=e.maxHp=3800}}award(me,l.pz)}continue}
+        if(l.hp>=1){const me=l.who;o.live.splice(i,1);if(l.pz==='walker'){for(const c of cores)if(c.alive&&c.i!==me){const q=cores[me],X=wr(c.x-q.x),Z=wr(c.z-q.z),l=Math.hypot(X,Z),e=spawn('boss',me,c.i,q.x+X/l*24,q.z+Z/l*24);e.hp=e.maxHp=3800}}award(me,l.pz)}continue}
       const e=S.enemies.find(e=>e.id===l.id&&e.o===NEU);if(e&&e.hp>0){l.hp=e.hp/e.maxHp;l.by=e.by??-1;e.quiet=here(e.x,e.z,60).length?0:e.quiet+DT;if(e.quiet>8&&e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*DT*.06)}else{o.live.splice(i,1);if(l.by>=0)award(l.by,l.pz)}}
     // the trains: shoot out both guns, then be the only one aboard for 8 s
     o.tr.forEach((t,k)=>{if(!t.pz){if(S.t<t.at)return;[t.pz,t.up]=CARGO[t.n%CARGO.length];t.hp=0;t.who=-1;for(const j of [0,1])monster('gunner',S.tc[k][1+2*j].x,S.tc[k][1+2*j].z,480+70*Math.min(t.n,8)).to=k*2+j;return}
@@ -804,13 +804,16 @@ function createSim(RAPIER,opt={}){
       // squads fight like League of Legends minions. First whoever just hurt their own player nearby, then enemy units, then enemy players and vehicles, then the base. A chase ends after 3 s
       if(e.look<=0&&SQUAD[e.type]){e.look=.3;let b=1e9;const old=e.tgt;e.tgt=null;if(old&&'pv'.includes(old[0])&&!e.held){if(S.t>(e.rushT||0)&&(e.ch=(e.ch||0)+.3)>3){e.ch=0;e.off2=S.t+3}}else e.ch=0;const base=dxz(e,cores[e.to]||e)<E.aggro+8;
         foes(e.o,(k,o,x,z,r,air)=>{if(air&&!E.hitsAir||k!=='c'&&(k==='p'?PL[o].av.y:k==='v'?o.pos.y:o.y)>e.y+55)return;const pv=k==='p'||k==='v',D=Math.hypot(wr(x-e.x),wr(z-e.z))-r,help=pv&&S.t<(e.help||0)&&(k==='p'?o:o.o)===e.helpO,rush=pv&&S.t<(e.rushT||0)&&(k==='p'?o:o.o)===e.rushO;if(D>(pv?rush?130:SQUAD[e.type][base&&!help?1:0]:E.aggro)||pv&&!rush&&S.t<(e.off2||0)&&D>SQUAD[e.type][1])return;const q=D+(help?0:k==='e'?100:rush?140:pv?300:500);if(q<b){b=q;e.tgt=[k,o]}})}
-      else if(e.look<=0){e.look=.35;let b=1e9;e.tgt=null;foes(e.o,(k,o,x,z,r,air)=>{if(air&&!E.hitsAir||k!=='c'&&(k==='p'?PL[o].av.y:k==='v'?o.pos.y:o.y)>e.y+55)return;const D=Math.hypot(wr(x-e.x),wr(z-e.z))-r;if(D>E.aggro)return;const s=D+LIKE[e.type][k];if(s<b){b=s;e.tgt=[k,o]}})}
+      else if(e.look<=0){e.look=.35;let b=1e9;e.tgt=null;foes(e.o,(k,o,x,z,r,air)=>{if(k==='c'&&e.type==='boss'&&o.i!==e.to||air&&!E.hitsAir||k!=='c'&&(k==='p'?PL[o].av.y:k==='v'?o.pos.y:o.y)>e.y+55)return;const D=Math.hypot(wr(x-e.x),wr(z-e.z))-r;if(D>E.aggro)return;const s=D+LIKE[e.type][k];if(s<b){b=s;e.tgt=[k,o]}})}
       if(S.auth&&e.type==='brute'&&charge(e))continue;
       let tx,tz,stop=0;const T=e.tgt,tp=T&&spotOf(T);
       if(tp){tx=tp.x;tz=tp.z;const D=Math.hypot(wr(tx-e.x),wr(tz-e.z))-tp.r-E.r;const pv=T[0]==='p'||T[0]==='v';e.held=D<(pv&&SQUAD[e.type]?SQUAD[e.type][1]:E.reach);if(e.held&&(pv&&SQUAD[e.type]?SQUAD[e.type][1]:E.reach)>5){if((e.losT=(e.losT||0)-DT)<=0){e.losT=.2;e.los=open(e.x,e.y+(E.air?0:Math.max(1.2,E.h*.7)),e.z,tp)}e.held=e.los}if(e.held){stop=1;e.atk-=DT;if(e.atk<=0){e.atk=E.every;e.swing=1;const d=E.dmg*power(e.o),far=E.reach>5,sp=pv?T[0]==='v'?len(T[1].vel):PL[T[1]].spd||0:0,miss=pv&&far&&rand()<clamp(sp*.018,0,.55),m=miss?2.5:0;if(far)ev('zap',{o:V(e.x,e.y+(E.air?0:1.2),e.z),e:V(tp.x+(rand()-.5)*2*m,tp.y+m*.3,tp.z+(rand()-.5)*2*m),t:e.o});else ev('swing',{type:e.type,p:V(e.x,e.y+1,e.z)});
           if(S.auth&&!miss){const f=T[0]==='e'?modDmg(T[1],d,E.kind)*(ENEMY[T[1].type].war||1):d*(T[0]==='c'?E.siege:E.foe||1);hurt(T[0],T[1],f,e.o);if(e.type==='brute'||e.type==='boss')for(const q of S.enemies)if(q.o!==e.o&&q!==T[1]&&!ENEMY[q.type].air&&Math.hypot(wr(q.x-tx),wr(q.z-tz))<3.2)hurt('e',q,d*.6*(ENEMY[q.type].war||1),e.o)}}}}
       else if(!E.spd){tx=e.x;tz=e.z}
       else if(!S.auth){tx=e.x+e.vx;tz=e.z+e.vz}
+      else if(e.type==='boss'){ // walkers cross anything in a straight line and leave every base but their own target alone. If that falls they spread over the rest
+        if(!alive(e.to)||e.to===e.o){const n=i=>S.enemies.filter(q=>q!==e&&q.type==='boss'&&q.o===e.o&&q.to===i&&!q.gone).length*1e4+dxz(cores[i],e);e.to=cores.filter(c=>c.alive&&c.i!==e.o).map(c=>c.i).sort((a,b)=>n(a)-n(b))[0]??e.to}
+        tx=cores[e.to].x;tz=cores[e.to].z}
       else{if(!alive(e.to)){const b=e.to,n={};for(const q of S.enemies)if(q.o===e.o)n[q.to]=(n[q.to]||0)+1;{const c=x=>(n[x]||0)*60+dxz(cores[b],cores[x]);e.to=[...rivals(e.o)].sort((x,y)=>c(x)-c(y))[0]??b}if(alive(e.to)&&e.to!==e.o){e.way=[...e.way.slice(e.wp),...S.lane(b,e.to)];e.wp=0}}
         const w=e.way[Math.min(e.wp,e.way.length-1)],n=e.way[Math.min(e.wp+1,e.way.length-1)];if(!w)continue;const l=Math.hypot(wr(n.x-e.x),wr(n.z-e.z))||1;tx=w.x-(wr(n.z-e.z))/l*e.off;tz=w.z+(wr(n.x-e.x))/l*e.off;if(e.wp>=e.way.length-1){tx=cores[e.to].x;tz=cores[e.to].z}else if(Math.hypot(wr(w.x-e.x),wr(w.z-e.z))<8)e.wp++}
       if(S.auth){let dx=wr(tx-e.x),dz=wr(tz-e.z),l=Math.hypot(dx,dz)||1,sp=stop?0:E.spd*pace(e.o)*(T&&SQUAD[e.type]&&T[0]!=='e'&&T[0]!=='c'?1.45:1),sx=0,sz=0,kx=c3(e.x),kz=c3(e.z);
@@ -819,6 +822,7 @@ function createSim(RAPIER,opt={}){
         if(!E.air)for(const v of S.vehicles){const X=wr(e.x-v.pos.x),Z=wr(e.z-v.pos.z);if(X*X+Z*Z<36&&Math.abs(v.pos.y-e.y)<3&&(v.parked||len(v.vel)<3)){const f=qrot(v.q,V(0,0,-1)),r=qrot(v.q,V(1,0,0)),A=X*f.x+Z*f.z,B=X*r.x+Z*r.z,a=v.d.half[2]+E.r,b=v.d.half[0]+E.r;if(Math.abs(A)<a&&Math.abs(B)<b){const s=(b-Math.abs(B))*Math.sign(B||1);e.x+=r.x*s*.5;e.z+=r.z*s*.5}}}
         e.x+=e.vx*DT;e.z+=e.vz*DT}
       e.x=wr(e.x);e.z=wr(e.z);
+      if(e.type==='boss'&&(e.tr=(e.tr||0)-DT)<0){e.tr=.2;nearProps(e.x,e.z,p=>{if(p.t!=='rock'&&dxz(p,e)<3.4)breakProp(p,null,V(e.vx,0,e.vz))})}
       let y=map.hfast(e.x,e.z);e.y=tc?tc.y+ROOF:E.air?lerp(e.y,Math.max(y,0)+11+Math.sin(e.ph)*.8,DT*2):Math.max(y,-1);
       if(stop)e.yaw=Math.atan2(-(wr(tx-e.x)),-(wr(tz-e.z)));else if(Math.hypot(e.vx,e.vz)>.4)e.yaw=Math.atan2(-e.vx,-e.vz)}
     squad=false;for(let i=S.enemies.length-1;i>=0;i--)if(S.enemies[i].dead){if(S.auth)S.kl.push([S.enemies[i].id,S.t]);S.enemies.splice(i,1)}while(S.kl.length&&(S.kl[0][1]<S.t-1.2||S.kl.length>70))S.kl.shift()}
