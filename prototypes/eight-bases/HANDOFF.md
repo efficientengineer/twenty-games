@@ -1,0 +1,23 @@
+# Eight bases: handoff
+
+A separate experiment grown from `take-it-all` (which stays playable). It was "Twelve bases" on a round map; the owner asked for a world with no edges, like the FF7 overworld, and about 8 players. One file, `index.html`; the rules script has no drawing in it, so node can run bot matches.
+
+## What the owner asked for
+- No edges: the map wraps left to right and top to bottom. 8 players.
+- At least twice as wide and deep as `take-it-all`. A web of links: 2 to 3 or more each, and a dead player's links pass on.
+- Interesting objective zones; small mountains with a spiral road and the armored truck on top.
+- Super jumps that follow the routes.
+- Quick prototype: no reviewer agents yet. They play it and decide what to harden.
+
+## How it works
+- `wr(d)` turns any difference of two positions into the short way round. EVERY distance or direction between two things must go through it (`dxz` does). `SIZE` is 1440 m.
+- Terrain, noise and road rasters use wrapped indexes, so the height meets itself at the seams.
+- Physics ground and solid things reach 200 m past every side. `seam()` moves you, your vehicle and vehicles within 150 m of you across together, once you are 20 m past a side. Everything else is kept inside the square.
+- Drawing: `present()` puts every object at its copy nearest the camera; instanced meshes, particles and skid marks do the same in the shader. Fog closes at 640 m, before the far side of the world would show twice.
+- Layout: a 4 by 4 grid, bases and zones like the colours of a chess board. Every base sees the same thing: 4 links of 509 m (2 paved, 2 dirt), and 2 mountains, 1 crater and 1 island, each 360 m away. Camps sit halfway along paved roads.
+- `relink()`: links pass through fallen bases to the living ones behind them.
+- `PLAN` says what lands where each minute.
+- Online: one message is 4 KB, so `packUnits` sends the units that waited longest, those near people first.
+
+## Checks (in `tools/`, `npm i` first)
+- `node match.mjs 8` bot matches, `node online.mjs` two pages on a fake network, `node smoke.mjs`.
