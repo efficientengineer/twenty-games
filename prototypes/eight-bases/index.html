@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Eight bases</title>
 <meta name="claude:search" content="A rough 3D multiplayer game prototype for eight rivals on a world that wraps around, every one for themselves, with bots in empty seats. Nothing is bought: armed vehicles, units and upgrades are prizes on the map, and kills level you up. Last base standing wins.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
@@ -35,6 +35,28 @@ button{font:inherit;font-weight:700;font-size:26px;border:0;border-radius:6px;pa
 #bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto}#bar button{font-size:20px;padding:9px 18px;margin:0;white-space:nowrap}#paused .box{font-size:20px;font-weight:500;text-align:left;margin-top:22px;padding:18px 24px;cursor:default;background:#10181ff2}#paused .box p{margin:0 0 12px}#paused button{font-size:20px;padding:9px 18px}
 .set{display:flex;align-items:center;gap:14px;font-size:20px}.set input{width:260px;accent-color:#ffc33d}.how{line-height:1.8}#how{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);white-space:nowrap;font-size:19px;padding:7px 14px}
 @media(max-width:820px){#start h1{font-size:52px}}
+#touch{position:fixed;inset:0;display:none;touch-action:none;-webkit-touch-callout:none}
+#touch button{position:absolute;margin:0;padding:0;width:62px;height:62px;border-radius:50%;font-size:14px;line-height:1;background:#10181f99;color:#fff;border:2px solid #fff9;touch-action:none;filter:none}
+#touch button.on{background:#ffc33d;color:#1a1504}#touch button[hidden]{display:none}
+#touch .p0{width:88px;height:88px;font-size:21px;right:calc(18px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+#touch .p1{right:calc(116px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+#touch .p2{right:calc(104px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}
+#touch .p3{right:calc(30px + env(safe-area-inset-right));bottom:calc(114px + env(safe-area-inset-bottom))}
+#touch .p4{right:calc(186px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
+#touch .p5{right:calc(174px + env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom))}
+#touch .pill{font-size:17px;width:auto;height:40px;border-radius:20px;padding:0 16px;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap}
+#touch #tstrike{bottom:calc(56px + env(safe-area-inset-bottom))}
+#touch .top{width:44px;height:44px;font-size:13px;right:calc(178px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}#touch #tmap{top:calc(60px + env(safe-area-inset-top))}
+#stick{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff8;background:#10181f55;pointer-events:none;left:calc(92px + env(safe-area-inset-left));top:calc(100% - 92px - env(safe-area-inset-bottom))}
+#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fffb}
+.touch kbd,.touch #bar,.touch #how,.touch #own,.touch #lvt,.touch #mkey,.touch .desk{display:none!important}body:not(.touch) .phone{display:none}
+.touch #hud{left:env(safe-area-inset-left);right:env(safe-area-inset-right);top:env(safe-area-inset-top)}
+.touch #bl{top:12px;bottom:auto;left:12px;width:240px;padding:8px 12px;font-size:21px}.touch #lvb{grid-template-columns:44px minmax(0,1fr);margin-bottom:4px}.touch #lvn{font-size:32px;line-height:40px}
+.touch #tl{left:266px;top:10px;width:230px}.touch #log{font-size:20px}.touch #log div{max-width:230px}
+.touch #br{right:auto;left:50%;bottom:112px;transform:translateX(-50%);min-width:0;text-align:center;background:none;padding:0;text-shadow:0 1px 3px #000}.touch #spd{font-size:44px}
+.touch #prompt{bottom:190px;font-size:28px}.touch #near{bottom:240px;font-size:26px}.touch #say{font-size:28px}
+.touch #start button{margin-bottom:10px}.touch #start h1{font-size:44px}.touch #start p{font-size:17px}.touch #start{padding:14px 20px}.touch #paused div{font-size:30px}.touch #paused .box,.touch #paused button,.touch .set{font-size:17px}.touch #paused .box{margin:10px;padding:12px 16px}
+@media(orientation:portrait){.touch #tl{width:150px;left:14px;top:205px}.touch #tl #log{display:none}.touch #compass{top:320px}.touch #say{top:400px;max-width:92%}.touch #start{background:#10232fe0}.touch #near{bottom:640px}.touch #prompt{bottom:580px}.touch #br{bottom:490px}.touch .set input{width:130px}.touch #paused button{margin-bottom:8px}#touch .pill{bottom:210px}#touch #tstrike{bottom:256px}}
 </style></head><body>
 <canvas id="view" tabindex="0"></canvas>
 <div id="hud"><div id="hurt"></div>
@@ -46,12 +68,13 @@ button{font:inherit;font-weight:700;font-size:26px;border:0;border-radius:6px;pa
 <div id="bl" class="box"><div id="own"></div><div id="lvb"><b id="lvn">1</b><div><span id="lvt"></span><div class="bar" id="xpb"><i></i></div></div></div><span id="hpt">You</span><div class="bar" id="hpb"><i></i></div><div id="vbox"><span id="vht"></span><div class="bar" id="vhb"><i></i></div><span>Boost</span><div class="bar" id="boostb"><i></i></div></div></div>
 <div id="br" class="box"><div id="spd"></div><div id="brt"></div></div>
 <div id="how" class="box"></div><div id="bar"><button id="bbike"></button><button id="bstrike"></button><button id="bpause" class="alt"><kbd>P</kbd>Pause, sound</button></div></div>
+<div id="touch"><div id="stick"><i></i></div><button id="tmap" class="top">Map</button><button id="tpause" class="top">Pause</button><button id="tbike" class="pill"></button><button id="tstrike" class="pill"></button></div>
 <div id="start"><div><h1>Eight bases</h1>
 <p>Eight bases on a world with no edge: keep going one way and you come back round. Everyone for themselves. Your squads march on the bases linked to yours, and when one falls its links pass to you. You all start with a bike and the same small squad. Kill units, keepers and players to level up: each level gives you and your vehicles more attack and health. Every minute new prizes land: hold a camp or an island, kill the keeper in a crater, or climb a mountain for the armored trucks. Two armored trains never stop: shoot out their guns, climb on top and rob them. Last base standing wins.</p>
 <div id="modes"><button id="solo">Play against bots</button><button id="online" class="alt">Play online</button></div>
 <div id="lobby" style="display:none"><label style="font-size:20px">Your name <input id="nick" maxlength="14" autocomplete="off" style="font:inherit;padding:8px 10px;border:0;border-radius:6px;width:190px;background:#fff;color:#10232f"></label><div id="lst" style="margin:12px 0;font-size:24px;font-weight:700"></div><button id="lgo" disabled>Start match</button><button id="lback" class="alt">Back</button><p style="font-size:18px;margin-top:12px">Share this page with up to seven people. When they choose Play online they show up here. Bots fill the other seats.</p></div>
-<p style="margin-top:22px;line-height:1.9"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move and drive, <kbd>Mouse</kbd> look and shoot<br><kbd>F</kbd> get in, get out<br><kbd>Q</kbd> brings you a free bike<br><kbd>Tab</kbd> shows the whole map</p></div></div>
-<div id="paused"><div>Click to play<small id="ptxt"></small><div class="box"><p><b>On foot</b> <span id="hfoot"></span></p><p><b>Bike</b> <span id="hbike"></span></p><p><b>Car and truck</b> <span id="hcar"></span></p><p><b>Helicopter</b> <span id="hheli"></span></p><label class="set" style="margin-bottom:14px">Sound <input id="vol" type="range" min="0" max="100"><span id="volt"></span></label><button id="vce" class="alt"></button><button id="lvl" class="alt"></button><button id="quit" class="alt"></button></div></div></div>
+<p class="phone" style="margin-top:14px">Left thumb: move and drive. Pull back to brake. Right thumb: drag to look, buttons to act. In the air the left thumb flips and spins. Turn your phone sideways for a wider view.</p><p class="desk" style="margin-top:22px;line-height:1.9"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move and drive, <kbd>Mouse</kbd> look and shoot<br><kbd>F</kbd> get in, get out<br><kbd>Q</kbd> brings you a free bike<br><kbd>Tab</kbd> shows the whole map</p></div></div>
+<div id="paused"><div><span class="desk">Click to play</span><span class="phone">Tap to play</span><small id="ptxt"></small><div class="box"><p class="desk"><b>On foot</b> <span id="hfoot"></span></p><p class="desk"><b>Bike</b> <span id="hbike"></span></p><p class="desk"><b>Car and truck</b> <span id="hcar"></span></p><p class="desk"><b>Helicopter</b> <span id="hheli"></span></p><label class="set" style="margin-bottom:14px">Sound <input id="vol" type="range" min="0" max="100"><span id="volt"></span></label><button id="vce" class="alt"></button><button id="lvl" class="alt"></button><button id="quit" class="alt"></button></div></div></div>
 <div id="end"><div><h2></h2><pre></pre><button id="again">Play again</button><button id="endfree" class="alt">Back to the start</button></div></div>
 <div id="tune"></div><div id="fail"><div></div></div><div id="load">Loading the 3D and physics engines…</div>
 <script>
@@ -882,7 +905,7 @@ if(!S.crSaid&&o.cr.some(c=>c.on)){S.crSaid=1;ev('msg',{t:'Crates are up',big:1,p
     vehicleStep();playerStep();hazardStep();grab();gunStep();shotsStep();towerStep();unitStep();for(const c of S.cores)c.hit=Math.max(0,c.hit-DT*2);
     for(const v of S.vehicles)v.cur={p:v.pos,q:v.q};P.curp={...P.pos}};
   S.nearVehicle=(r=5)=>{let b=null,bd=r;for(const v of S.vehicles){if(v.o!==S.me||v.bot)continue;const D=dxz(v.pos,P.pos)-v.d.half[2]*.6;if(D<bd&&Math.abs(v.pos.y-P.pos.y)<5){bd=D;b=v}}return b};
-  S.toggleVehicle=()=>{if(!P.alive||P.out&&!P.vehicle)return;const q=S.canBoard();if(P.vehicle)q?board(q):leave(P.vehicle);else if(!P.exitCool){const v=S.nearVehicle();if(v)enter(v);else if(q)board(q);else ev('deny',{t:'No vehicle near. Press Q for a free bike'})}};
+  S.toggleVehicle=()=>{if(!P.alive||P.out&&!P.vehicle)return;const q=S.canBoard();if(P.vehicle)q?board(q):leave(P.vehicle);else if(!P.exitCool){const v=S.nearVehicle();if(v)enter(v);else if(q)board(q);else ev('deny',{t:'No vehicle near. Bring a bike instead'})}};
   S.DT=DT;return S}
 // ===== END OF RULES =====
 </script>
@@ -893,7 +916,7 @@ let THREE,RAPIER;
 try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')))throw 0}catch{fail('This page needs WebGL 2, and this browser did not start it. Try another browser or turn on hardware acceleration.');throw new Error('no webgl')}
 try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js')}catch(e){fail('The 3D library (three.js) did not load. Check the connection and reload.');throw e}
 try{RAPIER=await import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs');RAPIER=RAPIER.default?.World?RAPIER.default:RAPIER;const w=console.warn;console.warn=()=>{};await RAPIER.init();console.warn=w}catch(e){fail('The physics engine (Rapier) did not start. Check the connection and reload.');throw e}
-const LOW=new URLSearchParams(location.search).has('low');
+const LOW=new URLSearchParams(location.search).has('low');let TOUCH=matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('touch');document.body.classList.toggle('touch',TOUCH);
 const {Color,Vector3,Quaternion,Group,Mesh,Object3D}=THREE;
 const map=window.map=buildMap();
 // things drawn many times at once jump to the copy nearest the camera inside the shader
@@ -902,7 +925,7 @@ for(const [k,n] of [['project_vertex','mvPosition'],['worldpos_vertex','worldPos
 const BEND='{vec3 bu=viewMatrix[1].xyz;float bv=dot(mvPosition.xyz,bu),bd=max(0.,sqrt(max(0.,dot(mvPosition.xyz,mvPosition.xyz)-bv*bv))-190.);if(projectionMatrix[2][3]<-.5)mvPosition.xyz-=bu*bd*bd*.0003;}\n';
 {const f=t=>{const b=t.replace(/gl_Position\s*=\s*projectionMatrix\s*\*\s*mvPosition/,m=>BEND+m);if(b===t)throw new Error('bend');return b};THREE.ShaderChunk.project_vertex=f(THREE.ShaderChunk.project_vertex);THREE.ShaderLib.sprite.vertexShader=f(THREE.ShaderLib.sprite.vertexShader)}
 const renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:!LOW,powerPreference:'high-performance'});
-renderer.setPixelRatio(LOW?1:Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=!LOW;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.setPixelRatio(LOW?1:Math.min(devicePixelRatio,TOUCH?1.25:1.75));renderer.shadowMap.enabled=!LOW;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene(),sky=new Color(0xa9d3ea);scene.background=sky;scene.fog=new THREE.Fog(sky,170,640);
 const cam=new THREE.PerspectiveCamera(70,1,.08,800);scene.add(cam);
 scene.add(new THREE.HemisphereLight(0xd8efff,0x99946c,1.7));
@@ -911,7 +934,7 @@ const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
 const MB={};const M=c=>MB[c]??=mat(c);
 const B=(w,h,d,c,x=0,y=0,z=0,p)=>{const m=new Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:M(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p&&p.add(m);return m};
 const C=(r1,r2,h,c,x=0,y=0,z=0,p,n=14)=>{const m=new Mesh(new THREE.CylinderGeometry(r1,r2,h,n),typeof c==='object'?c:M(c));m.position.set(x,y,z);m.castShadow=true;p&&p.add(m);return m};
-addEventListener('resize',size);function size(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();$('hud').style.zoom=clamp(Math.min(innerWidth/1250,innerHeight/760),.5,1)}size();
+addEventListener('resize',size);function size(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();$('hud').style.zoom=TOUCH?clamp(Math.min(innerWidth,innerHeight)/720,.5,1):clamp(Math.min(innerWidth/1250,innerHeight/760),.5,1)}size();
 // ---- ground picture. FARS: ground tiles that get coarser and small things that vanish with distance
 const FARS=[],T9=[-1,0,1].flatMap(a=>[-1,0,1].map(b=>[a,b]));
 const TX=LOW?2048:Math.min(6144,renderer.capabilities.maxTextureSize),tc=document.createElement('canvas');tc.width=tc.height=TX;{
@@ -1011,7 +1034,7 @@ function noise(dur,f0,f1,vol,type='lowpass',q=1){if(!A.on||A.mute)return;const c
 function tone(f0,f1,dur,vol,type='sine',when=0){if(!A.on||A.mute)return;const c=A.c,t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();o.type=type==='sine'?'sine':'triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol*.6+.0002,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(A.out);o.start(t);o.stop(t+dur)}
 const distVol=p=>clamp(1-Math.hypot(wr(p.x-cam.position.x),p.y-cam.position.y,wr(p.z-cam.position.z))/110,0,1)**1.6;
 // ===== game state on screen =====
-let S,vm=new Map(),tm=new Map(),em=new Map(),coreM=[],ghost=null,placing=null,running=false,ended=false,shake=0,camYaw=0,orbit={y:0,p:0,t:9},camY=0,camD=0,fov=70,hitT=0,locked=false,dragMode=false,acc=0,last=0;
+let S,vm=new Map(),tm=new Map(),em=new Map(),coreM=[],ghost=null,placing=null,running=false,ended=false,shake=0,camYaw=0,orbit={y:0,p:0,t:9},camY=0,camD=0,fov=70,hitT=0,locked=false,dragMode=TOUCH,acc=0,last=0;
 const pool={};
 function newGame(seat,auth){
   for(const g of PR.values())scene.remove(g);PR.clear();for(const m of [...vm.values(),...tm.values(),...coreM,...ghosts.filter(Boolean)])m.parent?.remove(m);vm.clear();tm.clear();coreM=[];ghosts=[];marks.forEach(m=>{m.visible=false;m.at=null});sa.fill(0);sg.attributes.al.needsUpdate=true;UM.count=0;
@@ -1027,8 +1050,9 @@ document.addEventListener('pointerlockerror',noLock);
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked){everLocked=true;if(held)document.exitPointerLock()}if(!locked){for(const k in K)K[k]=0;mouse.l=mouse.r=0}if(!locked&&!dragMode&&$('tune').style.display!=='block')pause()});
 $('paused').onclick=e=>{if(!e.target.closest('.box'))resume()};cv.addEventListener('mousedown',()=>{if(running&&!locked&&!ended&&!held)lock()});
 const mouse={l:0,r:0,x:0,y:0};
-addEventListener('mousemove',e=>{if(!running||ended||!(locked||dragMode&&(e.buttons||0)))return;const s=.0021*(mouse.r&&!S.player.vehicle?.6:1);let dx=clamp(e.movementX,-160,160),dy=clamp(e.movementY,-160,160);const v=S.player.vehicle;
-  if(v){if(v.d.heli){S.input.mx+=dx;orbit.p=clamp(orbit.p-dy*s,-.3,.9);orbit.t=0}else if(v.type==='bike'){orbit.y-=dx*s;orbit.p=clamp(orbit.p+dy*s,-.7,.9);orbit.t=0}else{orbit.y-=dx*s;orbit.p=clamp(orbit.p-dy*s,-.3,.9);orbit.t=0}}else{S.player.yaw-=dx*s;S.player.pitch=clamp(S.player.pitch-dy*s,-1.5,1.5)}});
+addEventListener('mousemove',e=>{if(!running||ended||!(locked||dragMode&&(e.buttons||0)))return;const s=.0021*(mouse.r&&!S.player.vehicle?.6:1);look(clamp(e.movementX,-160,160),clamp(e.movementY,-160,160),s)});
+function look(dx,dy,s){const v=S.player.vehicle;
+  if(v){if(v.d.heli){S.input.mx+=dx;orbit.p=clamp(orbit.p-dy*s,-.3,.9);orbit.t=0}else if(v.type==='bike'){orbit.y-=dx*s;orbit.p=clamp(orbit.p+dy*s,-.7,.9);orbit.t=0}else{orbit.y-=dx*s;orbit.p=clamp(orbit.p-dy*s,-.3,.9);orbit.t=0}}else{S.player.yaw-=dx*s;S.player.pitch=clamp(S.player.pitch-dy*s,-1.5,1.5)}}
 addEventListener('mousedown',e=>{if(!running||ended||!(locked||dragMode))return;if(placing){if(e.button===0)place();else if(e.button===2)setPlacing(null);return}if(e.button===0)mouse.l=1;if(e.button===2)mouse.r=1});
 addEventListener('mouseup',e=>{if(e.button===0)mouse.l=0;if(e.button===2)mouse.r=0});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{$('big').style.display='none';for(const k in K)K[k]=0;mouse.l=mouse.r=0});
@@ -1091,7 +1115,34 @@ const li=(a,b,t)=>V(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t));
 let slow=0,q=0,bob=0,camPos=V(),wasVeh=null,fpsN=0,fpsT=0;window.FPS=0;
 let mr=0;function readInput(){const I=S.input,P=S.player,on=!held&&(locked||dragMode||$('tune').style.display==='block'),k=c=>on&&K[c]?1:0,v=P.vehicle,h=v?.d.heli;
   I.f=k('KeyW');I.b=k('KeyS');I.l=k('KeyA');I.r=k('KeyD');I.up=k('ArrowUp');I.down=k('ArrowDown');if(!h){I.l=I.l||k('ArrowLeft');I.r=I.r||k('ArrowRight')}if(!v){I.f=I.f||k('ArrowUp');I.b=I.b||k('ArrowDown')}
-  I.tl=h?k('ArrowLeft'):0;I.tr=h?k('ArrowRight'):0;I.q=k('KeyQ');I.e=k('KeyE');I.jump=k('Space');I.shift=k('ShiftLeft')||k('ShiftRight');I.fire=on&&mouse.l&&!placing?1:0;I.aim=on&&mouse.r?1:0}
+  I.tl=h?k('ArrowLeft'):0;I.tr=h?k('ArrowRight'):0;I.q=k('KeyQ');I.e=k('KeyE');I.jump=k('Space');I.shift=k('ShiftLeft')||k('ShiftRight');I.fire=on&&mouse.l&&!placing?1:0;I.aim=on&&mouse.r?1:0;
+  if(on&&stick.on){const {x,y}=stick,d=(a,z)=>a>z?a:0;if(!v){I.f=d(y,.2);I.b=d(-y,.2);I.r=d(x,.2);I.l=d(-x,.2);if(y>.6&&Math.hypot(x,y)>.9)I.shift=1}
+    else if(h){I.f=d(y,.15);I.b=d(-y,.15);I.r=d(x,.15);I.l=d(-x,.15)}
+    else if(!v.ground&&v.air>.15){I.f=+(y>.45);I.b=+(y<-.45);I.r=+(x>.45);I.l=+(x<-.45)}
+    else{I.b=+(y<-.55);I.f=1-I.b;const a=Math.min(1,Math.max(0,Math.abs(x)-.1)/.75)**1.3;I.r=x>0?a:0;I.l=x<0?a:0}}}
+// ---- touch: the left thumb is a stick, the right one looks around, and buttons press the same keys as the keyboard
+const stick={on:0,x:0,y:0,ox:0,oy:0},TB={},press=(c,d)=>document.body.dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,bubbles:true}));
+{const T=$('touch'),P=new Map(),knob=()=>{const s=$('stick');if(stick.on){s.style.left=stick.ox+'px';s.style.top=stick.oy+'px'}else s.style.left=s.style.top='';s.firstChild.style.transform=`translate(${stick.x*44}px,${-stick.y*44}px)`};
+  const add=(id,t,c,o={})=>{const b=TB[id]=document.createElement('button');b.textContent=t;b.hidden=true;b.c=c;Object.assign(b,o);T.append(b)};
+  add('fire','Fire','L');add('zoom','Zoom','R');add('jump','Jump','Space');add('boost','Boost','ShiftLeft');add('drift','Drift','Space');add('wheel','Wheelie','KeyE');add('up','Up','KeyQ');add('down','Down','KeyE');add('use','Drive','KeyF');add('gun','Launcher','KeyG');
+  const hold=(b,d)=>{b.classList.toggle('on',!!d);if(b.c==='L'){if(d&&placing)place();else mouse.l=d?1:0}else if(b.c==='R'){if(d)mouse.r=mouse.r?0:1}else press(b.c,d)};
+  T.addEventListener('pointerdown',e=>{e.preventDefault();const b=e.target.closest('button'),big=$('big');try{T.setPointerCapture(e.pointerId)}catch{}
+    if(b?.id==='tmap'||big.style.display==='block'){big.style.display=big.style.display==='block'?'none':'block';return}
+    if(b?.id==='tpause')return pause();if(b?.id==='tbike')return bike();if(b?.id==='tstrike')return strike();
+    if(b){hold(b,1);P.set(e.pointerId,{b,x:e.clientX,y:e.clientY,look:b.c==='L'});return}
+    if(e.clientX<innerWidth*.45&&!stick.on){Object.assign(stick,{on:1,x:0,y:0,ox:clamp(e.clientX,64,innerWidth),oy:clamp(e.clientY,64,innerHeight-64)});P.set(e.pointerId,{st:1});knob()}else P.set(e.pointerId,{x:e.clientX,y:e.clientY,look:1})});
+  T.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;if(p.st){let x=(e.clientX-stick.ox)/52,y=(stick.oy-e.clientY)/52;const l=Math.max(1,Math.hypot(x,y));stick.x=x/l;stick.y=y/l;knob()}
+    else if(p.look){look((e.clientX-p.x)*2.4,(e.clientY-p.y)*2.4,.0021*(mouse.r&&!S.player.vehicle?.6:1));p.x=e.clientX;p.y=e.clientY}});
+  const up=e=>{const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerId);if(p.b)hold(p.b,0);if(p.st){stick.on=stick.x=stick.y=0;knob()}};for(const k of ['pointerup','pointercancel'])T.addEventListener(k,up);
+  T.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  addEventListener('touchstart',()=>{if(TOUCH)return;TOUCH=dragMode=true;document.body.classList.add('touch');size()},{once:true,passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&TOUCH)pause()});
+  const clear=()=>{for(const [id] of [...P])up({pointerId:id})};let shown=false;
+  setInterval(()=>{const on=TOUCH&&running&&!ended&&!held;if(on!==shown){shown=on;T.style.display=on?'block':'none';if(!on)clear()}if(!on)return;
+    const p=S.player,v=p.vehicle,a=p.alive,fly=v&&!v.ground&&v.air>.15,use=a&&(v||focus||S.canBoard()),L=!a?{}:!v?{fire:0,jump:1,zoom:2,gun:S.gunStats().ammoMax?4:-1}:v.d.heli?{up:0,down:1,boost:2}:v.type==='bike'?{fire:0,boost:1,drift:2,wheel:4}:{boost:0,drift:1};if(use)L.use=3;if(L.zoom==null)mouse.r=0;if(placing)L.fire=0;
+    for(const k in TB){const b=TB[k],i=L[k]??-1;b.hidden=i<0;if(i>=0){b.className='p'+i+(b.classList.contains('on')||k==='zoom'&&mouse.r?' on':'')}if(b.hidden)for(const [id,q] of [...P])if(q.b===b)up({pointerId:id})}
+    TB.drift.textContent=fly?'Roll':'Drift';TB.use.textContent=S.canBoard()?'Climb':v?'Get out':'Drive';TB.fire.textContent=placing?'Strike':'Fire';
+    for(const [t,d] of [['tbike','bbike'],['tstrike','bstrike']]){$(t).hidden=$(d).style.display==='none';if($(t).textContent!==$(d).textContent.replace(/^[QT](?=[A-Z])/,''))$(t).textContent=$(d).textContent.replace(/^[QT](?=[A-Z])/,'')}},80)}
 // every object moves to the copy of the world nearest the camera just before drawing, so the seams never show
 function present(){const X=cam.position.x,Z=cam.position.z;for(const o of scene.children){if(o.tile||o.isInstancedMesh||o===pts||o===sm||o===cam)continue;const p=o.position;p.x=X+wr(p.x-X);p.z=Z+wr(p.z-Z)}
   for(const q of FARS)if(q.me)q.me.position.set(X+wr(q.x-X)-q.x,0,Z+wr(q.z-Z)-q.z);renderer.render(scene,cam)}
@@ -1142,7 +1193,7 @@ function camera(dt,al,paused){const P=S.player,v=P.vehicle;shake=Math.max(0,shak
   }else{wasVeh=null;const p=li(P.prev||P.pos,P.curp||P.pos,al),sp=Math.hypot(P.vel.x,P.vel.z);if(P.onGround)bob+=sp*dt;const by=Math.sin(bob*1.5)*.035*clamp(sp/6,0,1);
     camY=Math.abs(camY-p.y)>1.2||!P.onGround?p.y:lerp(camY,p.y,1-Math.exp(-dt*18));cam.position.set(p.x+(Math.random()-.5)*sh*.5,camY+(P.alive?1.65:.4)+by+(Math.random()-.5)*sh*.5,p.z);cam.rotation.set(P.pitch+P.recoil*.012,P.yaw,P.alive?0:.5,'YXZ');
     const tf=(mouse.r&&!placing?46:S.input.shift&&sp>7?80:74)*TUNE.camFov;fov=lerp(fov,tf,1-Math.exp(-dt*12));cam.fov=fov;gunG.visible=P.alive&&!placing;const am=mouse.r?1:0;gunG.ax=lerp(gunG.ax||0,am,1-Math.exp(-dt*14));gunK=Math.max(0,gunK-dt*9);gunG.position.set(lerp(.17,0,gunG.ax),lerp(-.135,-.053,gunG.ax)+by*.4+Math.cos(bob*.75)*.008,-.42+gunK*.05);gunG.rotation.x=gunK*.04;flash.intensity=gunK>.7?14:0}
-  cam.updateProjectionMatrix();const t=v?(v.rp||v.pos):P.pos;sun.target.position.set(t.x,t.y,t.z);sun.position.set(t.x+55,t.y+95,t.z+38);pmat.uniforms.h.value=renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));
+  if(cam.aspect<1)cam.fov=Math.min(98,cam.fov*1.35);cam.updateProjectionMatrix();const t=v?(v.rp||v.pos):P.pos;sun.target.position.set(t.x,t.y,t.z);sun.position.set(t.x+55,t.y+95,t.z+38);pmat.uniforms.h.value=renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));
   present();sound(v,paused)}
 function sound(v,paused){if(!A.on)return;const c=A.c,t=c.currentTime,S1=(p,x,k=.05)=>p.setTargetAtTime(x,t,k);const q=paused||A.mute||ended;
   if(v&&!v.d.heli&&!q){const b={bike:[78,3.1],car:[52,3.6],truck:[34,2.2]}[v.type],f=b[0]*(1+v.rpm*b[1]);S1(A.eng.o1.frequency,f,.03);S1(A.eng.o2.frequency,f*.5,.03);S1(A.eng.o3.frequency,f*1.008,.03);S1(A.eng.f,180+v.rpm*420+(v.thr>0?160:0));S1(A.eng.g,(v.thr?.1:.045)+(v.boosting?.03:0));let sl=0,di=0;for(const w of v.wheels)if(w.ground){if(w.surf==='asphalt')sl=Math.max(sl,w.slip);else di=1}S1(A.skid.g,sl>.3?sl*.07:0,.04);S1(A.skid.f,750+v.speed*12);S1(A.dirt.g,di*clamp(v.speed/30,0,1)*.14)}
@@ -1159,7 +1210,7 @@ function hud(dt){const P=S.player,v=P.vehicle;hitT=Math.max(0,hitT-dt);xpT=Math.
   {const l=S.level(S.me),c=k=>Math.round((S.LV[k](l)-1)*100);$('lvn').textContent=l;$('lvt').textContent=l<S.LV.max?'+'+c('atk')+'% attack, +'+c('hp')+'% health':'Top level: +'+c('atk')+'% attack, +'+c('hp')+'% health';$('xpb').firstChild.style.width=S.LV.into(me.xp)*100+'%'}
   $('hpb').firstChild.style.width=P.hp/P.max*100+'%';$('hpt').textContent=P.alive?(S.t<P.safe?'Protected '+Math.ceil(P.safe-S.t)+' s, ':'')+'Health '+Math.ceil(P.hp)+' of '+Math.round(P.max):'Back in '+Math.ceil(P.dead)+' s';$('vbox').style.display=v?'block':'none';if(v){$('vht').textContent=v.d.name+' '+Math.ceil(v.hp)+' of '+Math.round(v.maxHp);$('vhb').firstChild.style.width=v.hp/v.maxHp*100+'%';$('boostb').firstChild.style.width=v.boost*100+'%'}
   const g=S.gunStats();if(v){$('spd').textContent=Math.round(v.speed*3.6);$('brt').textContent=v.d.heli?'km/h, '+Math.max(0,Math.round(v.alt))+' m up'+(S.levelAssist?'':', auto-level off'):'km/h'+(v.drift&&Math.abs(v.drift)>.2&&v.speed>7?', drift '+Math.round(Math.abs(v.drift)*57)+'°':'')}else{$('spd').textContent=g.ammoMax?S.gun.ammo+'/'+g.ammoMax:'Rifle';$('brt').innerHTML=g.ammoMax?'<kbd>G</kbd> launcher':'rapid '+S.gun.rapid+', piercing '+S.gun.pierce}
-  let pr='';if(!P.alive)pr='';else if(placing)pr='<kbd>Click</kbd> to call the strike here  <kbd>Right click</kbd> to cancel';
+  let pr='';if(!P.alive)pr='';else if(placing)pr=TOUCH?'Look at the target, then tap Strike':'<kbd>Click</kbd> to call the strike here  <kbd>Right click</kbd> to cancel';
   else if(v){if(v.flipT>.4)pr='Turning upright…';else if(v.wet===1&&!v.d.heli)pr='Going back to dry ground…'}
   else if(focus)pr='<kbd>F</kbd> drive the '+focus.d.name.toLowerCase();
   if(!placing&&S.canBoard()&&(v||!focus))pr='<kbd>F</kbd> climb onto the train';
