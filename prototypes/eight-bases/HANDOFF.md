@@ -21,6 +21,7 @@ A separate experiment grown from `take-it-all` (which stays playable). It was "T
 - Hazards (`map.booms`, `map.spikes`, `hazardStep`), laid out the same for every base. Spikes follow the clock (4.2 s, up for the last 1.6), so nothing is sent; each page hurts its own rider, squads ignore them, bots wait. Red barrels: the war page decides, one bit each travels in `bm`; they hurt everyone near, light each other, and return after 45 s.
 - The narrator is plain, like League of Legends: a few words, no advice ("Trains loading in 30 seconds", "Base under attack"). The owner found instructions too much.
 - A vehicle you win seats you at once (`takeSeat`), clear of any train (`byTrain`); the old one is left standing on the ground.
+- Pings (`ping`, `spots`, `drawPing`): a message with `w` (a kind of place, `t` trains, `cr` crates, `w` walker, `b0`-`b7` a base) flashes its three nearest spots for 6 s on both maps, the compass and a marker on screen.
 - What is said: rules send `msg` events; `big` ones go to the narrator (`say`, spoken only when the sound is on), the rest to the log at the top left that fades (`logLine`). `near()` is one thin line with a progress bar, only close to a prize.
 - `relink()`: links pass through fallen bases to the living ones behind them.
 - `PLAN` says what lands where each minute.
