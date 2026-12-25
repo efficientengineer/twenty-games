@@ -1051,11 +1051,14 @@ function createSim(RAPIER,opt={}){
   S.ropes=[];const GR=S.GR=95,endAt=S.endAt=E=>{const [k,i,x,y,z]=E;if(k==='p'&&i===S.me)return P.alive?V(P.pos.x,P.pos.y+(P.vehicle?.3:1.1),P.pos.z):null;if(k==='b'){const b=BM[i];return b?.up?V(b.x,b.y+.7,b.z):null}if(k==='v'){const v=S.vehicles.find(v=>v.id===i);return v&&v.alive?v.pos:null}return k&&k!=='s'?tagged(k,i):V(x,y,z)};
   S.myRope=()=>S.ropes.find(r=>r.o===S.me);
   // something under the crosshair, else a treetop, ramp or loop close to it, else the ground ahead: a click always hooks
-  S.gAim=()=>{const v=P.vehicle,c=S.cam;if(!v?.gra||v.lp||!c||S.t<(S.grT||0))return null;const a=S.tagAim(2,GR+15,c),D=p=>Math.hypot(wr(p.x-v.pos.x),p.y-v.pos.y,wr(p.z-v.pos.z));if(a&&D(a.p)>13&&D(a.p)<GR)return a;
+  S.gAim=()=>{const v=P.vehicle,c=S.cam;if(!v?.gra||v.lp||!c||S.t<(S.grT||0))return null;const a=S.tagAim(2,GR+15,c),D=p=>Math.hypot(wr(p.x-v.pos.x),p.y-v.pos.y,wr(p.z-v.pos.z));
+    // a tree near the crosshair counts as hit: it is the post you turn around
+    if(!a||!a.k){const h=Math.hypot(c.d.x,c.d.z)||1,ux=c.d.x/h,uz=c.d.z/h;let T=null,m=1;for(const p of S.props)if(p.t==='tree'&&!p.gone&&p.alive!==false){const X=wr(p.x-c.o.x),Z=wr(p.z-c.o.z),t=X*ux+Z*uz;if(t<4||t>GR||a&&t>a.D+6)continue;const q=Math.abs(X*uz-Z*ux)/(2+t*.05),g=map.hfast(p.x,p.z),y=c.o.y+c.d.y/h*t-g,l=dxz(p,v.pos);if(q<m&&y>-2-t*.04&&y<p.h+2+t*.04&&l>6&&l<GR-5){m=q;T=V(p.x,g+2.5,p.z)}}if(T)return{p:T,D:D(T),k:'',id:0}}
+    if(a&&D(a.p)>13&&D(a.p)<GR)return a;
     let b=null,q=.97;const chk=(x,y,z)=>{const d=V(wr(x-c.o.x),y-c.o.y,wr(z-c.o.z)),l=len(d),k=dot(d,c.d)/l,p=V(x,y,z),m=D(p);if(k>q&&m>13&&m<GR){q=k;b=p}};if(!a||D(a.p)>=GR){for(const p of S.props)if(p.t==='tree'&&!p.gone&&p.alive!==false&&Math.abs(wr(p.x-v.pos.x))<GR&&Math.abs(wr(p.z-v.pos.z))<GR)chk(p.x,map.hfast(p.x,p.z)+5,p.z);for(const k of map.supers)chk(k.x,map.hfast(k.x,k.z)+5,k.z);for(const k of map.loops)if(!k.h)chk(k.x,k.y+15,k.z)}
     if(b)return{p:b,D:D(b),k:'',id:0};const l=Math.hypot(c.d.x,c.d.z)||1;for(const t of [62,45,30,18]){const x=v.pos.x+c.d.x/l*t,z=v.pos.z+c.d.z/l*t,g=map.height(x,z);if(D(V(x,g,z))<GR)return{p:V(x,Math.max(g,0)+1,z),D:t,k:'',id:0,far:1}}return null};
-  S.grapple=()=>{const a=S.gAim();if(!a||S.myRope())return null;P.safe=0;const v=P.vehicle,E=[a.k,a.id||0,r1(wr(a.p.x)),r1(a.p.y),r1(wr(a.p.z))];S.cmd(['hp',...E]);if(!S.auth)hook(S.me,E,1);if(v.ground&&!v.d.heli)v.body.setLinvel(add(v.body.linvel(),V(0,5.5,0)),true);return a};
-  S.letGo=()=>{const i=S.ropes.findIndex(r=>r.o===S.me);if(i<0)return;S.ropes.splice(i,1);S.cmd(['hx']);S.grT=S.t+1.2;ev('unhook')};
+  S.grapple=()=>{const a=S.gAim();if(!a||S.myRope())return null;P.safe=0;const v=P.vehicle,E=[a.k,a.id||0,r1(wr(a.p.x)),r1(a.p.y),r1(wr(a.p.z))];S.cmd(['hp',...E]);if(!S.auth)hook(S.me,E,1);if(v.ground&&!v.d.heli&&a.p.y-v.pos.y>14)v.body.setLinvel(add(v.body.linvel(),V(0,5.5,0)),true);return a};
+  S.letGo=()=>{const i=S.ropes.findIndex(r=>r.o===S.me);if(i<0)return;const r=S.ropes[i],v=P.vehicle,u=v?.body.linvel();if(u&&r.hop&&v.ground&&!v.d.heli)v.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true);S.ropes.splice(i,1);S.cmd(['hx']);S.grT=S.t+1.2;ev('unhook')};
   function hook(o,E,own){const p=PL[o],v=S.vehicles.find(v=>v.o===o&&(p.bot?v.bot:v.id===(o===S.me?P.vehicle?.id:p.av?.vid)));if(!v||upOf(o,v.type)!=='grapple'||!['','s','e','v','p','c','t'].includes(E[0])||!E.slice(2).every(isFinite))return;
     S.ropes=S.ropes.filter(r=>r.o!==o);const r={n:own?-1:S.sn=(S.sn||0)+1,o,a:['v',v.id,0,0,0],b:E,t:0},B=endAt(r.b);if(!B)return;r.L=Math.hypot(wr(B.x-v.pos.x),B.y-v.pos.y,wr(B.z-v.pos.z));S.ropes.push(r);ev('hook',{p:B,n:r.n})}
   const INF=1e9,body=(E,o)=>{const [k,i]=E,car=v=>v.remote||guarded(v)&&v.o!==o?{m:v.remote?v.d.mass:INF,v:v.vel}:{m:v.d.mass,v:v.parked?V():v.body.linvel(),c:v,go:(d,x)=>{if(v.parked){if(x<.5)return;unpark(v)}if(v.lp)loopEnd(v);if(x>1)v.fl=0;v.soft=S.t+2;v.softV=6;v.body.setLinvel(add(v.body.linvel(),d),true)}};
@@ -1064,22 +1067,39 @@ function createSim(RAPIER,opt={}){
     if(k==='b'){const b=BM[i];b.v??=V();return{m:220,v:b.v,go:S.auth?d=>{b.v=add(b.v,d)}:null}}
     if(k==='e'){const e=S.enemies.find(e=>e.id===i),E=e&&ENEMY[e.type],m=e&&E.spd&&e.o!==NEU?E.mass*1000:INF;return{m,v:V(e?.vx||0,0,e?.vz||0),e,go:S.auth&&m<INF?(d,x,n)=>{const q=Math.min(x,15*DT);e.x=wr(e.x+n.x*q);e.z=wr(e.z+n.z*q)}:null}}
     return{m:INF,v:V()}};
-  function ropeStep(){for(const r of [...S.ropes]){const me=r.o===S.me,off=()=>me?S.letGo():S.auth&&S.ropes.splice(S.ropes.indexOf(r),1),A=endAt(r.a),B=endAt(r.b);r.t+=DT;if(!A||!B||!alive(r.o)||PL[r.o].bot&&r.t>1.5||me&&P.vehicle?.id!==r.a[1]){off();continue}if(r.t<.1||me&&P.vehicle.lp)continue;
-    const d=V(wr(B.x-A.x),B.y-A.y,wr(B.z-A.z)),D=len(d)||.01,n=mul(d,1/D),a=body(r.a,r.o),b=body(r.b,r.o),sh=b.m===INF?1:b.m/(a.m+b.m),low=r.low??=d.y<6||!!r.b[0]&&r.b[0]!=='s',lo=low?0:8;if(PL[r.o].bot&&D>GR+35){off();continue}
-    const v=a.c;
-    // a held rope never breaks: it reels in until you are there or past it, then keeps its length and springs back, so you swing, orbit or tow
-    if(!PL[r.o].bot){const rel=add(a.v,mul(b.v,-1)),k=dot(rel,n);if(k>10)r.go=1;if(!r.in&&(D<(sh>.5?10+len(rel)*.12:8)||r.go&&k<0&&D<40)){r.in=1;r.L=Math.max(D,sh>.5?12:8);if(sh>.5&&a.go&&low&&!r.b[0]&&v){const u=v.body.linvel();v.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true)}else if(sh<=.5&&b.go)b.go(mul(n,Math.max(0,k<0?-k:0)),0,mul(n,-1))}
-      if(b.c&&sh<1)b.c.hitCool=Math.max(b.c.hitCool||0,.4);
-      if(r.in){const F=Math.min(160,Math.max(0,D-r.L)*14);
-        if(a.go&&v&&sh>.02){const u=v.body.linvel(),l2=u.x*u.x+u.z*u.z,I=S.input;let g=mul(n,F*sh*DT);if(!v.ground&&sh>.4){if(d.y>2)g.y+=TUNE.gravity*.3*DT;if(me&&S.cam){g.x+=S.cam.d.x*12*DT;g.z+=S.cam.d.z*12*DT}if(!v.d.heli)v.rt=me&&(I.f||I.b||I.l||I.r)?0:S.t+.4}
-          else if(F&&l2>36&&sh>.4){const w=v.body.angvel();v.body.setAngvel(V(w.x,clamp((u.z*n.x-u.x*n.z)*F*sh/l2,-3.5,3.5),w.z),true)}
-          if(sh>.4){const w=add(u,g),l=len(w),c=Math.max(46,len(u)-20*DT);if(l>c)g=sub(mul(w,c/l),u)}v.hitCool=Math.max(v.hitCool||0,.4);a.go(g,2)}
-        if(b.go&&sh<1&&F)b.go(mul(n,-F*(1-sh)*DT),(1-sh)*34*DT,mul(n,-1))}}
-    if(!r.in){r.L=clamp(D,lo,r.L);
-    if(a.go&&v){const u=a.v,k=dot(u,n);let g=V();if(D>lo&&k<44)g=mul(n,60*sh*DT);if(k<0&&D>r.L-.1)g=add(g,mul(n,-k*sh*(low?.3:1)));if(!v.ground&&sh>.4){g.y+=TUNE.gravity*.6*DT;if(me&&S.cam)g=add(g,mul(S.cam.d,12*DT));if(!v.d.heli)v.rt=S.t+.4;const h=v.pos.y-map.hfast(v.pos.x,v.pos.z);if(low&&h<2.2&&u.y<2)g.y+=30*DT}if(sh>.4){const w=add(u,g),l=len(w),c=Math.max(46,len(u)-20*DT);if(l>c)g=sub(mul(w,c/l),u)}v.hitCool=Math.max(v.hitCool||0,.4);a.go(g,2)}
-    if(b.go&&sh<1)b.go(mul(n,-Math.min(1,Math.max(0,34+dot(b.v,n))*.1)*70*(1-sh)*DT),(1-sh)*34*DT,mul(n,-1))}
+  // a string, not a spring: it never pulls you back or sideways. It takes up its slack as you come closer, and once you are past it holds that length and turns your speed around the anchor, none lost.
+  // Only an anchor straight ahead also reels you in. A low anchor is a post: the turn is flat. Under a high one you hang and swing
+  // turns the speed and the vehicle together
+  const spin=(v,t,mx)=>{const u=v.body.linvel(),th=clamp(Math.atan2(u.z*t.x-u.x*t.z,u.x*t.x+u.z*t.z),-mx,mx),c=Math.cos(th),q=Math.sin(th);v.body.setLinvel(V(u.x*c+u.z*q,u.y,-u.x*q+u.z*c),true);v.body.setRotation(qmul(qyaw(th),v.body.rotation()),true)};
+  function ropeStep(){for(const r of [...S.ropes]){const me=r.o===S.me,bot=PL[r.o].bot,off=()=>me?S.letGo():S.auth&&S.ropes.splice(S.ropes.indexOf(r),1),A=endAt(r.a),B=endAt(r.b);r.t+=DT;if(!A||!B||!alive(r.o)||bot&&r.t>1.5||me&&P.vehicle?.id!==r.a[1]){off();continue}if(me&&P.vehicle.lp)r.L0=0;if(r.t<.1||me&&P.vehicle.lp)continue;
+    const d=V(wr(B.x-A.x),B.y-A.y,wr(B.z-A.z)),low=r.low??=d.y<14,D0=len(d)||.01,n0=mul(d,1/D0),H=Math.hypot(d.x,d.z)||.01,D=low?H:D0,n=low?V(d.x/H,0,d.z/H):n0,a=body(r.a,r.o),b=body(r.b,r.o),sh=b.m===INF?1:b.m/(a.m+b.m),v=a.c,I=S.input;if(bot&&D0>GR+35){off();continue}
+    const rel=add(a.v,mul(b.v,-1)),k=dot(rel,n),fix=sh>.85&&len(b.v)<2,sp=len(rel),min=low&&sh>.5?14:sh>.5?clamp(sp*.42,8,19):8;
+    if(k>6)r.go=1;if(!r.in&&(r.go&&k<=0||D<(sh>.5?6:8))){r.in=1;if(sh<=.6&&b.go&&k>0){b.go(mul(n,k*(1-sh)),0,mul(n,-1));if(a.go)a.go(mul(n,-k*sh),2)}}
+    r.L=Math.max(min,Math.min(r.L0?r.L:D,D));r.L0=1;
+    if(b.c&&sh<1)b.c.hitCool=Math.max(b.c.hitCool||0,.4);
+    if(a.go&&v){v.hitCool=Math.max(v.hitCool||0,.4);let g=V();
+      // reeling in: all of it with the anchor ahead, nothing with it to the side
+      const al=sp<8||!low?1:clamp((dot(rel,n)/(Math.hypot(rel.x,rel.z)||1)-.88)/.09,0,1);
+      if(!r.in&&al&&sh>.02&&dot(a.v,n0)<44){let p=n0;
+        // dead ahead it would run you into the post: pass it on one side, the one you steer or look for
+        if(low&&sh>.5&&D<50&&D>1){const R=V(-n.z,0,n.x),miss=-dot(rel,R)*D/Math.max(k,1);if(r.sd||Math.abs(miss)<12){r.sd=me&&I.l!==I.r&&Math.abs(miss)<6?I.l?1:-1:r.sd||-Math.sign(miss)||1;if(Math.abs(miss)<13||miss*r.sd>0){p=norm(add(d,mul(R,r.sd*15)));spin(v,V(p.x,0,p.z),3.5*DT)}}}
+        g=mul(p,60*sh*al*DT)}
+      if(!v.ground&&sh>.4){if(!low||!r.in)g.y+=TUNE.gravity*(r.in?.3:.6)*DT;if(me&&S.cam&&!low){g.x+=S.cam.d.x*12*DT;g.z+=S.cam.d.z*12*DT}if(!v.d.heli)v.rt=r.in&&me&&(I.b||I.l||I.r)?0:S.t+.4}
+      if(sh>.4){const u=v.body.linvel(),w=add(u,g),l=len(w),c=Math.max(46,len(u)-20*DT);if(l>c)g=add(mul(w,c/l),mul(u,-1))}if(len(g)>0)a.go(g,2);
+      // taut
+      const u=v.body.linvel(),w=add(u,mul(b.v,-1)),o=-dot(w,n);
+      if(D>=r.L-.05&&o>0){
+        if(!fix){v.body.setLinvel(add(u,mul(n,(o+clamp((D-r.L)*3,0,8))*sh)),true);if(b.go)b.go(mul(n,-(o+clamp((D-r.L)*3,0,8))*(1-sh)),(1-sh)*34*DT,mul(n,-1))}
+        else if(low){const l=Math.hypot(u.x,u.z);if(l>.5){let tx=u.x+n.x*o,tz=u.z+n.z*o,t=Math.hypot(tx,tz);if(t<l*.12){const R=V(-n.z,0,n.x),q=me&&I.l!==I.r?I.l?-1:1:me&&S.cam?Math.sign(dot(S.cam.d,R))||1:1;tx=R.x*q;tz=R.z*q;t=1}tx/=t;tz/=t;
+          // turned, at most so fast; what is left over the rope pays out
+          const full=Math.atan2(u.z*tx-u.x*tz,u.x*tx+u.z*tz),mx=Math.max(7,l/r.L*1.3)*DT,th=clamp(full,-mx,mx),c=Math.cos(th),q=Math.sin(th),l2=l>46?Math.max(46,l-20*DT)/l:1;let x=(u.x*c+u.z*q)*l2,z=(-u.x*q+u.z*c)*l2;if(Math.abs(full)>mx)r.L=Math.max(r.L,Math.min(D,40));else{const e=clamp((D-r.L)*4,0,6);x+=n.x*e;z+=n.z*e}
+          v.body.setLinvel(V(x,u.y,z),true);v.body.setRotation(qmul(qyaw(th),v.body.rotation()),true);r.hop=1}}
+        else{const t=add(u,mul(n,o)),lt=len(t),ex=Math.max(0,o-TUNE.gravity*1.5*DT),e=clamp((D-r.L)*4,0,6);const want=Math.min(Math.hypot(lt,ex),Math.max(46,len(u)-20*DT));v.body.setLinvel(add(mul(t,lt>.5?want/lt:1),mul(n,e)),true)}}
+      else if(low&&!r.in&&k>10)r.hop=1}
+    // a light one comes to you
+    if(b.go&&sh<1&&!r.in)b.go(mul(n0,-Math.min(1,Math.max(0,34+dot(b.v,n0))*.1)*70*(1-sh)*DT),(1-sh)*34*DT,mul(n0,-1));
     // there, for a bot: a hop over it with all the speed
-    if(PL[r.o].bot&&S.auth&&low&&D<(sh>.5?5+len(a.v)*.12:5.5)){if(sh>.5&&a.go&&!r.b[0]){const u=a.c.body.linvel();a.c.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true)}off();continue}
+    if(bot&&S.auth&&low&&D0<(sh>.5?5+len(a.v)*.12:5.5)){if(sh>.5&&a.go&&!r.b[0]){const u=a.c.body.linvel();a.c.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true)}off();continue}
     if(S.auth&&r.b[0]==='v'){const v=S.vehicles.find(v=>v.id===r.b[1]);if(v&&v.o!==r.o&&!guarded(v)){S.vh[v.id]=r.o;S.vq[v.id]=false;PL[v.o].hit=r.o;PL[v.o].hitT=S.t;PL[v.o].hitQ=false}}}
     if(S.auth)BM.forEach((b,i)=>{if(!b.v||!b.kb)return;if(!b.up){b.v=null;return}const gy=map.hfast(b.x,b.z);b.v.y-=TUNE.gravity*DT;b.x=wr(b.x+b.v.x*DT);b.z=wr(b.z+b.v.z*DT);b.y+=b.v.y*DT;const g2=map.hfast(b.x,b.z);if(b.y<=g2){b.y=g2;b.v.y=Math.max(b.v.y,0);const k=Math.exp(-1.5*DT);b.v.x*=k;b.v.z*=k}})}
   // ---- meteor and vortex bomb: both drag in everything around, hard, then the first drops a meteor on it (r: its reach) and the second throws it all out again; what was thrown is hurt when it lands
