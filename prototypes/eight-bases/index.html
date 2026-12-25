@@ -761,7 +761,7 @@ function createSim(RAPIER,opt={}){
   // a crate over every jump between two bases, all with what was announced, back every minute. Jumps that lead to a place have none
   const JC=map.supers.flatMap((k,j)=>k.rev||!k.ab?[]:[j]),NJ=S.NJ=JC.length;S.crEnd=()=>CRE-((S.t-CRF)%CRE+CRE)%CRE;
   const held=S.held=(z,pz)=>z[0]==='k'||z[0]==='f'||pz==='walker';S.holdR=z=>z==='f'?20:z==='x'?14:14;
-  S.ob={k:0,live:[],cr:JC.map((j,i)=>({i,j,n:-1,on:0,k:0,pz:''})).concat([1,2].map(n=>({i:-1,j:-n,n:-1,on:0,k:0,pz:''}))),tr:map.rails.map(()=>({pz:'',up:'',at:60,hp:0,who:-1,n:0,by:-1}))};
+  S.ob={k:0,live:[],cr:JC.map((j,i)=>({i,j,n:-1,on:0,k:0,pz:''})).concat([1,2,3,4,5].map(n=>({i:-1,j:-n,n:-1,on:0,k:0,pz:''}))),tr:map.rails.map(()=>({pz:'',up:'',at:60,hp:0,who:-1,n:0,by:-1}))};
   const CARGO=[['truck','runners'],['heli','hunters'],['siege','brute'],['titan','flyers'],['siege','hunters']];
   for(const p of PL){p.r=[0,0,0,0];p.ti=0;p.inv=[0,0,0,0];p.aw=[];p.an=0;p.got=0;p.wave=12;p.gl=[0,0,0]}
   const ITEMS=S.ITEMS=['strike','emp','mines','turn'],AREA=S.AREA=[17,14,11,16];
@@ -823,8 +823,8 @@ function createSim(RAPIER,opt={}){
     const o=S.ob.dr,k=Math.floor((S.t-DRN.at)/DRN.ev);if(k>o.n){const q=S.dronePos(),m=monster('drone',q.x,q.z,900+400*k);o.n=k;o.by=-1;o.pz=DRN.l[k%DRN.l.length];o.id=m.id;m.y=q.y}
     if(o.id){const e=S.enemies.find(e=>e.id===o.id);if(!e||e.hp<=0||e.dead){o.id=0;if(o.by>=0){grant(o.by,o.pz);ST['runaway crates won']++}}else if(S.t-DRN.at-o.n*DRN.ev>S.dronePos().len/DRN.spd){e.gone=true;o.id=0}}}
   // how often players meet, and over what. Counted twice a second by the page that runs the match. An objective counts as visited within 45 m, contested with two rivals there at once, fought over when one of them hurts the other within 80 m
-  const MK={k:'Camp',c:'Crater',m:'Mountain',x:'Island',f:'Sky island',cr:'Jump crates',mc:'Mountain crate',dr:'Runaway crate',tc:'Turncoat',tr:'Train'},MT=S.MT={on:new Map(),done:[],pair:{},fight:{},meet:PL.map(()=>0),near:PL.map(()=>0),alone:0,live:0,n:0,at:{},fights:0,life:PL.map(()=>0)};let mtT=0;
-  const mtList=()=>[...S.ob.live.map(l=>({k:SITES[l.s].k,id:l.s+l.pz+SITES[l.s].k,x:SITES[l.s].x,z:SITES[l.s].z,sky:SITES[l.s].k==='f'})),...S.ob.cr.flatMap((c,i)=>{if(!c.on)return[];const q=S.crAt(c);return[{k:c.i>=0?'cr':i===NJ?'tc':'mc',id:'c'+i+'_'+c.k,x:q.cx,z:q.cz,sky:i===NJ}]}),...S.ob.dr.id?[{k:'dr',id:'d'+S.ob.dr.n,x:S.dronePos().x,z:S.dronePos().z}]:[],...S.ob.tr.flatMap((t,k)=>t.pz?[{k:'tr',id:'t'+k+'_'+t.n,x:S.tc[k][2].x,z:S.tc[k][2].z}]:[])];
+  const MK={k:'Camp',c:'Crater',m:'Mountain',x:'Island',f:'Sky island',cr:'Jump crates',mc:'Mountain crate',ec:'Edge crates',dr:'Runaway crate',tc:'Turncoat',tr:'Train'},MT=S.MT={on:new Map(),done:[],pair:{},fight:{},meet:PL.map(()=>0),near:PL.map(()=>0),alone:0,live:0,n:0,at:{},fights:0,life:PL.map(()=>0)};let mtT=0;
+  const mtList=()=>[...S.ob.live.map(l=>({k:SITES[l.s].k,id:l.s+l.pz+SITES[l.s].k,x:SITES[l.s].x,z:SITES[l.s].z,sky:SITES[l.s].k==='f'})),...S.ob.cr.flatMap((c,i)=>{if(!c.on)return[];const q=S.crAt(c);return[{k:c.i>=0?'cr':i===NJ?'tc':i<NJ+2?'mc':'ec',id:'c'+i+'_'+c.k,x:q.cx,z:q.cz,sky:i===NJ||i>NJ+1}]}),...S.ob.dr.id?[{k:'dr',id:'d'+S.ob.dr.n,x:S.dronePos().x,z:S.dronePos().z}]:[],...S.ob.tr.flatMap((t,k)=>t.pz?[{k:'tr',id:'t'+k+'_'+t.n,x:S.tc[k][2].x,z:S.tc[k][2].z}]:[])];
   const mtPos=()=>{const A=[];for(const p of PL)if(alive(p.i)){const v=S.vehicles.find(v=>v.bot&&v.o===p.i),q=p.av&&p.av.on?p.av:v&&v.pos;if(q)A.push({i:p.i,x:q.x,y:q.y,z:q.z})}return A};
   function meter(){if((mtT-=DT)>0)return;mtT=.5;const A=mtPos(),L=mtList(),seen=new Set();MT.live+=L.length;MT.n++;
     for(const o of L){seen.add(o.id);let m=MT.on.get(o.id);if(!m)MT.on.set(o.id,m={k:o.k,t:S.t,by:new Set(),two:0,hit:0});m.x=o.x;m.z=o.z;m.sky=o.sky;const H=A.filter(a=>Math.hypot(wr(a.x-o.x),wr(a.z-o.z))<45&&(o.sky?a.y>map.SKY-12:a.y<map.SKY-12));for(const a of H)m.by.add(a.i);if(H.length>1)m.two+=.5}
@@ -834,9 +834,10 @@ function createSim(RAPIER,opt={}){
   S.report=()=>{const T=MT.life.reduce((a,b)=>a+b,0)/60||1,pc=(a,b)=>b?Math.round(a/b*100)+'%':'-',all=[...MT.done,...MT.on.values()],P=(s,n)=>String(s).padEnd(n),Q=(s,n)=>String(s).padStart(n);
     return Object.entries(ST).map(([k,n])=>k+' '+n).join(', ')+'\nRivals met per player in 10 min: '+(MT.meet.reduce((a,b)=>a+b,0)/T*10).toFixed(1)+'\nTime with a rival within 90 m: '+pc(MT.near.reduce((a,b)=>a+b,0),T*60)+'\nFights in 10 min, whole map: '+(MT.fights/(S.t/600)).toFixed(1)+'\nObjectives up at once: '+(MT.live/(MT.n||1)).toFixed(0)+'\nFights were at: '+(Object.entries(MT.at).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+' '+n).join(', ')||'none')+'\n\n'+P('',17)+Q('came up',8)+Q('visited',9)+Q('contested',11)+Q('fought',8)+'\n'+Object.keys(MK).map(k=>{const L=all.filter(m=>m.k===k);return L.length?P(MK[k],17)+Q(L.length,8)+Q(pc(L.filter(m=>m.by.size).length,L.length),9)+Q(pc(L.filter(m=>m.two).length,L.length),11)+Q(pc(L.filter(m=>m.hit).length,L.length),8):''}).filter(Boolean).join('\n')};
   // the player with the fewest prizes gets a crate double. The next one hangs over that base's other jump
-  // crates beside the ones at the jumps: the turncoat on the sky island and one on the mountain top. They wait until someone takes them; on foot works too
+  // crates beside the ones at the jumps: the turncoat on the sky island, one on the mountain top, and three in the air off the edge of the sky island, to drive off for. They wait until someone takes them; on foot works too
   const UPS=['runners','rapid','brute','pierce','flyers','launcher'],XC=S.XC=[{cx:map.sky.x,cy:map.SKY+1.6,cz:wr(map.sky.z-28),at:200,ev:300,l:['turn'],br:26,dx:34,dy:-46},
-    {cx:SITES[0].x,cy:map.hfast(SITES[0].x,SITES[0].z+16)+1.6,cz:SITES[0].z+16,at:40,ev:150,l:UPS,br:16,dx:32,dy:24}],xn=X=>Math.floor((S.t-X.at)/X.ev);
+    {cx:SITES[0].x,cy:map.hfast(SITES[0].x,SITES[0].z+16)+1.6,cz:SITES[0].z+16,at:40,ev:150,l:UPS,br:16,dx:32,dy:24},
+    ...[[1,0],[0,1],[-1,0]].map(([a,b],i)=>({cx:wr(map.sky.x+a*(map.SKR+20)),cy:map.SKY-4,cz:wr(map.sky.z+b*(map.SKR+20)),at:200,ev:300,l:[UPS[i*2+1],UPS[i*2]],br:0,dx:0,dy:-46}))],xn=X=>Math.floor((S.t-X.at)/X.ev);
   S.crAt=c=>c.j<0?XC[-1-c.j]:map.supers[c.j];
   S.atCrate=(c,v,r)=>{const k=S.crAt(c);return Math.hypot(wr(v.pos.x-k.cx),v.pos.y-k.cy,wr(v.pos.z-k.cz))<r};
   function takeCrate(i,c){if(!c.on||!alive(i))return;const g=PL.filter(p=>alive(p.i)).map(p=>p.got),two=PL[i].got===Math.min(...g)&&PL[i].got<Math.max(...g);c.on=0;award(i,c.pz);if(two)award(i,c.pz);c.k++}
@@ -860,7 +861,7 @@ function createSim(RAPIER,opt={}){
   if(flip('hd',S.hold.map(h=>h.i+h.pz).join())){for(const h of S.hold)if(!(S.hdSaid||'').includes(h.i+h.pz))ev('msg',{t:h.i===S.me?'You carry '+an(h.pz)+', stay alive':PL[h.i].name+' carries '+an(h.pz),big:1,pz:h.pz,o:h.i,w:h.i===S.me?'':'p'+h.i})}S.hdSaid=S.hold.map(h=>h.i+h.pz).join();
   if(flip('dr',o.dr.id)&&o.dr.id){ev('msg',{t:'Runaway crate on the ring road',big:1,pz:o.dr.pz,w:'dr'});ev('horn')}}
 {const c=o.cr[NJ];if(c.on&&S.skSaid!==c.k){S.skSaid=c.k;ev('msg',{t:'Turncoat on the sky island',big:1,pz:'turn',w:'f'})}
-  const a=xn(XC[1]);if(a>=0&&S.mtSaid!==a){S.mtSaid=a;ev('msg',{t:nm(UPS[a%6])+' on the mountain top',pz:UPS[a%6],w:'mc'})}}
+  const a=xn(XC[1]),e=xn(XC[2]);if(a>=0&&S.mtSaid!==a){S.mtSaid=a;ev('msg',{t:nm(UPS[a%6])+' on the mountain top',pz:UPS[a%6],w:'mc'})}if(e>=0&&S.edSaid!==e){S.edSaid=e;ev('msg',{t:'Upgrades off the edge of the sky island',pz:XC[2].l[e%2],w:'f'})}}
 {const n=Math.floor((S.t-CRF)/CRE);if(S.t>=CRF&&S.crSaid!==n){S.crSaid=n;const pz=CR[n%CR.length];ev('msg',{t:nm(pz)+' in the crates',big:1,pz,w:'cr'});if(!n)ev('ping')}}}
   // squads leave together, the same for every rival
   function waves(){for(const p of PL){if(!alive(p.i))continue;p.wave-=DT*(p.ti>0?2:1);if(p.wave>0)continue;p.wave=WAVE;const R=rivals(p.i);let n=0,all=0;for(const e of S.enemies)if(!e.gone&&e.type!=='boss'&&e.o!==NEU){all++;if(e.o===p.i)n++}
@@ -1440,7 +1441,7 @@ function targets(){const o=S.ob,P=S.player,L=o.live.map(l=>{const q=S.SITES[l.s]
 // the timetable beside the big map: the next rounds and crates, always known in advance
 let schT=0;function sched(){const e=$('sched'),on=$('big').style.display==='block';e.style.display=on?'block':'none';document.body.classList.toggle('mapopen',on);if(!on){schT=0;return}if(S.t-schT<.5&&schT)return;schT=S.t;const L=[];S.PLAN.forEach((r,k)=>{if(k>=S.ob.k)L.push({t:S.roundAt(k),e:(r[0][0][0]==='f'?[...r,['f','turn']]:r).map(([z,pz])=>[pz,{k:'camp, island',c:'crater',m:'mountain',x:'camp, island',f:'sky island'}[z[0]]])})});
   for(let n=Math.max(0,Math.ceil((S.t-S.TRF)/S.TRE));n<9;n++)L.push({t:S.TRF+n*S.TRE,e:[['train','train']]});
-  for(const [X,w] of [[S.XC[1],'mountain crate'],[S.DRN,'runaway crate']])for(let n=Math.max(0,Math.ceil((S.t-X.at)/X.ev));n<9;n++)L.push({t:X.at+n*X.ev,e:[[X.l[n%X.l.length],w,1]]})
+  for(const [X,w] of [[S.XC[1],'mountain crate'],[S.DRN,'runaway crate']])for(let n=Math.max(0,Math.ceil((S.t-X.at)/X.ev));n<9;n++)L.push({t:X.at+n*X.ev,e:[[X.l[n%X.l.length],w,1]]});for(let n=Math.max(0,Math.ceil((S.t-200)/300));n<9;n++)L.push({t:200.01+n*300,e:S.XC.slice(2).map(X=>[X.l[n%2],'off the sky island',1])})
   for(let n=Math.max(0,Math.ceil((S.t-S.CRF)/S.CRE));n<25;n++){const t=S.CRF+n*S.CRE,e=[S.CR[n%S.CR.length],'crates',1],l=L.find(l=>l.t===t+15);if(l){e[1]='crate '+clk(t);l.e.push(e)}else L.push({t,e:[e]})}L.sort((a,b)=>a.t-b.t);
   e.innerHTML='<h3>'+S.SETUPS[S.su].n+'</h3>'+L.slice(0,TOUCH?8:12).map(l=>'<div'+'><b>'+clk(l.t)+'</b>'+l.e.map(([pz,w,c],i)=>svgIcon(pz,c?S.PRIZE[pz].k==='x'?'#fff':UPC:YEL)+(l.e[i+1]?.[1]===w?'':'<i>'+w+'</i>')).join('')+'</div>').join('')}
 function nextUp(){const k=S.ob.k;if(k>=S.PLAN.length)return null;return{k,in:Math.max(0,S.roundAt(k)-S.t),e:S.PLAN[k].filter(e=>e[0]!=='k1').map(([z,pz])=>({z,pz,s:S.placesOf(z,k),n:S.PRIZE[pz].n+(z==='k0'?' + '+S.PRIZE[S.PLAN[k].find(e=>e[0]==='k1')[1]].n.toLowerCase():'')}))}}
