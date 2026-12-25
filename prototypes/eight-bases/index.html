@@ -758,8 +758,8 @@ function createSim(RAPIER,opt={}){
   const pair=k=>k==='x'?'k':k;S.placesOf=z=>SITES.map((s,i)=>i).filter(i=>pair(SITES[i].k)===pair(z[0]));
   // what nobody took goes away after two minutes, three on the sky island, unless someone is there
   S.endsAt=l=>{for(let k=S.ob.k-1;k>=0;k--)if(PLAN[k].some(e=>pair(e[0][0])===pair(SITES[l.s].k)))return S.roundAt(k)+(SITES[l.s].k==='f'?180:120);return 1e9};
-  // a crate over every jump. Jumps of one kind always hold the same thing, so no seat is better off: the ones between bases hold what was announced, the others something else from the list. Those between bases come back every minute, the rest every two
-  const JC=map.supers.flatMap((k,j)=>k.rev?[]:[j]),NJ=S.NJ=JC.length,JK={r:0,m:7,c:11,x:3,k:3},road=c=>!!map.supers[c.j].ab;S.crEnd=c=>{const e=CRE*(road(c)?1:2);return e-((S.t-CRF)%e+e)%e};
+  // a crate over every jump between two bases, all with what was announced, back every minute. Jumps that lead to a place have none
+  const JC=map.supers.flatMap((k,j)=>k.rev||!k.ab?[]:[j]),NJ=S.NJ=JC.length;S.crEnd=()=>CRE-((S.t-CRF)%CRE+CRE)%CRE;
   const held=S.held=(z,pz)=>z[0]==='k'||z[0]==='f'||pz==='walker';S.holdR=z=>z==='f'?20:z==='x'?14:14;
   S.ob={k:0,live:[],cr:JC.map((j,i)=>({i,j,n:-1,on:0,k:0,pz:''})).concat([1,2].map(n=>({i:-1,j:-n,n:-1,on:0,k:0,pz:''}))),tr:map.rails.map(()=>({pz:'',up:'',at:60,hp:0,who:-1,n:0,by:-1}))};
   const CARGO=[['truck','runners'],['heli','hunters'],['siege','brute'],['titan','flyers'],['siege','hunters']];
@@ -797,7 +797,7 @@ function createSim(RAPIER,opt={}){
       if(S.guns(k).length)return;const h=S.aboard(k);if(h.length===1){if(t.who!==h[0]){t.hp=Math.max(0,t.hp-DT*.25);if(t.hp<=0)t.who=h[0]}else t.hp+=DT/8}else if(!h.length)t.hp=Math.max(0,t.hp-DT/20);
       if(t.hp>=1){const a=[t.pz,t.up];t.by=t.who;t.pz=t.up='';t.hp=0;t.n++;t.at=TRF+TRE*Math.ceil((S.t+20-TRF)/TRE);for(const z of a)award(t.by,z)}});
     // all crates come at the same moment with the same thing in them, over each base's next jump. One nobody took is replaced
-    const cn=Math.floor((S.t-CRF)/CRE);for(const c of o.cr){if(c.i<0){const X=S.crAt(c),n=xn(X);if(n>c.n&&n>=0){c.n=n;if(!c.on){c.on=1;c.k++;c.pz=X.l[n%X.l.length]}}}else if(cn>c.n&&S.t>=CRF){c.n=cn;if(road(c)||cn%2===0){const k=map.supers[c.j];c.k++;c.on=1;c.pz=CR[(cn+(k.far?8:JK[k.to]))%CR.length]}}if(c.on)for(const v of S.vehicles)if(c.on&&v.bot&&S.atCrate(c,v,c.i<0?S.crAt(c).br:9))takeCrate(v.o,c)}}
+    const cn=Math.floor((S.t-CRF)/CRE);for(const c of o.cr){if(c.i<0){const X=S.crAt(c),n=xn(X);if(n>c.n&&n>=0){c.n=n;if(!c.on){c.on=1;c.k++;c.pz=X.l[n%X.l.length]}}}else if(cn>c.n&&S.t>=CRF){c.n=cn;c.k++;c.on=1;c.pz=CR[cn%CR.length]}if(c.on)for(const v of S.vehicles)if(c.on&&v.bot&&S.atCrate(c,v,c.i<0?S.crAt(c).br:9))takeCrate(v.o,c)}}
   // ---- reasons to fight. What you carry, what you just won in the crater or on the sky island and a bounty for being far ahead all go to whoever takes you out
   const HOLD=S.HOLD=20,DRN=S.DRN={at:110,ev:300,spd:22,l:['arsenal','banner','heli']};let stT=0,ringP=null;
   S.loot=[];S.hold=[];S.star=-1;S.news=[];S.ob.dr={n:-1,id:0,pz:'',by:-1};for(const p of PL){p.nem=p.ko=-1;p.bb=0}
@@ -1430,7 +1430,7 @@ const blinkOff=l=>{if(l>30)return 0;const u=30-Math.max(l,0);return(.12*(Math.ex
 // where to mark a player: on the vehicle they drive, or on foot
 const mark=i=>{const p=S.players[i],a=p.av,v=p.bot?S.vehicles.find(v=>v.bot&&v.o===i):a?.on&&a.vid?S.vehicles.find(v=>v.id===a.vid):null;return v?v.rp||v.pos:!p.bot&&a?.on?a:null};
 function targets(){const o=S.ob,P=S.player,L=o.live.map(l=>{const q=S.SITES[l.s];return{k:l.id?'p':'w',z0:q.k,s:l.s,pz:l.pz,off:blinkOff(S.endsAt(l)-S.t),n:S.PRIZE[l.pz].n+(l.q?' + '+S.PRIZE[l.q].n.toLowerCase():''),at:q.n,x:q.x,z:q.z,y:q.k==='f'?q.y:undefined,f:l.hp,col:l.id?CSTR[NEU]:CSTR[l.who>=0?l.who:NEU],who:l.who}});
-  for(const c of o.cr)if(c.on){const k=S.crAt(c),left=c.i<0?99:S.crEnd(c);L.push({k:'c',off:blinkOff(left),sky:c.i<0&&k,by:c.i<0?0:k.far?[k.ux*62,k.uz*62]:[k.uz*30,-k.ux*30],pz:c.pz,n:'Crate',x:k.cx,y:k.cy,z:k.cz,f:null,col:S.PRIZE[c.pz].k==='x'?'#fff':UPC})}
+  for(const c of o.cr)if(c.on){const k=S.crAt(c),left=c.i<0?99:S.crEnd(c);L.push({k:'c',off:blinkOff(left),sky:c.i<0&&k,by:c.i<0?0:[k.uz*30,-k.ux*30],pz:c.pz,n:'Crate',x:k.cx,y:k.cy,z:k.cz,f:null,col:S.PRIZE[c.pz].k==='x'?'#fff':UPC})}
   o.tr.forEach((t,i)=>{if(!t.pz)return;const c=S.tc[i][2],G=S.guns(i);L.push({k:'t',tr:i,g:G.length,z0:'t',pz:t.pz,n:'Train: '+S.PRIZE[t.pz].n.toLowerCase(),x:c.x,y:c.y+S.ROOF,z:c.z,f:G.length?G.reduce((a,e)=>a+e.hp/e.maxHp,0)/2:t.hp,col:G.length||t.who<0?CSTR[NEU]:CSTR[t.who],who:t.who})});
   {const M=new Map(),n=S.players[S.me].nem;if(n>=0)M.set(n,['skull','Nemesis']);if(S.star>=0)M.set(S.star,['crown','Bounty']);for(const h of S.hold)M.set(h.i,[h.pz,S.PRIZE[h.pz].n+', '+Math.ceil(h.t)+' s']);
     for(const [i,[pz,t]] of M){const q=i!==S.me&&S.cores[i].alive&&mark(i);if(q)L.push({k:'h',id:'h'+i,pz,n:t,x:q.x,y:q.y,z:q.z,f:null,col:CSTR[i]})}
