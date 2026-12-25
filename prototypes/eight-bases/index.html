@@ -124,8 +124,8 @@ const ENEMY = { // xp goes to whoever kills it
   titan: { hp:15000, spd:0, r:5, h:17, dmg:26, every:.9, reach:16, aggro:24, hitsAir:1, kind:'shell', siege:1, xp:1500, armor:.55, mass:90 }
 };
 const CAP=n=>Math.min(48,Math.max(24,Math.round(290/n))),WAVE=38; // room every player always has. Room nobody uses goes to whoever needs it, up to 290 units in all
-// Nothing lands at random: a setup is one round a minute from 0:20 (word per place, k both camps) and one kind of crate 15 s before each
-// Everything runs on one five-minute beat. 0:20 camps, 1:20 craters, 2:20 mountains, 3:20 the sky island, 4:20 islands or the Titan; crates land 15 s before every one of these, so the first are up at 0:05; trains 1:00, 3:30.
+// Nothing lands at random: a setup is one round a minute from 0:20 (word per place, k both camps) and one kind of crate at the same moment, so you go for one or the other
+// Everything runs on one five-minute beat. 0:20 camps, 1:20 craters, 2:20 mountains, 3:20 the sky island, 4:20 islands or the Titan; crates land together with every one of these; trains 1:00, 3:30.
 // Control points give only what lasts: units, vehicles, upgrades. Items come from the crates, about two in five: a strike for the 1:00 and 3:30 trains, shock or mines against the mountain keepers and walkers. The rest are upgrades
 // Mountain tops are where you jump to the sky island, which opens a minute after the keepers. Walkers won at 4:20 reach the first bases around 6:30, so a turncoat waits on the sky island from 3:20 and every five minutes after, beside the main prize, until someone takes it
 const SETUPS=[
@@ -352,12 +352,12 @@ function createSim(RAPIER,opt={}){
     return best}
   const near=new Set();
   // tricks: whole turns made in the air count once the vehicle has stayed on its wheels for half a second
-  function trickLand(v,inp,up,n,fwd,vel){const T=v.tw,hop=v.hop&&v.air>.25;v.tw=null;if(hop)v.hop=0;if(!T||v.air<.25)return;const c=(a,x)=>Math.floor((Math.abs(a)+x)/(2*Math.PI)),f=c(T[0],1.5),s=c(T[1],.9),l=c(T[2],1.5);if(f+s+l<1)return;
-    const hv=Math.hypot(vel.x,vel.z)||1;v.trk={f,s,l,hop,back:T[0]>0,ok:dot(up,n)>.95&&(fwd.x*vel.x+fwd.z*vel.z)/hv>.94,t:S.t+.5}}
+  function trickLand(v,inp,up,n,fwd,vel){const T=v.tw,hop=v.hop&&v.air>.25;v.tw=null;if(hop)v.hop=0;if(!T||v.air<.25)return;const c=(a,x)=>Math.floor((Math.abs(a)+x)/(2*Math.PI)),f=c(T[0],1.5),s=c(T[1],.9);if(f+s<1)return;
+    const hv=Math.hypot(vel.x,vel.z)||1;v.trk={f,s,hop,back:T[0]>0,ok:dot(up,n)>.95&&(fwd.x*vel.x+fwd.z*vel.z)/hv>.94,t:S.t+.5}}
   function trickStep(v){const k=v.trk;if(!k||S.t<k.t)return;v.trk=null;if(v.upY<.7||!v.ground&&v.air>.4||!v.bot&&P.vehicle!==v)return;
-    const n=k.f+k.s+k.l,L=v.bot?v:S,id=[k.f,k.s,k.l,k.back].join(),x=Math.round((k.f*16+k.l*16+k.s*10)*(1+.25*(n-1))*(k.ok?1.5:1)*(L.lastTk===id?.5:1)*(k.hop?.5:1)),w=(c,t)=>c?[(c>1?['','','Double ','Triple '][c]||c+'x ':'')+t]:[];
+    const n=k.f+k.s,L=v.bot?v:S,id=[k.f,k.s,k.back].join(),x=Math.round((k.f*16+k.s*10)*(1+.25*(n-1))*(k.ok?1.5:1)*(L.lastTk===id?.5:1)*(k.hop?.5:1)),w=(c,t)=>c?[(c>1?['','','Double ','Triple '][c]||c+'x ':'')+t]:[];
     if(k.ok){if(!k.hop)v.boost=1;const q=qrot(v.q,V(0,0,-1));v.body.setLinvel(add(v.body.linvel(),mul(q,4)),true)}
-    L.lastTk=id;if(v.bot){if(S.auth)exec(v.o,['tk',x]);S.tricks=(S.tricks||0)+1;return}S.cmd(['tk',x]);ev('trick',{x,n,t:[...w(k.f,k.back?'backflip':'front flip'),...w(k.l,'barrel roll'),...w(k.s,'spin')].join(' + '),ok:k.ok,p:{...v.pos}})}
+    L.lastTk=id;if(v.bot){if(S.auth)exec(v.o,['tk',x]);S.tricks=(S.tricks||0)+1;return}S.cmd(['tk',x]);ev('trick',{x,n,t:[...w(k.f,k.back?'backflip':'front flip'),...w(k.s,'spin')].join(' + '),ok:k.ok,p:{...v.pos}})}
   function drive(v,inp){
     const d=v.d,b=v.body,p=b.translation(),q=b.rotation(),vel=b.linvel(),w=b.angvel(),g=TUNE.gravity;
     const fwd=qrot(q,V(0,0,-1)),right=qrot(q,V(1,0,0)),up=qrot(q,V(0,1,0));
@@ -365,14 +365,14 @@ function createSim(RAPIER,opt={}){
     const vf=dot(vel,fwd),vr=dot(vel,right),spd=len(vel);v.fwd=vf;v.speed=spd;
     const N=v.wheels.length,om=2*Math.PI*TUNE.suspHz*d.hz,k=d.mass*om*om/N,c=2*TUNE.suspDamp*om*d.mass/N;
     if(!d.heli&&v.ground&&vf>2&&vf<36)for(const k of map.supers){if(vf<8&&!k.far)continue;const s=(wr(p.x-k.x))*k.ux+(wr(p.z-k.z))*k.uz+k.l,c=Math.abs((wr(p.z-k.z))*k.ux-(wr(p.x-k.x))*k.uz);if(s>0&&s<k.l&&c<k.w&&fwd.x*k.ux+fwd.z*k.uz>.7){b.setLinvel(add(vel,mul(fwd,Math.min(50*h,36-vf))),true);v.sup=k}}
-    if(v.sup){const k=v.sup;if((wr(p.x-k.x))*k.ux+(wr(p.z-k.z))*k.uz>-.5){v.sup=0;if(vf>(k.far?8:22)){v.fl=k.far?{k,t:0}:0;b.setLinvel(V(k.ux*(k.vh||30),k.vy||15,k.uz*(k.vh||30)),true);b.setAngvel(V(),true);v.soft=S.t+(k.far?9:7);v.softV=k.soft||5;if(v.bot&&!k.wild&&!k.isle&&!k.far){const i=[0,0,0,2,2,1][rand()*6|0];v.tw=null;v.plan={i,d:rand()<.5?1:-1,to:(d.mass<3000&&i!==1&&rand()<.45?2:1)*2*Math.PI-(i===1?.4:1.2)+(rand()<.1?1.8:0)}}}}} // every super jump flies the same arc
-    if(v.fl){const F=v.fl,k=F.k;F.t+=h;if(F.t>9||v.ground&&F.t>.6)v.fl=0;else if(!k.sky&&F.t>3&&p.y-map.hfast(p.x,p.z)<6){v.fl=0;b.setLinvel(V(k.ux*20,-6,k.uz*20),true)}else if(k.sky&&vel.y<0&&p.y<map.SKY+5&&map.onSky(p.x,p.z))b.setLinvel(V(k.ux*20,Math.max(vel.y,-6),k.uz*20),true);else b.setLinvel(V(k.ux*k.vh,k.vy-g*F.t,k.uz*k.vh),true)}
+    if(v.sup){const k=v.sup;if((wr(p.x-k.x))*k.ux+(wr(p.z-k.z))*k.uz>-.5){v.sup=0;if(vf>(k.far?8:22)){v.fl=k.far?{k,t:0}:0;b.setLinvel(V(k.ux*(k.vh||30),k.vy||15,k.uz*(k.vh||30)),true);b.setAngvel(V(),true);v.soft=S.t+(k.far?9:7);v.softV=k.soft||5;if(v.bot&&!k.wild&&!k.isle&&!k.far){const i=[0,0,0,1][rand()*4|0];v.tw=null;v.plan={i,d:rand()<.5?1:-1,to:(d.mass<3000&&i!==1&&rand()<.45?2:1)*2*Math.PI-(i===1?.4:1.2)+(rand()<.1?1.8:0)}}}}} // every super jump flies the same arc
+    if(v.fl&&inp.jump&&!v.latJ&&!v.bot)v.fl=0;if(v.fl){const F=v.fl,k=F.k;F.t+=h;if(F.t>9||v.ground&&F.t>.6)v.fl=0;else if(!k.sky&&F.t>3&&p.y-map.hfast(p.x,p.z)<6){v.fl=0;b.setLinvel(V(k.ux*20,-6,k.uz*20),true)}else if(k.sky&&vel.y<0&&p.y<map.SKY+5&&map.onSky(p.x,p.z))b.setLinvel(V(k.ux*20,Math.max(vel.y,-6),k.uz*20),true);else b.setLinvel(V(k.ux*k.vh,k.vy-g*F.t,k.uz*k.vh),true)}
     if(p.y>map.SKY-3&&p.y<map.SKY+5&&map.onSky(p.x,p.z)){v.soft=S.t+14;v.softV=6} // driving off the edge never wrecks you
     if(v.soft>S.t&&vel.y<-v.softV&&p.y-map.hfast(p.x,p.z)<4)b.setLinvel(V(vel.x,-v.softV,vel.z),true);
     const inWater=p.y-.2<0,deep=p.y<-.7;v.wet=deep?1:inWater?.5:0;
     let thr=clamp(inp.f-inp.b,-1,1),brake=0;
     if(thr<0&&vf>1.5){brake=-thr;thr=0}else if(thr>0&&vf<-1.5){brake=thr;thr=0}
-    const hb=inp.jump?1:0,jet=inp.shift&&v.boost>.02&&!v.ground&&v.air>.15&&!v.bot&&v.driver&&!deep,boosting=jet||inp.shift&&v.boost>.02&&thr>0&&!deep;v.boosting=!!boosting;let ip=0,ir=0;
+    const hb=inp.jump?1:0,jet=inp.shift&&v.boost>.02&&!v.ground&&v.air>.15&&!v.bot&&v.driver&&!deep,boosting=jet||inp.shift&&v.boost>.02&&thr>0&&!deep;v.boosting=!!boosting;let ip=0;
     if(jet&&Math.hypot(vel.x,vel.z)<42)b.applyImpulse(mul(fwd,d.mass*(d.mass>3000?9:13)*h),true); // in the air boost pushes where the nose points
     v.boost=clamp(v.boost+(boosting?-h/2.6:h/11+(Math.abs(v.drift)>.2&&v.ground?h/4:0)+(v.air>.4&&!v.hop?h/3:0)),0,1);
     const top=(v.type==='car'?TUNE.carTop:v.type==='bike'?TUNE.bikeTop:TUNE.truckTop)*(boosting?1.25:1)*(v.flat>S.t?.5:1);
@@ -449,17 +449,17 @@ function createSim(RAPIER,opt={}){
       v.air+=h;
       if(!inp.f)v.latF=0;if(!inp.b)v.latB=0; // keys held since the ground don't pitch the vehicle
       if(!inp.jump)v.latJ=0;
-      if(v.bot&&v.driver){const k=v.plan;inp=NOIN;v.latF=v.latB=v.latJ=0;if(k&&v.air>.15){if(Math.abs((v.tw||[0,0,0])[k.i])<k.to)inp={...NOIN,[['b','l','r'][k.i]]:k.d>0?1:0,[['f','r','l'][k.i]]:k.d<0?1:0,jump:k.i===2?1:0};else v.plan=null}}
-      // W and S flip, A and D spin, with Space they roll. Bots pick a trick as they leave a super jump (plan)
-      const ac=TUNE.airControl,you=v.driver,rl=you&&inp.jump&&!v.latJ,sd=inp.l-inp.r,iy=rl?0:sd,A=d.lean?17:d.mass>3000?9:15;ip=you?clamp((v.latB?0:inp.b)-(v.latF?0:inp.f)+inp.down-inp.up,-1,1):0;ir=rl?-sd:0;
+      if(v.bot&&v.driver){const k=v.plan;inp=NOIN;v.latF=v.latB=v.latJ=0;if(k&&v.air>.15){if(Math.abs((v.tw||[0,0])[k.i])<k.to)inp={...NOIN,[['b','l'][k.i]]:k.d>0?1:0,[['f','r'][k.i]]:k.d<0?1:0};else v.plan=null}}
+      // W and S flip, A and D spin, Space brakes: it takes the speed along the ground away, so you can drop where you want, also out of a long flight. Bots pick a trick as they leave a super jump (plan)
+      const ac=TUNE.airControl,you=v.driver,iy=inp.l-inp.r,A=d.lean?17:d.mass>3000?9:15;ip=you?clamp((v.latB?0:inp.b)-(v.latF?0:inp.f)+inp.down-inp.up,-1,1):0;v.airB=you&&inp.jump&&!v.latJ?1:0;if(v.airB){const k=1-Math.exp(-1.7*h);b.applyImpulse(V(-vel.x*k*d.mass,0,-vel.z*k*d.mass),true)}
       tq(right,Ix*(ip*A*ac-wx*(ip?2.6:3)));
       tq(up,Iy*(iy*(you?d.lean?11:9:d.lean?5:3)*ac-wy*(iy?you?2.2:1.2:2.4)));
-      if(ir||!d.lean||Math.abs(up.y)<.3)tq(fwd,Iz*(ir*A*1.1*ac-wz*(ir?2.6:3)));
+      if(!d.lean||Math.abs(up.y)<.3)tq(fwd,-wz*Iz*3);
       // settle toward level when hands are off
-      const lev=cross(up,V(0,1,0));if(up.y>-.3){if(!ip)tq(right,dot(lev,right)*Ix*(you?9:5)*ac);if(!d.lean&&!ir)tq(fwd,dot(lev,fwd)*Iz*(you?9:6)*ac)}
-      if(you){const T=v.tw??=[0,0,0];T[0]+=wx*h;T[1]+=wy*h;T[2]+=wz*h}
+      const lev=cross(up,V(0,1,0));if(up.y>-.3){if(!ip)tq(right,dot(lev,right)*Ix*(you?9:5)*ac);if(!d.lean)tq(fwd,dot(lev,fwd)*Iz*(you?9:6)*ac)}
+      if(you){const T=v.tw??=[0,0];T[0]+=wx*h;T[1]+=wy*h}
     }
-    if(d.lean&&(v.driver||v.ghostRide>0)&&!v.fallen&&!ip&&!ir&&(ground||Math.abs(fwd.y)<.8)){ // balance: hold the lean that the turn needs
+    if(d.lean&&(v.driver||v.ghostRide>0)&&!v.fallen&&!ip&&(ground||Math.abs(fwd.y)<.8)){ // balance: hold the lean that the turn needs
       const n=ground?norm(nAvg):V(0,1,0),fl=norm(V(fwd.x,0,fwd.z)),side=cross(fl,V(0,1,0));
       const latA=ground?vf*wy:0,want=clamp(Math.atan2(latA,g)*TUNE.bikeLean+v.steer*.1*clamp(vf/8,0,1),-52*DEG,52*DEG);
       const roll=Math.atan2(-dot(up,side),Math.max(up.y,.05)),om2=15,e=want-roll;v.roll=roll;
@@ -751,7 +751,7 @@ function createSim(RAPIER,opt={}){
     strike:{n:'Air strike',d:'bombs follow the marker for ten seconds',k:'x'},emp:{n:'Shock marker',d:'stops walkers, squads and engines for 7 s',k:'x'},mines:{n:'Mine strip',d:'five mines behind you, for good',k:'x'},turn:{n:'Turncoat',d:'rival units change sides',k:'x'},arsenal:{n:'Arsenal',d:'a step up on every gun part',k:'a'},banner:{n:'War banner',d:'2 runners, a brute, a flyer and a hunter',k:'u',a:[2,1,1,1]},walker:{n:'Walkers',d:'one marches on every rival base',k:'w'},titan:{n:'The Titan',d:'2 runners and a brute, and double squads for 2:30',k:'b'}};
   // one round a minute. m: on top of the four mountains, c: in the two craters, k: a camp halfway along every paved road, x: the two islands, f: the sky island
   // k0 and k1: half the camps offer one thing and half the other, so every base has one of each in reach and has to choose
-  S.SETUPS=SETUPS;const CRF=S.CRF=5,CRE=S.CRE=60,TRF=S.TRF=60,TRE=S.TRE=150;let PLAN,CR;S.setup=i=>{const q=SETUPS[S.su=i]||SETUPS[S.su=0];PLAN=S.PLAN=q.p.split('|').map(r=>r.split(' ').map(e=>e.split(':')));CR=S.CR=q.c.split(' ')};S.setup(opt.setup|0);
+  S.SETUPS=SETUPS;const CRF=S.CRF=20,CRE=S.CRE=60,TRF=S.TRF=60,TRE=S.TRE=150;let PLAN,CR;S.setup=i=>{const q=SETUPS[S.su=i]||SETUPS[S.su=0];PLAN=S.PLAN=q.p.split('|').map(r=>r.split(' ').map(e=>e.split(':')));CR=S.CR=q.c.split(' ')};S.setup(opt.setup|0);
   const FIRST=S.FIRST=20,EACH=S.EACH=60;
   S.roundAt=k=>FIRST+k*EACH;
   // the camp and the island always offer the same, so the four bases around either have equal chances
@@ -845,7 +845,7 @@ function createSim(RAPIER,opt={}){
   // everyone announces from the shared state, so all pages say the same thing. big: the narrator says it, the rest only scrolls past
   const said={};function tell(){collect();if(S.owed&&P.alive){const l=S.owed;S.owed=null;l.forEach(giveRide)}const o=S.ob,flip=(k,v)=>{const w=said[k];said[k]=v;return w!==undefined&&w!==v},who=i=>i===S.me?'You':PL[i].name,an=pz=>{const n=PRIZE[pz].n;return pz==='titan'?'the Titan':pz==='walker'?'walkers':(/^(2|A|Another) /.test(n)?'':/^[AEIOU]/.test(n)?'an ':'a ')+n[0].toLowerCase()+n.slice(1)},An=pz=>{const n=an(pz);return n[0].toUpperCase()+n.slice(1)};
     const at={m:' on the mountain',c:' in the crater',k:' at the camp and the island',x:' at the camp and the island',f:' on the sky island'},nm=pz=>PRIZE[pz].n.replace(/^(2|A) (.)/,(_,a,b)=>b.toUpperCase()),lands=(k,end,o)=>PLAN[k].forEach(([z,pz])=>{if(z==='k1')return;const b=z==='k0'&&PLAN[k].find(e=>e[0]==='k1')[1],l=b&&nm(b);ev('msg',{t:nm(pz)+(b?' and '+l[0].toLowerCase()+l.slice(1):'')+at[z[0]]+end,pz,w:z,...o});if(b)ev('msg',{t:'',pz:b,w:'k0',mark:1})});
-    if(o.k<PLAN.length&&S.t>S.roundAt(o.k)-10&&said.n!==o.k+1){said.n=o.k+1;lands(o.k,' in 10 seconds',{big:1,solo:1})}
+    if(o.k<PLAN.length&&S.t>S.roundAt(o.k)-10&&said.n!==o.k+1){said.n=o.k+1;lands(o.k,' in 10 seconds',{big:1,solo:1});const pz=CR[o.k%CR.length];ev('msg',{t:nm(pz)+' in the crates in 10 seconds',big:1,solo:1,pz,w:'cr'})}
     if(flip('k',o.k)&&o.k){lands(o.k-1,'',{});ev('horn')}
     if(o.tr.every(t=>!t.pz)){const T=Math.min(...o.tr.map(t=>t.at));if(S.t>T-30&&S.t<T-20&&said.ts!==T){said.ts=T;ev('msg',{t:'Train loading in 30 seconds',big:1,pz:'train',solo:1,w:'t'})}}
     if(flip('td',o.tr.some(t=>t.pz)?1:0)&&said.td){ev('msg',{t:'The train is loaded',big:1,pz:'train',w:'t'});ev('horn')}
@@ -862,7 +862,7 @@ function createSim(RAPIER,opt={}){
   if(flip('dr',o.dr.id)&&o.dr.id){ev('msg',{t:'Runaway crate on the ring road',big:1,pz:o.dr.pz,w:'dr'});ev('horn')}}
 {const c=o.cr[NJ];if(c.on&&S.skSaid!==c.k){S.skSaid=c.k;ev('msg',{t:'Turncoat on the sky island',big:1,pz:'turn',w:'f'})}
   const a=xn(XC[1]),e=xn(XC[2]);if(a>=0&&S.mtSaid!==a){S.mtSaid=a;ev('msg',{t:nm(UPS[a%6])+' on the mountain top',pz:UPS[a%6],w:'mc'})}if(e>=0&&S.edSaid!==e){S.edSaid=e;ev('msg',{t:'Upgrades off the edge of the sky island',pz:XC[2].l[e%2],w:'f'})}}
-{const n=Math.floor((S.t-CRF)/CRE);if(S.t>=CRF&&S.crSaid!==n){S.crSaid=n;const pz=CR[n%CR.length];ev('msg',{t:nm(pz)+' in the crates',big:1,pz,w:'cr'});if(!n)ev('ping')}}}
+{const n=Math.floor((S.t-CRF)/CRE);if(S.t>=CRF&&S.crSaid!==n){S.crSaid=n;const pz=CR[n%CR.length];ev('msg',{t:nm(pz)+' in the crates',pz,w:'cr'})}}}
   // squads leave together, the same for every rival
   function waves(){for(const p of PL){if(!alive(p.i))continue;p.wave-=DT*(p.ti>0?2:1);if(p.wave>0)continue;p.wave=WAVE;const R=rivals(p.i);let n=0,all=0;for(const e of S.enemies)if(!e.gone&&e.type!=='boss'&&e.o!==NEU){all++;if(e.o===p.i)n++}
       const room=Math.max(CAP(live())+(p.ti>0?8:0),n+290-all),T=['runner','brute','flyer','hunter'],L=[];p.r.forEach((q,t)=>{for(let k=0;k<q;k++)L.push([(k+.5)/q,t])});L.sort((a,b)=>a[0]-b[0]||b[1]-a[1]); // short of room, every kind gets its share
@@ -1340,7 +1340,7 @@ const stick={on:0,x:0,y:0,ox:0,oy:0},TB={},press=(c,d)=>document.body.dispatchEv
   setInterval(()=>{const on=TOUCH&&running&&!ended&&!held;if(on!==shown){shown=on;T.style.display=on?'block':'none';if(!on)clear()}if(!on)return;
     const p=S.player,v=p.vehicle,a=p.alive,fly=v&&!v.ground&&v.air>.15,use=a&&(v||focus||S.canBoard()),L=!a?{}:!v?{fire:0,jump:1,zoom:2,gun:S.gunStats().ammoMax?4:-1}:v.d.heli?{up:0,down:1,boost:2}:v.type==='bike'?{fire:0,boost:1,drift:2,wheel:4}:{boost:0,drift:1};if(use)L.use=3;if(placing){if(L.up===0){L.up=4;delete L.boost}if(L.boost===0)L.boost=4;if(L.drift===2)delete L.drift;L.zoom=2;L.fire=0}if(L.zoom==null)mouse.r=0;
     for(const k in TB){const b=TB[k],i=L[k]??-1;b.hidden=i<0;if(i>=0){b.className='p'+i+(b.classList.contains('on')||k==='zoom'&&mouse.r?' on':'')}if(b.hidden)for(const [id,q] of [...P])if(q.b===b)up({pointerId:id})}
-    TB.drift.textContent=fly?'Roll':'Drift';TB.use.textContent=S.canBoard()?'Climb':v?'Get out':'Drive';TB.fire.textContent=placing?'Use':'Fire';TB.zoom.textContent=placing?.i===2?'Turn':'Zoom';document.body.classList.toggle('items',a&&!p.out&&S.players[S.me].inv.some(n=>n));
+    TB.drift.textContent=fly?'Brake':'Drift';TB.use.textContent=S.canBoard()?'Climb':v?'Get out':'Drive';TB.fire.textContent=placing?'Use':'Fire';TB.zoom.textContent=placing?.i===2?'Turn':'Zoom';document.body.classList.toggle('items',a&&!p.out&&S.players[S.me].inv.some(n=>n));
     for(const [t,d] of [['tbike','bbike']]){$(t).hidden=$(d).style.display==='none';if($(t).textContent!==$(d).textContent.replace(/^[QT](?=[A-Z])/,''))$(t).textContent=$(d).textContent.replace(/^[QT](?=[A-Z])/,'')}
     for(let i=0;i<4;i++){const b=$('ti'+i),n=a&&!p.out?S.players[S.me].inv[i]:0;b.hidden=!n;b.classList.toggle('on',placing?.i===i);if(b.n!==n){b.n=n;b.innerHTML=svgIcon(S.ITEMS[i],hx(ICOL[i]))+(n>1?'<b>'+n+'</b>':'')}}},80)}
 // every object moves to the copy of the world nearest the camera just before drawing, so the seams never show
@@ -1379,6 +1379,7 @@ function vfx(v,dt){if(v.d.jet){if((v.driver||v.hot)&&!v.emp){for(const s of [-1,
   const f=qrot(v.q,V(0,0,-1));for(const w of v.wheels){if(!w.ground||!w.cp){w.la=null;continue}const hard=w.surf==='asphalt',wet=w.cp.y<0;
     if(w.slip>.12&&!wet){skid(w,w.cp,w.n,norm(V(v.vel.x||f.x,v.vel.y,v.vel.z||f.z)),v.type==='truck'?.24:v.type==='bike'?.07:.14,w.slip*(hard?.7:.35));if(Math.random()<dt*50*w.slip)puff(add(w.cp,V(0,.15,0)),add(mul(v.vel,.15),rv(1.5)),hard?'#eef0f0':'#b99a68',.7,hard?.9:.8,{a:hard?.42:.6})}else w.la=null;
     if(wet&&v.speed>3&&Math.random()<dt*40)puff(w.cp,add(mul(v.vel,.3),V((Math.random()-.5)*5,4,(Math.random()-.5)*5)),'#e6f6ff',.5,.5,{grav:9});else if(!hard&&v.speed>6&&Math.random()<dt*v.speed*.9)puff(add(w.cp,V(0,.1,0)),add(mul(v.vel,.12),V(0,.8,0)),w.surf==='grass'?'#9a9a62':'#c2a273',.55,.9,{a:.45})}
+  if(v.airB&&v.air>0&&v.speed>5)for(const x of [-1,1])puff(add(v.rp,qrot(v.q,V(x*v.d.half[0],.2,v.d.half[2]))),mul(v.vel,.35),'#ffffff',.35,.35,{a:.5,grav:0});
   if(v.boosting){const b=qrot(v.q,V(0,-.05,v.d.half[2]+.15));puff(add(v.rp,b),add(mul(v.vel,.75),rv(1)),Math.random()<.5?'#ffd27a':'#6fd3ff',.4,.16,{a:1,grav:0})}}
 function camera(dt,al,paused){const P=S.player,v=P.vehicle;shake=Math.max(0,shake-dt*1.9);const sh=shake*shake*.5;
   if(v&&v.d.jet&&!(placing&&placing.i!==2)){const p=v.rp||v.pos,l=S.look(),R=5.5+v.speed*.05,q=V(p.x-l.x*R+(Math.random()-.5)*sh,p.y+1.5-l.y*R+(Math.random()-.5)*sh,p.z-l.z*R),gy=map.height(q.x,q.z)+.5;const g=vm.get(v);if(g)g.visible=true;wasVeh=v;camYaw=P.yaw;camY=p.y;orbit.y=orbit.p=0;
@@ -1442,7 +1443,7 @@ function targets(){const o=S.ob,P=S.player,L=o.live.map(l=>{const q=S.SITES[l.s]
 let schT=0;function sched(){const e=$('sched'),on=$('big').style.display==='block';e.style.display=on?'block':'none';document.body.classList.toggle('mapopen',on);if(!on){schT=0;return}if(S.t-schT<.5&&schT)return;schT=S.t;const L=[];S.PLAN.forEach((r,k)=>{if(k>=S.ob.k)L.push({t:S.roundAt(k),e:(r[0][0][0]==='f'?[...r,['f','turn']]:r).map(([z,pz])=>[pz,{k:'camp, island',c:'crater',m:'mountain',x:'camp, island',f:'sky island'}[z[0]]])})});
   for(let n=Math.max(0,Math.ceil((S.t-S.TRF)/S.TRE));n<9;n++)L.push({t:S.TRF+n*S.TRE,e:[['train','train']]});
   for(const [X,w] of [[S.XC[1],'mountain crate'],[S.DRN,'runaway crate']])for(let n=Math.max(0,Math.ceil((S.t-X.at)/X.ev));n<9;n++)L.push({t:X.at+n*X.ev,e:[[X.l[n%X.l.length],w,1]]});for(let n=Math.max(0,Math.ceil((S.t-200)/300));n<9;n++)L.push({t:200.01+n*300,e:S.XC.slice(2).map(X=>[X.l[n%2],'off the sky island',1])})
-  for(let n=Math.max(0,Math.ceil((S.t-S.CRF)/S.CRE));n<25;n++){const t=S.CRF+n*S.CRE,e=[S.CR[n%S.CR.length],'crates',1],l=L.find(l=>l.t===t+15);if(l){e[1]='crate '+clk(t);l.e.push(e)}else L.push({t,e:[e]})}L.sort((a,b)=>a.t-b.t);
+  for(let n=Math.max(0,Math.ceil((S.t-S.CRF)/S.CRE));n<25;n++){const t=S.CRF+n*S.CRE,e=[S.CR[n%S.CR.length],'crates',1],l=L.find(l=>l.t===t);if(l)l.e.push(e);else L.push({t,e:[e]})}L.sort((a,b)=>a.t-b.t);
   e.innerHTML='<h3>'+S.SETUPS[S.su].n+'</h3>'+L.slice(0,TOUCH?8:12).map(l=>'<div'+'><b>'+clk(l.t)+'</b>'+l.e.map(([pz,w,c],i)=>svgIcon(pz,c?S.PRIZE[pz].k==='x'?'#fff':UPC:YEL)+(l.e[i+1]?.[1]===w?'':'<i>'+w+'</i>')).join('')+'</div>').join('')}
 function nextUp(){const k=S.ob.k;if(k>=S.PLAN.length)return null;return{k,in:Math.max(0,S.roundAt(k)-S.t),e:S.PLAN[k].filter(e=>e[0]!=='k1').map(([z,pz])=>({z,pz,s:S.placesOf(z,k),n:S.PRIZE[pz].n+(z==='k0'?' + '+S.PRIZE[S.PLAN[k].find(e=>e[0]==='k1')[1]].n.toLowerCase():'')}))}}
 function coming(){const N=nextUp(),L=[];if(N)for(const e of N.e)for(const i of e.s)if(!S.ob.live.some(l=>l.s===i)){const q=S.SITES[i];L.push({k:'n',pz:e.pz,n:e.n+' in '+Math.ceil(N.in)+' s',in:N.in,z0:q.k,x:q.x,z:q.z,y:q.k==='f'?q.y:undefined,D:Math.hypot(wr(q.x-S.player.pos.x),wr(q.z-S.player.pos.z)),col:CSTR[NEU]})}return L}
@@ -1455,7 +1456,7 @@ function near(){const P=S.player,n=$('near'),H=S.hold.find(h=>h.i===S.me);if(H&&
 // pings: whatever is announced flashes for a few seconds on both maps and the compass, and a marker points at the nearest one
 let PINGS=[];const PT=6;
 function ping(o){if(!o.w)return;PINGS=PINGS.filter(p=>p.w+p.pz!==o.w+o.pz);PINGS.push({w:o.w,pz:o.pz,t:S.t,col:o.bad?'#ff6a55':o.w[0]==='b'?CSTR[o.w[1]]:YEL});if(PINGS.length>3)PINGS.shift();tone(880,880,.1,.12);tone(1320,1320,.16,.1,'sine',.1)}
-function spots(p){const w=p.w,P=S.player.pos;return(w==='t'?S.tc.map(T=>({x:T[2].x,z:T[2].z,y:T[2].y+6})):w==='cr'?S.ob.cr.filter(c=>c.on&&c.i>=0&&map.supers[c.j].ab).map(c=>{const k=map.supers[c.j];return{x:k.cx,y:k.cy,z:k.cz}}):w==='mc'?S.ob.cr.slice(S.NJ+1,S.NJ+2).filter(c=>c.on).map(c=>{const k=S.crAt(c);return{x:k.cx,y:k.cy,z:k.cz}}):w==='w'?S.enemies.filter(e=>e.type==='boss'&&e.to===S.me&&e.o!==S.me).map(e=>({x:e.x,y:e.y+10,z:e.z})):w==='dr'?S.enemies.filter(e=>e.type==='drone'):w[0]==='p'?[S.whereIs(+w[1])].filter(q=>q).map(q=>({x:q.x,y:q.y+4,z:q.z})):w[0]==='b'?[S.cores[w[1]]].map(c=>({x:c.x,y:c.y+9,z:c.z})):S.placesOf(w).map(i=>{const q=S.SITES[i];return{x:q.x,z:q.z,y:(q.k==='f'?q.y:Math.max(0,map.hfast(q.x,q.z)))+6}})).sort((a,b)=>dxz(a,P)-dxz(b,P)).slice(0,3)}
+function spots(p){const w=p.w,P=S.player.pos;return(w==='t'?S.tc.map(T=>({x:T[2].x,z:T[2].z,y:T[2].y+6})):w==='cr'?S.ob.cr.filter(c=>c.i>=0).map(c=>{const k=map.supers[c.j];return{x:k.cx,y:k.cy,z:k.cz}}):w==='mc'?S.ob.cr.slice(S.NJ+1,S.NJ+2).filter(c=>c.on).map(c=>{const k=S.crAt(c);return{x:k.cx,y:k.cy,z:k.cz}}):w==='w'?S.enemies.filter(e=>e.type==='boss'&&e.to===S.me&&e.o!==S.me).map(e=>({x:e.x,y:e.y+10,z:e.z})):w==='dr'?S.enemies.filter(e=>e.type==='drone'):w[0]==='p'?[S.whereIs(+w[1])].filter(q=>q).map(q=>({x:q.x,y:q.y+4,z:q.z})):w[0]==='b'?[S.cores[w[1]]].map(c=>({x:c.x,y:c.y+9,z:c.z})):S.placesOf(w).map(i=>{const q=S.SITES[i];return{x:q.x,z:q.z,y:(q.k==='f'?q.y:Math.max(0,map.hfast(q.x,q.z)))+6}})).sort((a,b)=>dxz(a,P)-dxz(b,P)).slice(0,3)}
 const dartName=a=>a.neu?a.type==='drone'?'the runaway crate':'the keeper':{e:{boss:'the walker',runner:'a runner',brute:'the brute',flyer:'a flyer',hunter:'a hunter'}[a.type]||'this unit',v:'the vehicle',p:'the player',c:'the base',t:'the train'}[a.k]||'the ground';
 // darts: who is targeted and how long until it lands. On you first, then your base, your units, and last the ones you shot yourself
 let dbT=0;function drawDart(){const P=S.player,me=S.me,el=$('dart');let b=null;for(const s of S.strikes){const d=S.dart(s),left=d?d.left:s.t-(s.i?1:0),e=s.k==='e'&&S.enemies.find(e=>e.id===s.id),near=!s.k&&Math.hypot(wr(s.x-P.pos.x),wr(s.z-P.pos.z))<S.AREA[s.i];if(!d&&(s.i===3||left<=0))continue;
@@ -1564,7 +1565,7 @@ const volText=()=>$('volt').textContent=A.vol?Math.round(A.vol*100)+'%':'Off';
 function bike(){const v=S.player.vehicle,w=Math.ceil((S.bikeAt||0)-S.t);if(!S.player.alive||S.player.out)return;if(v?.type==='bike')return msg('You are on a bike',1);if(w>0)return msg('Next bike in '+w+' s',1);S.freeBike()}
 const hx=c=>'#'+c.toString(16).padStart(6,'0');
 function item(i){if(placing){const was=placing.i;setPlacing(null);if(was===i)return}const p=S.player;if(!S.players[S.me].inv[i]||!p.alive)return;mouse.r=0;setPlacing({i,z:20,a:0});tone(900,1500,.08,.15)}
-const HOW={jet:'<kbd>Mouse</kbd> steer <kbd>W</kbd> fly <kbd>A</kbd><kbd>D</kbd> sideways <kbd>Space</kbd> up <kbd>E</kbd> down <kbd>Shift</kbd> boost <kbd>F</kbd> bail out',bike:'<kbd>W</kbd> gas <kbd>S</kbd> brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>Mouse</kbd> aim and shoot <kbd>Space</kbd> drift <kbd>Shift</kbd> boost <kbd>E</kbd> wheelie, hop <kbd>F</kbd> get off',air:'<kbd>W</kbd><kbd>S</kbd> flip <kbd>A</kbd><kbd>D</kbd> spin <kbd>Space</kbd>+<kbd>A</kbd><kbd>D</kbd> roll <kbd>Shift</kbd> boost',car:'<kbd>W</kbd> gas <kbd>S</kbd> brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>Space</kbd> drift <kbd>Shift</kbd> boost <kbd>F</kbd> get out',heli:'<kbd>Q</kbd> up <kbd>E</kbd> down <kbd>W</kbd> forward <kbd>S</kbd> back <kbd>A</kbd><kbd>D</kbd> roll and turn <kbd>Mouse</kbd> turn <kbd>F</kbd> get out',foot:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Mouse</kbd> aim and shoot <kbd>F</kbd> drive <kbd>Q</kbd> bike'};
+const HOW={jet:'<kbd>Mouse</kbd> steer <kbd>W</kbd> fly <kbd>A</kbd><kbd>D</kbd> sideways <kbd>Space</kbd> up <kbd>E</kbd> down <kbd>Shift</kbd> boost <kbd>F</kbd> bail out',bike:'<kbd>W</kbd> gas <kbd>S</kbd> brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>Mouse</kbd> aim and shoot <kbd>Space</kbd> drift <kbd>Shift</kbd> boost <kbd>E</kbd> wheelie, hop <kbd>F</kbd> get off',air:'<kbd>W</kbd><kbd>S</kbd> flip <kbd>A</kbd><kbd>D</kbd> spin <kbd>Space</kbd> brake <kbd>Shift</kbd> boost',car:'<kbd>W</kbd> gas <kbd>S</kbd> brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>Space</kbd> drift <kbd>Shift</kbd> boost <kbd>F</kbd> get out',heli:'<kbd>Q</kbd> up <kbd>E</kbd> down <kbd>W</kbd> forward <kbd>S</kbd> back <kbd>A</kbd><kbd>D</kbd> roll and turn <kbd>Mouse</kbd> turn <kbd>F</kbd> get out',foot:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Mouse</kbd> aim and shoot <kbd>F</kbd> drive <kbd>Q</kbd> bike'};
 for(const [id,f] of [['bbike',bike],...[0,1,2,3].map(i=>['bi'+i,()=>item(i)]),['bpause',pause]]){$(id).onclick=()=>{$(id).blur();f()};for(const t of ['mousedown','mouseup'])$(id).addEventListener(t,e=>e.stopPropagation())}
 for(const k in HOW)if($('h'+k))$('h'+k).innerHTML=HOW[k];
 $('vol').oninput=()=>{setVol($('vol').value/100);volText()};$('vol').onchange=()=>tone(420,560,.12,.2);
