@@ -23,6 +23,8 @@ await X.evaluate(()=>{S.t=Math.max(S.t,81)});await sleep(1500);console.log('B se
 // B climbs on a train, shoots out its guns and robs it; both pages must have the trains in the same place
 await Y.evaluate(()=>{const P=S.player;if(P.vehicle)S.toggleVehicle();P.safe=1e9;const c=S.tc[0][2];P.pos={x:c.x+Math.cos(c.yaw)*4,y:c.y+1,z:c.z-Math.sin(c.yaw)*4};P.exitCool=0;const q=S.canBoard();for(const v of S.mine())if(Math.hypot(v.pos.x-P.pos.x,v.pos.z-P.pos.z)<9)S.removeVehicle(v);S.toggleVehicle();window.TG=S.players[5].got;for(const g of S.guns(0))for(let i=0;i<5;i++)S.hitEnemy(g,400,'boom','launcher')});await sleep(11500);
 {const q=()=>[S.t,S.tc[0][2].x,S.tc[0][2].z,S.ob.tr.map(t=>t.pz+t.n+'by'+t.by+':'+t.hp.toFixed(2)),S.guns(0).length,S.aboard(0)],[a,c]=await Promise.all([X.evaluate(q),Y.evaluate(q)]);console.log('train A',a,'B',c,'gap m',Math.hypot(a[1]-c[1],a[2]-c[2]).toFixed(1),'B on it',await Y.evaluate(()=>!!S.player.tr),'B prizes',await Y.evaluate(()=>[TG,S.players[5].got]))}
+// B shoots a red barrel; it must be gone on both pages
+await Y.evaluate(()=>S.strikeAt('b',40,1));await sleep(1500);console.log('barrel 40 up on A, B',await X.evaluate(()=>S.booms[40].up),await Y.evaluate(()=>S.booms[40].up));
 // B hurts A's vehicle and A's player
 await Y.evaluate(()=>{const v=S.vehicles.find(v=>v.remote&&v.o===0);S.strikeAt('v',v,40);S.strikeAt('p',0,30)});await sleep(1500);console.log('A bike hp',await X.evaluate(()=>S.vehicles.filter(v=>v.o===0).map(v=>v.hp)),'A hp',await X.evaluate(()=>S.player.hp));
 await sleep(12000);await X.evaluate(()=>{const f=(o,t,n)=>{for(let i=0;i<n;i++)S.spawn(t,o)};for(let o=0;o<8;o++){f(o,'runner',16);f(o,'brute',8);for(let k=0;k<4;k++)S.award(o,'siege')}});await sleep(3000);await both('full load');
