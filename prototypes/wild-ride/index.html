@@ -913,6 +913,7 @@ MOD('swarm',{
       const hit=(k,o,q,r)=>{const a=rel(q,p0),t=clamp(dot(a,m.d),0,st),e=sub(a,mul(m.d,t));if(len(e)>r+s.fuse)return false;m.p=add(p0,mul(m.d,t));if(m.mine)land1(m.i,s,k,o,m.p,s.dmg*(m.t<s.arm?.35:1),m.d);if(s.jav){ev('boom',{p:m.p,r:4});if(m.mine)area(m.i,m.p,6,s.dmg*.25)}if(m.mine&&(s.jav||s.wolf))each(m.i,'burst',s,m.p,s.jav?6:4);if(s.wolf)pack(m,k,o);ev('swhit',{p:m.p,own:m.i===S.me,me:k==='v'&&o===P.vehicle||k==='p'&&o===S.me});return true};
       if(q){if(!(m.T[0]==='v'&&S.guarded(m.T[1]))&&hit(m.T[0],m.T[1],q,q.r))return true}
       else{let h=false;foesNear(m.i,p0.x,p0.z,7,(k,o,x,z,r)=>{if(h||k==='c'||Math.abs(wr(x-p0.x))>7||Math.abs(wr(z-p0.z))>7)return;const q=spotOf([k,o]);if(q)h=hit(k,o,q,q.r)});if(h)return true}
+      if(!m.mine&&m.t<1){p.y=Math.max(p.y,map.hfast(p.x,p.z)+.4);m.p=p;return false} // a copy starts from a late picture of the shooter: it must not die on the ground there
       const w=world.castRay(new RAPIER.Ray(p0,m.d),st+.1,true,undefined,G(0xffff,SOLID));if(w||p.y<map.hfast(p.x,p.z)+.1||p.y<0||trainRay(p0,m.d,st)){return !sleep(m)&&(ev('swhit',{p:p0,miss:1}),true)}
       m.p=p;if(m.t>s.life)return !sleep(m)&&(ev('swout',{p}),true);return false};
     // what flies at a vehicle or player, soonest first
