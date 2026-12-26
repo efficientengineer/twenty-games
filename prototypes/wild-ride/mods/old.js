@@ -6,7 +6,7 @@ MOD('old',{
     driveby:{t:'wa',q:'rifle',n:'Drive-by',d:'Up to 75% more damage the faster you go',i:'bolt'},
     adren:{t:'wa',q:'rifle',n:'Adrenaline',d:'Hits refill your boost and repair you',i:'heart'},
     hard:{t:'wa',q:'rifle',mt:1,n:'Hard light',d:'Bullets jump to two more rivals',i:'emp'},
-    blastr:{t:'wa',q:'rifle',mt:1,n:'Explosive rounds',d:'Every bullet sets off a small blast',i:'nova'},
+    blastr:{t:'wa',q:'rifle',mt:1,n:'Explosive rounds',d:'Every bullet sets off a small blast. Bullets hit 28% weaker',i:'nova'},
     fball:{t:'wa',q:'flame',n:'Fireball',d:'Throws fireballs up to 75 m. Double damage to what burns',i:'launcher'},
     blue:{t:'wa',q:'flame',n:'Blue flame',d:'A narrow flame that reaches twice as far',i:'pierce'},
     after:{t:'wa',q:'flame',nb:1,n:'Afterburner',d:'+30% damage. The flame pushes you the other way',i:'jet'},
@@ -16,9 +16,9 @@ MOD('old',{
     direct:{t:'wa',q:'launcher',n:'Rocket',d:'Flies fast and straight. +35% damage, smaller blast',i:'pierce'},
     airst:{t:'wa',q:'launcher',n:'Sky barrage',d:'In the air: fires three times as fast',i:'strike'},
     rjump:{t:'wa',q:'launcher',n:'Blast jump',d:'+25% damage. Your own blasts throw you up',i:'jet'},
-    prox:{t:'wa',q:'launcher',n:'Proximity fuse',d:'Explodes near rivals, aircraft too. +65% damage',i:'flak'},
-    bouncer:{t:'wa',q:'launcher',mt:1,n:'Bouncer',d:'Bounces twice and explodes each time',i:'mines'},
-    barrage:{t:'wa',q:'launcher',mt:1,n:'Carpet',d:'Throws five grenades side by side',i:'arsenal'},
+    prox:{t:'wa',q:'launcher',n:'Proximity fuse',d:'Explodes near rivals, aircraft too. +30% damage',i:'flak'},
+    bouncer:{t:'wa',q:'launcher',mt:1,n:'Bouncer',d:'Bounces twice and explodes each time. Blasts 28% weaker',i:'mines'},
+    barrage:{t:'wa',q:'launcher',mt:1,n:'Carpet',d:'Throws five grenades side by side, each 30% weaker. Reloads slower',i:'arsenal'},
     showoff:{t:'va',q:'bike',n:'Show-off',d:'Land a trick: +60% damage for 8 s',i:'crown'},
     jink:{t:'va',q:'bike',n:'Hard to hit',d:'Going fast, shots do 40% less to you',i:'shield'},
     rocketb:{t:'va',q:'bike',n:'Rocket bike',d:'Boost in the air to fly where you point',i:'jet'},
@@ -54,7 +54,7 @@ MOD('old',{
       fball:{stat(i,s){s.dmg*=4.3;s.rate*=.16;s.range=75;s.bot=48;s.rad=4;s.v0=70;s.lift=1;s.g=5},
         fire({s,o,d}){S.shots.push({...lob(o,d,s),dmg:s.dmg,r:s.rad,s,fb:1});ev('thump')},aid:()=>null,
         bot({i,W,T,s,d,D,p}){if(rand()<.35)return;const q={x:s.x,y:s.y,z:s.z};ev('boom',{p:q,r:W.rad*.7});area(i,q,W.rad,d*.8);AUG.fball.hit(i,W,T[0],T[1],q,d)},
-        hit(i,s,k,o,p,D){if(!'evp'.includes(k))return;const id=k+(k==='p'?o:o.id)+'_'+i;if(S.burn.has(id))deal(i,k,o,D*.8);S.burn.set(id,{i,k,o,t:S.t+4,d:9*atkOf(i)})}},
+        hit(i,s,k,o,p,D){if(!'evp'.includes(k))return;const id=k+(k==='p'?o:o.id)+'_'+i;if(S.burn.has(id))deal(i,k,o,D*.8);S.burn.set(id,{i,k,o,t:S.t+4,d:9*atkOf(i),w:s.k})}},
       blue:{stat(i,s){s.range*=2.2;s.bot*=2.1;s.thin=.4;s.dmg*=1.1}},
       after:{stat(i,s){s.dmg*=1.3},shot(i,s,o,d,v){if(i===S.me&&v)kick(v,mul(d,.16))}},
       backb:{hit(i,s,k,o,p,D){const v=rideOf(i),a=v?v.pos:P.pos;let f;if(k==='v')f=qrot(o.q,V(0,0,-1));else if(k==='e'&&o.vx!=null&&Math.hypot(o.vx,o.vz)>.5)f=V(o.vx,0,o.vz);if(f&&f.x*wr(p.x-a.x)+f.z*wr(p.z-a.z)>.35*Math.hypot(f.x,f.z)*dxz(p,a)){deal(i,k,o,D);S.sig(i,'backb',p)}}},
@@ -92,12 +92,10 @@ MOD('old',{
       flares:{hurt(i,v,d,why){if(why==='crash')return;const h=H(i,'fla');if(S.t<h.u)return 0;if(S.t>h.t&&d>8){h.t=S.t+9;h.u=S.t+1.5;ev('flares',{p:{...v.pos}});return 0}}},
       diveb:{tick(i,v){if(v&&v.vel.y<-5&&!v.ground)H(i,'div').t=S.t+1.2},stat(i,s){if(H(i,'div').t>S.t)s.dmg*=2}}});
     // bots start a boost next to rivals when the shock wave is ready
-    const HOLD=['fort','gship','siegem','battery','whiteh'];
+    const HOLD=['fort','gship','siegem','battery'];
     return{drive(p,v){const i=p.i,a=v.ai;
       // a bot with a card that wants it still stops for a few seconds when it has a target and isn't under fire
       if(p.T&&!v.ic&&HOLD.some(k=>R(i,k)&&(CARDS[k].t!=='va'||CARDS[k].q===v.type)&&(CARDS[k].t!=='wa'||CARDS[k].q===gunOf(i)))){const h=H(i,'still'),q=spotOf(p.T),near=q&&Math.hypot(wr(q.x-v.pos.x),wr(q.z-v.pos.z))<gunStats(i).bot,hot=S.t-(v.dmgT??-9)<.6&&!R(i,'fort')&&!R(i,'gship');if(S.t>h.t&&near&&!hot&&(v.ground||v.d.heli)){h.t=S.t+7+rand()*3;h.u=S.t+4}if(S.t<h.u&&near&&!hot){a.f=a.l=a.r=a.shift=a.jump=0;a.b=!v.d.heli&&v.fwd>1?1:0;a.stuck=0;a.tl=a.tr=0}}
-      // and one that likes to show off flips when there is time for it
-      if(R(i,'showoff')&&v.type==='bike'&&!v.ground&&!v.ic&&v.air>.15&&!v.plan&&S.t>H(i,'flip').t){H(i,'flip').t=S.t+2;const y=v.pos.y-Math.max(0,map.hfast(v.pos.x+v.vel.x,v.pos.z+v.vel.z))-1,u=v.vel.y,g=13,T=(u+Math.sqrt(Math.max(0,u*u+2*g*Math.max(0,y))))/g;if(T>1.5){v.tw=null;v.plan={i:0,d:rand()<.5?1:-1,to:2*Math.PI-1.2}}}
       if(v.type!=='car'||!R(p.i,'shockb')||v.boost<.15||S.t<H(p.i,'sho2').t)return;let n=0;foesNear(p.i,v.pos.x,v.pos.z,12,(k,o,x,z,r,air)=>{if(!air&&k!=='c'&&Math.hypot(wr(x-v.pos.x),wr(z-v.pos.z))<11+r)n=1});if(n){v.ai.f=1;v.ai.b=0;v.ai.shift=1}}}
   },
   view({puff,V,S,tone,distVol}){return{ev(e,p,vol){if(e.k!=='flares')return;for(let i=0;i<26;i++){const a=i*.9;puff(p,V(Math.cos(a)*11,3+i%5,Math.sin(a)*11),i%2?'#ffe08a':'#ff7a2a',.7,1.4,{grav:7})}tone(1400,500,.2,.2*vol)}}}

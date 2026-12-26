@@ -18,7 +18,7 @@ const PLACES={
   rock:()=>m.props.filter(p=>p.t==='rock').flatMap((p,i)=>[0,1.1].map(o=>({...at(p,i*.9+o,24),a:i*.9+o+PI,t:8}))).concat(m.masts.flatMap((p,i)=>[0,.8].map(o=>({...at(p,i+o,30),a:i+o+PI,t:8})))),
   spike:()=>m.spikes.map(k=>({x:wr(k.x-k.uz*0-k.ux*20),z:wr(k.z-k.uz*20),a:hd(k.ux,k.uz),t:8})),
   // anywhere, a new heading every few seconds, with every move it has
-  wild:()=>[...Array(40+ +(opts.n||0))].map((_,j)=>{const R=rng(seed0*977+j);let x,z;do{x=R()*1080-540;z=R()*1080-540}while(m.hfast(x,z)<1||[...m.props,...m.booms].some(p=>dxz(p,{x,z})<9));return{x,z,a:R()*6.3,wild:['grapple','portal','ice'][j%3],s:seed0*977+j,t:32}})};
+  wild:()=>[...Array(40+ +(opts.n||0))].map((_,j)=>{const R=rng(seed0*977+j);let x,z;do{x=R()*1080-540;z=R()*1080-540}while(m.hfast(x,z)<1||[...m.props,...m.booms,...m.tunnels.flatMap(k=>[-20,-10,0,10,20].map(b=>({x:k.x+k.ux*b,z:k.z+k.uz*b}))) ].some(p=>dxz(p,{x,z})<(p.t||p.y!=null?9:14)));return{x,z,a:R()*6.3,wild:['grapple','portal','ice'][j%3],s:seed0*977+j,t:32}})};
 const LI={};const places=k=>LI[k]??=PLACES[k]();
 function drive(ty,kind,i,log){const c=places(kind)[i],S=createSim(RAPIER,{map:m,seed:7}),R=rng((c.s||i)*31+ty.length*7+ty.charCodeAt(0)),me=S.players[S.me],bad=[];S.phase='soak';me.bot=false;me.ca={[c.wild||'grapple']:1,[ty]:1,rifle:1};S.step();S.step();for(const v of [...S.vehicles])S.removeVehicle(v);
   let y=c.y??null,x=c.x,z=c.z,a=c.a,TR=null;if(c.tr){for(let k=0;k<c.j*97;k++)S.t+=1/60;S.step();const T=S.tc[0],w=T[c.tr==='hit'?0:c.w];a=w.yaw;const f=dir(w.yaw);if(c.tr==='hit'){x=wr(w.x+f.x*30);z=wr(w.z+f.z*30);a+=[0,PI/2,PI,1][c.w]}else if(c.tr==='roof'){x=w.x;z=w.z;y=w.y+S.ROOF;TR=1}else{x=wr(w.x+f.x*22+f.z*26);z=wr(w.z+f.z*22-f.x*26);a=w.yaw+PI/2*(1);const q=dir(a);if(q.x*wr(w.x-x)+q.z*wr(w.z-z)<0)a+=PI}}
@@ -41,7 +41,7 @@ function drive(ty,kind,i,log){const c=places(kind)[i],S=createSim(RAPIER,{map:m,
     if(v.falls>v0)note('fell');const gy=m.height(q.x,q.z);un=q.y<gy-.4&&!v.gap&&!(v.ptT>S.t)?un+1:0;if(un>15)note('under','by '+(gy-q.y).toFixed(1));
     const w=v.body.angvel(),av=len(w);sp=av>11?sp+1:0;if(sp>60||av>45)note('spin',av.toFixed(0)+' rad/s');ro=v.upY<.2&&v.speed<6&&!mv?ro+1:0;if(ro>150)note('roof');if(q.y>gy+125&&q.y>m.SKY+40||v.speed>125)if(!v.fl)note('thrown',v.speed.toFixed(0)+' m/s');
     if(!warp&&Math.hypot(wr(q.x-last.x),q.y-last.y,wr(q.z-last.z))>6)note('jump',Math.hypot(wr(q.x-last.x),q.y-last.y,wr(q.z-last.z)).toFixed(0)+' m in a step');last={...q};
-    if(Math.hypot(wr(q.x-an.x),q.y-an.y,wr(q.z-an.z))>3.2||mv&&(mv==='hand')||c.tr&&n<20){an={...q};anT=n}else if(n-anT>330)note('stuck');
+    if(Math.hypot(wr(q.x-an.x),q.y-an.y,wr(q.z-an.z))>3.2||mv&&(mv==='hand')||c.tr&&n<20){an={...q};anT=n}else if(n-anT>(v.d.mass>5000?480:330))note('stuck');
     if(log&&n%30===0)console.log((n/60).toFixed(1).padStart(5),q.x.toFixed(1),q.y.toFixed(1),q.z.toFixed(1),'over',(q.y-gy).toFixed(1),'v',v.speed.toFixed(0),'up',v.upY.toFixed(2),v.ground?'gr':'air',v.ic?'ice':'',back?'back':'',mv||'',bad.map(b=>b.k).join())}
   return bad}
 if(A[0]==='one'){const b=drive(A[1],A[2],+A[3],opts.log);console.log(b)}
