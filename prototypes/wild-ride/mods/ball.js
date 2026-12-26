@@ -2,8 +2,8 @@
 // Rolling after Marble Blast (a push toward a top speed, weak in the air, restitution .5) and Sonic (little friction, a hill costs less than its other side gives)
 const BALL={R:1.25,top:32,boost:40,max:56,push:9.5,kick:27,turn:18,dig:34,brake:24,roll:.45,hot:20,bounce:.62,up:.65,down:.35};
 MOD('ball',{
-  veh:{ball:{name:'Ball',mass:3000,half:[1.1,1.1,1.1],hub:-.65,com:0,hp:400,mountPos:[[0,1.62,.55]],seat:[0,1.3,.1],grip:1,cam:[7,3],
-    tree:13,treeLoss:.1,treeHurt:0,crash:[99,0],ramD:4.2,plow:.25,unitD:[1.2,.12],rmD:4.6,shove:.6,dot:11,skid:.3,snd:[38,2.4],qt:4,slot:1,look:1,
+  veh:{ball:{name:'Ball',mass:3000,half:[1.1,1.1,1.1],hub:-.65,com:0,hp:365,mountPos:[[0,1.62,.55]],seat:[0,1.3,.1],grip:1,cam:[7,3],
+    tree:13,treeLoss:.1,treeHurt:0,crash:[99,0],ramD:3.4,plow:.25,unitD:[1.2,.12],rmD:3.6,shove:.6,dot:11,skid:.3,snd:[38,2.4],qt:4,slot:0,look:1,
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll where you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> brake, hard turn <kbd>Shift</kbd> boost <kbd>F</kbd> get out'}},
   cards:{ball:{t:'veh',n:'Ball',d:'Slow to start, hard to stop. Bowls over what it hits',i:'ball'},
     // Overwatch's Piledriver, on call and again and again
@@ -58,7 +58,7 @@ MOD('ball',{
     const say=(i,c)=>i===S.me?S.cmd(c):exec(i,c),r1=x=>Math.round(x*10)/10;
     const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),ahead=v=>{const y=v===P.vehicle&&S.aim?S.aim.yaw:v.goT>S.t?yawOf(v.go):yawOf(Q(v.q,V(0,0,-1)));return V(-Math.sin(y),0,-Math.cos(y))},
       close=(i,at,r,ground)=>{let n=0;foesNear(i,at.x,at.z,r,(k,o,x,z,q,air)=>{if(k!=='c'&&!(ground&&air)&&Math.hypot(wr(x-at.x),wr(z-at.z))<r+q)n++});return n};
-    function blast(v,d){if(S.t<(v.sbT||0))return;v.sbT=S.t+.5;const p={...v.body.translation()};ev('pulse',{p,r:9,o:v.o});area(v.o,p,9,d*atkOf(v.o))}
+    function blast(v,d){if(S.t<(v.sbT||0))return;v.sbT=S.t+.5;const p={...v.body.translation()};ev('pulse',{p,r:9,o:v.o});area(v.o,p,9,d*atkOf(v.o));if(R(v.o,'pinball')){let n=3;const L=[];foesNear(v.o,p.x,p.z,30,(k,o,x,z)=>{if(k!=='c')L.push([Math.hypot(wr(x-p.x),wr(z-p.z)),k,o,x,z])});for(const [l,k,o,x,z] of L.sort((a,b)=>a[0]-b[0])){if(l<9||l>30||!n)continue;n--;ev('zap',{o:{x:p.x,y:p.y+1,z:p.z},e:{x,y:(o.pos?.y??o.y??p.y)+1,z},t:v.o});deal(v.o,k,o,d*.6*atkOf(v.o),'gun')}}}
     Object.assign(AUG,{
       piled:{tick(i,v,mine,at){if(!mine||!v)return;const h=H(i,'pil'),j=v.bot?0:S.input.jump,u=v.body.linvel();
           if(h.on){if(v.ground||v.ic||S.t>h.t){h.on=0;if(v.ground){const f=clamp(h.y-at.y,1,45),r=9+f*.25;ev('slam',{p:{...at},r});area(i,at,r,(100+f*6)*atkOf(i));v.body.setLinvel(V(u.x,9,u.z),true);v.air=.2;h.w=S.t+.25}}else{v.soft=0;v.fl=0;v.body.setLinvel(V(u.x*.96,Math.min(u.y,-38),u.z*.96),true)}h.j=j;return}
@@ -77,7 +77,7 @@ MOD('ball',{
     // pins: what it hits flies into what stands behind it
     function bowl(v){const s=len(v.vel),i=v.o;if(s<8)return;const f=norm(V(v.vel.x,0,v.vel.z));let N=0;
       unitsNear(v.pos.x,v.pos.z,9,e=>{if(e.ramT!==S.t||dxz(e,v.pos)>9)return;const E=ENEMY[e.type];if(E.mass>50){v.body.setLinvel(add(mul(f,-s*.6),V(0,3,0)),true);v.bn=.4;return}N++;const c=['kn','e',e.id,r1(f.x*s*.5),r1(f.z*s*.5)];say(i,c);
-        if(s>=16)unitsNear(e.x,e.z,7,q=>{const Q=ENEMY[q.type];if(N>7||q===e||q.o===i||q.gone||q.hp<=0||Q.mass>50||S.t-(q.ramT||-9)<.35)return;const x=wr(q.x-e.x),z=wr(q.z-e.z),D=Math.hypot(x,z);if(D>6.5||x*f.x+z*f.z<-1||Math.abs(q.y-e.y)>3)return;q.ramT=S.t-.1;N++;hitEnemy(q,s*3.4*atkOf(i),'ram','ram',mul(f,s*.7),i);say(i,['kn','e',q.id,r1(f.x*s*.3),r1(f.z*s*.3)])})});
+        if(s>=16)unitsNear(e.x,e.z,7,q=>{const Q=ENEMY[q.type];if(N>7||q===e||q.o===i||q.gone||q.hp<=0||Q.mass>50||S.t-(q.ramT||-9)<.35)return;const x=wr(q.x-e.x),z=wr(q.z-e.z),D=Math.hypot(x,z);if(D>6.5||x*f.x+z*f.z<-1||Math.abs(q.y-e.y)>3)return;q.ramT=S.t-.1;N++;hitEnemy(q,s*1.9*atkOf(i),'ram','ram',mul(f,s*.7),i);say(i,['kn','e',q.id,r1(f.x*s*.3),r1(f.z*s*.3)])})});
       if(N)ev('bowl',{p:{...v.pos},n:N});
       if((v.rmT||0)!==(v.rm0||0)){v.rm0=v.rmT;let T=null,b=9;for(const q of S.vehicles)if(q!==v&&q.o!==i&&dxz(q.pos,v.pos)<b){b=dxz(q.pos,v.pos);T=q}if(T){const k=Math.min(s,34)*.4;say(i,['kn','v',T.id,r1(f.x*k),r1(f.z*k)]);ev('clang',{v:s,p:{...T.pos},n:f,big:1})}}}
     // a bot goes for what stands in the open ahead: a rival, or the thick of a pack. It rolls through, turns wide and comes again
@@ -91,7 +91,7 @@ MOD('ball',{
     const SM=M(0xffffff).clone();SM.vertexColors=true;const G=new Map(),shell=tc=>{if(G.has(tc))return G.get(tc);const g=new THREE.SphereGeometry(R,24,15).rotateZ(Math.PI/2).toNonIndexed(),p=g.attributes.position,c=new Float32Array(p.count*3),a=new THREE.Color(tc),k=[0x59636c,0x3a4249,0xe9edf0].map(x=>new THREE.Color(x));
         for(let i=0;i<p.count;i+=3){const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3,o=Math.floor((Math.atan2(y,z)/Math.PI+1)*4),q=Math.abs(x)<.2?a:Math.abs(x)<.45?k[2]:k[o&1];for(let j=0;j<3;j++)c.set([q.r,q.g,q.b],(i+j)*3)}
         g.setAttribute('color',new THREE.BufferAttribute(c,3));G.set(tc,g);return g};
-    return{model:{ball(g,d,tc){const s=g.ball=new Mesh(shell(tc),SM);s.castShadow=true;g.add(s);g.sq=new THREE.Quaternion();g.tcn=tc;
+    return{bake:1,model:{ball(g,d,tc){const s=g.ball=new Mesh(shell(tc),SM);s.castShadow=true;g.add(s);g.sq=new THREE.Quaternion();g.tcn=tc;
         const r=g.ring=new Mesh(new THREE.TorusGeometry(R+.13,.09,8,32),new THREE.MeshLambertMaterial({color:tc,emissive:0}));r.rotation.x=Math.PI/2;r.position.y=.1;g.add(r);g.tc=new THREE.Color(tc);
         for(const x of [-1,1]){C(.34,.34,.16,0x24282c,x*(R+.12),.1,0,g,14).rotation.z=Math.PI/2;const a=B(.12,1.25,.4,tc,x*(R-.12),.78,.05,g);a.rotation.z=x*.52}
         B(1.5,.14,1.25,0x24282c,0,1.33,.1,g);B(1.3,.34,.14,tc,0,1.5,-.55,g).rotation.x=-.3;B(.5,.5,.12,0x24282c,0,1.62,.42,g);g.rider=Y.figure();g.rider.position.set(0,1.05,.12);g.rider.scale.setScalar(.85);g.add(g.rider);for(const x of [-1,1])B(.22,.12,.06,0xfff6cf,x*.48,1.5,-.64,g)}},
