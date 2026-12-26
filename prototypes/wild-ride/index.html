@@ -771,12 +771,10 @@ MOD('old',{
       flares:{hurt(i,v,d,why){if(why==='crash')return;const h=H(i,'fla');if(S.t<h.u)return 0;if(S.t>h.t&&d>8){h.t=S.t+9;h.u=S.t+1.5;ev('flares',{p:{...v.pos}});return 0}}},
       diveb:{tick(i,v){if(v&&v.vel.y<-5&&!v.ground)H(i,'div').t=S.t+1.2},stat(i,s){if(H(i,'div').t>S.t)s.dmg*=2}}});
     // bots start a boost next to rivals when the shock wave is ready
-    const HOLD=['fort','gship','siegem','battery','whiteh'];
+    const HOLD=['fort','gship','siegem','battery'];
     return{drive(p,v){const i=p.i,a=v.ai;
       // a bot with a card that wants it still stops for a few seconds when it has a target and isn't under fire
       if(p.T&&!v.ic&&HOLD.some(k=>R(i,k)&&(CARDS[k].t!=='va'||CARDS[k].q===v.type)&&(CARDS[k].t!=='wa'||CARDS[k].q===gunOf(i)))){const h=H(i,'still'),q=spotOf(p.T),near=q&&Math.hypot(wr(q.x-v.pos.x),wr(q.z-v.pos.z))<gunStats(i).bot,hot=S.t-(v.dmgT??-9)<.6&&!R(i,'fort')&&!R(i,'gship');if(S.t>h.t&&near&&!hot&&(v.ground||v.d.heli)){h.t=S.t+7+rand()*3;h.u=S.t+4}if(S.t<h.u&&near&&!hot){a.f=a.l=a.r=a.shift=a.jump=0;a.b=!v.d.heli&&v.fwd>1?1:0;a.stuck=0;a.tl=a.tr=0}}
-      // and one that likes to show off flips when there is time for it
-      if(R(i,'showoff')&&v.type==='bike'&&!v.ground&&!v.ic&&v.air>.15&&!v.plan&&S.t>H(i,'flip').t){H(i,'flip').t=S.t+2;const y=v.pos.y-Math.max(0,map.hfast(v.pos.x+v.vel.x,v.pos.z+v.vel.z))-1,u=v.vel.y,g=13,T=(u+Math.sqrt(Math.max(0,u*u+2*g*Math.max(0,y))))/g;if(T>1.5){v.tw=null;v.plan={i:0,d:rand()<.5?1:-1,to:2*Math.PI-1.2}}}
       if(v.type!=='car'||!R(p.i,'shockb')||v.boost<.15||S.t<H(p.i,'sho2').t)return;let n=0;foesNear(p.i,v.pos.x,v.pos.z,12,(k,o,x,z,r,air)=>{if(!air&&k!=='c'&&Math.hypot(wr(x-v.pos.x),wr(z-v.pos.z))<11+r)n=1});if(n){v.ai.f=1;v.ai.b=0;v.ai.shift=1}}}
   },
   view({puff,V,S,tone,distVol}){return{ev(e,p,vol){if(e.k!=='flares')return;for(let i=0;i<26;i++){const a=i*.9;puff(p,V(Math.cos(a)*11,3+i%5,Math.sin(a)*11),i%2?'#ffe08a':'#ff7a2a',.7,1.4,{grav:7})}tone(1400,500,.2,.2*vol)}}}
