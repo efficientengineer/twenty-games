@@ -24,7 +24,7 @@ MOD('hover',{
       if(f&&!J&&v.boost>.35&&v.ground&&!v.shL&&(S.t-(v.dmgT||-9)<.2||RK(v.o,'layer')&&E.l<30||RK(v.o,'hang')&&dxz2(f,p)<45)&&S.t>(v.dgT||0)){v.dgT=S.t+(RK(v.o,'ghosts')||RK(v.o,'layer')||RK(v.o,'hang')?2.2:6);const l=to(f);w={x:-l.z*B.s,z:l.x*B.s};shift=1;jump=0;B.s=-B.s}
       if(f&&RK(v.o,'press')&&!(a.rev>0)){const l=to(f).l,n=PL[v.o].h?.press?.n||0;if(l<13&&n<2.5&&S.t>(v.prT||0)){w={x:0,z:0};jump=1;shift=0}else if(n>=2.5)v.prT=S.t+4}
       const F=f&&to(f);a.hv={x:w.x,z:w.z,jump,shift,y:F?yawOf(F):Math.hypot(w.x,w.z)>.1?yawOf(w):v.hy}}
-    const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),kick=(i,k,v,cd)=>{const h=H(i,k);if(!v?.kT||v.kT===h.k||S.t<h.t)return 0;h.k=v.kT;h.t=S.t+cd;return h};
+    const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),kick=(i,k,v,cd)=>{const h=H(i,k);if(!v?.kT||v.kT===h.k)return 0;h.k=v.kT;if(S.t<h.t)return 0;h.t=S.t+cd;return h};
     Object.assign(AUG,{
       sidew:{stat(i,s){const v=X.rideOf(i);if(!v||v.speed<12)return;const r=qrot(v.q,V(1,0,0));if(Math.abs(dot(v.vel,r))>v.speed*.75)s.dmg*=1.5}},
       ghosts:{tick(i,v,mine,at){const h=mine&&kick(i,'ghosts',v,2.5);if(h)h.u=S.t+.9},hurt(i,v,d,why){if(why!=='crash'&&S.t<H(i,'ghosts').u)return 0}},
