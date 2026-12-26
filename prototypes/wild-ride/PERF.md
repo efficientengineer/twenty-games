@@ -109,6 +109,31 @@ Tried and left out:
 
 **Speed test** (start screen, or the pause screen of a match against bots): the same 20 seconds of a busy match, driven by itself, then one screenful of numbers to send as a screenshot.
 
+## Fourth pass: late fights, long matches, memory, coming back
+**Script time: no gain that shows.** A fight at minute 13 with about 850 units, 4 times slower, three runs each side by side: before 21.3 to 26.1 median and 29 to 38 at the 95th percentile, now 21 to 22.9 and 30. The aim of 16 at the 95th percentile is far off. Where it goes, 60 seconds at server speed, 4.2 ms a picture:
+
+| Rules | three.js and WebGL | Drawing code | HTML and HUD | Physics | Garbage | Sound |
+|---|---|---|---|---|---|---|
+| 1.40 | 1.26 | 0.67 | 0.51 | 0.29 | 0.03 | 0.00 |
+
+Fifteen largest by own time, ms: unitStep 0.198, one inside three.js 0.140, draw of the map 0.110, S.step 0.085, draw 0.081, vehicleStep 0.064, wr 0.059, drawUnits 0.058, bufferSubData 0.057, renderBufferDirect 0.056, a Rapier one 0.051, bil 0.050, txt 0.048, updateMatrixWorld 0.048, another three.js one 0.047. The largest is 5%: taking any one away would not be felt. Small vectors are not worth hunting, garbage is under 1%. What would help is structure: fewer units awake, rules in a worker, or 30 pictures a second (the saver).
+
+| | Before | Now |
+|---|---|---|
+| Drawings, quiet minute (picture + shadow) | 93 + 30 | 74 + 17 |
+| Drawings, fight (one scene) | 163 + 48 | 83 + 32 |
+| Triangles (picture + shadow) | 172,000 + 48,000 | 164,000 + 41,000 |
+| Pictures and shapes on the graphics card | 75 MB | 73 MB |
+| Canvases in the page | 9.3 MB | 1.3 MB |
+| Copy of the ground picture in memory | 36 MB | gone after loading |
+
+- Trees, rocks, fences, posts, walls and poles are one drawing cut into 36 squares (`PROPS`), shockwaves one, barrels one instead of three. It saves work in the graphics driver, which the script times here leave out.
+- Button words were written anew in every picture, which made the browser check every rule with `:has`. Now only when they change (`tx`). Layout and style are 10 to 25 ms a second either way.
+- Phones that say they have 3 GB or less get a ground picture of 2048 dots: 21 MB instead of 48. iPhones do not say.
+- Largest on the card: the ground 48 MB. In all about 95 MB with the picture itself, plus 28 MB of scripts (`tools/mem.mjs`).
+- Twenty minutes, then two more matches (`leak.mjs 20 2`): scripts 18 to 28 MB and flat from minute 12, shapes 110 to 230 going up and down, listeners 91 throughout. A picture takes 4.4 ms at minute 2 and 5.0 at minute 20, with more units about.
+- Lost graphics card: the game pauses, paints the ground again and comes back whole. Turning the phone works. In the background a phone pauses and stops its sound, online too. Tried with simulated events, not on a phone.
+
 ## Only a real phone can tell
 Pictures a second and heat after 15 minutes, battery use with and without the saver, whether 1.25 dots per CSS pixel is limited by the graphics card or the processor, whether the 1024 shadows look rough, how even 90 Hz screens feel.
 
