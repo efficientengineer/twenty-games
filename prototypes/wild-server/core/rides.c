@@ -3,7 +3,7 @@
 #define RW(m) (&(m)->r)
 #endif
 int roped(Match*m,int i); // move.c. 0 no rope, 1 it holds, 2 and it is short: it swings
-__attribute__((weak)) int punching(Match*m,int i){return 0;} // move.c. the fist is let go, not drawn back any more
+int punching(Match*m,int i); // move.c. the fist is let go, not drawn back any more
 #define k_(b) (!!(in->k&(b)))
 #define UP_ V(0,1,0)
 #define HS(c) (RW(m)->p[i].s+S_##c)

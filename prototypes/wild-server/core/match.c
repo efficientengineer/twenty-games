@@ -1,4 +1,11 @@
 #include "game.h"
+#ifdef STAT
+#include <x86intrin.h>
+long tm_st[16];static long tm0;static int tmk;
+#define TM(i) {long t=__rdtsc();if(i)tm_st[i]+=t-tm0;tm0=t;}
+#else
+#define TM(i)
+#endif
 void ev(Match*m,Ev e){if(!m->pred)m->ev[m->nev++&(NEV-1)]=e;}
 // ---- who can be hit
 int alive(const Match*m,int i){return i<NP&&m->w.c[i].ob.on;}
@@ -101,9 +108,9 @@ void m_input(Match*m,int i,u32 step,In in){Player*q=m->p+i;if(step<=q->last)retu
 static In take(Match*m,int i){Player*q=m->p+i;int have=0;u32 hi=q->last;for(int j=0;j<16;j++)if(q->qs[j]>q->last){have++;if(q->qs[j]>hi)hi=q->qs[j];}q->ready=have;if(have>8)q->last++;u32 n=q->last+1;if(q->qs[n&15]==n){q->last=n;q->miss=0;return q->q[n&15];}In r=q->in;r.act=0;if(have){q->last=n;}if(q->miss<255)q->miss++;if(q->miss>30)r.k=0;return r;}
 void m_init(Match*m,u32 seed){zero(m,sizeof*m);m->rs=seed*7919+1;m->seed=seed*2654435761u+7;m->n=1;m->me=255;for(int i=MAXU-1;i>=0;i--)m->fr[m->nfree++]=i;for(int i=0;i<NP;i++){Player*p=m->p+i;p->lvl=1;p->veh=-1;p->bot=1;p->max=p->hp=100;p->gun[0]=p->gun[1]=0xff;p->hitT=p->hurtT=-99;p->hitBy=255;p->name=i;p->p=map.core[i];cardsNew(m,i);}warInit(m);for(int i=0;i<NP;i++)botInit(m,i);grid(m);}
 // everything of one player that moves him or his guns. His own machine runs the same ahead of the server
-void p_step(Match*m,int i,In in){Player*P=m->p+i;setAim(m,i,in);if(m->pred){order(m,i,in.act,in.arg);Veh*v=rideOf(m,i);if(v)vehStep(m,v,&P->in);footStep(m,i,&P->in);}if(!P->alive||P->out)return;moveStep(m,i,&P->in);hazards(m,i);cardTick(m,i);gunStep(m,i,&P->in);}
-void m_step(Match*m){m->n++;m->t=m->n*DT;if(m->n%4==0)grid(m);int play=!m->phase;
+void p_step(Match*m,int i,In in){Player*P=m->p+i;setAim(m,i,in);if(m->pred){order(m,i,in.act,in.arg);Veh*v=rideOf(m,i);if(v)vehStep(m,v,&P->in);footStep(m,i,&P->in);vehPairs(m);setAim(m,i,in);}if(!P->alive||P->out)return;moveStep(m,i,&P->in);hazards(m,i);cardTick(m,i);gunStep(m,i,&P->in);}
+void m_step(Match*m){m->n++;m->t=m->n*DT;TM(0)if(m->n%4==0)grid(m);TM(1)int play=!m->phase;
   for(int i=0;i<NP;i++){Player*P=m->p+i;In in=P->human?take(m,i):play&&alive(m,i)?bot(m,i):(In){0};setAim(m,i,in);if(P->out)continue;offers(m,i);if(P->bot&&play)botPick(m,i);if(in.act)order(m,i,in.act,in.arg);if(P->rideWant!=vehOf(m,i)){P->rideWant=vehOf(m,i);if(P->veh>=0){P->bikeAt=0;nextRide(m,i);}}}
-  if(play)warWorld(m);dartWorld(m);for(int k=0;k<NV;k++){Veh*v=m->v+k;if(v->ob.on)vehStep(m,v,v->driver?&m->p[v->o].in:0);}for(int i=0;i<NP;i++)footStep(m,i,&m->p[i].in);vehPairs(m);
-  for(int i=0;i<NP;i++)p_step(m,i,m->p[i].in);moveWorld(m);rideWorld(m);gunWorld(m);for(int k=0;k<NV;k++)if(m->v[k].ob.on)turretStep(m,m->v+k);unitsStep(m);
+  TM(2)if(play)warWorld(m);TM(3)dartWorld(m);TM(4)for(int k=0;k<NV;k++){Veh*v=m->v+k;if(v->ob.on)vehStep(m,v,v->driver?&m->p[v->o].in:0);}TM(5)for(int i=0;i<NP;i++)footStep(m,i,&m->p[i].in);TM(6)vehPairs(m);TM(7)
+  for(int i=0;i<NP;i++)p_step(m,i,m->p[i].in);TM(8)moveWorld(m);TM(9)rideWorld(m);TM(10)gunWorld(m);TM(11)for(int k=0;k<NV;k++)if(m->v[k].ob.on)turretStep(m,m->v+k);TM(12)unitsStep(m);TM(13)
   for(int i=0;i<NP;i++){Player*P=m->p+i;for(int j=0;j<P->ndl;j++)EV(m,E_dealt,i,.b=P->dl[j].t.k,.c=P->dl[j].dead,.v=(u16)mn(P->dl[j].d*10,65535),.w=P->dl[j].t.i,.p=P->dl[j].p);P->ndl=0;}}

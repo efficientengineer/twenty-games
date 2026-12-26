@@ -136,3 +136,4 @@ W_K void board(Match*m,int i,int car){}
 W_K float worth(Match*m,int by,int o,int sq,V3 p){return 1;}
 W_K void burnAdd(Match*m,int i,Tgt t,float d,float time,int src){}
 W_K void fireAt(Match*m,int i,V3 p,float d,float time,int src){}
+W_K int punching(Match*m,int i){return 0;}

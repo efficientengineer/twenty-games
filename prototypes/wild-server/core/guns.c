@@ -1,6 +1,6 @@
 #include "game.h"
 #define FLA .3f
-#define W_(g) WD[g]
+SF_(Veh*) rideP(Match*m,int i){int k=m->p[i].veh;return k>=0?m->v+k:0;}
 SF_(int) same(Tgt a,Tgt b){return a.k==b.k&&a.i==b.i&&a.g==b.g;}
 SF_(float) macos(float x){return PI/2-masin(x);}
 SF_(float) hz(V3 a){return sq(a.x*a.x+a.z*a.z);}
@@ -31,7 +31,7 @@ static void burnStep(Match*m){int k=m->n%24;if(k%3==0){int i=k/3;Tgt S[96],L[64]
         int q=0;while(q<ns&&!same(S[q],L[a]))q++;if(q<ns||ns>=96)continue;S[ns++]=L[a];deal(m,i,L[a],f->d*(L[a].k==T_FOOT?.6f:1),why(f->w));}}}
   if(k==12)for(int j=0;j<m->g.nburn;j++){Burn*b=m->g.burn+j;V3 p;float r;if(b->till<=0)continue;if(b->till<=m->t||!spot(m,b->t,&p,&r)){b->till=0;while(m->g.nburn&&m->g.burn[m->g.nburn-1].till<=0)m->g.nburn--;continue;}deal(m,b->i,b->t,b->d*.4f*(b->t.k==T_FOOT?.6f:1),why(b->w));EV(m,E_burn,b->i,.p=p);}}
 // ---- what a weapon is now
-int airOf(Match*m,int i){Veh*v=rideOf(m,i);return v?!VD[v->type].heli&&!v->ground&&v->air>.15f&&!v->mv.ic:!m->p[i].ground;}
+int airOf(Match*m,int i){Veh*v=rideP(m,i);return v?!VD[v->type].heli&&!v->ground&&v->air>.15f&&!v->mv.ic:!m->p[i].ground;}
 // what a weapon augment and nothing else makes of the shape of a shot: also for things that already fly
 static void shape(GunS*s){switch(s->a){case C_direct:s->v0=125;s->lift=0;s->g=0;break;case C_fball:s->v0=70;s->lift=1;s->g=5;s->lob=1;break;case C_prox:s->prox=5;break;}}
 static GunS made(int w,int a,float dmg,float r,float rate,float pw){GunS s={0};const WpT*W=WD+w;s.k=w;s.a=a;s.n=1;s.W=W;s.dmg=dmg;s.rad=r;s.rate=rate;s.pw=pw;s.pel=s.shots=1;s.armor=.55f;s.range=W->range;s.v0=44;s.lift=4;s.g=13;s.thin=1;s.spd=W->spd;s.life=W->life;s.turn=W->turn;s.see=W->see;s.fuse=W->fuse;s.arm=W->arm;shape(&s);return s;}
@@ -100,7 +100,7 @@ static void shotStep(Match*m){for(int j=0;j<m->g.ns;j++){Shot*x=m->g.s+j;if(!x->
     if(m->pred){if(x->bn)rebound(m,x);else*x=was;continue;} // it waits there until the server says what came of it
     nadeEnd(m,x);if(x->bn)rebound(m,x);else{x->ob.on=0;touch(x);}}while(m->g.ns&&!m->g.s[m->g.ns-1].ob.on)m->g.ns--;}
 // ---- one shot of a plain gun. sp: how far bullets stray
-static void muzzle(Match*m,int i,const GunS*s,V3*o,V3*d){Veh*v=rideOf(m,i);*o=m->p[i].aim.o;*d=m->p[i].aim.d;if(v&&(s->k==W_flame||s->k==W_launcher)){V3 q=add(v->p,V(0,VD[v->type].half[1]+.6f,0)),t=add(*o,mul(*d,groundRay(*o,*d,90,1.5f)));*d=norm(wv(t,q));*o=add(q,mul(*d,VD[v->type].half[2]*.8f));}}
+static void muzzle(Match*m,int i,const GunS*s,V3*o,V3*d){Veh*v=rideP(m,i);*o=m->p[i].aim.o;*d=m->p[i].aim.d;if(v&&(s->k==W_flame||s->k==W_launcher)){V3 q=add(v->p,V(0,VD[v->type].half[1]+.6f,0)),t=add(*o,mul(*d,groundRay(*o,*d,90,1.5f)));*d=norm(wv(t,q));*o=add(q,mul(*d,VD[v->type].half[2]*.8f));}}
 static void shoot(Match*m,int i,GunS*s,V3 o,V3 d,float sp,Veh*v){V3 R1=V(-d.z,0,d.x);if(m->pred)return;for(int n=0;n<s->shots;n++){float k=n?(n%2?1:-1)*((n+1)/2)*.045f*(s->bw?s->bw:s->k==W_flame?4:1):0,q=n&&!s->bw?.6f:1;V3 D=norm(add(d,mul(R1,k)));
     if(s->k==W_launcher){nade(m,i,o,D,s,q,v);if(!n)EV(m,E_thump,i,.b=s->a,.p=o);continue;}
     if(s->k==W_flame){flame(m,i,o,D,s,q);EV(m,E_flame,i,.v=(u16)(s->range*10),.p=o,.q=D);continue;}
@@ -111,8 +111,8 @@ static void shoot(Match*m,int i,GunS*s,V3 o,V3 d,float sp,Veh*v){V3 R1=V(-d.z,0,
   shove(m,s);}
 // ---- arc gun: a beam that takes hold of what you point at. Held on one target it steps up twice, the closer your aim the sooner. Runs hot
 SF_(int) stg(float r){return r>=3?3:(int)r;}
-SF_(int) still(Match*m,int i){Veh*v=rideOf(m,i);return v?v->speed<5:hz(m->p[i].v)<2;}
-SF_(V3) top_(Match*m,int i,float a,float b){Veh*v=rideOf(m,i);return v?V(v->p.x,v->p.y+VD[v->type].half[1]+a,v->p.z):V(m->p[i].p.x,m->p[i].p.y+b,m->p[i].p.z);}
+SF_(int) still(Match*m,int i){Veh*v=rideP(m,i);return v?v->speed<5:hz(m->p[i].v)<2;}
+SF_(V3) top_(Match*m,int i,float a,float b){Veh*v=rideP(m,i);return v?V(v->p.x,v->p.y+VD[v->type].half[1]+a,v->p.z):V(m->p[i].p.x,m->p[i].p.y+b,m->p[i].p.z);}
 SF_(V3) tall(const Match*m,Tgt t,V3 p){if(t.k==T_UNIT){const UnitT*E=UD+m->u[t.i].type;if(!E->air)p.y+=E->h*.5f-1;}return p;}
 float arcHeat(const Match*m,int i){const GunP*g=&m->p[i].g;float t=m->t-g->arOn-.2f;if(t<=0||g->arH<=0)return g->arH;float k=(1+.2f*R(m,i,C_cd))/(WD[W_arc].vent*(R(m,i,C_melt)?.6f:1));return mx(0,g->arH-k*(g->arOh?t:mn(t,.3f)*.4f+mx(0,t-.3f)*1.25f));}
 float arcR(const Match*m,int i){const GunP*g=&m->p[i].g;return mx(0,g->arR-1.1f*mx(0,m->t-g->arHit-.45f));}
@@ -141,7 +141,7 @@ static void arcTick(Match*m,int i){GunP*g=&m->p[i].g;if(!g->arH&&!g->arT.k&&!g->
   if(m->p[i].bot){int L[2],full=a==C_siphon&&g->arSi>=1&&gunsOf(m,i,L)>1;if(h>.9f&&!g->arOh&&a!=C_melt)g->arRest=1;else if(full)g->arRest=1;else if(h<.3f)g->arRest=0;}}
 // ---- saw disc. Let go and it runs along the ground, cuts through what it meets, bounces off walls, and flies home to wherever you are by then. A press while it is out calls it back. Let go just as it lands in your hand and the next throw is hot
 #define DH .65f
-static int home(Match*m,int i,V3*h){Player*P=m->p+i;Veh*v=rideOf(m,i);if(!P->alive||P->out)return 0;*h=v?V(v->p.x,v->p.y+VD[v->type].half[1]*.6f,v->p.z):V(P->p.x,P->p.y+1.1f,P->p.z);return 1;}
+static int home(Match*m,int i,V3*h){Player*P=m->p+i;Veh*v=rideP(m,i);if(!P->alive||P->out)return 0;*h=v?V(v->p.x,v->p.y+VD[v->type].half[1]*.6f,v->p.z):V(P->p.x,P->p.y+1.1f,P->p.z);return 1;}
 static int saw(Match*m,Disc*q,V3 n){V3 f=gfwd(n);if(q->sk&&(f.x||f.z))n=f;float k=dot(q->d,n);if(k<0)q->d=norm(sub(q->d,mul(n,2*k)));q->n++;return 1;}
 // one step of the way out, also for the preview. 1: bounced, 2: came down on the ground, 3: went through a portal
 static int discFly(Match*m,Disc*q,float dt){float left=q->max-q->path,L=q->sp*cl(left/14,.3f,1)*dt;V3 a=q->p,d=q->d,n={0};q->path+=L;Tgt h,T;float w=ray(m,a,d,L+.6f,R_SOLID,&n,&h),tr=train_ray(m,a,d,L+.6f,&T);
@@ -167,7 +167,7 @@ static int discHold(Match*m,Disc*q){int i=q->ob.o;V3 c;float r;if(m->t>q->hu||q-
   if(m->t<q->ht)return 1;q->ht=m->t+.2f;if(m->pred)return 1;GunS s=discS(q);float D=q->dmg*dhot(q);if(q->st.k)land1(m,i,&s,q->st,q->p,D*.7f,q->d,0);
   else{Tgt L[128];int k=foes(m,i,q->p.x,q->p.z,14,F_ALL,L,128),n=0;for(int j=0;j<k;j++){if(!spot(m,L[j],&c,&r))continue;float X=wr(q->p.x-c.x),Z=wr(q->p.z-c.z),l=sq(X*X+Z*Z);if(l<5.2f+sizeOf(m,L[j])&&fab(c.y-q->p.y)<3.5f)land1(m,i,&s,L[j],c,D*.55f,q->d,0);else if(L[j].k==T_UNIT&&n<6&&!(q->tk&1)){n++;if(l<=0)l=1;shv(m,L[j],X/l*6,Z/l*6);}}q->tk++;}
   EV(m,E_dgrind,i,.p=q->p);return 1;}
-static void circle(Match*m,Disc*q,V3 h){int i=q->ob.o;Veh*v=rideOf(m,i);float a=ang(m->t*5.5f+i),R_=(v?VD[v->type].half[2]:1)+3.4f,c=mcos(a),s=msin(a),r;q->p=V(h.x+c*R_,h.y,h.z+s*R_);q->p.y=mx(h.y,hfast(q->p.x,q->p.z)+DH);q->d=V(-s,0,c);q->sp=0;if(m->pred||m->t<q->ht)return;q->ht=m->t+.35f;
+static void circle(Match*m,Disc*q,V3 h){int i=q->ob.o;Veh*v=rideP(m,i);float a=ang(m->t*5.5f+i),R_=(v?VD[v->type].half[2]:1)+3.4f,c=mcos(a),s=msin(a),r;q->p=V(h.x+c*R_,h.y,h.z+s*R_);q->p.y=mx(h.y,hfast(q->p.x,q->p.z)+DH);q->d=V(-s,0,c);q->sp=0;if(m->pred||m->t<q->ht)return;q->ht=m->t+.35f;
   Tgt L[64];int k=foes(m,i,h.x,h.z,R_+1.4f,F_ALL,L,64),n=0;GunS S=discS(q);for(int j=0;j<k;j++){V3 p;if(!spot(m,L[j],&p,&r)||dxz(p.x,p.z,h.x,h.z)>=R_+1.4f+sizeOf(m,L[j])||fab(p.y-h.y)>=3.5f)continue;n=1;land1(m,i,&S,L[j],p,q->dmg*.45f,q->d,0);}if(n)EV(m,E_dgrind,i,.p=q->p);}
 static void discTurn(Match*m,Disc*q){touch(q);if(q->ret){q->md=0;q->st.k=0;return;}if(q->a==C_halt&&!q->hu){q->hu=m->t+2.5f;q->ht=0;q->md=1;q->rc=q->rc?1:0;return;}q->md=0;q->st.k=0;discBurst(m,q);q->ret=1;q->rt=m->t;q->sp=22;q->k=q->rc?cl(.5f+(q->path-WD[W_disc].min)/50,.5f,1):1; // called back early it is still slow: half the damage at 20 m, all of it from 45 m
   m->g.nsee[q->ob.o]=0;EV(m,E_dturn,q->ob.o,.p=q->p);}
@@ -206,7 +206,7 @@ float clipOf(const Match*m,int i,const GunS*s){const GunP*g=&m->p[i].g;return mn
 // low arc from a through q at speed c
 static V3 arc(V3 a,V3 q,float c){V3 w=wv(q,a);float g=13,D=hz(w);if(D<=0)D=.01f;float k=c*c*c*c-g*(g*D*D+2*w.y*c*c),t=k>0?(c*c-sq(k))/(g*D):1,h=c/sq(1+t*t);return V(w.x/D*h,h*t,w.z/D*h);}
 // where you look is where it lands
-static void bombAim(Match*m,int i,const GunS*s,float j,V3*p,V3*u){Veh*v=rideOf(m,i);V3 o=m->p[i].aim.o,d=m->p[i].aim.d,a=v?top_(m,i,.6f,0):add(o,mul(d,.5f)),n,c;float L=s->range+(v?len(wv(o,a)):0),t=ray(m,o,d,L,R_GROUND|R_SOLID|R_TRAIN,0,0),r;int h;t=vehRay(m,o,d,t,v?m->p[i].veh:-1,&h,&n);
+static void bombAim(Match*m,int i,const GunS*s,float j,V3*p,V3*u){Veh*v=rideP(m,i);V3 o=m->p[i].aim.o,d=m->p[i].aim.d,a=v?top_(m,i,.6f,0):add(o,mul(d,.5f)),n,c;float L=s->range+(v?len(wv(o,a)):0),t=ray(m,o,d,L,R_GROUND|R_SOLID|R_TRAIN,0,0),r;int h;t=vehRay(m,o,d,t,v?m->p[i].veh:-1,&h,&n);
   u16 Q[128];int k=lineU(m,o,d,t,0,Q,128);for(int e=0;e<k+NV+NP;e++){Tgt T=e<k?(Tgt){T_UNIT,m->u[Q[e]].gen,Q[e]}:e<k+NV?(Tgt){T_VEH,m->v[e-k].gen,e-k}:(Tgt){T_FOOT,0,e-k-NV};if((T.k==T_VEH&&!m->v[T.i].ob.on)||owner(m,T)==i||!spot(m,T,&c,&r))continue;r=sizeOf(m,T);c=wv(c,o);float l=dot(c,d);if(l>2&&l<t+r&&len(sub(c,mul(d,l)))<r*ease(m,i))t=mn(t,l);}
   V3 q=add(o,mul(d,t));if(j>0){float x=rnd(m),z=rnd(m);q.x+=(x-.5f)*j;q.z+=(z-.5f)*j;}*p=a;*u=arc(a,q,s->sp+mx(0,v?dot(v->v,d):0));}
 // one step of flight. 1: it stuck to something
@@ -227,7 +227,7 @@ typedef struct{Tgt t;V3 c;float d;int n;Bomb*b;}Reach;
 static int reach(Match*m,int i,Bomb**L,int nb,Reach*O,int cap){V3 a=L[0]->p,c;float R_=0,r;int no=0;for(int j=0;j<nb;j++)R_=mx(R_,dxz(L[j]->p.x,L[j]->p.z,a.x,a.z)+L[j]->r+3);Tgt K[256];int k=foes(m,i,a.x,a.z,R_,F_ALL,K,256);for(int q=0;q<k&&no<cap;q++){if(!spot(m,K[q],&c,&r))continue;r=sizeOf(m,K[q]);float D[NBOMB],mi=1e9f;int n=0;Bomb*N=0;
     for(int j=0;j<nb;j++){Bomb*b=L[j];const Veh*h=b->hull&&b->on.k==T_VEH?m->v+b->on.i:0;V3 w=wv(c,h?h->p:b->p);if(fab(w.x)+fab(w.z)>b->r*3+r)continue;float d=same(b->on,K[q])?0:mx(0,len(w)-r-(h?VD[h->type].half[2]*.9f:0));if(d<b->r){float x=b->dmg*(1-.6f*d/b->r);int e=n++;while(e&&D[e-1]<x){D[e]=D[e-1];e--;}D[e]=x;if(d<mi){mi=d;N=b;}}}
     if(!n)continue;float s=0,f=1;for(int j=0;j<n;j++,f*=ST_)s+=D[j]*f;O[no++]=(Reach){K[q],c,s,n,N};}return no;}
-static int boom(Match*m,int i,Bomb**L,int n,float fly1){if(!n)return 0;Bomb B[NBOMB],*Q[NBOMB];for(int j=0;j<n;j++){B[j]=*L[j];Q[j]=B+j;bombDrop(m,L[j],0);}GunS s=bombS(B);Veh*v=rideOf(m,i);Player*P=m->p+i;V3 at=v?v->p:P->p;
+static int boom(Match*m,int i,Bomb**L,int n,float fly1){if(!n)return 0;Bomb B[NBOMB],*Q[NBOMB];for(int j=0;j<n;j++){B[j]=*L[j];Q[j]=B+j;bombDrop(m,L[j],0);}GunS s=bombS(B);Veh*v=rideP(m,i);Player*P=m->p+i;V3 at=v?v->p:P->p;
   if(!m->pred){Reach O[128];int k=reach(m,i,Q,n,O,128),left=5;for(int j=0;j<k;j++){V3 w=wv(O[j].c,O[j].b->p);float l=hz(w);if(l<=0)l=1;land1(m,i,&s,O[j].t,O[j].c,O[j].d,V(w.x/l,.3f,w.z/l),0);}
     for(int g=0;g<2;g++)for(int j=0;j<k&&left;j++)if(O[j].t.k==(g?T_UNIT:T_VEH)){V3 w=wv(O[j].c,O[j].b->p),c;float l=hz(w),f=(5+3*O[j].n)*(s.a==C_domino?.5f:1),r;if(l<=0)l=1;left--;if(spot(m,O[j].t,&c,&r))shv(m,O[j].t,w.x/l*f,w.z/l*f);}}
   // your own ride: away from the blast and up
@@ -245,7 +245,7 @@ static void bombFire(Match*m,int i,GunS*s,V3 o,V3 d,Veh*v){GunP*g=&m->p[i].g;g->
 static void wire(Match*m,int i,Bomb**L,int n){Tgt S[96],K[64];int ns=0;NEAR2(L,n)float l=D.x*D.x+D.z*D.z;if(l<=0)l=1;GunS s=bombS(a);int k=foes(m,i,a->p.x+D.x/2,a->p.z+D.z/2,SPAN/2+2,F_ALL,K,64);for(int j=0;j<k;j++){int e=0;V3 c;float r;while(e<ns&&!same(S[e],K[j]))e++;if(e<ns||ns>=96||!spot(m,K[j],&c,&r))continue;V3 w=wv(c,a->p);float t=cl((w.x*D.x+w.z*D.z)/l,0,1),x=w.x-D.x*t,z=w.z-D.z*t;if(sq(x*x+z*z)>sizeOf(m,K[j])+.9f||fab(w.y-D.y*t)>3.4f)continue;S[ns++]=K[j];land1(m,i,&s,K[j],c,a->dmg*.2f,V(0,0,0),0);}}if(ns)EV(m,E_wire,i,.p=L[0]->p);}
 float bombVal(Match*m,int i,int*hot,int*kill,int*all){Bomb*L[NBOMB];int n=bombs(m,i,L,0,0);*hot=*kill=*all=0;if(!n)return 0;Reach O[128];int k=reach(m,i,L,n,O,128);float v=0;for(int j=0;j<k;j++){Tgt t=O[j].t;int u=t.k==T_UNIT;float e=O[j].d*vf(t),h=u?m->u[t.i].hp:t.k==T_VEH?m->v[t.i].hp:100;++*hot;v+=mn(e,h)*(u?.6f:1);if(!u&&e>=h)*kill=1;if(O[j].n>*all)*all=O[j].n;}return v;}
 // rivals can shoot them: they only fizzle
-static void bombShot(Match*m){for(int i=0;i<NP;i++){const Player*P=m->p+i;if(!(P->in.k&K_FIRE)||!P->alive||P->out||!alive(m,i))continue;int w=gunOf(m,i),got=0;if(w==W_sticky||w==W_launcher)continue;GunS s;V3 o=P->aim.o,d=P->aim.d;for(int j=0;j<NP*NBOMB;j++){Bomb*b=m->g.b[0]+j;if(!b->ob.on||b->ob.o==i||b->fl||b->hull||b->x>0)continue;V3 x=wv(b->p,o);float l=dot(x,d);if(l<=0||l>300)continue;if(!got){got=1;s=gunStats(m,i,w);}
+static void bombShot(Match*m){for(int i=0;i<NP;i++){const Player*P=m->p+i;if(!P->g.held||!P->alive||P->out||!alive(m,i))continue;int w=gunOf(m,i),got=0;if(w==W_sticky||w==W_launcher)continue;GunS s;V3 o=P->aim.o,d=P->aim.d;for(int j=0;j<NP*NBOMB;j++){Bomb*b=m->g.b[0]+j;if(!b->ob.on||b->ob.o==i||b->fl||b->hull||b->x>0)continue;V3 x=wv(b->p,o);float l=dot(x,d);if(l<=0||l>300)continue;if(!got){got=1;s=gunStats(m,i,w);}
       if(l<s.range+8&&len(sub(x,mul(d,l)))<.6f+l*.012f+(w==W_flame||s.pel>1?l*.12f:0)&&open_(m,o,add(b->p,V(0,.3f,0)),1)){bombDrop(m,b,1);EV(m,E_hit,i,.c=T_MINE,.p=b->p);break;}}}}
 static void bombStep(Match*m){int slow[NV]={0},any=0;for(int k=0;k<NP*NBOMB;k++){Bomb*b=m->g.b[0]+k;if(!b->ob.on)continue;any=1;int o=b->ob.o,mag=b->a==C_weight;
     if(b->x>0){if(!alive(m,o)){bombDrop(m,b,1);continue;}if(m->t<b->x)continue;b->dmg*=1.1f*(1+.24f*b->dn);b->r*=.95f+.07f*b->dn;boom(m,o,&b,1,b->dn?.55f:1);continue;}
@@ -267,10 +267,10 @@ static int pick(Match*m,int i,const GunS*s,V3 o,V3 d,float cone,Tgt*T){const Gun
   for(int j=0;j<nh;j++){V3 p;float r;if(spotL(m,H[j].k,lag,&p,&r)&&open_(m,o,p,1)){*T=H[j].k;return 1;}}*T=(Tgt){0};return 0;}
 static int misSleep(Match*m,Miss*x){float y=hfast(x->p.x,x->p.z);if(x->a!=C_sleeper||x->wk||x->mini||y<.3f)return 0;x->p.y=y+.25f;x->st=2;x->z=m->t+14;x->zt=m->t+.6f;x->tg=(Tgt){0};touch(x);int n=0;Miss*o=0;for(int j=0;j<m->g.nm;j++){Miss*q=m->g.m+j;if(q->ob.on&&q->st==2&&q->ob.o==x->ob.o){n++;if(!o||q->z<o->z)o=q;}}if(n>10)o->z=m->t+.01f;return 1;}
 // e: where the crosshair ends, for missiles without a target
-static void launch(Match*m,int i,GunS*s,V3 e){if(m->pred)return;GunP*g=&m->p[i].g;int n=g->nlk,c=n>2?n:2;float dmg=s->dmg;Tgt L[NLOCK];cpy(L,g->lk,sizeof L);Veh*v=rideOf(m,i);if(s->jav){dmg*=mx(2,n*.85f)*(1+mn(.45f,(v?v->speed:0)/80));int b=0,bk=0;for(int j=0;j<n;j++){int k=0;for(int q=0;q<n;q++)k+=same(L[j],L[q]);if(k>bk){bk=k;b=j;}}if(n)L[0]=L[b];n=n?1:0;c=1;}
+static void launch(Match*m,int i,GunS*s,V3 e){if(m->pred)return;GunP*g=&m->p[i].g;int n=g->nlk,c=n>2?n:2;float dmg=s->dmg;Tgt L[NLOCK];cpy(L,g->lk,sizeof L);Veh*v=rideP(m,i);if(s->jav){dmg*=mx(2,n*.85f)*(1+mn(.45f,(v?v->speed:0)/80));int b=0,bk=0;for(int j=0;j<n;j++){int k=0;for(int q=0;q<n;q++)k+=same(L[j],L[q]);if(k>bk){bk=k;b=j;}}if(n)L[0]=L[b];n=n?1:0;c=1;}
   u16 id=++m->g.vn;for(int j=0;j<c+(s->sleep?2:0);j++){Miss*x=newMiss(m,i);if(!x)return;x->e=e;x->j=j;x->n=id;x->a=s->a;x->dmg=dmg;x->rate=s->rate;x->pw=s->pw;x->t=m->t+j*.065f;if(j<c){if(j<n)x->tg=L[j];continue;}
     V3 p=top_(m,i,.7f,1.7f),u=v?V(v->v.x,0,v->v.z):V(0,0,0);u=norm(u);float w=j>c?2:-2;x->j=j-c;x->p=wrap(V(p.x-u.x*3+w*(u.z?u.z:1),0,p.z-u.z*3-w*u.x));x->d=V(0,1,0);x->v=20;if(!misSleep(m,x))x->ob.on=0;}}
-static void misStart(Match*m,Miss*x){int i=x->ob.o,j=x->j;Veh*v=rideOf(m,i);V3 f=top_(m,i,.7f,1.7f),q,R_,U;float r;V3 E=wv(x->tg.k&&spot(m,x->tg,&q,&r)?q:x->e,f),D=norm(E);float u=cl(24+(v?dot(v->v,D):0),24,44),F=cl(len(E)/45,.12f,1)*24/u,sd=j%2?1:-1;sides(D,&R_,&U);x->p=add(f,mul(R_,sd*.55f));x->d=x->tg.k?norm(add(D,add(mul(R_,sd*(.14f+.1f*(j>>1))*F),V(0,(.3f+.06f*(j%3))*F,0)))):norm(wv(x->e,x->p));x->v=u;x->st=1;x->t=m->t;touch(x);EV(m,E_swgo,i,.b=j,.p=x->p,.q=x->d);}
+static void misStart(Match*m,Miss*x){int i=x->ob.o,j=x->j;Veh*v=rideP(m,i);V3 f=top_(m,i,.7f,1.7f),q,R_,U;float r;V3 E=wv(x->tg.k&&spot(m,x->tg,&q,&r)?q:x->e,f),D=norm(E);float u=cl(24+(v?dot(v->v,D):0),24,44),F=cl(len(E)/45,.12f,1)*24/u,sd=j%2?1:-1;sides(D,&R_,&U);x->p=add(f,mul(R_,sd*.55f));x->d=x->tg.k?norm(add(D,add(mul(R_,sd*(.14f+.1f*(j>>1))*F),V(0,(.3f+.06f*(j%3))*F,0)))):norm(wv(x->e,x->p));x->v=u;x->st=1;x->t=m->t;touch(x);EV(m,E_swgo,i,.b=j,.p=x->p,.q=x->d);}
 static void misLose(Match*m,Miss*x){if(x->tg.k==T_VEH||x->tg.k==T_FOOT)EV(m,E_swmiss,x->ob.o,.b=x->tg.k,.v=x->tg.i,.p=x->p);x->tg=(Tgt){0};x->lost=1;touch(x);}
 static void misPack(Match*m,Miss*x,Tgt o){Tgt L[128];Hit H[3];int nh=0,k=foes(m,x->ob.o,x->p.x,x->p.z,26,F_ALL,L,128);V3 c;float r;for(int j=0;j<k;j++)if(spot(m,L[j],&c,&r)){float l=dxz(c.x,c.z,x->p.x,x->p.z);if(l<26)nh=put1(H,nh,3,(Hit){l+(same(L[j],o)?30:0),L[j],0});}if(!nh)return;
   for(int j=0;j<3;j++){Miss*y=newMiss(m,x->ob.o);if(!y)return;float a=j*2.1f+x->j;y->st=1;y->mini=1;y->e=x->p;y->j=j;y->tg=H[j%nh].k;y->t=m->t-.15f;y->p=add(x->p,V(0,.6f,0));y->d=norm(V(mcos(a),1.1f,msin(a)));y->v=20;y->n=x->n;y->a=x->a;y->dmg=x->dmg*.24f;y->rate=x->rate;y->pw=x->pw;}}
@@ -303,11 +303,11 @@ void load(Match*m,int i){GunP*g=&m->p[i].g;int w=gunOf(m,i);g->ready[w]=0;if(w==
   else if(w==W_disc){Disc*q=m->g.d+i;if(q->ob.on&&q->md!=2){q->ob.on=0;touch(q);EV(m,E_dcatch,i,.p=q->p);}g->dcCd=0;g->dcHotT=m->t+WD[W_disc].hotT;}}
 // the other weapon. Each keeps its own reload
 void swapGun(Match*m,int i){GunP*g=&m->p[i].g;int L[4];if(gunsOf(m,i,L)<2||!m->p[i].alive)return;g->gs=!g->gs;g->swT=m->t;g->swU=0;g->nade=0;int w=gunOf(m,i);g->ready[w]=mx(g->ready[w],m->t+.25f);}
-void gunStep(Match*m,int i,const In*in){Player*P=m->p+i;GunP*g=&P->g;int k=gunOf(m,i),fire=!!(in->k&K_FIRE),was=g->held;g->held=fire;arcTick(m,i);
+void gunStep(Match*m,int i,const In*in){Player*P=m->p+i;GunP*g=&P->g;int k=gunOf(m,i),fire=in->k&K_FIRE&&!punchHolds(m,i,in),was=g->held;g->held=fire;arcTick(m,i);
   if(P->ca[C_sticky]&&m->t-g->clipT>.25f){int full=waOf(m,i,W_sticky)==C_hair?4:6;if(g->clip!=full){GunS s=gunStats(m,i,W_sticky);g->clip=clipOf(m,i,&s);g->clipT=m->t;}} // written down now and then, as how fast it goes changes
   int fresh=g->on!=k+1;if(fresh){g->on=k+1;g->dcWait=0;g->dcQ=0;g->nade=0;g->nlk=0;g->lkC=(Tgt){0};g->lkT=0;}
   if(!fire&&!was&&!g->nade&&!(k==W_disc&&(g->dcWait||g->dcQ>0)))return; // most of the time
-  GunS s=gunStats(m,i,k);Veh*v=rideOf(m,i);V3 o,d;muzzle(m,i,&s,&o,&d);
+  GunS s=gunStats(m,i,k);Veh*v=rideP(m,i);V3 o,d;muzzle(m,i,&s,&o,&d);
   if(k==W_disc){if(!discTrig(m,i,fire,was,fresh))return;}else if(k==W_swarm){if(!misTrig(m,i,&s,fire,o,d)||!rdy(m,i,k))return;}
   else if(k==W_sticky){if(!bombTrig(m,i,&s,fire,was)||!rdy(m,i,k))return;}else if(k==W_launcher){if(fire){g->nade=1;return;}if(!g->nade||!rdy(m,i,k))return;g->nade=0;} // grenades: held shows where it lands, let go throws
   else if(!fire||!rdy(m,i,k)||(k==W_arc&&g->arOh))return;
@@ -317,7 +317,7 @@ void gunStep(Match*m,int i,const In*in){Player*P=m->p+i;GunP*g=&P->g;int k=gunOf
   EACHG(m,i,&s,shot,o,d,v);}
 void gunWorld(Match*m){for(int i=0;i<NP;i++){Player*P=m->p+i;if((!P->alive||P->out)&&P->g.on)P->g.on=P->g.nade=P->g.held=P->g.nlk=0;}shotStep(m);discStep(m);bombStep(m);misStep(m);if(!m->pred)burnStep(m);}
 // the way it would fly now, to draw it. Returns how many points
-int nadePath(Match*m,int i,V3*L,int cap){Player*P=m->p+i;GunP*g=&P->g;int k=gunOf(m,i),n=0;if(!P->alive||P->out||!g->held||cap<2)return 0;Veh*v=rideOf(m,i);GunS s=gunStats(m,i,k);V3 o,d;muzzle(m,i,&s,&o,&d);
+int nadePath(Match*m,int i,V3*L,int cap){Player*P=m->p+i;GunP*g=&P->g;int k=gunOf(m,i),n=0;if(!P->alive||P->out||!g->held||cap<2)return 0;Veh*v=rideP(m,i);GunS s=gunStats(m,i,k);V3 o,d;muzzle(m,i,&s,&o,&d);
   if(k==W_launcher){Shot x={.ob={0,1,i},.w=k,.a=s.a,.r=s.rad,.x=-1};lob(&x,o,d,&s,v);L[n++]=x.p;float T=0;int hit=0;for(int j=1;!hit&&T<5&&n<cap;j++,T+=DT){hit=nadeStep(m,&x,T);if(hit||j%3==0||n==cap-1)L[n++]=x.p;}}
   else if(k==W_sticky){if((s.a==C_batter&&v)||m->t<g->hold)return 0;Bomb b={.ob={0,1,i},.fl=1};bombAim(m,i,&s,0,&b.p,&b.v);L[n++]=b.p;for(int j=0;j<71&&n<cap;j++){int h=bombFly(m,&b,DT*3);L[n++]=b.p;if(h)break;}}
   else if(k==W_disc){Disc q=m->g.d[i];if(q.ob.on&&q.md!=2)return 0;V3 a,e;aimed(m,i,&s,o,d,&a,&e);discMake(m,i,&q,&s,a,e,v,0);L[n++]=a;while(q.path<q.max-1&&q.n<=WD[W_disc].bn&&n<cap&&n<90){int r=discFly(m,&q,2*DT);L[n++]=q.p;if(r==3)break;}}return n;}
@@ -334,16 +334,16 @@ HT(breach){area(m,i,p,3.5f,D*.4f,0,W_scatter|BLAST);}
 SF_(float) spinN(const Match*m,const GunP*g){return cl(g->spN-mx(0,m->t-g->spT-.35f)*1.2f,0,1);}
 ST(spin){s->rate*=.75f+1.15f*spinN(m,&m->p[i].g);}SH(spin){G;g->spN=spinN(m,g)+.42f/s->rate;g->spT=m->t;}
 HT(tracer){G;if(!same(g->trO,t)||m->t-g->trT>2.5f){g->trO=t;g->trN=0;}g->trT=m->t;if(g->trN<20)g->trN++;if(g->trN>1)deal(m,i,t,D/s->pw*.05f*g->trN,s->k);}
-ST(driveby){Veh*v=rideOf(m,i);if(v)s->up+=.6f*cl((v->speed-6)/28,0,1);}HT(adren){Veh*v=rideOf(m,i);heal(m,i,D*.12f);if(v)v->boost=mn(1,v->boost+.035f);}
+ST(driveby){Veh*v=rideP(m,i);if(v)s->up+=.6f*cl((v->speed-6)/28,0,1);}HT(adren){Veh*v=rideP(m,i);heal(m,i,D*.12f);if(v)v->boost=mn(1,v->boost+.035f);}
 HT(hard){Tgt S[6]={t},L[128];int ns=1;for(int k=R(m,i,C_pinball)?5:2;k--;){Tgt q={0};float M=26,r;V3 c,Q={0};int c0=foes(m,i,p.x,p.z,26,F_ALL,L,128);for(int j=0;j<c0;j++){int e=0;while(e<ns&&!same(S[e],L[j]))e++;if(e<ns||!spot(m,L[j],&c,&r))continue;float l=dxz(c.x,c.z,p.x,p.z);if(l<M&&open_(m,V(p.x,p.y+.6f,p.z),c,1)){M=l;q=L[j];Q=c;}}if(!q.k)return;S[ns++]=q;EV(m,E_zap,i,.b=W_rifle,.p=p,.q=Q);deal(m,i,q,D*.44f,s->k);p=Q;}}
 ST(blastr){s->dmg*=.72f;}HT(blastr){EV(m,E_boom,i,.b=W_rifle,.v=160,.p=p);area(m,i,p,4.5f,D*.65f,s,s->k|BLAST);}
 ST(fball){s->dmg*=3.3f;s->rate*=.16f;s->range=75;s->bot=48;s->vs[0]=.8f;s->vs[1]=.5f;s->rad=4;}HT(fball){if(burning(m,i,t))deal(m,i,t,D*.8f,s->k|BLAST);lit(m,i,t,9*atkOf(m,i),4,s->k);}
 ST(blue){s->range*=2;s->bot*=2.1f;s->thin=.4f;s->dmg*=.6f;}ST(after){s->dmg*=1.3f;}SH(after){if(v)kick(m,i,mul(d,.16f));}
-HT(backb){Veh*v=rideOf(m,i);V3 a=v?v->p:m->p[i].p,f=t.k==T_VEH?fwd_(m->v[t.i].q):t.k==T_UNIT?V(m->u[t.i].vx,0,m->u[t.i].vz):V(0,0,0);float l=hz(f);if((t.k==T_VEH||(t.k==T_UNIT&&l>.5f))&&f.x*wr(p.x-a.x)+f.z*wr(p.z-a.z)>-.2f*l*dxz(p.x,p.z,a.x,a.z)){deal(m,i,t,D/s->pw,s->k|BLAST);EV(m,E_sgpop,i,.b=C_backb,.p=p);}}
+HT(backb){Veh*v=rideP(m,i);V3 a=v?v->p:m->p[i].p,f=t.k==T_VEH?fwd_(m->v[t.i].q):t.k==T_UNIT?V(m->u[t.i].vx,0,m->u[t.i].vz):V(0,0,0);float l=hz(f);if((t.k==T_VEH||(t.k==T_UNIT&&l>.5f))&&f.x*wr(p.x-a.x)+f.z*wr(p.z-a.z)>-.2f*l*dxz(p.x,p.z,a.x,a.z)){deal(m,i,t,D/s->pw,s->k|BLAST);EV(m,E_sgpop,i,.b=C_backb,.p=p);}}
 SH(napalm){G;if(m->t<g->napT)return;g->napT=m->t+.16f;if(m->pred)return;float a=rnd(m),b=rnd(m),c=rnd(m),r=s->range*(.45f+a*.5f),x=wr(o.x+d.x*r+b*3-1.5f),z=wr(o.z+d.z*r+c*3-1.5f),y=hfast(x,z);if(o.y-y<14)fireAt(m,i,V(x,y+.3f,z),21*atkOf(m,i),5,W_flame);}
 ST(pyre){int c=0;for(int j=0;j<m->g.nburn&&c<8;j++)c+=m->g.burn[j].i==i&&m->g.burn[j].till>m->t;s->up+=.12f*c;}
 ST(direct){s->rad=3.2f;s->dmg*=1.35f;s->bot=70;s->range=200;}ST(airst){if(airOf(m,i))s->fast+=1;}ST(rjump){s->dmg*=1.25f;}
-BU(rjump){Veh*v=rideOf(m,i);if(!v)return;V3 w=wv(add(v->p,V(0,1,0)),p);float l=len(w);if(l<=0)l=1;if(l<r+3)kick(m,i,mul(V(w.x/l*.7f,mx(.8f,w.y/l),w.z/l*.7f),-1.7f*(1.2f-l/(r+3)*.6f)/VD[v->type].shove));}
+BU(rjump){Veh*v=rideP(m,i);if(!v)return;V3 w=wv(add(v->p,V(0,1,0)),p);float l=len(w);if(l<=0)l=1;if(l<r+3)kick(m,i,mul(V(w.x/l*.7f,mx(.8f,w.y/l),w.z/l*.7f),-1.7f*(1.2f-l/(r+3)*.6f)/VD[v->type].shove));}
 ST(prox){s->dmg*=1.2f;}ST(bouncer){s->bn=2;s->vs[0]=2.2f;s->vs[1]=.75f;s->dmg*=.88f;}ST(barrage){s->shots=5;s->dmg*=.7f;s->rate*=.75f;s->bw=2.6f;}
 ST(arc){G;if(s->k==W_arc){if(m->p[i].bot){if(g->arOh||g->arRest)s->bot=1;else if(s->siph&&g->arSi<1)s->est*=1.5f;}}else if(g->arSi>0&&m->t<g->arSiT)s->up+=.7f*g->arSi;}
 ST(fork){s->fork=16;}ST(melt){s->melt=1;s->vent*=.6f;}ST(siphon){s->siph=1;}ST(lockdn){s->lockd=1;}ST(aircool){s->cold=1;}ST(whiteh){s->white=1;}
@@ -352,12 +352,12 @@ ST(hair){s->arm=.05f;s->clip=s->max=4;s->sp=62;s->range=100;s->bot=52;s->re*=.9f
 ST(laser){s->laser=1;}ST(wolf){s->wolf=1;}ST(javelin){s->jav=1;s->spd=88;s->life=3.2f;s->turn=34;s->fuse=1.8f;}ST(sleeper){s->sleep=1;s->dmg*=1.1f;}
 TI(battery){G;int q=v?v->speed<5:hz(m->p[i].v)<1;if(!q){g->swS=0;return;}if(g->swS<=0)g->swS=m->t;if(m->t-g->swS>.5f&&g->swB<m->t+3.9f)g->swB=m->t+4;}ST(battery){if(m->t<m->p[i].g.swB){s->tubes=10;s->est*=1.5f;s->lock*=.5f;s->fast+=.4f;}}
 TI(skyh){G;if(airOf(m,i)&&g->swA<m->t+2.4f)g->swA=m->t+2.5f;}ST(skyh){if(m->t<m->p[i].g.swA){s->lock*=.25f;s->fast+=.4f;}}
-static float acrobat_u(Match*m,int i,Veh*v,float d,int why,int n){return!v->ground&&v->air>.2f&&why!=SR_CRASH?d*.5f:d;}static void acrobat_l(Match*m,int i,Veh*v,float air,float sp,int n){if(air<.7f)return;float r=8+mn(air,3)*2;EV(m,E_slam,i,.v=(u16)(r*100),.p=v->p);GunS s=bare();area(m,i,v->p,r,60*mn(air,2.5f)*atkOf(m,i),&s,SR_CARD);}
+static float acrobat_u(Match*m,int i,Veh*v,float d,int why,int n){return!v->ground&&v->air>.2f&&why!=SR_CRASH?d*.5f:d;}static void acrobat_l(Match*m,int i,Veh*v,float air,float sp,int n){if(air<.7f)return;float r=8+mn(air,3)*2;EV(m,E_slam,i,.v=(u16)(r*10),.p=v->p);GunS s=bare();area(m,i,v->p,r,60*mn(air,2.5f)*atkOf(m,i),&s,SR_CARD);}
 TI(ignite){G;if(!v||v->speed<17||m->t<g->ignT||m->pred)return;g->ignT=m->t+.4f;Tgt L[128];int k=foes(m,i,at.x,at.z,11,F_ALL,L,128);for(int j=0;j<k;j++){V3 p;float r;if(spot(m,L[j],&p,&r)&&len(wv(p,at))<11+sizeOf(m,L[j]))lit(m,i,L[j],22*atkOf(m,i),4,SR_CARD);}}
 TI(broad){if(!R(m,i,C_gunner)&&AUG_R[C_gunner].tick)AUG_R[C_gunner].tick(m,i,v,at,n);}
 BU(airraid){G;if(m->t<g->raiT)return;g->raiT=m->t+.5f;g->raiAt=m->t+.35f;g->raiP=p;g->raiR=r;g->raiD=d*.6f;}TI(airraid){G;if(g->raiAt<=0||m->t<=g->raiAt||m->pred)return;g->raiAt=0;EV(m,E_boom,i,.b=255,.v=(u16)(g->raiR*100),.p=g->raiP);area(m,i,g->raiP,g->raiR+1.5f,g->raiD,0,SR_CARD);}
 TI(siegem){G;if(!v||v->speed>=4)g->siS=0;else if(g->siS<=0)g->siS=m->t;}SF_(int) dug(const Match*m,const GunP*g){return g->siS>0&&m->t-g->siS>1.5f;}ST(siegem){if(dug(m,&m->p[i].g))s->dmg*=1.5f;}
-HT(siegem){G;Veh*v=rideOf(m,i);if(!dug(m,g)||!v||s->pierce||m->t<g->siT)return;g->siT=m->t+.05f;V3 e=norm(wv(p,v->p));Tgt L[128];int k=foes(m,i,p.x+e.x*20,p.z+e.z*20,22,F_ALL,L,128);for(int j=0;j<k;j++){V3 c;float r;if(same(L[j],t)||!spot(m,L[j],&c,&r))continue;V3 w=wv(c,p);float l=dot(w,e);if(l>.5f&&l<40&&len(sub(w,mul(e,l)))<sizeOf(m,L[j])+1.2f&&open_(m,V(p.x,p.y+.4f,p.z),c,1))deal(m,i,L[j],D*.7f,s->k<0?SR_CARD:s->k);}}
+HT(siegem){G;Veh*v=rideP(m,i);if(!dug(m,g)||!v||s->pierce||m->t<g->siT)return;g->siT=m->t+.05f;V3 e=norm(wv(p,v->p));Tgt L[128];int k=foes(m,i,p.x+e.x*20,p.z+e.z*20,22,F_ALL,L,128);for(int j=0;j<k;j++){V3 c;float r;if(same(L[j],t)||!spot(m,L[j],&c,&r))continue;V3 w=wv(c,p);float l=dot(w,e);if(l>.5f&&l<40&&len(sub(w,mul(e,l)))<sizeOf(m,L[j])+1.2f&&open_(m,V(p.x,p.y+.4f,p.z),c,1))deal(m,i,L[j],D*.7f,s->k<0?SR_CARD:s->k);}}
 TI(driveb){G;if(!v||v->speed<15||m->t<g->dvT)return;for(int j=0;j<NV;j++){const Veh*o=m->v+j;if(o->ob.on&&o->o!=i&&o->driver&&dxz(o->p.x,o->p.z,at.x,at.z)<13){g->dvT=m->t+5;g->dvOn=m->t+4;return;}}}
 ST(driveb){if(m->p[i].g.dvOn>m->t)s->dmg*=s->rate>3?2:3;}SH(driveb){G;if(g->dvOn>m->t)g->dvOn=mn(g->dvOn,m->t+(s->rate>3?1:0));}
 BU(thunder){G;if(m->t<g->thuT)return;g->thuT=m->t+.6f;for(int j=0;j<NV;j++){const Veh*o=m->v+j;if(!o->ob.on||o->o==i||!o->driver)continue;float X=wr(o->p.x-p.x),Z=wr(o->p.z-p.z),l=sq(X*X+Z*Z);if(l<r+5){if(l<=0)l=1;shv(m,(Tgt){T_VEH,o->gen,j},X/l*15,Z/l*15);}}}
