@@ -1354,7 +1354,9 @@ function buildMap(){
   const skyTrees=skyT.filter(([x,z])=>z<-14||Math.abs(z)>10&&Math.abs(x)>10); // clear runs to the three crates off the edge
   // raiders wait beside every road and track, in the open, about 60 m apart
   const packs=[],inTun=(k,x,z,a,b)=>{const X=wr(x-k.x),Z=wr(z-k.z);return Math.abs(X*k.ux+Z*k.uz)<k.l/2+a&&Math.abs(Z*k.ux-X*k.uz)<k.r+b};
-  for(const p of paths)if(p.name!=='railway')p.pts.forEach((q,i)=>{if(!i||i%2||i===p.pts.length-1)return;const a=p.pts[i-1],b=p.pts[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);for(const v of i%4?[13,-13]:[-13,13]){const x=wr(q.x-(b.z-a.z)/l*v),z=wr(q.z+(b.x-a.x)/l*v);if(height(x,z)<1.5||normal(x,z).y<.86||bil(dist.rail,x,z)<8||outposts.some(o=>D2(x,z,o)<62)||sites.some(o=>o.k!=='f'&&D2(x,z,o)<44)||packs.some(o=>D2(x,z,o)<62)||tunnels.some(k=>inTun(k,x,z,8,6))||masts.some(k=>D2(x,z,k)<7))continue;packs.push({x,z});return}});
+  const cand=outposts.map(()=>[]);for(const p of paths)if(p.name!=='railway')p.pts.forEach((q,i)=>{if(!i||i===p.pts.length-1)return;const a=p.pts[i-1],b=p.pts[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);for(const v of [13,-13]){const x=wr(q.x-(b.z-a.z)/l*v),z=wr(q.z+(b.x-a.x)/l*v);if(height(x,z)<1.5||normal(x,z).y<.86||bil(dist.rail,x,z)<8||outposts.some(o=>D2(x,z,o)<62)||sites.some(o=>o.k!=='f'&&D2(x,z,o)<44)||tunnels.some(k=>inTun(k,x,z,8,6))||masts.some(k=>D2(x,z,k)<7))continue;const L=outposts.map(o=>D2(x,z,o)),n=L.indexOf(Math.min(...L));cand[n].push({x,z,d:L[n]})}});
+  cand.forEach(L=>L.sort((a,b)=>a.d-b.d));
+  for(let k=0,on=1;on;k++){const row=[];for(let n=0;n<8;n++){const i=k%2?7-n:n,q=cand[i].find(q=>[...packs,...row].every(o=>D2(q.x,q.z,o)>=62));if(!q)break;row.push({x:q.x,z:q.z,k})}on=row.length===8;if(on)packs.push(...row)}
   return {ring,skyTrees,SKY,SKR,sky,onSky:(x,z)=>D2(x,z,sky)<SKR,SIZE,CELL,N,W,HALF,H,height,hfast:(x,z)=>bil(H,x,z),normal,nfast,surface,dist,bil,outposts,sites,isles,cells,links,nav,s0,paths,rails,walls,gates,ringR,kickers,supers,tunnels,packs,lots,masts,fields,booms,spikes,props:props.filter(p=>(p.keep||!lane8(p.x,p.z))&&!tunnels.some(k=>inTun(k,p.x,p.z,8,4)))}
 }
 
@@ -2071,7 +2073,7 @@ function createSim(RAPIER,opt={}){
   let LK=null,LN=-1,lanes={};const live=()=>cores.reduce((n,c)=>n+(c.alive?1:0),0);
   function relink(){const n=live();if(n===LN&&LK)return;LN=n;lanes={};LK=cores.map(()=>[]);S.zones=cores.map(c=>new Set([c.i]));const near=cores.map(()=>[]);
     for(const c of cores)if(c.alive){const D={[c.i]:0},Q=[c.i];while(Q.length){Q.sort((a,b)=>D[a]-D[b]);const u=Q.shift();if(u!==c.i&&alive(u)){near[c.i].push([D[u],u]);continue}S.zones[c.i].add(u);for(const [a,b] of map.links)if(a===u||b===u){const v=a===u?b:a,d=D[u]+dxz(cores[a],cores[b]);if(D[v]==null||d<D[v]){D[v]=d;if(!Q.includes(v))Q.push(v)}}}}
-    near.forEach((l,i)=>{l.sort((a,b)=>a[0]-b[0]);for(const [,j] of l.slice(0,4)){if(!LK[i].includes(j))LK[i].push(j);if(!LK[j].includes(i))LK[j].push(i)}})}
+    near.forEach((l,i)=>{l.sort((a,b)=>a[0]-b[0]);for(const [,j] of l.filter((q,n)=>n<4||q[0]<l[3][0]+1)){if(!LK[i].includes(j))LK[i].push(j);if(!LK[j].includes(i))LK[j].push(i)}})}
   S.zone=i=>{relink();return S.zones[i]};
   S.lane=(a,b)=>{if(a===b)return[];relink();return lanes[a+'_'+b]??=route(a,b,1,5000).p};
   S.pathTo=(p,to,own)=>{let e=null,k=0,bd=1e9;for(const q of NAV.e)q.p.forEach((w,i)=>{const D=Math.hypot(wr(w.x-p.x),wr(w.z-p.z));if(D<bd){bd=D;e=q;k=i}});const A=route(e.a,to,0,220,own),B=route(e.b,to,0,220,own),f=k/(e.p.length-1);return e.a!==to&&(e.b===to||B.len+e.len*(1-f)<A.len+e.len*f)?[...e.p.slice(k),...B.p]:[...e.p.slice(0,k+1).reverse(),...A.p]};
@@ -2130,7 +2132,7 @@ function createSim(RAPIER,opt={}){
   S.behind=i=>{const l=PL.filter(p=>alive(p.i)).map(p=>p.got);return PL[i]?clamp(Math.max(...l)-PL[i].got-1,0,7)*.15:0};
   function award(i,pz){if(alive(i)&&pz==='xp')gain(i,85)}
   // an objective ends: whoever did most of it chooses from gold, the next from silver, everyone else who had a part in it from bronze
-  function tally(sc,w){const L=ALLP.filter(i=>alive(i)&&sc[i]>0).sort((a,b)=>sc[b]-sc[a]);if(!L.length)return;L.forEach((i,n)=>{const r=Math.max(0,2-n);PL[i].au.push(r);PL[i].got+=r});news(5,L[0],L[1]??-1,w)}
+  function tally(sc,w){const L=ALLP.filter(i=>alive(i)&&sc[i]>0).map(i=>[i,sc[i],rand()]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(q=>q[0]);if(!L.length)return;L.forEach((i,n)=>{const r=Math.max(0,2-n);PL[i].au.push(r);PL[i].got+=r});news(5,L[0],L[1]??-1,w)}
   const ALLP=PL.map(p=>p.i);
   // ---- cards. What is owed: augments first, then a weapon for free at the start and one per level: movement, vehicle, a mixed one, a special, and mixed from there on
   // the 4th is the second weapon, the 5th and 7th rebuild one weapon each, the 6th the vehicle, if they have augments
@@ -2158,8 +2160,8 @@ function createSim(RAPIER,opt={}){
   // specials come back by themselves
   function specials(){for(const p of PL){const k=spOf(p.i);if(!k)continue;const j=ITEMS.indexOf(k);if(p.inv[j]){p.sr=0;continue}if(!p.sr){p.sr=SPT[k];continue}p.sr-=DT/cdOf(p.i)*(1+S.R(p.i,'over'))*(1+.3*(R(p.i,k)-1));if(p.sr<=0){p.sr=0;p.inv[j]=1}}}
   // raiders: small packs all over the map that belong to nobody. They are what you level on between fights, and they grow with the clock
-  const PACKS=map.packs.map(L=>({x:L.x,z:L.z,at:2+rand()*3,L:[]}));S.packs=PACKS;
-  function packStep(){for(const [j,q] of PACKS.entries()){if(q.L.length){q.L=q.L.filter(e=>e.hp>0&&!e.dead&&!e.gone);if(!q.L.length)q.at=S.t+25;continue}if(S.t<q.at||here(q.x,q.z,45).length)continue;const m=S.t/60,T=Array(Math.min(5,4+(m/4|0))).fill('runner');if(m>3&&j%2)T.push('brute');if(m>6&&j%3===0)T.push('flyer','flyer');if(m>8&&j%2===0)T.push('hunter','hunter');
+  const PACKS=map.packs.map(L=>({x:L.x,z:L.z,k:L.k,at:2+rand()*3,L:[]}));S.packs=PACKS;
+  function packStep(){for(const q of PACKS){const j=q.k;if(q.L.length){q.L=q.L.filter(e=>e.hp>0&&!e.dead&&!e.gone);if(!q.L.length)q.at=S.t+25;continue}if(S.t<q.at||here(q.x,q.z,45).length)continue;const m=S.t/60,T=Array(Math.min(5,4+(m/4|0))).fill('runner');if(m>3&&j%2)T.push('brute');if(m>6&&j%3===0)T.push('flyer','flyer');if(m>8&&j%2===0)T.push('hunter','hunter');
       T.forEach((t,n)=>{const a=n*2.4,e=monster(t,wr(q.x+Math.cos(a)*(2+n)),wr(q.z+Math.sin(a)*(2+n)),ENEMY[t].hp*(.62+m*.05));e.home={x:e.x,z:e.z};if(ENEMY[t].air)e.y+=11;q.L.push(e)})}}
   // how hard they hit: half at first, full after six minutes, then a little more every minute. The same for everyone
   const heat=S.heat=()=>{const m=S.t/60;return m<6?.5+.5*clamp((m-1.5)/4.5,0,1):1+.14*Math.min(m-6,14)};
@@ -2249,8 +2251,8 @@ function createSim(RAPIER,opt={}){
     for(const e of S.enemies)if(e.type==='boss'&&e.o!==S.me&&e.to===S.me&&!e.wn){e.wn=1;ev('msg',{t:'Walker coming for you',big:1,bad:1,pz:'walker',o:e.o,w:'w'})}
     if(flip('dr',o.dr.id)&&o.dr.id){ev('msg',{t:'Runaway crate on the ring road',big:1,pz:o.dr.pz,w:'dr'});ev('horn')}}
   // every kind of troop has its own clock. Short of room, the send goes out in part, a base at a time
-  S.troop=troop;function troopStep(){for(const p of PL)if(alive(p.i))for(const k in TROOP){const r=R(p.i,k);if(!r)continue;const q=troop(k,r);p.tt??={};p.tt[k]??=q.t*rand();if((p.tt[k]-=DT)>0)continue;p.tt[k]=q.t;let n=0,all=0;for(const e of S.enemies)if(!e.gone&&e.type!=='boss'&&e.o!==NEU){all++;if(e.o===p.i)n++}
-    let room=Math.max(CAP(live()),n+290-all)-n;for(let j=0;j<q.n;j++)for(const to of rivals(p.i))if(room-->0)spawn(k,p.i,to)}}
+  S.troop=troop;function troopStep(){const t0=Math.round(S.t/DT);for(let n=0;n<NP;n++){const p=PL[(n+t0)%NP];if(alive(p.i))for(const k in TROOP){const r=R(p.i,k);if(!r)continue;const q=troop(k,r);p.tt??={};p.tt[k]??=q.t*rand();if((p.tt[k]-=DT)>0)continue;p.tt[k]=q.t;let n=0,all=0;for(const e of S.enemies)if(!e.gone&&e.type!=='boss'&&e.o!==NEU){all++;if(e.o===p.i)n++}
+    let room=Math.max(CAP(live()),n+290-all)-n;for(let j=0;j<q.n;j++)for(const to of rivals(p.i))if(room-->0)spawn(k,p.i,to)}}}
   const CH=new Int32Array(4096),CNX=new Int32Array(8192),CK2=new Int32Array(8192),m3=i=>(i%360+360)%360,c3=x=>m3(Math.floor(x/3));
   const DASH=28,E0=e=>ENEMY[e.type].spd;
   function charge(e){if((e.cs===1||e.cs===2)&&!e.cg)e.cs=0;e.ht??=[];
@@ -2275,9 +2277,9 @@ function createSim(RAPIER,opt={}){
       if(!E.spd)e.vx=e.vz=0;const tc=e.type==='gunner'?S.tc[e.to>>1][e.to&1?3:1]:0;if(tc){e.x=tc.x;e.z=tc.z}if(S.strikes.length&&inField(e,e.o)){e.vx=e.vz=e.cs=0;e.atk=Math.max(e.atk,.4);e.shock=S.t+.2;if(tc)e.y=tc.y+ROOF;continue}
       e.look=(e.look||rand()*.3)-dt;
       // squads fight like League of Legends minions. First whoever just hurt their own player nearby, then enemy units, then enemy players and vehicles, then the base. A chase ends after 3 s
-      if(e.look<=0&&SQUAD[e.type]){e.look=.3;let b=1e9;const old=e.tgt;e.tgt=null;if(old&&'pv'.includes(old[0])&&!e.held){if(S.t>(e.rushT||0)&&(e.ch=(e.ch||0)+.3)>3){e.ch=0;e.off2=S.t+3}}else e.ch=0;const base=dxz(e,cores[e.to]||e)<E.aggro+8;
-        foesNear(e.o,e.x,e.z,E.aggro,(k,o,x,z,r,air)=>{if(k==='c'&&o.i!==e.to||air&&!E.hitsAir||k!=='c'&&(k==='p'?PL[o].av.y:k==='v'?o.pos.y:o.y)>e.y+55)return;const pv=k==='p'||k==='v',D=Math.hypot(wr(x-e.x),wr(z-e.z))-r,help=pv&&S.t<(e.help||0)&&(k==='p'?o:o.o)===e.helpO,rush=pv&&S.t<(e.rushT||0)&&(k==='p'?o:o.o)===e.rushO;if(D>(pv?rush?130:SQUAD[e.type][base&&!help?1:0]:E.aggro)||pv&&!rush&&S.t<(e.off2||0)&&D>SQUAD[e.type][1])return;const q=D+(help?0:k==='e'?100:rush?140:pv?300:500);if(q<b){b=q;e.tgt=[k,o]}})}
-      else if(e.look<=0){e.look=.35;let b=1e9;e.tgt=null;foesNear(e.o,e.x,e.z,E.aggro,(k,o,x,z,r,air)=>{if(k==='c'&&o.i!==e.to||air&&!E.hitsAir||k!=='c'&&(k==='p'?PL[o].av.y:k==='v'?o.pos.y:o.y)>e.y+55)return;const D=Math.hypot(wr(x-e.x),wr(z-e.z))-r;if(D>E.aggro)return;const s=D+LIKE[e.type][k];if(s<b){b=s;e.tgt=[k,o]}})}
+      if(e.look<=0&&SQUAD[e.type]){e.look=.3;let b=1e9;const old=e.tgt;e.tgt=null;if(old&&'pv'.includes(old[0])&&!e.held){if(S.t>(e.rushT||0)&&(e.ch=(e.ch||0)+.3)>3){e.ch=0;e.off2=S.t+3}}else e.ch=0;const base=dxz(e,e.o!==NEU&&cores[e.to]||e)<E.aggro+8;
+        foesNear(e.o,e.x,e.z,E.aggro,(k,o,x,z,r,air)=>{if(k==='c'&&(o.i!==e.to||e.o===NEU)||air&&!E.hitsAir||k!=='c'&&(k==='p'?PL[o].av.y:k==='v'?o.pos.y:o.y)>e.y+55)return;const pv=k==='p'||k==='v',D=Math.hypot(wr(x-e.x),wr(z-e.z))-r,help=pv&&S.t<(e.help||0)&&(k==='p'?o:o.o)===e.helpO,rush=pv&&S.t<(e.rushT||0)&&(k==='p'?o:o.o)===e.rushO;if(D>(pv?rush?130:SQUAD[e.type][base&&!help?1:0]:E.aggro)||pv&&!rush&&S.t<(e.off2||0)&&D>SQUAD[e.type][1])return;const q=D+(help?0:k==='e'?100:rush?140:pv?300:500);if(q<b){b=q;e.tgt=[k,o]}})}
+      else if(e.look<=0){e.look=.35;let b=1e9;e.tgt=null;foesNear(e.o,e.x,e.z,E.aggro,(k,o,x,z,r,air)=>{if(k==='c'&&(o.i!==e.to||e.o===NEU)||air&&!E.hitsAir||k!=='c'&&(k==='p'?PL[o].av.y:k==='v'?o.pos.y:o.y)>e.y+55)return;const D=Math.hypot(wr(x-e.x),wr(z-e.z))-r;if(D>E.aggro)return;const s=D+LIKE[e.type][k];if(s<b){b=s;e.tgt=[k,o]}})}
       if(S.auth&&e.type==='brute'&&charge(e)){iceStop(e,90);continue}
       if(S.auth&&KR[e.type])keeper(e);if(S.auth&&e.home&&e.tgt&&dxz(e,e.home)>75){e.tgt=null;e.off2=S.t+4;e.look=1.5}
       let tx,tz,stop=0;const T=e.tgt,tp=T&&spotOf(T);
@@ -2289,7 +2291,7 @@ function createSim(RAPIER,opt={}){
       else if(e.type==='boss'){ // walkers cross anything in a straight line and leave every base but their own target alone. If that falls they spread over the rest
         if(!alive(e.to)||e.to===e.o){const n=i=>S.enemies.filter(q=>q!==e&&q.type==='boss'&&q.o===e.o&&q.to===i&&!q.gone).length*1e4+dxz(cores[i],e);e.to=cores.filter(c=>c.alive&&c.i!==e.o).map(c=>c.i).sort((a,b)=>n(a)-n(b))[0]??e.to}
         tx=cores[e.to].x;tz=cores[e.to].z}
-      else{if(!alive(e.to)){const b=e.to,n={};for(const q of S.enemies)if(q.o===e.o)n[q.to]=(n[q.to]||0)+1;{const c=x=>(n[x]||0)*60+dxz(cores[b],cores[x]);e.to=[...rivals(e.o)].sort((x,y)=>c(x)-c(y))[0]??b}if(alive(e.to)&&e.to!==e.o){e.way=[...e.way.slice(e.wp),...S.lane(b,e.to)];e.wp=0}}
+      else{if(!alive(e.to)){const b=e.to,n={};for(const q of S.enemies)if(q.o===e.o)n[q.to]=(n[q.to]||0)+1;{const c=x=>(n[x]||0)*60+dxz(cores[b],cores[x]);e.to=[...rivals(e.o)].sort((x,y)=>Math.abs(c(x)-c(y))>1?c(x)-c(y):(x+e.id)%NP-(y+e.id)%NP)[0]??b}if(alive(e.to)&&e.to!==e.o){e.way=[...e.way.slice(e.wp),...S.lane(b,e.to)];e.wp=0}}
         const w=e.way[Math.min(e.wp,e.way.length-1)],n=e.way[Math.min(e.wp+1,e.way.length-1)];if(!w)continue;const l=Math.hypot(wr(n.x-e.x),wr(n.z-e.z))||1;tx=w.x-(wr(n.z-e.z))/l*e.off;tz=w.z+(wr(n.x-e.x))/l*e.off;if(e.wp>=e.way.length-1){tx=cores[e.to].x;tz=cores[e.to].z}else if(Math.hypot(wr(w.x-e.x),wr(w.z-e.z))<8)e.wp++}
       if(S.auth){let dx=wr(tx-e.x),dz=wr(tz-e.z),l=Math.hypot(dx,dz)||1,sp=stop?0:E.spd*(T&&SQUAD[e.type]&&T[0]!=='e'&&T[0]!=='c'?1.45:1),sx=0,sz=0,kx=c3(e.x),kz=c3(e.z);
         for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const ck=m3(kx+i)*1000+m3(kz+j);for(let n=CH[ck*31&4095];n>=0;n=CNX[n]){if(CK2[n]!==ck)continue;const q=S.enemies[n];if(q===e||!!q.E.air!==!!E.air)continue;const ax=wr(e.x-q.x),az=wr(e.z-q.z),D=Math.hypot(ax,az),m=E.r+q.E.r+.2;if(D<m&&D>.001){const p=(m-D)/D*.6;sx+=ax*p;sz+=az*p}}}
@@ -2583,7 +2585,7 @@ function createSim(RAPIER,opt={}){
   S.count=o=>S.enemies.reduce((n,e)=>n+(e.o===o&&!e.gone?1:0),0);
   function economy(){
     specials();packStep();troopStep();for(const p of PL)if(!p.bot){const on=!!p.av?.on;if(p.was&&!on&&alive(p.i)){const by=S.t-p.hitT<10&&p.hit!==p.i&&PL[p.hit]?p.hit:-1;if(by>=0){PL[by].kills++;gain(by,LV.player(level(p.i))*worth(by,p.i,p.hitQ,p.av),p.i);p.hitT=-99}died(p.i,by,p.av)}p.was=on}
-    objectives();stakes();if(S.t>1080*TM){S.doom=1;for(const c of cores)if(c.alive&&S.phase==='play'){c.hp-=DT*(20+(S.t-1080*TM)*.24)/TM;if(c.hp<=0)fall(c,c.by??-1)}}}
+    objectives();stakes();if(S.t>1080*TM){S.doom=1;for(const c of cores.filter(c=>c.alive).sort((a,b)=>a.hp-b.hp||(a.lot??=rand())-(b.lot??=rand())))if(S.phase==='play'){c.hp-=DT*(20+(S.t-1080*TM)*.24)/TM;if(c.hp<=0)fall(c,c.by??-1)}}}
   // ---- what travels between pages: short packed snapshots, never single events, so a lost message costs nothing
   const UT=['runner','brute','flyer','hunter','boss','beast','titan','gunner','drone'],TT=['repeater','cannon','flak'],VT=Object.keys(VEH);
   // binary records of w bytes, as text
@@ -2632,7 +2634,7 @@ function createSim(RAPIER,opt={}){
     const v=makeVehicle(type,x,z,yaw,{o:i,bot:true,...(old?{y:groundAt(x,z,old.pos.y+2)}:{})});v.driver=true;v.ai={...NOIN,from:old?.ai?.from,way:old?.ai?.way,k:old?.ai?.k,goal:old?.ai?.goal,og:old?.ai?.og};return v}
   // bots choose at random, except for movement: they only know how to use the hook and the ice
   function botPick(p){if(!tok(p.i)||S.t<(p.pkT??=S.t+1+rand()*2))return;p.pkT=null;let o=S.offer(p.i),L=o.l;const Fx=opt.fix?.[p.i],PN=opt.plain||Fx?.pl;if(PN&&(PN===2?'wa va':'aug wa va').includes(o.k)){if(o.k==='aug')p.au.shift();else p.ln++;return}if(Fx){const w={mv:[Fx.mv],veh:[Fx.veh],gun:Fx.gun,wa:Fx.wa,va:Fx.va,sp:[Fx.sp]}[o.k]?.filter(k=>k&&fits(p.i,k,tok(p.i)));if(w?.length){take(p.i,w['wa va'.includes(o.k)?rand()*w.length|0:0],p.pn);return}}if(PN&&PN!==2&&o.k==='mix'){L=CK.filter(k=>(CARDS[k].st||CARDS[k].t==='gun')&&fits(p.i,k,tok(p.i)));if(!L.length)p.ln++;else take(p.i,L[rand()*L.length|0],p.pn);return}if(!PN&&S.rrOk(p.i)&&(o.k==='mix'?!L.some(k=>CARDS[k].t!=='kit'||CARDS[k].q||R(p.i,k)):'wa va'.includes(o.k)&&Object.keys(p.ca).some(k=>'wa va'.includes(CARDS[k].t))&&!L.some(k=>pull(p.i,k)>1))){p.rrU=1;o=S.offer(p.i,1);L=o.l}if(o.k==='mv')L=['grapple','ice'];if(o.k==='veh')L=opt.rides?[opt.rides[p.i]]:L;if(o.k==='wa'&&L.length>1)L=L.filter(k=>!CARDS[k].nb);if(o.k==='gun'&&p.ln){const f=WP[gunOf(p.i)].bot>40;L=L.filter(k=>WP[k].bot>40!==f)}const g=L.filter(k=>CARDS[k].t==='gun');if(L.length)take(p.i,o.k==='mix'&&g.length&&rand()<.6?g[0]:L[rand()*L.length|0],p.pn);else if(p.au.length)p.au.shift();else p.ln++}
-  function bots(){for(const p of PL){if(!p.bot||!alive(p.i)||S.phase!=='play')continue;botPick(p);const v=S.vehicles.find(v=>v.o===p.i&&v.bot);if(!v){p.think-=DT;if(p.think<=0){p.think=7;botRide(p.i,vehOf(p.i));const n=S.vehicles.find(v=>v.o===p.i&&v.bot);if(n)n.safe=S.t+8}continue}if(v.d.jet)continue;if(v.hp<v.maxHp*.5&&(v.ground||v.d.heli)&&S.t-(v.dmgT||-9)>4&&S.t>(p.qT||0)&&v.type===vehOf(p.i)){p.qT=S.t+QT[v.type]*cdOf(p.i)/(1+.3*S.R(p.i,'gears'))+4;p.rid=(p.rid||0)+1;botRide(p.i,v.type);continue}botDrive(p,v);botShoot(p,v);botPunch(p,v);botIce(p,v);for(const h of HK)h.drive?.(p,v);
+  function bots(){const t0=Math.round(S.t/DT);for(let n=0;n<NP;n++){const p=PL[(n+t0)%NP];if(!p.bot||!alive(p.i)||S.phase!=='play')continue;botPick(p);const v=S.vehicles.find(v=>v.o===p.i&&v.bot);if(!v){p.think-=DT;if(p.think<=0){p.think=7;botRide(p.i,vehOf(p.i));const n=S.vehicles.find(v=>v.o===p.i&&v.bot);if(n)n.safe=S.t+8}continue}if(v.d.jet)continue;if(v.hp<v.maxHp*.5&&(v.ground||v.d.heli)&&S.t-(v.dmgT||-9)>4&&S.t>(p.qT||0)&&v.type===vehOf(p.i)){p.qT=S.t+QT[v.type]*cdOf(p.i)/(1+.3*S.R(p.i,'gears'))+4;p.rid=(p.rid||0)+1;botRide(p.i,v.type);continue}botDrive(p,v);botShoot(p,v);botPunch(p,v);botIce(p,v);for(const h of HK)h.drive?.(p,v);
       if((p.st=(p.st||0)-DT)<=0){p.st=2;if(p.jet>0||p.inv.some(n=>n)||v.gra)botItem(p,v)}}}
   // bots punch at a rival or a big unit in front of them, or down a long straight road.
   function botPunch(p,v){if(!v.gra||v.emp){v.pw=null;return}const f=qrot(v.q,V(0,0,-1)),to=(q,k=0)=>V(wr(q.x+(q.vx||0)*k-v.pos.x),q.y-v.pos.y,wr(q.z+(q.vz||0)*k-v.pos.z)),at=T=>T.v?T.v.alive&&T.v.driver&&!guarded(T.v)&&{...T.v.pos,vx:T.v.vel.x,vz:T.v.vel.z}:T.e?!T.e.gone&&T.e.hp>0&&{x:T.e.x,y:T.e.y+1,z:T.e.z,vx:T.e.vx,vz:T.e.vz}:T.w;
@@ -2647,7 +2649,7 @@ function createSim(RAPIER,opt={}){
     B.st=B.i?clamp(angDiff(Math.atan2(-wr(B.q.x-e.x),-wr(B.q.z-e.z)),yw)*3,-1,1):0;const dn=(dxz(v.pos,B.s)>B.n||dxz(e,B.q)<50)&&dk(e.x+F.x*25,e.z+F.z*25)>.8,h=e.y-dk(e.x,e.z);let w=clamp(((dn?-6:11)-h)/18,-.28,.32);
     if(world.castRay(new RAPIER.Ray(V(e.x,e.y+1.5,e.z),norm(add(F,V(0,Math.max(w,0),0)))),26,true,undefined,G(0xffff,STATIC)))w=.55;B.dy=Math.sin((w-.1)/1.3)}
   function botJet(p,v,T){p.jet--;const q=v.pos;exec(p.i,['dead',v.id,0]);removeVehicle(v);const n=makeVehicle('jet',q.x,q.z,0,{o:p.i,bot:true,y:q.y+2,lift:0});n.driver=true;n.tg=T;n.ai={...NOIN};p.think=5}
-  function botItem(p,v){if(v.d.jet)return;const c=cores[p.i],I=p.inv,E=S.enemies.filter(e=>e.o!==p.i&&!e.gone&&e.hp>0),crowd=E.filter(e=>e.o!==NEU&&dxz(e,c)<60),W=E.find(e=>e.type==='boss'&&(dxz(e,v.pos)<90||e.to===p.i&&dxz(e,c)<110)),K=E.find(e=>e.o===NEU&&e.type!=='gunner'&&e.hp>700&&dxz(e,v.pos)<80),shot=(i,T)=>exec(p.i,['k',T[1].x,T[1].z,T[0],T[1].id??T[1].i,i]);
+  function botItem(p,v){if(v.d.jet)return;const c=cores[p.i],I=p.inv,E=S.enemies.filter(e=>e.o!==p.i&&!e.gone&&e.hp>0),crowd=E.filter(e=>e.o!==NEU&&dxz(e,c)<60),W=E.find(e=>e.type==='boss'&&(dxz(e,v.pos)<90||e.to===p.i&&dxz(e,c)<110)),K=E.find(e=>e.o===NEU&&e.type!=='gunner'&&ENEMY[e.type].mass>50&&e.hp>700&&dxz(e,v.pos)<80),shot=(i,T)=>exec(p.i,['k',T[1].x,T[1].z,T[0],T[1].id??T[1].i,i]);
     if(p.jet>0){const b=S.t>480&&rivals(p.i).map(i=>cores[i]).find(c=>c.alive&&dxz(c,v.pos)<150),T=W||K||E.find(e=>e.type==='titan'&&dxz(e,v.pos)<130);if(T||b)return botJet(p,v,T?['e',T]:['c',b])}
     for(const j of [5,6])if(I[j]){const b=S.t>300&&rivals(p.i).map(i=>cores[i]).find(c=>c.alive&&dxz(c,v.pos)<140&&dxz(c,v.pos)>60),q=S.vehicles.find(q=>q.o!==p.i&&q.driver&&!guarded(q)&&dxz(q.pos,v.pos)<130&&dxz(q.pos,v.pos)>52),T=W&&dxz(W,v.pos)>50?['e',W]:crowd.length>4&&dxz(c,v.pos)>50?['e',crowd[0]]:q&&rand()<.4?['v',{x:q.pos.x,z:q.pos.z,id:q.id}]:b&&j===5?['c',b]:0;if(T)return shot(j,T)}
     if(I[4]){const q=S.vehicles.find(q=>q.o!==p.i&&q.driver&&!guarded(q)&&dxz(q.pos,v.pos)<90&&dxz(q.pos,v.pos)>32);if(q&&rand()<.5)return exec(p.i,['k',q.pos.x,q.pos.z,'v',q.id,4]);if(crowd.length>4&&dxz(c,v.pos)>30)return exec(p.i,['k',crowd[0].x,crowd[0].z,'',0,4])}
@@ -2655,7 +2657,8 @@ function createSim(RAPIER,opt={}){
     if(I[3]){const T=W&&W.hp<W.maxHp*.5?W:E.filter(e=>e.o!==NEU&&dxz(e,v.pos)<70).find(e=>turnable(p.i,e.x,e.z).length>3);if(T)return shot(3,['e',T])}
     if(I[1]&&(W||K)&&!inField(W||K,99))return shot(1,['e',W||K]);
     if(I[2]){const T=W&&dxz(W,v.pos)<60&&Math.hypot(W.vx,W.vz)>2?W:null,l=T&&Math.hypot(T.vx,T.vz),R=!T&&v.speed>9&&S.vehicles.find(q=>q.o!==p.i&&q.driver&&dxz(q.pos,v.pos)<26),f=qrot(v.q,V(0,0,-1));if(T)return exec(p.i,['mn',T.x+T.vx/l*12,T.z+T.vz/l*12,Math.atan2(-T.vx,-T.vz)]);if(R)return exec(p.i,['mn',v.pos.x-f.x*5,v.pos.z-f.z*5,Math.atan2(-f.x,-f.z)])}
-    if(I[0]){const tk=S.tc.findIndex((T,k)=>S.guns(k).length&&dxz(T[2],v.pos)<90);if(tk>=0)return shot(0,['t',{...S.tc[tk][2],id:tk*10+2}]);const b=S.t>420&&rivals(p.i).map(i=>cores[i]).find(c=>c.alive&&dxz(c,v.pos)<90),T=W?['e',W]:crowd.length>5?['e',crowd[0]]:K?['e',K]:b?['c',b]:0;if(T)shot(0,T)}}
+    if(I[0]){const tk=S.tc.findIndex((T,k)=>S.guns(k).length&&dxz(T[2],v.pos)<90);if(tk>=0)return shot(0,['t',{...S.tc[tk][2],id:tk*10+2}]);const q=S.t>420&&cores[strikeOn(p)],b=q&&q.alive&&dxz(q,v.pos)<90&&q,T=W?['e',W]:crowd.length>5?['e',crowd[0]]:K?['e',K]:b?['c',b]:0;if(T){shot(0,T);p.sb=null}}}
+  const strikeOn=p=>{if(p.sb==null||!alive(p.sb)||!rivals(p.i).includes(p.sb))p.sb=pick(rivals(p.i))??-1;return p.sb};
   // what a weapon does a second, about, at a distance to something r wide: how bots choose their weapon, their range and their fights. err: how far off their aim is
   // how well a bot plays: 0 sloppy, 1 as in the game, 2 like someone very good. Only the tools set it
   const skill=S.skill=i=>opt.skill?.[i]??1,AX=[1.8,1,.22];
@@ -2714,7 +2717,8 @@ function createSim(RAPIER,opt={}){
     {const c=pick(O.cr.filter(c=>c.on&&c.i>=0&&map.supers[c.j].ab?.includes(p.i)));if(c&&a.cw!==c.n){a.cw=c.n;if(!(a.og>=300)&&rand()<.65&&!(a.og>=100&&a.og<200&&dxz(SITES[a.og-100],v.pos)<70)){a.og=200+c.i;a.ct=S.t;a.cn=S.t+60;a.ot=3;a.way=null}}}
     if(a.ot<=0){a.ot=3;if(a.og>=300)a.og=undefined;const Z=S.zone(p.i),L=O.live.filter(l=>SITES[l.s].e.some(b=>Z.has(b))),c=pick(O.cr.filter(c=>c.on&&c.i>=0&&map.supers[c.j].ab?.includes(p.i)));
       if(!(a.og>=200?O.cr[a.og-200].on&&S.t-a.ct<60:a.og>=100&&L.some(l=>l.s===a.og-100))){const M=L.filter(l=>SITES[l.s].k!=='f'||rand()<.35),l=M[rand()*M.length|0],R=rivals(p.i);
-        if(c&&S.t>(a.cn||0)&&rand()<.4){a.og=200+c.i;a.ct=S.t;a.cn=S.t+60}else a.og=S.t>420&&(p.inv[0]||p.inv[5]||p.jet>0)&&rand()<.6&&R.length?R[rand()*R.length|0]:l&&rand()<.9?100+l.s:roam()}}
+        if(c&&S.t>(a.cn||0)&&rand()<.4){a.og=200+c.i;a.ct=S.t;a.cn=S.t+60}else a.og=S.t>420&&(p.inv[0]||p.inv[5]||p.jet>0)&&rand()<(p.inv[0]?.95:.6)&&R.length?p.inv[0]?strikeOn(p):R[rand()*R.length|0]:l&&rand()<.9?100+l.s:roam()}}
+    if(p.inv[0]&&S.t>420&&!p.sg&&!(a.og>=200)){p.sg=1;const g=strikeOn(p);if(g>=0){a.og=g;a.hu=null;a.hn=S.t+20;a.way=null;a.ot=30}}else if(!p.inv[0])p.sg=0;
     const run=wary(p,v,a);if(!run)hunt(p,v,a);let g=run?500:a.hu!=null?400:a.og??(a.og=roam());if(g<100&&(!alive(g)||g===p.i))g=a.og=roam();if(g>=300&&g<400){chase(v,g-300);return}const goal=g,st=goal>=100&&goal<200?SITES[goal-100]:null,spot=goal===500?a.fp:goal===400?prey(a.hu)||v.pos:goal>=200?map.supers[O.cr[goal-200].j]:st||cores[goal],l=st&&O.live.find(l=>l.s===goal-100),near=goal===500?5:goal===400?typeof a.hu==='string'?a.hu==='d'?9:a.hu[0]==='e'?Math.min(24,gunStats(p.i).bot*.7):1:15:!st?46:l&&!l.id?7:st.k==='m'?20:34;
     if(goal<200&&(a.gk=(a.gk||0)-DT)<=0){a.gk=1;if(danger(p.i,v,spot)>0){a.og=roam();a.ot=4;return}}
     if(a.goal!==goal||!a.way){a.way=wayTo(p,v,goal);a.k=0;a.goal=goal}
