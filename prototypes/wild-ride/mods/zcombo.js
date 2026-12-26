@@ -6,7 +6,7 @@ MOD('zcombo',{
     broad:{t:'co',need:['gunner','semi|auto|spin|hard|tracer|fork|wolf|juggle|hair|barrage|blastr|laser'],n:'Broadside',d:'Your rear gunner does 70% more damage',i:'turret'},
     airraid:{t:'co',need:['bay|diveb|gship','direct|barrage|bouncer|prox|flak|fball|wolf|tnt|hair|domino'],n:'Air raid',d:'Each of your blasts is followed by a second one',i:'strike'},
     siegem:{t:'co',need:['fort|gship|depot|press|brace|highgr','far|rail|slug|direct|tracer|battery|whiteh|javelin|field|fence'],n:'Siege mode',d:'Still for 1.5 s: +50% damage. Shots also hit what is behind',i:'siege'},
-    driveb:{t:'co',need:['jink|escape|buzz|topg|ghosts|sidew|spind','saw|breach|backb|auto|driveby|bite|orbit|juggle|weight|batter'],n:'Hit and run',d:'Race past a rival: your next shot does up to triple damage',i:'bolt'},
+    driveb:{t:'co',need:['jink|escape|buzz|topg|ghosts|sidew|spind','saw|breach|backb|auto|driveby|bite|orbit|juggle|weight|batter'],n:'Hit and run',d:'Race past a rival: your next shot does up to 150% more damage',i:'bolt'},
     thunder:{t:'co',need:['react|gust|wedge|plow|shockb|press|layer|superb|piled|magma|kanga|sprung','domino|fence|flak|blastr|barrage|bouncer|tnt|melt|sleeper'],n:'Thunderclap',d:'Your blasts throw vehicles around',i:'nova'},
     keg:{t:'co',need:['napalm|pyre|dragon|fball|whiteh','flak|blastr|barrage|bouncer|prox|tnt|sleeper|wolf|javelin|domino|field'],n:'Powder keg',d:'Hit what burns with the other weapon: it explodes',i:'mines'},
     draw:{t:'co',need:['far|rail|slug|direct|semi|javelin|guided','saw|auto|backb|after|blue|recoil|breach|bite|orbit|siphon|batter|hair'],n:'Quick draw',d:'Swap weapons: your next shot does 50% more damage',i:'crit'},
