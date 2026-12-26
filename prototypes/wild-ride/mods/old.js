@@ -39,8 +39,8 @@ MOD('old',{
     gust:{t:'va',q:'heli',mt:1,n:'Downwash',d:'Flying low hurts and throws what is below',i:'nova'},
     flares:{t:'va',q:'heli',n:'Flares',d:'Every 9 s, the next hit does nothing for 1.5 s',i:'flak'},
     diveb:{t:'va',q:'heli',n:'Dive bomber',d:'Double damage while diving, and just after',i:'pierce'}},
-  sim({S,P,PL,AUG,ENEMY,each,foes,spotOf,open,deal,area,heal,gunStats,gunsOf,gunOf,rideOf,atkOf,kick,lob,rand,DT,ev,exec,map,airOf,CARDS}){
-    const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),own=i=>i===S.me||PL[i].bot,near=(i,p,r,air)=>{let q=null,D=r;foes(i,(k,o,x,z,_,a)=>{if(k==='c'||a&&!air)return;const l=Math.hypot(wr(x-p.x),wr(z-p.z));if(l<D){const s=spotOf([k,o]);if(s){D=l;q=[k,o,s]}}});return q},
+  sim({R,S,P,PL,AUG,ENEMY,each,foes,foesNear,spotOf,open,deal,area,heal,gunStats,gunsOf,gunOf,rideOf,atkOf,kick,lob,rand,DT,ev,exec,map,airOf,CARDS}){
+    const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),own=i=>i===S.me||PL[i].bot,near=(i,p,r,air)=>{let q=null,D=r;foesNear(i,p.x,p.z,r,(k,o,x,z,_,a)=>{if(k==='c'||a&&!air)return;const l=Math.hypot(wr(x-p.x),wr(z-p.z));if(l<D){const s=spotOf([k,o]);if(s){D=l;q=[k,o,s]}}});return q},
       jolt=(i,o,x,z)=>{const c=['kn','v',o.id,+x.toFixed(1),+z.toFixed(1)];i===S.me?S.cmd(c):exec(i,c)};
     Object.assign(AUG,{
       // rifle
@@ -48,8 +48,8 @@ MOD('old',{
       tracer:{hit(i,s,k,o,p,D){const h=H(i,'tr');if(h.o!==o||S.t-h.t>2.5){h.o=o;h.n=0}h.t=S.t;h.n=Math.min(h.n+1,20);if(h.n>1)deal(i,k,o,D*.05*h.n*(k==='e'?1:1),'gun')}},
       driveby:{stat(i,s){const v=rideOf(i);if(v)s.dmg*=1+.75*clamp((v.speed-6)/28,0,1)}},
       adren:{hit(i,s,k,o,p,D){const v=rideOf(i);heal(i,D*.12);if(v&&!v.remote)v.boost=Math.min(1,v.boost+.035)}},
-      hard:{hit(i,s,k,o,p,D){const see=new Set([o]);let at=p;for(let n=2;n--;){let q=null,M=26;foes(i,(k,e,x,z)=>{if(k==='c'||see.has(e))return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<M){const c=spotOf([k,e]);if(c&&open(at.x,at.y+.6,at.z,c,1)){M=l;q=[k,e,c]}}});if(!q)return;see.add(q[1]);ev('zap',{o:at,e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});deal(i,q[0],q[1],D*.6,'gun');at=q[2]}}},
-      blastr:{stat(i,s){s.dmg*=.72},hit(i,s,k,o,p,D){ev('boom',{p,r:1.6});area(i,p,4.5,D*.65)}},
+      hard:{hit(i,s,k,o,p,D){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?5:2;n--;){let q=null,M=26;foesNear(i,at.x,at.z,26,(k,e,x,z)=>{if(k==='c'||see.has(e))return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<M){const c=spotOf([k,e]);if(c&&open(at.x,at.y+.6,at.z,c,1)){M=l;q=[k,e,c]}}});if(!q)return;see.add(q[1]);ev('zap',{o:at,e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});deal(i,q[0],q[1],D*.6,'gun');at=q[2]}}},
+      blastr:{stat(i,s){s.dmg*=.72},hit(i,s,k,o,p,D){ev('boom',{p,r:1.6});area(i,p,4.5,D*.65);each(i,'burst',s,p,4.5)}},
       // flamethrower
       fball:{stat(i,s){s.dmg*=4.3;s.rate*=.16;s.range=75;s.bot=48;s.rad=4;s.v0=70;s.lift=1;s.g=5},
         fire({s,o,d}){S.shots.push({...lob(o,d,s),dmg:s.dmg,r:s.rad,s,fb:1});ev('thump')},aid:()=>null,
@@ -72,10 +72,10 @@ MOD('old',{
       jink:{hurt(i,v,d,why){if(v.speed>22&&why!=='crash')return d*.6}},
       rocketb:{tick(i,v,mine){if(!mine||!v||v.ground||v.ic||v.air<.12)return;const p=PL[i],go=p.bot?v.boost>.4&&v.vel.y<2:S.input.shift;if(!go||v.boost<=.02)return;v.boost-=DT*.55;const f=qrot(v.q,V(0,0,-1)),u=v.body.linvel();if(len(u)<46)v.body.setLinvel(add(u,V(f.x*20*DT,(f.y*20+15)*DT,f.z*20*DT)),true);v.boosting=true}},
       escape:{hurt(i,v,d){const h=H(i,'esc');if(S.t<h.u)return 0;if(v.hp-d<v.maxHp*.35&&S.t>h.t){h.t=S.t+40;h.u=S.t+3;v.boost=1;v.safe=S.t+3;ev('phoenix',{p:{...v.pos}});return 0}}},
-      buzz:{tick(i,v,mine,at){const h=H(i,'buz');if(!v||v.speed<15||S.t<h.t)return;h.t=S.t+.3;if(mine)foes(i,(k,o,x,z,r,air)=>{if(air||k==='c')return;const s=spotOf([k,o]);if(s&&Math.hypot(wr(x-at.x),wr(z-at.z))<5+r&&Math.abs(s.y-at.y)<4){deal(i,k,o,(14+v.speed*.6)*atkOf(i)*(k==='e'?1:.7),'gun');ev('puff',{p:s})}})}},
+      buzz:{tick(i,v,mine,at){const h=H(i,'buz');if(!v||v.speed<15||S.t<h.t)return;h.t=S.t+.3;if(mine)foesNear(i,at.x,at.z,7,(k,o,x,z,r,air)=>{if(air||k==='c')return;const s=spotOf([k,o]);if(s&&Math.hypot(wr(x-at.x),wr(z-at.z))<5+r&&Math.abs(s.y-at.y)<4){deal(i,k,o,(14+v.speed*.6)*atkOf(i)*(k==='e'?1:.7),'gun');ev('puff',{p:s})}})}},
       // car
       drift:{tick(i,v,mine){if(!mine||!v)return;const h=H(i,'dri');if(v.ground&&Math.abs(v.drift||0)>.22&&v.speed>9)h.n=Math.min(1.6,h.n+DT);else if(h.n>.5&&Math.abs(v.drift||0)<.12){if(v.ground){const f=qrot(v.q,V(0,0,-1)),u=v.body.linvel();if(len(u)<44)v.body.setLinvel(add(u,mul(f,7+7*h.n)),true);v.lastV=v.body.linvel();h.t=S.t+2.5+h.n*1.5;ev('hop',{p:{...v.pos}})}h.n=0}else h.n=Math.max(0,h.n-DT*2)},stat(i,s){if(H(i,'dri').t>S.t)s.dmg*=1.6}},
-      gunner:{tick(i,v,mine,at){if(!v)return;const h=H(i,'gun');if(!mine||S.t<h.t)return;h.t=S.t+.5;const k=gunsOf(i).find(k=>k!==gunOf(i))||gunOf(i),s=gunStats(i,k),q=near(i,at,Math.max(24,Math.min(s.bot+6,70)),1);if(!q||!open(at.x,at.y+1.2,at.z,q[2],1))return;ev('zap',{o:V(at.x,at.y+1.2,at.z),e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});const d=(s.dps||s.dmg*(s.pel>1?s.pel*.45:1)*s.rate)*.25;if(s.rad)area(i,q[2],s.rad,d*.8);else deal(i,q[0],q[1],d*(q[0]==='e'?1:.75),'gun')}},
+      gunner:{tick(i,v,mine,at){if(!v)return;const h=H(i,'gun');if(!mine||S.t<h.t)return;h.t=S.t+.5;const k=gunsOf(i).find(k=>k!==gunOf(i))||gunOf(i),s=gunStats(i,k),q=near(i,at,Math.max(24,Math.min(s.bot+6,70)),1);if(!q||!open(at.x,at.y+1.2,at.z,q[2],1))return;const BR=R(i,'broad')?1.7:1;ev('zap',{o:V(at.x,at.y+1.2,at.z),e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});const d=(s.dps||s.dmg*(s.pel>1?s.pel*.45:1)*s.rate)*.25*BR;if(s.rad)area(i,q[2],s.rad,d*.8);else deal(i,q[0],q[1],d*(q[0]==='e'?1:.75),'gun')}},
       wedge:{ram(i,v,k,o,sp){if(k==='v'){deal(i,k,o,sp*v.d.rmD*atkOf(i));const u=v.vel;jolt(i,o,u.x*.9,u.z*.9);ev('slam',{p:{...o.pos},r:6})}else deal(i,k,o,sp*v.d.ramD*atkOf(i))}},
       shockb:{tick(i,v,mine,at){const h=H(i,'sho2');if(!v)return;const b=v.boosting&&v.driver;if(b&&!h.b&&S.t>h.t){h.t=S.t+4;ev('pulse',{p:{...at},r:13,o:i});if(mine)area(i,at,13,85*atkOf(i))}h.b=b}},
       topg:{tick(i,v,mine){if(!v)return;const h=H(i,'top');h.n=clamp(h.n+(v.speed>20?DT/9:-DT/2),0,1);v.topK=1+.3*h.n},stat(i,s){s.dmg*=1+.5*H(i,'top').n}},
@@ -86,9 +86,9 @@ MOD('old',{
       depot:{tick(i,v,mine){if(mine&&v&&v.speed<7)heal(i,v.maxHp*.03*DT)}},
       train:{tick(i,v){if(!v)return;const h=H(i,'tra');h.n=clamp(h.n+(v.speed>12&&Math.abs(v.steer||0)<.5?DT/7:-DT/1.5),0,1);v.topK=1+.55*h.n}},
       // helicopter
-      bay:{tick(i,v,mine,at){const h=H(i,'bay');if(!mine||!v||S.t<h.t)return;let q=null,D=9;foes(i,(k,o,x,z,r,air)=>{if(air||k==='c')return;const l=Math.hypot(wr(x-at.x),wr(z-at.z))-r;if(l<D){const s=spotOf([k,o]);if(s&&s.y<at.y-3&&open(at.x,at.y-1.5,at.z,s,1)){D=l;q=s}}});if(!q)return;h.t=S.t+1.3;const p={x:q.x,y:q.y,z:q.z};ev('zap',{o:{...at},e:p,t:i,big:1});ev('boom',{p,r:7});area(i,p,8,95*atkOf(i))}},
+      bay:{tick(i,v,mine,at){const h=H(i,'bay');if(!mine||!v||S.t<h.t)return;let q=null,D=9;foesNear(i,at.x,at.z,12,(k,o,x,z,r,air)=>{if(air||k==='c')return;const l=Math.hypot(wr(x-at.x),wr(z-at.z))-r;if(l<D){const s=spotOf([k,o]);if(s&&s.y<at.y-3&&open(at.x,at.y-1.5,at.z,s,1)){D=l;q=s}}});if(!q)return;h.t=S.t+1.3;const p={x:q.x,y:q.y,z:q.z};ev('zap',{o:{...at},e:p,t:i,big:1});ev('boom',{p,r:7});area(i,p,8,95*atkOf(i))}},
       gship:{tick(i,v){if(!v)return;const h=H(i,'gsh');h.n=clamp(h.n+(v.speed<5&&!v.ground?DT:-DT*2),0,1)},stat(i,s){if(H(i,'gsh').n>.5){s.dmg*=1.5;s.range*=1.3;s.bot*=1.2}}},
-      gust:{tick(i,v,mine,at){const h=H(i,'gus');if(!v||v.alt==null||v.alt>16||v.alt<2||S.t<h.t)return;h.t=S.t+.5;if(mine)foes(i,(k,o,x,z,r,air)=>{if(air||k==='c')return;const X=wr(x-at.x),Z=wr(z-at.z),l=Math.hypot(X,Z);if(l>12+r)return;deal(i,k,o,22*atkOf(i)*(k==='e'?1:.6));if(k==='v')jolt(i,o,X/(l||1)*7,Z/(l||1)*7)})}},
+      gust:{tick(i,v,mine,at){const h=H(i,'gus');if(!v||v.alt==null||v.alt>16||v.alt<2||S.t<h.t)return;h.t=S.t+.5;if(mine)foesNear(i,at.x,at.z,14,(k,o,x,z,r,air)=>{if(air||k==='c')return;const X=wr(x-at.x),Z=wr(z-at.z),l=Math.hypot(X,Z);if(l>12+r)return;deal(i,k,o,22*atkOf(i)*(k==='e'?1:.6));if(k==='v')jolt(i,o,X/(l||1)*7,Z/(l||1)*7)})}},
       flares:{hurt(i,v,d,why){if(why==='crash')return;const h=H(i,'fla');if(S.t<h.u)return 0;if(S.t>h.t&&d>8){h.t=S.t+9;h.u=S.t+1.5;ev('flares',{p:{...v.pos}});return 0}}},
       diveb:{tick(i,v){if(v&&v.vel.y<-5&&!v.ground)H(i,'div').t=S.t+1.2},stat(i,s){if(H(i,'div').t>S.t)s.dmg*=2}}});
   },
