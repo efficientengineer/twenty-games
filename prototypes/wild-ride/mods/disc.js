@@ -2,13 +2,13 @@
 // A press while it is out calls it back. Let go just as it lands in your hand and the next throw is hot.
 MOD('disc',{
   wp:{disc:{dmg:47,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
-  cards:{disc:{t:'gun',n:'Saw disc',d:'Cuts through all, bounces, comes back to you',i:'disc'},
-    guided:{t:'wa',q:'disc',n:'On a wire',d:'The saw flies where you look, twice as far',i:'crit'},
-    bite:{t:'wa',q:'disc',n:'Chainsaw',d:'Stays stuck in vehicles and big units and keeps cutting',i:'skull'},
-    juggle:{t:'wa',q:'disc',n:'Juggler',d:'Every well-timed catch in a row makes it faster and stronger',i:'crown'},
-    orbit:{t:'wa',q:'disc',n:'Satellite',d:'Circles around you until you throw it again',i:'shield'},
-    halt:{t:'wa',q:'disc',mt:1,n:'Blender',d:'Press again: it stops there and shreds. Once more: it comes home',i:'nova'},
-    tnt:{t:'wa',q:'disc',mt:1,n:'Powder saw',d:'Bursts at every bounce and when you call it back',i:'mines'}},
+  cards:{disc:{t:'gun',n:'Saw disc',d:'Cuts through everything, bounces and comes back',i:'disc'},
+    guided:{t:'wa',q:'disc',n:'On a wire',d:'The saw flies where you look, and twice as far',i:'crit'},
+    bite:{t:'wa',q:'disc',n:'Chainsaw',d:'Sticks in vehicles and big units and keeps cutting',i:'skull'},
+    juggle:{t:'wa',q:'disc',n:'Juggler',d:'Each well-timed catch in a row: more damage, faster throws',i:'crown'},
+    orbit:{t:'wa',q:'disc',n:'Satellite',d:'The saw circles you until you throw it again',i:'shield'},
+    halt:{t:'wa',q:'disc',mt:1,n:'Blender',d:'Click again: it stops and shreds. Once more: it returns',i:'nova'},
+    tnt:{t:'wa',q:'disc',mt:1,n:'Powder saw',d:'Blasts at every bounce and when you call it back',i:'mines'}},
   sim(X){const {S,P,PL,GUN,WP,RAPIER,world,map,ENEMY,DT,rand,ev,foes,foesNear,AUG,each,area,spotOf,open,land1,rideOf,gunStats,gunOf,groundAt,rayGround,trainRay,pCross,pMap,pVec,strikeAt,G,SOLID}=X,W=WP.disc,H=.65,
     D=S.discs=[],st=S.discMe={h:0,lt:-9,dn:0,tap:0,q:0,cd:0,hotT:0,wait:0,hot:0},
     home=i=>{const v=rideOf(i);if(v)return v.alive===false?null:V(v.pos.x,v.pos.y+v.d.half[1]*.6,v.pos.z);if(i===S.me)return P.alive&&!P.out?V(P.pos.x,P.pos.y+1.1,P.pos.z):null;const a=PL[i].av;return a?.on?V(a.x,a.y+1.1,a.z):null},
@@ -50,7 +50,7 @@ MOD('disc',{
     foes(S.me,(k,e,x,z,r)=>{if(k==='c'||(wr(x-o.x)*d.z-wr(z-o.z)*d.x)**2>60)return;const p=spotOf([k,e]);if(!p)return;const X=wr(x-o.x),Y=p.y-o.y,Z=wr(z-o.z),l=X*d.x+Y*d.y+Z*d.z;if(l>4&&l<t&&(X-d.x*l)**2+(Y-d.y*l)**2+(Z-d.z*l)**2<(r+.5)**2)t=l});
     const e=add(o,mul(d,t)),q=V(wr(e.x-m.x),e.y-m.y,wr(e.z-m.z));return[m,len(q)>2?norm(q):d]};
   const throwIt=(i,s,o,d,v,hot,far)=>{if(s.a==='juggle')PL[i].jug=hot?Math.min(5,(PL[i].jug||0)+1):0;D[i]=make(i,s,o,d,v,hot,far);ev('dthrow',{p:o,hot,own:i===S.me})};
-  GUN.disc={
+  GUN.disc={label:()=>{const q=D[S.me];return q&&q.md!==2?q.ret?'Catch':q.s.a==='halt'&&!q.g&&!q.hu?'Stop':'Recall':''},
     aid:()=>null,
     trig(s,g,held){const q=D[S.me],T=S.t,on=T-st.lt<.1,dn=held&&!(on&&st.h),up=on&&st.h&&!held;st.lt=T;st.h=held;if(!on)st.wait=st.q=0;if(dn){st.dn=T;st.tap=0}
       if(q&&q.md!==2){if(dn&&!q.ret){q.rc=q.hu?2:1;st.tap=1}if(up&&!(st.tap&&T-st.dn<.22)){const h=home(S.me),l=h?Math.hypot(wr(h.x-q.p.x),h.y-q.p.y,wr(h.z-q.p.z)):99;if(q.ret&&l/q.sp<.13)st.q=T+.4;else st.wait=1}return false}

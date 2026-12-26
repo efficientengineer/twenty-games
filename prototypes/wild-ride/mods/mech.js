@@ -1,15 +1,15 @@
 // The mech: walks and strafes slowly up anything, crouches on Space and leaps where you look, drops with Space in the air and stomps
 MOD('mech',{
-  veh:{mech:{name:'Mech',mass:2900,half:[.9,1.1,.9],hub:-.9,com:-.5,r:.3,rest:.4,hp:395,mountPos:[[0,2.02,.1]],seat:[0,1,0],cam:[10.5,6],look:1,brk:'Leap',slot:0,
+  veh:{mech:{name:'Mech',mass:2900,half:[.9,1.1,.9],hub:-.9,com:-.5,r:.3,rest:.4,hp:395,mountPos:[[0,2.02,.1]],seat:[0,1,0],cam:[10.5,6],look:1,brk:'Leap',lab:(v,S)=>v.ground||S.R(v.o,'sprung')&&!v.dj?'Leap':'Drop',slot:0,
     top:15,run:1.45,back:.8,leap:[13,29],full:.8,wait:.3,air:11,push:12,drop:34,st:[34,105],sr:[5,4],
     tree:2,treeLoss:.08,treeHurt:0,crash:[10,1.5],ramD:4.5,unitD:[2,.3],rmD:4,shove:.7,dot:11,snd:[40,1.6],
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> hold and let go to leap, look up to go higher, press in the air to drop <kbd>Shift</kbd> run, jets in the air <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>F</kbd> get out'}},
-  cards:{mech:{t:'veh',n:'Mech',d:'Slow, climbs anything. Leaps over valleys and lands on rivals',i:'walker'},
-    sprung:{t:'va',q:'mech',n:'Second leap',d:'Press Space in the air to leap once more',i:'jet'},
-    magma:{t:'va',q:'mech',mt:1,n:'Magma boots',d:'Where you land, the ground burns',i:'flame'},
-    highgr:{t:'va',q:'mech',n:'High ground',d:'The further below you a target is, the harder you hit it',i:'crown'},
-    brace:{t:'va',q:'mech',n:'Brace',d:'Crouched: you shoot 50% faster and take half damage',i:'shield'},
-    kanga:{t:'va',q:'mech',n:'Kangaroo',d:'Leap again right after landing: further and harder each time',i:'bolt'}},
+  cards:{mech:{t:'veh',n:'Mech',d:'Slow, but climbs anything. Hold Space to leap on rivals',i:'walker'},
+    sprung:{t:'va',q:'mech',n:'Second leap',d:'Press Space in the air to leap a second time',i:'jet'},
+    magma:{t:'va',q:'mech',mt:1,n:'Magma boots',d:'Landing sets the ground on fire',i:'flame'},
+    highgr:{t:'va',q:'mech',n:'High ground',d:'Up to 90% more damage to rivals below you',i:'crown'},
+    brace:{t:'va',q:'mech',n:'Brace',d:'Crouching: fires 50% faster, you take half damage',i:'shield'},
+    kanga:{t:'va',q:'mech',n:'Kangaroo',d:'Leap right after landing: further and more damage each time',i:'bolt'}},
   sim(X){const {S,P,map,h,DT,ev,TUNE,VEH,ENEMY}=X,H=1.5,D=VEH.mech,FALL=1.35,A=Math.PI/180,flat=v=>V(v.x,0,v.z),has=(v,k)=>S.R(v.o,k),row=v=>has(v,'kanga')&&v.cn||0;
     Object.assign(X.AUG,{sprung:{},magma:{},kanga:{},
       highgr:{hit(i,s,k,o,p,D){const v=X.rideOf(i),e=v?v.pos.y-p.y-4:0;if(e>0){X.deal(i,k,o,D*Math.min(.9,e/14),'gun');S.sig(i,'highgr',e>4?p:0)}}},

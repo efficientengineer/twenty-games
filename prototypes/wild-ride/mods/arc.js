@@ -2,13 +2,13 @@
 MOD('arc',{
   // lock, keep: how far off the aim (radians) it takes hold and lets go. hold: how much further than range it stretches. step: seconds to the next stage. heat: seconds until too hot, vent: until it works again
   wp:{arc:{dmg:5.4,rate:10,range:36,bot:32,est:2,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3,4.2],heat:4.6,vent:2.4,n:'Arc gun'}},
-  cards:{arc:{t:'gun',n:'Arc gun',d:'A beam that grabs a target and burns hotter the longer you hold on',i:'emp'},
-    fork:{t:'wa',q:'arc',mt:1,n:'Forked',d:'The beam splits off to two more targets close by',i:'emp'},
-    melt:{t:'wa',q:'arc',mt:1,n:'Meltdown',d:'Overheating blows up what you hold and all around it',i:'nova'},
-    siphon:{t:'wa',q:'arc',n:'Siphon',d:'Holding a target charges your other weapon: up to 70% more damage',i:'heart'},
-    lockdn:{t:'wa',q:'arc',n:'Lockdown',d:'The second stage kills its engine for 2 s and hurts more',i:'mines'},
-    aircool:{t:'wa',q:'arc',n:'Air-cooled',d:'Going fast or flying, it hardly gets hot',i:'jet'},
-    whiteh:{t:'wa',q:'arc',n:'White heat',d:'While you stand still: a fourth stage that sets things on fire',i:'flame'}},
+  cards:{arc:{t:'gun',n:'Arc gun',d:'Hold it on a rival: the beam gets stronger, then overheats',i:'emp'},
+    fork:{t:'wa',q:'arc',mt:1,n:'Forked',d:'The beam also hits two more rivals close by',i:'emp'},
+    melt:{t:'wa',q:'arc',mt:1,n:'Meltdown',d:'When it overheats, the rival you hold explodes',i:'nova'},
+    siphon:{t:'wa',q:'arc',n:'Siphon',d:'Hold a rival: your other weapon does up to 70% more damage',i:'heart'},
+    lockdn:{t:'wa',q:'arc',n:'Lockdown',d:'Hold a rival: its engine stops for 2 s and it hurts more',i:'mines'},
+    aircool:{t:'wa',q:'arc',n:'Air-cooled',d:'Going fast or in the air it hardly heats up',i:'jet'},
+    whiteh:{t:'wa',q:'arc',n:'White heat',d:'Standing still: the beam gets even stronger and burns',i:'flame'}},
   sim(X){const {S,P,PL,GUN,DT,ev,ENEMY,foesNear,area,deal,each,airOf,spotOf,open,land1,fireRay,gunStats,gunOf,rideOf,R}=X;
     // k,o: what it holds. e: where a loose beam ends. on: when it last fired. r: 0 to 3, whole numbers are stages. h: heat. oh: too hot. off: how far the aim is from the target, 0 to 1. far: 1 at the end of its reach
     const A=S.arc=PL.map(()=>({k:'',o:null,e:null,on:-9,hit:-9,r:0,h:0,oh:0,rest:0,off:0,far:0,f:[],si:0,siT:0})),st=S.arcSt=a=>Math.min(3,a.r|0),still=i=>{const v=rideOf(i);return v?v.speed<5:Math.hypot(P.vel.x,P.vel.z)<2},
