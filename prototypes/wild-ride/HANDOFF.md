@@ -23,6 +23,7 @@ A copy of `../eight-bases` turned into a card game on wheels: Vampire Survivors 
 - **Train hits** go through `trainRay` (bullets, grenades, darts, hook, bots' sight): the physics boxes only stop vehicles.
 - **Grenades**: held trigger shows the way (`S.nadePath`, `drawNade`), let go throws. `nadeStep` is both the flight and the preview.
 - **Aim aids** while the trigger is held (`S.aimAid`, `drawAid`): a cone for flame and pellets, a line with the distance for rifle and sniper. `boxes` are the hit boxes for both the shot and the aid.
+- **Handbrake turn** (`v.spin` in `drive`): Space and a side without gas slides straight on and brings the nose round by 180 degrees as the speed goes. With gas, Space still drifts. The bike has grip 1.4 and turns in faster than the car; hops under 0.2 s don't spin a vehicle.
 - **Rifle** is a card like the other guns; without a pick you hold it at rank 1. Chain shot evolves it (60% faster).
 - **Zoom**: R toggles it for every weapon (`mouse.z`), right click keeps the movement power. The sniper looks through a scope from the roof (`scoped`, `SFOV`), narrower with each rank of the Long scope card (`scope`). T turns a vehicle upright.
 - **Top speeds** in m/s, plain and boosted: car 40/41, bike 34/36, helicopter 21/27 (9 back, 14 sideways), truck 24/27. The helicopter must stay below the bike.

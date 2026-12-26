@@ -103,7 +103,7 @@ const TUNE_RANGE = {
   camDist:[.6,1.8], camFov:[.7,1.4], enemyHp:[.3,3], enemyCount:[.3,3], killPay:[.3,3]
 };
 const VEH = {
-  bike:  { name:'Motorbike', mass:240, half:[.22,.38,.85], hub:.02, com:-.22, r:.34, rest:.42, track:0, axles:[-.72,.72], drive:[0,1], force:2800, power:62000, hp:270, mountPos:[[0,.54,.75]], lean:true, seat:[0,.75,.15], surf:{asphalt:1,dirt:.95,trail:.95,grass:.86}, drag:{asphalt:0,dirt:.004,trail:.004,grass:.015}, grip:.95, steer:26, ramK:1, hz:1.2, cam:[4.8,1.9] },
+  bike:  { name:'Motorbike', mass:240, half:[.22,.38,.85], hub:.02, com:-.22, r:.34, rest:.42, track:0, axles:[-.72,.72], drive:[0,1], force:2800, power:62000, hp:270, mountPos:[[0,.54,.75]], lean:true, seat:[0,.75,.15], surf:{asphalt:1,dirt:.95,trail:.95,grass:.92}, drag:{asphalt:0,dirt:.004,trail:.004,grass:.015}, grip:1.4, steer:26, ramK:1, hz:1.2, cam:[4.8,1.9] },
   car:   { name:'Car', mass:1200, half:[.95,.34,2.1], hub:-.05, com:-.32, r:.36, rest:.36, track:.86, axles:[-1.35,1.3], drive:[.25,.75], force:11500, power:330000, hp:350, mountPos:[[0,.77,.5],[0,.4,-1.3]], seat:[-.4,.4,0], surf:{asphalt:1,dirt:.92,trail:.9,grass:.86}, drag:{asphalt:0,dirt:.008,trail:.012,grass:.025}, grip:1, steer:38, ramK:1, hz:1, cam:[6.6,2.3] },
   truck: { name:'Armored truck', mass:5200, half:[1.35,.75,3.1], hub:-.3, com:-.85, r:.62, rest:.55, track:1.2, axles:[-2.1,.6,2.1], drive:[.34,.33,.33], force:29000, power:560000, hp:500, mountPos:[[0,1.44,-1.5],[0,.82,.7],[0,.82,2.3]], seat:[-.6,1,-1.6], surf:{asphalt:.95,dirt:.93,trail:.9,grass:.88}, drag:{asphalt:0,dirt:.003,trail:.005,grass:.01}, grip:.78, steer:38, ramK:1, hz:.85, cam:[10.5,4] },
   heli:  { name:'Helicopter', mass:1800, half:[.95,.8,1.9], hp:215, mountPos:[[-1.25,-.75,0],[1.25,-.75,0]], seat:[-.4,.2,-.8], heli:true, com:-.3, cam:[11,3.6] },
@@ -563,7 +563,7 @@ function createSim(RAPIER,opt={}){
     const muPeak=TUNE.carGrip*d.grip*(v.flat>S.t?.75:1),L=d.axles.at(-1)-d.axles[0];
     const surfNow=v.wheels.find(x=>x.ground)?.surf||'grass',muS=muPeak*surfGrip(v,surfNow);
     const lim=Math.min(d.steer*DEG,Math.atan(L*muS*g/Math.max(25,vf*vf))+TUNE.peakSlipDeg*DEG*(d.lean?.45:.7));
-    const st=inp.l-inp.r,rate=st===0||Math.sign(st)!==Math.sign(v.steer)?9:d.mass>3000?4:d.lean?3.6:6;v.steer=approach(v.steer,st,rate*h);
+    const st=inp.l-inp.r,rate=st===0||Math.sign(st)!==Math.sign(v.steer)?9:d.mass>3000?4:d.lean?7:7;v.steer=approach(v.steer,st,rate*h);
     let beta=spd>4&&vf>1?Math.atan2(-vr,Math.max(vf,.1)):0; // + means sliding toward the left of the nose
     v.beta=beta;
     const slideA=Math.max(0,Math.abs(beta)-6*DEG)*Math.sign(beta);
@@ -572,6 +572,8 @@ function createSim(RAPIER,opt={}){
     const sliding=v.rearGrip<.9;
     v.rearGrip=hb?approach(v.rearGrip,TUNE.handbrakeGrip,h*7):approach(v.rearGrip,1,h*2.6);
     v.drift=spd>7&&v.ground?beta:approach(v.drift,0,h*3);
+    // Space and a side without gas: a handbrake turn. It slides straight on, and the nose comes round just as fast as the speed goes, so it stops facing back. Let go of the side to stop turning
+    let sp=v.spin;if(hb&&(v.ground||sp&&v.air<.7)&&!inp.f&&v.driver&&!v.bot&&!deep){if(!sp&&st&&spd>5)sp=v.spin={t:0,a:Math.min(muS*g*.8,spd/(d.mass>3000?1.15:.8))};if(sp){sp.t+=w.y*h;sp.w=st?st*clamp((Math.PI-sp.t*st)*1.15/Math.max(spd/sp.a,.12),0,d.mass>3000?4.5:7):0;delta=st*20*DEG}}else sp=v.spin=0;
     let ground=0,nAvg=V(),load=0;const contacts=[];
     for(const wl of v.wheels){
       const hubP=add(p,qrot(q,V(wl.x,wl.y,wl.z))),maxT=d.rest+d.r;
@@ -587,7 +589,7 @@ function createSim(RAPIER,opt={}){
     if(d.track)for(let i=0;i<contacts.length-1;i++){const a=contacts[i],b2=contacts[i+1];if(a[0].ai===b2[0].ai&&a[0].x<b2[0].x){const t=(b2[0].len-a[0].len)*k*.55;
       const A=clamp(a[4]+t,0,1e9)-a[4];a[4]+=A;b2[4]=Math.max(0,b2[4]-A)}}
     const imp=(f,at)=>b.applyImpulseAtPoint(mul(f,h),at,true);
-    let slipMax=0;
+    let slipMax=0;const m0=d.mass;
     for(const [wl,cp,pv,n,Fn] of contacts){
       imp(mul(n,Fn),cp);
       const sa=wl.steer,f0=qrot(q,V(-Math.sin(sa),0,-Math.cos(sa)));let f=norm(sub(f0,mul(n,dot(f0,n)))),s=cross(f,n);
@@ -603,6 +605,7 @@ function createSim(RAPIER,opt={}){
       if(!thr&&!brake&&!hb)Fl-=Math.min(d.mass/N*(Math.abs(vf)<2.5?9:v.driver?.55:2.2),stop)*Math.sign(vl);
       Fl-=Math.min(d.mass/N*(d.drag[wl.surf]*Math.max(0,Math.abs(vl)-6)),stop)*Math.sign(vl);
       const cap=mu*Fn*1.05,tot=Math.hypot(Fs,Fl*.8);if(tot>cap){const lat=Math.min(Math.abs(Fs),cap*.93);const r=Math.sqrt(Math.max(cap*cap-lat*lat,0))/.8;Fs=Math.sign(Fs)*lat;Fl=clamp(Fl,-r,r)}
+      if(sp){const t=sub(vel,mul(n,dot(vel,n))),l=len(t);if(l>.05)b.applyImpulse(mul(t,-Math.min(sp.a*h,l)/l*m0/N),true);wl.slip=clamp(spd/7,0,1);wl.spin=0;if(wl.slip>slipMax)slipMax=wl.slip;continue}
       const hgt=d.lean?.42:d.mass>3000?.75:.22,at=add(cp,mul(up,hgt)); // forces act a little above the ground: less roll-over, still weight shift
       if(d.lean){imp(mul(f,Fl),at);const side0=add(cp,mul(up,dot(sub(com,cp),up)));imp(mul(s,Fs),sliding||Math.abs(beta)>.35?add(com,mul(sub(side0,com),.3)):side0)}else imp(add(mul(f,Fl),mul(s,Fs)),at);
       wl.slip=clamp((a/pk-1.05)*.8,0,1)*clamp(Math.hypot(vl,vs)/7,0,1);if(hb&&!wl.front&&Math.abs(vl)>4)wl.slip=Math.max(wl.slip,.6);if(thr>0&&F*wl.drive>cap*1.25&&vf<9)wl.slip=Math.max(wl.slip,.7);
@@ -618,22 +621,23 @@ function createSim(RAPIER,opt={}){
       b.applyImpulse(mul(n,-m*g*.00022*spd*spd*(d.lean?.3:1)*h*(ground/N)),true); // downforce
       // drift helpers: hold speed in a slide, stop the spin before it goes all the way round
       if(sliding&&Math.abs(beta)>10*DEG&&thr>0&&spd>6){const vd=norm(vel);b.applyImpulse(mul(vd,Math.abs(F)*.32*clamp((top*.8-spd)/6,0,1)*h),true)}
-      const lim2=(d.lean?(hb?40:28):hb?62:46)*DEG;if(Math.abs(beta)>lim2&&spd>5&&Math.sign(wy)===-Math.sign(beta))tq(up,-wy*Iy*5);
-      if(!d.lean&&Math.abs(vf)>2){ // turning help: the body follows the wheel directly unless the handbrake has broken it loose
+      const lim2=(d.lean?(hb?40:28):hb?62:46)*DEG;if(sp)tq(d.lean?V(0,1,0):up,Iy*(sp.w-(d.lean?w.y:wy))*14);else if(Math.abs(beta)>lim2&&spd>5&&Math.sign(wy)===-Math.sign(beta))tq(up,-wy*Iy*5);
+      if(!sp&&!d.lean&&Math.abs(vf)>2){ // turning help: the body follows the wheel directly unless the handbrake has broken it loose
         const wm=.92*muS*g/Math.abs(vf),wW=clamp(vf*Math.tan(v.steer*lim)/L,-wm,wm),k=TUNE.turnHelp*(hb?.25:sliding?.5:1);
         tq(up,Iy*((wW-wy)*7*k+(vf>3?beta*(hb?0:sliding?6:16)*TUNE.turnHelp:0)))}
-      if(d.lean&&Math.abs(vf)>3){const wm=(sliding?.35:.6)*muS*g/Math.abs(vf),wW=clamp(vf*Math.tan(v.steer*lim)/L,-wm,wm)*(hb?1.35:1);tq(up,Iy*((wW-wy)*(hb?6:6)+(vf>3?beta*(hb?(Math.abs(beta)>.4?60:5):sliding?48:26):0)))}
+      if(!sp&&d.lean&&Math.abs(vf)>3){const wm=(sliding?.35:.6)*muS*g/Math.abs(vf),wW=clamp(vf*Math.tan(v.steer*lim)/L,-wm,wm)*(hb?1.35:1);tq(up,Iy*((wW-wy)*(hb?6:14)+(vf>3?beta*(hb?(Math.abs(beta)>.4?60:5):sliding?48:70):0)))}
       v.latF=inp.f;v.latB=inp.b;v.latJ=inp.jump;
-      tq(up,-wy*Iy*(Math.abs(v.steer)<.1&&Math.abs(beta)<8*DEG?2.2:.5));
+      if(!sp)tq(up,-wy*Iy*(Math.abs(v.steer)<.1&&Math.abs(beta)<8*DEG?2.2:.5));
     }else{
       v.air+=h;
       if(!inp.f)v.latF=0;if(!inp.b)v.latB=0; // keys held since the ground don't pitch the vehicle
       if(!inp.jump)v.latJ=0;
       if(v.bot&&v.driver){const k=v.plan;inp=NOIN;v.latF=v.latB=v.latJ=0;if(k&&v.air>.15){if(Math.abs((v.tw||[0,0])[k.i])<k.to)inp={...NOIN,[['b','l'][k.i]]:k.d>0?1:0,[['f','r'][k.i]]:k.d<0?1:0};else v.plan=null}}
       // W and S flip, A and D spin, Space brakes: it takes the speed along the ground away, so you can drop where you want, also out of a long flight. Bots pick a trick as they leave a super jump (plan)
-      const ac=TUNE.airControl,you=v.driver,iy=inp.l-inp.r,A=d.lean?17:d.mass>3000?9:15;ip=you?clamp((v.latB?0:inp.b)-(v.latF?0:inp.f)+inp.down-inp.up,-1,1):0;v.airB=you&&inp.jump&&!v.latJ?1:0;if(v.airB){const k=1-Math.exp(-1.7*h);b.applyImpulse(V(-vel.x*k*d.mass,0,-vel.z*k*d.mass),true)}
+      const ac=TUNE.airControl,you=v.driver,iy=sp?0:(inp.l-inp.r)*(v.bot?1:clamp((v.air-.2)/.2,0,1)),A=d.lean?17:d.mass>3000?9:15;ip=you?clamp((v.latB?0:inp.b)-(v.latF?0:inp.f)+inp.down-inp.up,-1,1):0;v.airB=you&&inp.jump&&!v.latJ?1:0;if(v.airB){const k=1-Math.exp(-1.7*h);b.applyImpulse(V(-vel.x*k*d.mass,0,-vel.z*k*d.mass),true)}
       tq(right,Ix*(ip*A*ac-wx*(ip?2.6:3)));
       tq(up,Iy*(iy*(you?d.lean?11:9:d.lean?5:3)*ac-wy*(iy?you?2.2:1.2:2.4)));
+      if(sp)tq(V(0,1,0),Iy*(sp.w-w.y)*10); // a hop in a handbrake turn doesn't spin it further
       if(!d.lean||Math.abs(up.y)<.3)tq(fwd,-wz*Iz*3);
       // settle toward level when hands are off
       const lev=cross(up,V(0,1,0));if(up.y>-.3){if(!ip)tq(right,dot(lev,right)*Ix*(you?9:5)*ac);if(!d.lean)tq(fwd,dot(lev,fwd)*Iz*(you?9:6)*ac)}
@@ -641,7 +645,7 @@ function createSim(RAPIER,opt={}){
     }
     if(d.lean&&(v.driver||v.ghostRide>0)&&!v.fallen&&!ip&&(ground||Math.abs(fwd.y)<.8)){ // balance: hold the lean that the turn needs
       const n=ground?norm(nAvg):V(0,1,0),fl=norm(V(fwd.x,0,fwd.z)),side=cross(fl,V(0,1,0));
-      const latA=ground?vf*wy:0,want=clamp(Math.atan2(latA,g)*TUNE.bikeLean+v.steer*.1*clamp(vf/8,0,1),-52*DEG,52*DEG);
+      const latA=ground?vf*wy:0,want=sp?Math.sign(sp.w)*clamp(spd/12,0,1)*24*DEG:clamp(Math.atan2(latA,g)*TUNE.bikeLean+v.steer*.1*clamp(vf/8,0,1),-52*DEG,52*DEG);
       const roll=Math.atan2(-dot(up,side),Math.max(up.y,.05)),om2=15,e=want-roll;v.roll=roll;
       if(up.y>-.1)tq(fwd,-Iz*(om2*om2*clamp(e,-.9,.9)+2*.85*om2*wz));
       const pit=ground?Math.asin(clamp(dot(fwd,n),-1,1)):0;
