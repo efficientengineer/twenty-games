@@ -93,13 +93,13 @@ button{font:inherit;font-weight:700;font-size:26px;border:0;border-radius:6px;pa
 const TUNE = {
   gravity: 13, carGrip: 1.9, slideGrip: 0.92, peakSlipDeg: 8, handbrakeGrip: 0.4, turnHelp: 1,
   counterSteer: 0.5, carPower: 1, carTop: 42, bikeTop: 34, bikeLean: 1, truckTop: 24, suspHz: 1.75, suspDamp: 0.62,
-  airControl: 1, boostForce: 1.6, heliSpeed: 30, heliGrip: 3.2, heliClimb: 13, heliTilt: 20,
+  airControl: 1, boostForce: 1.6, heliSpeed: 21, heliGrip: 3.2, heliClimb: 13, heliTilt: 20,
   camDist: 1, camFov: 1, enemyHp: 1, enemyCount: 1, killPay: 1
 };
 const TUNE_RANGE = {
   gravity:[5,25], carGrip:[.5,2.5], slideGrip:[.3,1], peakSlipDeg:[3,20], handbrakeGrip:[.1,1], turnHelp:[0,2],
   counterSteer:[0,1], carPower:[.4,2], carTop:[20,70], bikeTop:[15,60], bikeLean:[0,1.6], truckTop:[12,40], suspHz:[1,3], suspDamp:[.2,1.2],
-  airControl:[0,2.5], boostForce:[1,3], heliSpeed:[15,60], heliGrip:[1,8], heliClimb:[4,25], heliTilt:[0,45],
+  airControl:[0,2.5], boostForce:[1,3], heliSpeed:[10,60], heliGrip:[1,8], heliClimb:[4,25], heliTilt:[0,45],
   camDist:[.6,1.8], camFov:[.7,1.4], enemyHp:[.3,3], enemyCount:[.3,3], killPay:[.3,3]
 };
 const VEH = {
@@ -650,19 +650,19 @@ function createSim(RAPIER,opt={}){
     b.applyImpulse(mul(vel,-m*(.0009*spd+(inWater?.35:0)+(deep?2.2:0))*h),true);if(deep)b.applyImpulse(V(0,m*g*.55*h,0),true);
     const gear=[0,.24,.42,.62,.82,1.3].findIndex(x=>Math.abs(vf)/top<x),lo=[0,.24,.42,.62,.82,1.3][gear-1]||0,hi=[0,.24,.42,.62,.82,1.3][gear]||1;
     const rp=.25+.75*(Math.abs(vf)/top-lo)/(hi-lo);v.rpm=lerp(v.rpm,ground?rp*(gear>1?.55+.45*rp:1):thr?1.1:.4,h*12);v.thr=thr;v.load=load}
-  // flies like the Wasp in Halo or the helicopters in Warzone: the keys say where to go as you look, up and down too, the nose follows the crosshair, hands off is a dead stop. Looking about level flies level. Space goes down. The lean only shows what it does
+  // flies like the Wasp in Halo or the helicopters in Warzone: the keys say where to go as you look, up and down too, the nose follows the crosshair, hands off is a dead stop. Looking about level flies level. Space is the air brake. The lean only shows what it does
   function fly(v,inp){
     const b=v.body,p=b.translation(),q=b.rotation(),vel=b.linvel(),g=TUNE.gravity,m=v.d.mass,me=v===P.vehicle&&!v.bot,alt=p.y-Math.max(groundAt(p.x,p.z,p.y,b),0)-.8,on=v.driver&&!v.emp;let f=qrot(q,V(0,0,-1));v.alt=alt;v.speed=len(vel);v.fwd=dot(vel,f);v.vy=vel.y;
     v.power=approach(v.power,on?1:alt<.6?0:.55,h*(v.driver?.9:.5));const pw=v.power;v.ground=alt<.1;
-    const mv=on?V(inp.r-inp.l,0,inp.f-inp.b):V(),ml=Math.hypot(mv.x,mv.z),go=ml>.1,bo=inp.shift&&v.driver&&v.boost>.02&&go;v.boosting=!!bo;v.boost=clamp(v.boost+(bo?-h/4:h/9),0,1);
+    const br=on&&inp.jump&&!v.bot,mv=on&&!br?V(inp.r-inp.l,0,inp.f-inp.b):V(),ml=Math.hypot(mv.x,mv.z),go=ml>.1,bo=inp.shift&&v.driver&&v.boost>.02&&go;v.boosting=!!bo;v.boost=clamp(v.boost+(bo?-h/4:h/9),0,1);
     if(p.y<.3){v.hp-=h*60;v.drownT=(v.drownT||0)+h}
     v.hy??=Math.atan2(-f.x,-f.z);if(me&&S.aim)v.hy=S.aim.yaw;else v.hy+=((inp.tl||0)-(inp.tr||0))*1.7*h;
-    const y=v.hy,F=V(-Math.sin(y),0,-Math.cos(y)),R=V(-F.z,0,F.x),mx=TUNE.heliSpeed*(bo?1.45:1),n=ml>1?1/ml:1,lk=me&&S.aim?S.aim.pitch:0,pt=Math.sign(lk)*Math.max(0,Math.abs(lk)-.12)*1.1,ks=mv.z*n*mx*(mv.z<0?.75:1),kf=ks*Math.cos(pt),kv=ks*Math.sin(pt),kr=mv.x*n*mx*.9,W=add(mul(F,kf),mul(R,kr)),vh=V(vel.x,0,vel.z),vF=dot(vh,F),vR=dot(vh,R);
+    const y=v.hy,F=V(-Math.sin(y),0,-Math.cos(y)),R=V(-F.z,0,F.x),mx=TUNE.heliSpeed*(bo?1.3:1),n=ml>1?1/ml:1,lk=me&&S.aim?S.aim.pitch:0,pt=Math.sign(lk)*Math.max(0,Math.abs(lk)-.12)*1.1,ks=mv.z*n*mx*(mv.z<0?.45:1),kf=ks*Math.cos(pt),kv=ks*Math.sin(pt),kr=mv.x*n*mx*.65,W=add(mul(F,kf),mul(R,kr)),vh=V(vel.x,0,vel.z),vF=dot(vh,F),vR=dot(vh,R);
     // a rope or a punch throws it about; the keys only push then
-    const loose=me&&(S.myRope()||S.t<(v.pun||0)),sp=len(vh);let a=mul(sub(W,vh),loose?(go?.35:0):v.ground&&!go?6:TUNE.heliGrip);{const l=len(a),c=(sp>mx*1.15?14:loose?10:30)*sstep(.4,1,pw);if(l>c)a=mul(a,c/l)}b.applyImpulse(mul(a,m*h),true);
-    const cin=v.bot?inp.q-inp.e:-inp.jump;let vy=v.emp?-8:v.driver?cin*TUNE.heliClimb+kv:-3.2;if(on&&go&&cin>=0)vy=Math.max(vy,alt<1.5?4:Math.min(0,(4-alt)*1.6)); // a dive levels out 4 m up, only Space lands
+    const loose=me&&(S.myRope()||S.t<(v.pun||0)),sp=len(vh);let a=mul(sub(W,vh),br?7:loose?(go?.35:0):v.ground&&!go?6:TUNE.heliGrip);{const l=len(a),c=(br?55:sp>mx*1.15?14:loose?10:len(W)>sp?13:30)*sstep(.4,1,pw);if(l>c)a=mul(a,c/l)}b.applyImpulse(mul(a,m*h),true);
+    const cin=v.bot?inp.q-inp.e:0,ld=kv<-Math.abs(kf);let vy=v.emp?-8:v.driver?cin*TUNE.heliClimb+kv:-3.2;if(on&&go&&cin>=0)vy=Math.max(vy,ld?-1.4-alt*1.1:alt<1.5?4:Math.min(0,(4-alt)*1.6)); // a dive levels out 4 m up, looking steeply down lands
     if(alt>120)vy=Math.min(vy,(130-alt)*.4);if(cin<0&&alt<8)vy=Math.max(vy,-1.4-alt*1.1);
-    if(v.driver||!v.ground){const up=v.ground&&vy<=0?0:clamp(g+(vy-vel.y)*(loose?1.5:7),loose?0:-g*1.5,g*3.2)*sstep(.55,1,pw);b.applyImpulse(V(0,m*up*h,0),true)}
+    if(v.driver||!v.ground){const up=v.ground&&vy<=0?0:clamp(g+(vy-vel.y)*(loose&&!br?1.5:7),loose&&!br?0:-g*1.5,g*3.2)*sstep(.55,1,pw);b.applyImpulse(V(0,m*up*h,0),true)}
     const T=TUNE.heliTilt*DEG,lp=v.ground?0:clamp(-(vF/TUNE.heliSpeed*.45+(kf-vF)/TUNE.heliSpeed*.7),-1,1)*T,lr=v.ground?0:clamp(-(vR/TUNE.heliSpeed*.45+(kr-vR)/TUNE.heliSpeed*.7),-1,1)*T,k=1-Math.exp(-9*h);v.tp=lerp(v.tp||0,lp,k);v.tr=lerp(v.tr||0,lr,k);
     if(pw>.2&&!v.emp){const c=Math.cos,z=Math.sin,Q=qmul(qmul(qyaw(y),{x:z(v.tp/2),y:0,z:0,w:c(v.tp/2)}),{x:0,y:0,z:z(v.tr/2),w:c(v.tr/2)}),e=qmul(Q,{x:-q.x,y:-q.y,z:-q.z,w:q.w}),o=e.w<0?-2:2;let w=mul(V(e.x,e.y,e.z),o*11);const l=len(w);if(l>6)w=mul(w,6/l);b.setAngvel(w,true)}
     v.rotor=(v.rotor||0)+pw*38*h;v.rpm=pw;v.air=v.ground?0:v.air+h}
@@ -1791,7 +1791,7 @@ let mr=0;function readInput(){const I=S.input,P=S.player,on=!held&&(locked||drag
 const stick={on:0,x:0,y:0,ox:0,oy:0},TB={},press=(c,d)=>document.body.dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,bubbles:true}));
 {const T=$('touch'),P=new Map(),knob=()=>{const s=$('stick');if(stick.on){s.style.left=stick.ox+'px';s.style.top=stick.oy+'px'}else s.style.left=s.style.top='';s.firstChild.style.transform=`translate(${stick.x*44}px,${-stick.y*44}px)`};
   const add=(id,t,c,o={})=>{const b=TB[id]=document.createElement('button');b.textContent=t;b.hidden=true;b.c=c;Object.assign(b,o);T.append(b)};
-  add('fire','Fire','L');add('zoom','Zoom','R');add('jump','Jump','Space');add('boost','Boost','ShiftLeft');add('drift','Brake','Space');add('wheel','Wheelie','KeyE');add('down','Down','Space');add('use','Drive','KeyF');add('gun','Launcher','KeyG');add('eye','Zoom','KeyR');
+  add('fire','Fire','L');add('zoom','Zoom','R');add('jump','Jump','Space');add('boost','Boost','ShiftLeft');add('drift','Brake','Space');add('wheel','Wheelie','KeyE');add('use','Drive','KeyF');add('gun','Launcher','KeyG');add('eye','Zoom','KeyR');
   const hold=(b,d)=>{b.classList.toggle('on',!!d);if(b.c==='L'){if(d&&placing)place();else d?lDown():lUp()}else if(b.c==='R'){if(d){if(placing?.i===2)placing.a+=Math.PI/8;else if(rmb())poDown();else mouse.r=mouse.r?0:1}else poFire()}else press(b.c,d)};
   T.addEventListener('pointerdown',e=>{e.preventDefault();const b=e.target.closest('button'),big=$('big');try{T.setPointerCapture(e.pointerId)}catch{}
     if(b?.id==='tmap'||big.style.display==='block'){big.style.display=big.style.display==='block'?'none':'block';return}
@@ -1806,7 +1806,7 @@ const stick={on:0,x:0,y:0,ox:0,oy:0},TB={},press=(c,d)=>document.body.dispatchEv
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&TOUCH)pause()});
   const clear=()=>{for(const [id] of [...P])up({pointerId:id})};let shown=false;
   setInterval(()=>{const on=TOUCH&&running&&!ended&&!held;if(on!==shown){shown=on;T.style.display=on?'block':'none';if(!on)clear()}if(!on)return;
-    const p=S.player,v=p.vehicle,a=p.alive,fly=v&&!v.ground&&v.air>.15,use=a&&(v||focus||S.nearLot()||S.canBoard()),L=!a?{}:!v?{fire:0,jump:1,zoom:2}:v.d.heli?{fire:0,down:1,boost:4,...rmb()?{zoom:5}:{}}:rmb()?{fire:0,boost:1,drift:2,zoom:4}:{fire:0,boost:1,drift:2,...v.type==='bike'?{wheel:4}:{}};if(use)L.use=3;if(v&&!v.d.jet&&rmb()&&!placing)L.eye=6;if(placing){if(L.boost===0)L.boost=4;if(L.drift===2)delete L.drift;L.zoom=2;L.fire=0}if(L.zoom==null)mouse.r=0;
+    const p=S.player,v=p.vehicle,a=p.alive,fly=v&&!v.ground&&v.air>.15,use=a&&(v||focus||S.nearLot()||S.canBoard()),L=!a?{}:!v?{fire:0,jump:1,zoom:2}:v.d.heli?{fire:0,drift:1,boost:4,...rmb()?{zoom:5}:{}}:rmb()?{fire:0,boost:1,drift:2,zoom:4}:{fire:0,boost:1,drift:2,...v.type==='bike'?{wheel:4}:{}};if(use)L.use=3;if(v&&!v.d.jet&&rmb()&&!placing)L.eye=6;if(placing){if(L.boost===0)L.boost=4;if(L.drift)delete L.drift;L.zoom=2;L.fire=0}if(L.zoom==null)mouse.r=0;
     for(const k in TB){const b=TB[k],i=L[k]??-1;b.hidden=i<0;if(i>=0){b.className='p'+i+(b.classList.contains('on')||k==='zoom'&&mouse.r?' on':'')}if(b.hidden)for(const [id,q] of [...P])if(q.b===b)up({pointerId:id})}
     TB.use.textContent=S.canBoard()?'Climb':S.nearLot()?'Take':v?'Get out':'Drive';TB.fire.textContent=placing?'Use':'Fire';TB.zoom.textContent=placing?.i===2?'Turn':v?.bli&&!placing?'Blink':v?.gra&&!placing?'Grapple':v?.por&&!placing?'Portal':v?.ice&&!placing?'Ice':'Zoom';document.body.classList.toggle('items',a&&!p.out&&(S.players[S.me].inv.some(n=>n)));
     for(const [t,d] of [['tbike','bbike']]){$(t).hidden=$(d).style.display==='none';if($(t).textContent!==$(d).textContent.replace(/^[QT](?=[A-Z])/,''))$(t).textContent=$(d).textContent.replace(/^[QT](?=[A-Z])/,'')}
@@ -2123,7 +2123,7 @@ $('cards').addEventListener('pointerdown',e=>{const b=e.target.closest('button')
 function bike(){const v=S.player.vehicle,w=Math.ceil((S.bikeAt||0)-S.t);if(!S.player.alive||S.player.out)return;if(v?.type===S.vehOf(S.me)&&v.o===S.me)return msg('You are in it',1);if(w>0)return msg('Next ride in '+w+' s',1);S.freeBike()}
 const hx=c=>'#'+c.toString(16).padStart(6,'0');
 function item(i){if(placing){const was=placing.i;setPlacing(null);if(was===i)return}const p=S.player;if(!S.players[S.me].inv[i]||!p.alive)return;mouse.r=0;setPlacing({i,z:20,a:0});tone(900,1500,.08,.15)}
-const HOW={bli:'<kbd>Right click</kbd> blink where you look ',ice:'<kbd>Right click</kbd> hold to raise an ice wall <kbd>Mouse</kbd> up to climb <kbd>A</kbd><kbd>D</kbd> bend it ',gra:'<kbd>Right click</kbd> hold to grapple <kbd>Left click</kbd> hold and let go to punch, shoots while that recharges ',por:'<kbd>Right click</kbd> hold to see, let go to place: first the far portal, then the way in <kbd>Left click</kbd> while holding turns you back ',jet:'<kbd>Mouse</kbd> steer <kbd>W</kbd> fly <kbd>A</kbd><kbd>D</kbd> sideways <kbd>Space</kbd> up <kbd>E</kbd> down <kbd>Shift</kbd> boost <kbd>F</kbd> bail out',bike:'<kbd>W</kbd> gas <kbd>S</kbd> brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> handbrake <kbd>Shift</kbd> boost <kbd>E</kbd> wheelie, hop <kbd>F</kbd> get off',air:'<kbd>W</kbd><kbd>S</kbd> flip <kbd>A</kbd><kbd>D</kbd> spin <kbd>Space</kbd> brake <kbd>Shift</kbd> boost',car:'<kbd>W</kbd> gas <kbd>S</kbd> brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> handbrake <kbd>Shift</kbd> boost <kbd>F</kbd> get out',heli:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly where you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> down <kbd>Shift</kbd> boost <kbd>F</kbd> get out',foot:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>F</kbd> drive <kbd>Q</kbd> new ride'};
+const HOW={bli:'<kbd>Right click</kbd> blink where you look ',ice:'<kbd>Right click</kbd> hold to raise an ice wall <kbd>Mouse</kbd> up to climb <kbd>A</kbd><kbd>D</kbd> bend it ',gra:'<kbd>Right click</kbd> hold to grapple <kbd>Left click</kbd> hold and let go to punch, shoots while that recharges ',por:'<kbd>Right click</kbd> hold to see, let go to place: first the far portal, then the way in <kbd>Left click</kbd> while holding turns you back ',jet:'<kbd>Mouse</kbd> steer <kbd>W</kbd> fly <kbd>A</kbd><kbd>D</kbd> sideways <kbd>Space</kbd> up <kbd>E</kbd> down <kbd>Shift</kbd> boost <kbd>F</kbd> bail out',bike:'<kbd>W</kbd> gas <kbd>S</kbd> brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> handbrake <kbd>Shift</kbd> boost <kbd>E</kbd> wheelie, hop <kbd>F</kbd> get off',air:'<kbd>W</kbd><kbd>S</kbd> flip <kbd>A</kbd><kbd>D</kbd> spin <kbd>Space</kbd> brake <kbd>Shift</kbd> boost',car:'<kbd>W</kbd> gas <kbd>S</kbd> brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> handbrake <kbd>Shift</kbd> boost <kbd>F</kbd> get out',heli:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly where you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> brake <kbd>Shift</kbd> boost <kbd>F</kbd> get out',foot:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>F</kbd> drive <kbd>Q</kbd> new ride'};
 for(const [id,f] of [['bbike',bike],...[0,1,2,3,4,5,6].map(i=>['bi'+i,()=>item(i)]),['bpause',pause]]){$(id).onclick=()=>{$(id).blur();f()};for(const t of ['mousedown','mouseup'])$(id).addEventListener(t,e=>e.stopPropagation())}
 for(const k in HOW)if($('h'+k))$('h'+k).innerHTML=HOW[k];
 $('vol').oninput=()=>{setVol($('vol').value/100);volText()};$('vol').onchange=()=>tone(420,560,.12,.2);
