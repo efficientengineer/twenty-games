@@ -125,7 +125,7 @@ MOD('arc',{
       tall=(k,o,s)=>V(s.x,s.y+(k==='e'&&!ENEMY[o.type].air?ENEMY[o.type].h*.5-1:0),s.z);
     // what the aim would take hold of. o, d: the aim, m: where the beam starts
     const find=S.arcFind=(i,s,o,d,m,a)=>{let q=null,B=9,near=null,nb=s.lock*1.5;const e=i===S.me?S.ease||1:1;foes(i,(k,b,x,z,r)=>{if(k==='c')return;const D=Math.hypot(wr(x-m.x),wr(z-m.z)),held=same(a,k,b)&&S.t-a.hit<.6;if(D-r>s.range*2)return;const p=spotOf([k,b]);if(!p)return;const c=tall(k,b,p),X=wr(c.x-o.x),Y=c.y-o.y,Z=wr(c.z-o.z),l=X*d.x+Y*d.y+Z*d.z;if(l<1)return;
-        const px=X-d.x*l,py=Y-d.y*l,pz=Z-d.z*l,hh=k==='e'?ENEMY[b.type].h*.5:.6,u=Math.max(0,Math.hypot(px,pz)-r),w=Math.max(0,Math.abs(py)-hh),off=Math.hypot(u,w)/l,far=(Math.hypot(D,c.y-m.y)-r)/s.range,cone=(held?s.keep:s.lock)*e;if(off>cone)return;
+        const px=X-d.x*l,py=Y-d.y*l,pz=Z-d.z*l,hh=(k==='e'?ENEMY[b.type].h*.5:.6)+.7,u=Math.max(0,Math.hypot(px,pz)-r),w=Math.max(0,Math.abs(py)-hh),off=Math.hypot(u,w)/l,far=(Math.hypot(D,c.y-m.y)-r)/s.range,cone=(held?s.keep:s.lock)*e;if(off>cone)return;
         if(far>(held?s.hold:1)){if(off<nb&&!held&&open(m.x,m.y,m.z,c,1)){nb=off;near={k,o:b,p:c,D:far*s.range}}return}
         const sc=off-(held?s.lock*e:0)+far*.02;if(sc<B&&open(m.x,m.y,m.z,c,1)){B=sc;q={k,o:b,p:c,off:off/(s.keep*e),far:held?Math.max(0,(far-1)/(s.hold-1)):0}}});return q||(near?{...near,no:1}:null)};
     // one beat of the beam on q. gain: how well it is held
