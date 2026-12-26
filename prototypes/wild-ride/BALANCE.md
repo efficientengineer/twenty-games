@@ -478,3 +478,16 @@ sticky                       69    8.7  1.2  -2.6  -0.41  0.09  -4.4            
 ```
 **The four steps did nothing that can be measured.** XP before and after, +-1: helicopter -7.8 and -8.2%, rifle +5.4 and +4.8, ball +4.1 and +3.9, sticky bombs -3.6 and -4.1. The helicopter's damage to rivals (202 and 198 a minute) and knockouts (6.1 and 6.0) are the same too, so the idea that speed is what it lacks is not confirmed: its cause is open.
 Win rates: 8.7 to 16.1%. Only sticky bombs are beyond |z| 2.5 (8.7 +-1.2; in G3 11.7 +-1.0). The helicopter wins 14.3 +-1.9: less XP doesn't cost it matches. XP and place hardly go together in full matches (correlation 0.14 to 0.19).
+
+The helicopter's speed is back at 23 (it didn't help, and it was once called too fast). Rifle, ball and sticky bombs keep their steps. No more tuning on XP.
+
+### Start bases, before and after they were evened out (b8afcf1)
+Win% and mean place by base. G3 (120 matches, before, +-3.0 and +-.21), G4 (40 matches, after, +-5.2 and +-.36):
+| base | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| G3 win% | 7.5 | 15.8 | 8.3 | 20.0 | 10.0 | 12.5 | 8.3 | 17.5 |
+| G3 place | 5.42 | 4.32 | 4.83 | 3.83 | 4.72 | 4.15 | 4.65 | 4.07 |
+| G4 win% | 12.5 | 12.5 | 22.5 | 10.0 | 15.0 | 10.0 | 15.0 | 2.5 |
+| G4 place | 4.58 | 4.50 | 4.03 | 4.58 | 4.50 | 4.97 | 4.10 | 4.75 |
+
+Spread of the places against chance (chi square on 7, over 14.1 is unlikely by chance): 36.6 before, 4.6 after. The wins: 15.2 and 7.2. With 40 matches a base can still be off by half a place without showing.
