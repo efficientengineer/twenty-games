@@ -376,7 +376,7 @@ MOD('disc',{
     const e=norm(V(wr(g.x-q.p.x),g.y-q.p.y,wr(g.z-q.p.z))),k=dot(e,q.d);if(k<-.2&&q.tg)return;const a=Math.acos(clamp(k,-1,1)),t=Math.min(1,3.2*DT/(a||1));q.d=norm(add(mul(q.d,1-t),mul(e,t)));if(q.sk){if(q.d.y>.04){q.sk=0}else q.d=flat(q.d)||q.d}};
   // hanging in the air (Blender) or stuck in something (Chainsaw). True while it lasts
   const hold=q=>{if(q.g)return q.md===1;if(S.t>q.hu||q.rc>1)return false;if(q.st){const s=(q.st[0]!=='e'||q.st[1].hp>0&&!q.st[1].dead)&&(q.st[0]!=='v'||q.st[1].alive!==false&&S.vehicles.includes(q.st[1]))&&spotOf(q.st);if(!s){if(q.ret||q.rc)return false;q.st=null;q.md=q.hu=0;return true}q.p=V(s.x,s.y+.3,s.z)}
-    if(S.t<q.ht)return true;q.ht=S.t+.2;const D=q.s.dmg*(q.hot?W.hot:1);if(q.st)land1(q.i,q.s,...q.st,q.p,D*.7,q.d);else{let n=0;foesNear(q.i,q.p.x,q.p.z,14,(k,o,x,z,r)=>{if(k==='c')return;const c=spotOf([k,o]);if(c&&Math.hypot(wr(x-q.p.x),wr(z-q.p.z))<5.2+r&&Math.abs(c.y-q.p.y)<3.5)land1(q.i,q.s,k,o,V(c.x,c.y,c.z),D*.45,q.d);else if(k==='e'&&n<6&&o.hp>0&&!((q.tk|0)%2)){const X=wr(q.p.x-x),Z=wr(q.p.z-z),l=Math.hypot(X,Z)||1,c=['kn','e',o.id,+(X/l*6).toFixed(1),+(Z/l*6).toFixed(1)];n++;q.i===S.me?S.cmd(c):exec(q.i,c)}});q.tk=(q.tk|0)+1}ev('dgrind',{p:q.p});return true};
+    if(S.t<q.ht)return true;q.ht=S.t+.2;const D=q.s.dmg*(q.hot?W.hot:1);if(q.st)land1(q.i,q.s,...q.st,q.p,D*.7,q.d);else{let n=0;foesNear(q.i,q.p.x,q.p.z,14,(k,o,x,z,r)=>{if(k==='c')return;const c=spotOf([k,o]);if(c&&Math.hypot(wr(x-q.p.x),wr(z-q.p.z))<5.2+r&&Math.abs(c.y-q.p.y)<3.5)land1(q.i,q.s,k,o,V(c.x,c.y,c.z),D*.55,q.d);else if(k==='e'&&n<6&&o.hp>0&&!((q.tk|0)%2)){const X=wr(q.p.x-x),Z=wr(q.p.z-z),l=Math.hypot(X,Z)||1,c=['kn','e',o.id,+(X/l*6).toFixed(1),+(Z/l*6).toFixed(1)];n++;q.i===S.me?S.cmd(c):exec(q.i,c)}});q.tk=(q.tk|0)+1}ev('dgrind',{p:q.p});return true};
   const close=q=>{const s=spotOf(q.tg);return !!s&&Math.hypot(wr(s.x-q.p.x),s.y-q.p.y,wr(s.z-q.p.z))<3.5};
   const circle=(q,h)=>{const a=S.t*5.5+q.i,R=(rideOf(q.i)?.d.half[2]||1)+3.4;q.p=V(h.x+Math.cos(a)*R,h.y,h.z+Math.sin(a)*R);q.p.y=Math.max(h.y,map.hfast(q.p.x,q.p.z)+H);q.d=V(-Math.sin(a),0,Math.cos(a));q.sp=0;if(q.g||S.t<q.ht)return;q.ht=S.t+.35;let n=0;foesNear(q.i,h.x,h.z,R+4,(k,o,x,z,r)=>{if(k==='c')return;const c=spotOf([k,o]);if(c&&Math.hypot(wr(x-h.x),wr(z-h.z))<R+1.4+r&&Math.abs(c.y-h.y)<3.5){n=1;land1(q.i,q.s,k,o,V(c.x,c.y,c.z),q.s.dmg*.45,q.d)}});if(n)ev('dgrind',{p:q.p})};
   const turn=S.discTurn=q=>{if(q.ret){q.md=0;q.st=null;return}if(q.s.a==='halt'&&!q.g&&!q.hu){q.hu=S.t+2.5;q.ht=0;q.md=1;q.rc=q.rc?1:0;return}q.md=0;q.st=null;burst(q);q.ret=1;q.rt=0;q.sp=22;q.k=q.rc?clamp(.5+(q.path-W.min)/50,.5,1):1; // called back early it is still slow: half the damage at 20 m, all of it from 45 m
@@ -742,16 +742,16 @@ MOD('old',{
       tracer:{hit(i,s,k,o,p,D){const h=H(i,'tr');if(h.o!==o||S.t-h.t>2.5){h.o=o;h.n=0}h.t=S.t;h.n=Math.min(h.n+1,20);if(h.n>1)deal(i,k,o,D/(s.pw||1)*.05*h.n,'gun')}},
       driveby:{stat(i,s){const v=rideOf(i);if(v)s.up+=.6*clamp((v.speed-6)/28,0,1)}},
       adren:{hit(i,s,k,o,p,D){const v=rideOf(i);heal(i,D*.12);if(v&&!v.remote)v.boost=Math.min(1,v.boost+.035)}},
-      hard:{hit(i,s,k,o,p,D){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?5:2;n--;){let q=null,M=26;foesNear(i,at.x,at.z,26,(k,e,x,z)=>{if(k==='c'||see.has(e))return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<M){const c=spotOf([k,e]);if(c&&open(at.x,at.y+.6,at.z,c,1)){M=l;q=[k,e,c]}}});if(!q)return;see.add(q[1]);ev('zap',{o:at,e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});deal(i,q[0],q[1],D*.5,'gun');at=q[2]}}},
+      hard:{hit(i,s,k,o,p,D){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?5:2;n--;){let q=null,M=26;foesNear(i,at.x,at.z,26,(k,e,x,z)=>{if(k==='c'||see.has(e))return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<M){const c=spotOf([k,e]);if(c&&open(at.x,at.y+.6,at.z,c,1)){M=l;q=[k,e,c]}}});if(!q)return;see.add(q[1]);ev('zap',{o:at,e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});deal(i,q[0],q[1],D*.44,'gun');at=q[2]}}},
       blastr:{stat(i,s){s.dmg*=.72},hit(i,s,k,o,p,D){ev('boom',{p,r:1.6});area(i,p,4.5,D*.65,s)}},
       // flamethrower
       fball:{stat(i,s){s.dmg*=3.3;s.rate*=.16;s.range=75;s.bot=48;s.vs=[.8,.5];s.rad=4;s.v0=70;s.lift=1;s.g=5;s.lob=1},
         fire({s,o,d}){S.shots.push({...lob(o,d,s),dmg:s.dmg,r:s.rad,s,fb:1});ev('thump')},aid:()=>null,
         hit(i,s,k,o,p,D){if(!'evp'.includes(k))return;const id=k+(k==='p'?o:o.id)+'_'+i;if(S.burn.has(id))deal(i,k,o,D*.8);lit(i,k,o,9*atkOf(i),4,s.k)}},
-      blue:{stat(i,s){s.range*=2;s.bot*=2.1;s.thin=.4;s.dmg*=.65}},
+      blue:{stat(i,s){s.range*=2;s.bot*=2.1;s.thin=.4;s.dmg*=.6}},
       after:{stat(i,s){s.dmg*=1.3},shot(i,s,o,d,v){if(i===S.me&&v)kick(v,mul(d,.16))}},
       backb:{hit(i,s,k,o,p,D){const v=rideOf(i),a=v?v.pos:P.pos;let f;if(k==='v')f=qrot(o.q,V(0,0,-1));else if(k==='e'&&o.vx!=null&&Math.hypot(o.vx,o.vz)>.5)f=V(o.vx,0,o.vz);if(f&&f.x*wr(p.x-a.x)+f.z*wr(p.z-a.z)>-.2*Math.hypot(f.x,f.z)*dxz(p,a)){deal(i,k,o,D/(s.pw||1));S.sig(i,'backb',p)}}},
-      napalm:{shot(i,s,o,d){const h=H(i,'nap');if(S.t<h.t)return;h.t=S.t+.16;const r=s.range*(.45+rand()*.5),x=wr(o.x+d.x*r+rand()*3-1.5),z=wr(o.z+d.z*r+rand()*3-1.5),y=map.hfast(x,z);if(o.y-y<14)S.fire.push({x,y:y+.3,z,o:i,w:'flame',t:S.t+5,d:15*atkOf(i)})}},
+      napalm:{shot(i,s,o,d){const h=H(i,'nap');if(S.t<h.t)return;h.t=S.t+.16;const r=s.range*(.45+rand()*.5),x=wr(o.x+d.x*r+rand()*3-1.5),z=wr(o.z+d.z*r+rand()*3-1.5),y=map.hfast(x,z);if(o.y-y<14)S.fire.push({x,y:y+.3,z,o:i,w:'flame',t:S.t+5,d:21*atkOf(i)})}},
       pyre:{stat(i,s){let n=0;for(const b of S.burn.values())if(b.i===i&&S.t<b.t)n++;s.up+=.12*Math.min(n,8)}},
       // launcher
       direct:{stat(i,s){s.v0=125;s.lift=0;s.g=0;s.rad=3.2;s.dmg*=1.35;s.bot=70;s.range=200}},
@@ -934,7 +934,7 @@ MOD('sticky',{
           const q=at(b);if(!q){b.k='w';b.ob=b.nr=null;b.fl=1;b.v=V(0,2,0);b.own=null;continue}b.p=q;
           if(b.nr&&!((j+S.t*60|0)%40)){const n=b.nr,c=V(wr(b.p.x),b.p.y,wr(b.p.z));if(!world.castRay(new RAPIER.Ray(add(c,mul(n,.2)),mul(n,-1)),.9,true,undefined,G(0xffff,SOLID))&&c.y>map.hfast(c.x,c.z)+.3){b.nr=null;b.fl=1;b.v=V()}}}
         for(const v of S.vehicles){if(v.remote||v.parked||!v.alive)continue;let n=0;for(const b of B)if(b.ob===v&&b.mag&&!b.fl)n++;for(const b of R.values())if(b.ob===v&&!b.fl&&b.o!==v.o&&S.waOf(b.o,'sticky')==='weight')n++;if(n){const u=v.body.linvel(),k=Math.exp(-DT*Math.min(.6,.16*n));v.body.setLinvel(V(u.x*k,u.y,u.z*k),true);v.lastV=v.body.linvel()}}
-        for(let j=dom.length-1;j>=0;j--){const d=dom[j];if(S.t<d.t)continue;d.t=S.t+.1;const b=d.L.shift(),n=d.n++;if(!alive(d.i)||!d.L.length)dom.splice(j,1);b.dmg*=1+.24*n;b.r*=.95+.07*n;boom(d.i,[b],n?.55:1)}
+        for(let j=dom.length-1;j>=0;j--){const d=dom[j];if(S.t<d.t)continue;d.t=S.t+.1;const b=d.L.shift(),n=d.n++;if(!alive(d.i)||!d.L.length)dom.splice(j,1);b.dmg*=1.3*(1+.24*n);b.r*=.95+.07*n;boom(d.i,[b],n?.55:1)}
         while(bang[0]&&S.t-bang[0].bm>.6)bang.shift();for(const [k,b] of R)if(S.t-b.seen>1.5||b.k!=='w'&&!at(b))R.delete(k);
         if((tk+=DT)>.1){tk=0;slow()}},
       // eight bytes a bomb, at most 17 a message: what just went off first, then the ones near other people in turn
@@ -1178,7 +1178,7 @@ const TROOP={runner:{n:4,t:30},brute:{n:1,t:50},flyer:{n:3,t:36},hunter:{n:1,t:4
 const WP={rifle:{vs:[1.4,1],dmg:12.5,rate:5.6,range:170,sp:.012,bot:48,n:'Rifle'},sniper:{vs:[1.6,1.2],dmg:94,rate:.95,range:230,sp:.001,bot:95,n:'Sniper'},scatter:{vs:[.8,.65],dmg:11.5,rate:1.3,range:60,sp:.17,sv:.055,pel:12,bot:26,n:'Scattergun'},flame:{vs:[1.5,.8],dmg:10,rate:10,range:22,bot:20,n:'Flamethrower'},launcher:{vs:[1.9,.35],dmg:68,rate:.85,range:120,rad:5.5,bot:50,n:'Grenades'}};
 // what a weapon augment does to the numbers. fat: how far beside a target still hits
 const WA={saw:s=>{s.dmg*=1.25;s.rate*=1.05;s.range=45;s.bot=30;s.fat=.35},far:s=>{s.range+=60;s.bot=110},semi:s=>{s.dmg*=.5;s.rate*=3},trick:(s,air)=>{if(air)s.up+=.75},rail:s=>{s.dmg*=1.15;s.pierce=9},rico:s=>{},
-  slug:s=>{s.dmg*=6;s.vs=[1.55,1.05];s.pel=1;s.sv=0;s.sp=.002;s.range=170;s.bot=75},flak:s=>{s.dmg*=1.6;s.vs=[2.2,1.5];s.pel=1;s.sv=0;s.sp=.004;s.range=140;s.bot=65;s.fat=2.5;s.rad=5.5},auto:s=>{s.dmg*=.48;s.rate*=2.6},breach:s=>{},recoil:s=>{s.dmg*=1.35},dragon:s=>{}};
+  slug:s=>{s.dmg*=4.6;s.vs=[1.55,1.05];s.pel=1;s.sv=0;s.sp=.002;s.range=170;s.bot=75},flak:s=>{s.dmg*=1.1;s.vs=[2.2,1.5];s.pel=1;s.sv=0;s.sp=.004;s.range=140;s.bot=65;s.fat=2.5;s.rad=5.5},auto:s=>{s.dmg*=.45;s.rate*=2.6},breach:s=>{},recoil:s=>{s.dmg*=1.35},dragon:s=>{}};
 for(const m of MODS){Object.assign(WP,m.wp);for(const k in m.wa||{})WA[k]=m.wa[k]}
 const QT=Object.fromEntries(Object.keys(VEH).map(k=>[k,VEH[k].qt])),SPT={strike:45,emp:28,mines:22,grav:26,meteor:40,nova:34};
 
@@ -1996,7 +1996,7 @@ function createSim(RAPIER,opt={}){
   // damage from a mod's weapon: k 'e' unit, 'v' vehicle, 'p' player, 'c' base
   const land1=S.land1=(i,s,k,o,p,D,d=V(0,0,0),burn=0)=>{if(k==='c')return;D*=crit(i)*(k==='e'?1:.75);S.src=s.k;deal(i,k,o,D,'gun');waHit(i,s,k,o,p,D,d);proc(i,k,o,p,D,burn||s.a==='dragon');if(i===S.me&&(k==='e'||k==='v'||k==='p'))ev('hit',{p,type:k==='e'?o.type:'x',armor:0,dead:k==='e'&&o.hp<=1,by:'gun'});return D};
   function shove(i,s){if(s.kn)for(const {k,o,n,d} of s.kn.values()){const f=n/s.pel*17+3,c=['kn',k,o.id,r1(d.x*f),r1(d.z*f)];i===S.me?S.cmd(c):exec(i,c)}s.kn=null}
-  function bounce(i,o,p,d){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?5:2;n--;){let q=null,D=42;foesNear(i,at.x,at.z,D,(k,e,x,z)=>{if(k!=='e'&&k!=='v'||see.has(e)||e.hp<=0)return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<D){const s=spotOf([k,e]);if(s&&open(at.x,at.y+.8,at.z,s,1)){D=l;q=[k,e,s]}}});if(!q)return;const [k,e,s]=q;see.add(e);ev('zap',{o:at,e:V(s.x,s.y,s.z),t:i,w:'sniper'});d*=R(i,'pinball')?1.1:.8;deal(i,k,e,d*(k==='v'?.75:1),'gun');if(k!=='e'||e.hp>1)return;at=V(s.x,s.y,s.z)}}
+  function bounce(i,o,p,d){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?5:2;n--;){let q=null,D=42;foesNear(i,at.x,at.z,D,(k,e,x,z)=>{if(k!=='e'&&k!=='v'||see.has(e)||e.hp<=0)return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<D){const s=spotOf([k,e]);if(s&&open(at.x,at.y+.8,at.z,s,1)){D=l;q=[k,e,s]}}});if(!q)return;const [k,e,s]=q;see.add(e);ev('zap',{o:at,e:V(s.x,s.y,s.z),t:i,w:'sniper'});d*=R(i,'pinball')?1.1:.7;deal(i,k,e,d*(k==='v'?.75:1),'gun');if(k!=='e'||e.hp>1)return;at=V(s.x,s.y,s.z)}}
   const kick=(v,d)=>{if(!v){P.vel=add(P.vel,mul(d,-9));if(d.y<-.2)P.onGround=false;return}const u=add(v.body.linvel(),mul(d,-11*v.d.shove)),l=len(u);v.body.setLinvel(l>52?mul(u,52/l):u,true);v.lastV=u;v.soft=S.t+1.2;v.softV=6};
   const sides=d=>{const l=Math.hypot(d.x,d.z)||1,R=V(-d.z/l,0,d.x/l);return[R,cross(R,d)]};
   const FLA=.3,muzzle=s=>{const v=P.vehicle,bk=v&&S.aim;let o=bk?bk.o:eye(),d=bk?bk.d:look();if(v&&(s.k==='flame'||s.k==='launcher')){const m=add(v.pos,V(0,v.d.half[1]+.6,0)),t=add(o,mul(d,Math.min(rayGround(o,d,90),90)));d=norm(V(wr(t.x-m.x),t.y-m.y,wr(t.z-m.z)));o=add(m,mul(d,v.d.half[2]*.8))}return[o,d]},
