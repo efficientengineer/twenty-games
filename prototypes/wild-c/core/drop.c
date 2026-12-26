@@ -6,7 +6,8 @@ static void dev(Drop*D,int k,int a,int b,float x,float z,float v){D->e[D->ne++%6
 static void bit_(Match*m,int k,float x,float z,float v,int c){m->d.b[k]=(Bit){w_(x),(rnd(m)-.5f)*.5f,w_(z),v,c};}
 static void fresh_(Match*m,int k){bit_(m,k,rnd(m)*DS,rnd(m)*DS,k%12==0?.4f:.09f,-1);}
 static void bits(Drop*D){__builtin_memset(D->bg,255,sizeof D->bg);for(int k=0;k<NBIT;k++){int g=gc(D->b[k].x,D->b[k].z);D->bn[k]=D->bg[g];D->bg[g]=k;}}
-void d_init_(Match*m){for(int k=0;k<NBIT;k++)fresh_(m,k);bits(&m->d);}
+static void fish(Match*m,Fish*f){f->x=(rnd(m)-.5f)*DS;f->z=(rnd(m)-.5f)*DS;f->yaw=rnd(m)*6.28f;f->v=0;f->sd=rnd(m);}
+void d_init_(Match*m){for(int k=0;k<NFISH;k++)fish(m,m->d.f+k);for(int k=0;k<NBIT;k++)fresh_(m,k);bits(&m->d);}
 static float rad(float m){return .36f*mpow(m,.58f);}
 // where on land this water lies: the pond nearest to where you fell
 void d_home(Match*m,Ball*b,V3 p){float B=1e9f;for(int k=0;k<W_.npond;k++)for(int a=0;a<m->K;a++)for(int c=0;c<m->K;c++){V3 q=V(W_.pond[k].x+a*TS,W_.pond[k].y,W_.pond[k].z+c*TS);q=wrap(q);float d=dxz(q.x,q.z,p.x,p.z);if(d<B){B=d;b->hp=q;}}}
@@ -20,8 +21,13 @@ static void think(Match*m,int k){Drop*D=&m->d;Cell*c=D->c+k;Ball*b=m->b+c->who;f
     if(!prey)for(int q=D->bg[g];q>=0;q=D->bn[q]){float x=w_(D->b[q].x-c->x),z=w_(D->b[q].z-c->z),d=x*x+z*z;d=(d+.3f)/D->b[q].v;if(d<B){B=d;X=x;Z=z;}}}
   int kk=K_F;if(run&&prey<2){X=fx;Z=fz;kk|=K_BOOST;}else if(B>1e8f){X=-msin(c->yaw+.3f);Z=-mcos(c->yaw+.3f);}else if(prey){if(prey>1)kk|=K_BOOST;if(B<2.2f+(prey<2?c->r:0)&&c->cd<=0&&rnd(m)<.3f)kk|=K_PUNCH;}
   b->in.yaw=(int)(matan2(-X,-Z)*(65536/(2*PI)))&65535;b->in.k=kk;}
+// small ones nobody plays: they flee, and anyone may eat them
+static void fishes(Match*m){Drop*D=&m->d;for(int k=0;k<NFISH;k++){Fish*f=D->f+k;if((m->n+k)%6==0){int G=(int)((f->x+DS*.5f)*(DG/DS))+DG,H=(int)((f->z+DS*.5f)*(DG/DS))+DG;float B=3.2f,X=0,Z=0;int r=0;for(int a=-1;a<2;a++)for(int e=-1;e<2;e++)for(int q=D->g[(G+a)%DG*DG+(H+e)%DG];q>=0;q=D->nx[q]){Cell*c=D->c+q;float x=w_(f->x-c->x),z=w_(f->z-c->z),d=sq(x*x+z*z)-c->r;if(d<B)B=d,X=x,Z=z,r=1;}
+    float w=r?matan2(-X,-Z)+.6f*msin(m->t*3+k):f->yaw+(rnd(m)-.5f)*1.4f;f->yaw=ang(f->yaw+cl(ang(w-f->yaw),-.7f,.7f));f->v+=((r?3.4f:.9f)-f->v)*.4f;f->run=r;}
+  f->x=w_(f->x-msin(f->yaw)*f->v*DT);f->z=w_(f->z-mcos(f->yaw)*f->v*DT);f->ph+=(1+f->v)*DT;f->ph-=ifl(f->ph);if(!f->run)continue;int G=(int)((f->x+DS*.5f)*(DG/DS))+DG,H=(int)((f->z+DS*.5f)*(DG/DS))+DG;
+  for(int a=-1,go=1;a<2&&go;a++)for(int e=-1;e<2&&go;e++)for(int q=D->g[(G+a)%DG*DG+(H+e)%DG];q>=0;q=D->nx[q]){Cell*c=D->c+q;if(!c->on)continue;float x=w_(f->x-c->x),z=w_(f->z-c->z),R=c->r+.2f;if(x*x+z*z<R*R&&-x*msin(c->yaw)-z*mcos(c->yaw)>0){c->m+=.55f;c->gulp=1;dev(D,DE_EAT,q,0,f->x,f->z,.55f);fish(m,f);go=0;break;}}}}
 void d_step(Match*m){Drop*D=&m->d;__builtin_memset(D->g,255,sizeof D->g);for(int k=0;k<NC;k++)if(D->c[k].on){int g=gc(D->c[k].x,D->c[k].z);D->nx[k]=D->g[g];D->g[g]=k;}
-  if(m->n%3==0)bits(D);
+  fishes(m);if(m->n%3==0)bits(D);
   for(int k=0;k<NC;k++){Cell*c=D->c+k;if(!c->on)continue;Ball*b=m->b+c->who;if(b->bot&&(m->n+k)%8==0)think(m,k);int kk=b->in.k;float r=c->r,want=b->in.yaw*(2*PI/65536);c->px=c->x;c->pz=c->z;c->yaw0=c->yaw;c->yaw=ang(c->yaw+cl(ang(want-c->yaw)*12,-1,1)*9/(.6f+1.4f*r)*DT);
     float fx=-msin(c->yaw),fz=-mcos(c->yaw),x=0,z=0;if(kk&K_F)x+=fx,z+=fz;if(kk&K_B)x-=fx*.6f,z-=fz*.6f;if(kk&K_R)x-=fz,z+=fx;if(kk&K_L)x+=fz,z-=fx;float l=sq(x*x+z*z);if(l>1)x/=l,z/=l;
     int bo=kk&K_BOOST&&c->boost>.02f&&l>.1f;c->boost=cl(c->boost+(bo?-DT/2:DT/5),0,1);float sp=(5.4f-1.3f*r)*(bo?1.6f:1);

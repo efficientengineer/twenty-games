@@ -1,4 +1,4 @@
-// how the drop goes: node-less, from wild-c: clang -O2 -ffp-contract=off -w core/sim.c core/bots.c core/drop.c tools/drop.c -lm -o build/drop
+// how the drop goes: node-less, from wild-c: clang -O2 -ffp-contract=off -w core/sim.c core/bots.c core/drop.c core/prey.c tools/drop.c -lm -o build/drop
 #include "../core/sim.h"
 #include <stdio.h>
 #include <stdlib.h>

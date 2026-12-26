@@ -1,5 +1,5 @@
 // the smallest against each size: walks up to its back or its front while it walks on, charges, bites. How often does the big one fall a size? Then the same between two cells
-// clang -O2 -ffp-contract=off -w core/sim.c core/bots.c core/drop.c tools/behind.c -lm -o build/behind
+// clang -O2 -ffp-contract=off -w core/sim.c core/bots.c core/drop.c core/prey.c tools/behind.c -lm -o build/behind
 #include "../core/sim.h"
 #include <stdio.h>
 #include <stdlib.h>

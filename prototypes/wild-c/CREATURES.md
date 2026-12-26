@@ -47,6 +47,10 @@ A drop of water on the map, and its own place: no hills, pits or jumps. It loops
 
 In slither.io where you are decides, not how big you are. Here too: a bite from behind counts whatever the size. On land the big one falls a whole size, in the drop it dies. From the front the bigger one wins. The red spot shows where; the bigger you are, the slower you turn it away. *own*, after the slither.io rule. `tools/behind.c` measures it.
 
+## Prey
+
+Animals nobody plays, in the colours of the ground, a few around every player in the size that player can eat. They wander, run from their eater, and are eaten by touch (`core/prey.c`). The drop has its own. So there is always something to hunt, however few players share your size.
+
 ## Order
 
 1. `tools/creature.mjs` and the four on land. 2. The drop. 3. Strict review and fix plan, until nothing shows. 4. List what is no longer needed, and ask.

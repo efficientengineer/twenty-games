@@ -47,7 +47,8 @@ typedef struct{V3 p;float yaw;i16 q[4];i8 d[4];u8 c[4],fx[4],m[4];}BI;typedef st
 #define TUFTS 3000
 #define DETS 900
 #define TREES 500
-static struct{BI b[NP];TI t[TREES],g[TUFTS],d[3][DETS];Spr s[MAXSPR];}FX;static int nd[3];static u32 dvb,vdt[3];static int dn[3];static BI BT_[NP];static u8 bk[NP];static int nb_[BODY],nn,nf,no,nt,ng,ns;
+#define MAXB 2600
+static struct{BI b[MAXB];TI t[TREES],g[TUFTS],d[3][DETS];Spr s[MAXSPR];}FX;static int nd[3];static u32 dvb,vdt[3];static int dn[3];static BI BT_[MAXB];static u8 bk[MAXB];static int nb_[BODY],nn,nf,no,nt,ng,ns;
 #define MAXQ 6000
 UV_ UQ[MAXQ*4];int nuq;
 static u32 cvb,cib,vco[16];static u32 vao[24],vb,ib,sb,ub,ui_i,vfx[3],vbo_[BODY],vui,tex[3];
@@ -102,7 +103,7 @@ static void bodies(void){int n=0;glUniform4f(P[P_BALL].U,C.t,0,0,0);glBindBuffer
 // how far full and middling shapes reach: closer when it is crowded, so the nearest always get them
 static float Rn=48,Rm=100;static float reach(float r,int want,int cap,float most){return want>cap?r*.93f:want<cap*3/4?mn(most,r*1.03f):r;}
 static void balls(void){int N=0,wn=0,wm=0;nn=nf=no=0;zero(nb_,sizeof nb_);static const u8 K0[4]={0,0,0,0},PINK[4]={236,96,120,0},DUST[4]={196,170,124,0};
-  for(int i=0;i<C.np;i++){Look*A=C.a+i,*B=C.b+i;const Ball*b=C.m.b+i;if(!B->on)continue;V3 p=A->on?add(B->p,mul(wv(A->p,B->p),1-C.al)):B->p,r=rel(p);float Z=b->s;if(Z<1)r.y+=.05f*(1-Z)*mn(1,Z*4);float d=len(r);if(d>330*C.vf+Z*12||(i!=C.view&&d<2.6f*Z+mn(1,Z)))continue;
+  for(int i=0;i<C.np&&N<MAXB-500;i++){Look*A=C.a+i,*B=C.b+i;const Ball*b=C.m.b+i;if(!B->on)continue;V3 p=A->on?add(B->p,mul(wv(A->p,B->p),1-C.al)):B->p,r=rel(p);float Z=b->s;if(Z<1)r.y+=.05f*(1-Z)*mn(1,Z*4);float d=len(r);if(d>330*C.vf+Z*12||(i!=C.view&&d<2.6f*Z+mn(1,Z)))continue;
     int over=pitAt(p.x,p.z,-.5f)>=0;if(d<110*mx(C.vf,Z*.6f)&&!over){V3 n;float g=ground(p.x,p.z,&n),h=p.y-g;if(h>.5f*Z&&h<40*Z){float s=(1.35f+h/Z*.04f)*Z,a=(i==C.view?165:140)*mx(0,1-h/40/Z);spr(sub(r,V(0,h-.07f*mn(1,Z)-d*.004f-mx(0,Z-1)*.12f,0)),s*1.35f,n,1,K0,a,2,0);}}
     float t=A->on?C.al:1,yw=A->yaw+ang(B->yaw-A->yaw)*t,jaw=0;V3 U=norm(lerp3(A->up,B->up,t)),f=look(yw,0);f=norm(sub(f,mul(U,dot(f,U))));V3 mo=add(r,add(mul(f,1.75f*Z),mul(U,.12f*Z)));
     if(b->pw==1)jaw=.35f+.65f*b->pc+.05f*msin(C.t*50)*b->pc;else if(b->pw==2)jaw=1-sstep(.1f,.2f,b->pt);
@@ -115,6 +116,10 @@ static void balls(void){int N=0,wn=0,wm=0;nn=nf=no=0;zero(nb_,sizeof nb_);static
     if(C.grow&&i!=C.view&&b->st&&Z>1.3f*C.m.b[C.view].s&&d<40*Z+30){static const u8 WK[4]={255,50,84,0};float u=.5f+.5f*msin(C.t*6);V3 q=add(r,add(mul(f,-1.35f*Z),mul(U,-.1f*Z)));/* seen from behind it lies over the tail */if(dot(f,r)>.3f*d)q=mul(q,mx(.2f,1-1.7f*Z/d));spr(q,.55f*Z,V(0,0,0),0,WK,110+90*u,2,0);spr(q,(.3f+.05f*u)*Z,V(0,0,0),0,WK,230,1,0);}
     if(safe&&d<120*Z)spr(r,2.2f*Z,V(0,0,0),0,c,70,1,0);
     if(b->boosting&&b->ground&&d<150*Z){V3 q=add(r,add(mul(f,-1.6f*Z),mul(U,-.9f*Z)));spr(q,(.6f+.25f*msin(C.t*31+i))*Z,V(0,0,0),0,DUST,90,2,0);}}
+  // prey: the same bodies, small and in the colours of the ground
+  static const u8 SH[4]={0,0,1,2},DR[5][4]={{176,140,96},{150,150,110},{196,172,132},{128,112,92},{168,120,92}};static const float ST[4]={.55f,.6f,.8f,.6f};if(C.grow)for(int k=0;k<C.m.npr&&N<MAXB;k++){const Prey*p=C.m.prey+k;if(!p->on)continue;float Z=PS[p->k],q=(1-C.al)*DT*p->v,x=p->x+msin(p->yaw)*q,z=p->z+mcos(p->yaw)*q;V3 r=rel(V(x,C.cam.y,z));float d=sq(r.x*r.x+r.z*r.z);if(d>330*C.vf+Z*12||d>330*Z+4)continue;V3 n;r.y=ground(x,z,&n)+BR*Z-C.cam.y;if(!vis(r,3*Z))continue;
+    int lod=d<26*Z&&nn<NEARS?0:d<100*Z&&nf<MIDS?1:2;*(lod?lod>1?&no:&nf:&nn)+=1;u32 z16=sq(cl(Z/128,0,1))*65535;int s=SH[p->k]*3+lod;bk[N]=s;nb_[s]++;const u8*c=DR[p->sd%5];BT_[N++]=(BI){r,p->yaw,{n.x*32767,n.y*32767,n.z*32767,(p->ph*2-1)*32767},{0,0,0,0},{c[0],c[1],c[2],p->sd},{0,z16>>8,0,z16&255},{cl(ST[p->k]*(.4f+.6f*mn(1,p->v/(PS[p->k]*20))),0,1)*255,150,128,0}};
+    if(d<60*Z)spr(add(r,V(0,-(BR-.08f)*Z,0)),1.7f*Z,n,1,K0,130,2,0);}
   int at[BODY],n=0;for(int k=0;k<BODY;k++)at[k]=n,n+=nb_[k];for(int i=0;i<N;i++)FX.b[at[bk[i]]++]=BT_[i];
   Rn=reach(Rn,wn,NEARS,42);Rm=mx(Rn,reach(Rm,wm,MIDS,90));}
 static void scraps(void){if(!C.grow)return;static const u8 GO[3][4]={{206,226,96,0},{255,150,70,0},{232,84,84,0}},MEAT[4]={206,62,58,0},K0[4]={0,0,0,0};float z=C.m.b[C.view].s,far=z<.3f?26:z<2?70:mn(700,60*sq(z)*1.2f);const Ball*vb=C.m.b+C.view;for(int k=0;k<NORB;k++){const Orb*o=C.m.orb+k;if(!eats(vb,o->v)||ns>MAXSPR-900)continue;V3 r=wv(V(o->x,o->y,o->z),C.cam);float d2=r.x*r.x+r.z*r.z;if(d2>far*far)continue;float R=mx(o->v<2?.045f:.05f*mpow(o->v,.72f),.05f*mn(z,20));r.y+=R*1.5f+.3f*R*msin(C.t*3+k);if(!vis(r,R))continue;float d=sq(d2),a=cl((far-d)*.06f,0,1)*(k>=NWORB?cl(o->t-C.m.t,0,1):1);const u8*c=o->c<0?GO[o->v>30?2:o->v>2]:MEAT;spr(r,R*1.35f,V(0,0,0),0,K0,150*a,0,0);spr(mul(r,.998f),R,V(0,0,0),0,c,255*a,0,0);spr(mul(r,.997f),R*.4f,V(0,0,0),0,(const u8[4]){255,255,255,0},200*a,0,0);}}

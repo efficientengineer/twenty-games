@@ -30,8 +30,12 @@ enum{E_HIT=1,E_CRUNCH,E_CLANG,E_KO,E_PUNCH,E_CHARGE,E_SLAM,E_HOOK,E_UNHOOK,E_SNA
 #define OUTM 14.f // eaten this much: out onto the land
 typedef struct{float x,z,px,pz,vx,vz,yaw,yaw0,m,r,ph,pw,lt,cd,safeT,boost,hurt,gulp,tt,tc,sd;i16 who,tg,tb,tw;u8 on,hit,kind;}Cell; // lt: lunging for so long yet. tg, tb: the cell or the crumb on its tongue
 typedef struct{float x,y,z,v;int c;}Bit;typedef struct{float x,z,v;i16 a,b;u8 k;}DEv;enum{DE_EAT=1,DE_BITE,DE_DIE,DE_LUNGE,DE_TONG,DE_OUT};
-typedef struct{Cell c[NC];Bit b[NBIT];i16 g[DG*DG],nx[NC],bg[DG*DG],bn[NBIT];int n,last;DEv e[64];u32 ne;}Drop;
-typedef struct{u32 n,rs,nev;float t;i16 np,alive,win;u8 phase;int K,gn;float foldT;u8 grow;int nw,od,nb;i16 bg[NP],bc[576],bx[NP],hg[64],nh,og[GMAX*GMAX],onx[NORB];Orb orb[NORB];u32 gone[KMAX*KMAX*2];i16 g[GMAX*GMAX],nx[NP];float last[NHIT];u16 lastA[NHIT],lastB[NHIT];Ball b[NP];Ev ev[NEV];Drop d;}Match;
+typedef struct{float x,z,yaw,v,ph,sd;int run;}Fish;
+#define NFISH 520
+typedef struct{Cell c[NC];Fish f[NFISH];Bit b[NBIT];i16 g[DG*DG],nx[NC],bg[DG*DG],bn[NBIT];int n,last;DEv e[64];u32 ne;}Drop;
+#define NPREY 14400
+typedef struct{float x,z,yaw,v,ph;i16 foe;u8 k,on,sd;}Prey;extern const float PS[4],PV[4];
+typedef struct{u32 n,rs,nev;float t;i16 np,alive,win;u8 phase;int K,gn;float foldT;u8 grow;int nw,od,nb;i16 bg[NP],bc[576],bx[NP],hg[64],nh,og[GMAX*GMAX],onx[NORB];Orb orb[NORB];u32 gone[KMAX*KMAX*2];i16 g[GMAX*GMAX],nx[NP];float last[NHIT];u16 lastA[NHIT],lastB[NHIT];Ball b[NP];Ev ev[NEV];Drop d;Prey prey[NPREY];int npr;}Match;
 #define FORHUGE(m,q) for(int _k=0,q;_k<(m)->nh&&(q=(m)->hg[_k],1);_k++)
 // ---- the world, the same for every match
 typedef struct{float x,z,r,k,s;}Pit;typedef struct{float t,x,y,z,r,h;}Still;typedef struct{float x,z,ux,uz,l,w,vh,vy,soft;}Super;typedef struct{i32 v,nv,i,ni,ox,oz,y0,y1;}Part;
@@ -48,7 +52,7 @@ SF_(float) eye_(float s){return s>20?20*mpow(s/20,.8f):s;}
 #define LOW (-85.f)
 #define BR 1.25f
 int world_init(const void*file,u32 len);
-void d_init_(Match*m);int d_join(Match*m,int i,float mass);void d_leave(Match*m,int i);void d_step(Match*m);void d_home(Match*m,Ball*b,V3 p);void m_land(Match*m,int i);
+void p_step(Match*m);void ev(Match*m,int k,int a,int b,float v,V3 p,V3 q);void d_init_(Match*m);int d_join(Match*m,int i,float mass);void d_leave(Match*m,int i);void d_step(Match*m);void d_home(Match*m,Ball*b,V3 p);void m_land(Match*m,int i);
 float ground(float x,float z,V3*n);float hfast(float x,float z);int pitAt(float x,float z,float o);
 void m_init(Match*m,u32 seed,int np,int tiles,int grow);void m_step(Match*m);void m_in(Match*m,int i,In in);
 void aimRay(const Ball*b,V3*o,V3*d);int hookAim(Match*m,int i,int*ball,V3*p);int hooker(const Match*m,int i);

@@ -36,7 +36,7 @@ static float pitR(int i,float c,float s){const Pit*p=W_.pit+i;const float*q=W_.p
 // the pit at a place, or one less than o metres from it. -1: none
 int pitAt(float x,float z,float o){x=tw(x);z=tw(z);int i=W_.pitc[(int)((x+160)*.1f)%GN*GN+(int)((z+160)*.1f)%GN];if(i<0)return -1;float X=tw(x-W_.pit[i].x),Z=tw(z-W_.pit[i].z),d=sq(X*X+Z*Z);if(d<.01f)return i;return d<pitR(i,X/d,Z/d)+o?i:-1;}
 float rnd(Match*m){return rnd_u(&m->rs);}
-static void ev(Match*m,int k,int a,int b,float v,V3 p,V3 q){m->ev[m->nev++%NEV]=(Ev){k,0,a,b,v,p,q};}
+void ev(Match*m,int k,int a,int b,float v,V3 p,V3 q){m->ev[m->nev++%NEV]=(Ev){k,0,a,b,v,p,q};}
 static int tile(const Match*m,float x,float z){int K=m->K;return((ifl(x/TS+.5f)%K+K)%K*K+(ifl(z/TS+.5f)%K+K)%K)*64;}
 int gone_(const Match*m,float x,float z,int i){i+=tile(m,x,z);return m->gone[i>>5]>>(i&31)&1;}
 // ---- sizes. Same game at each: a big one is faster over the ground but slow for its size, reaches further and weighs more
@@ -44,7 +44,7 @@ const float NEED[5]={0,110,600,2200,12000},BASE[4]={.08f,.8f,8,64},LEAST[4]={0,1
 static float sizeOf(const Ball*b){int k=b->st;return BASE[k]*(1+(k?.5f:1)*cl((b->mass-NEED[k])/(NEED[k+1]-NEED[k]),0,1));}
 static void setS(Ball*b,float s){b->s=s;if(s==1)b->vs=b->ls=b->tp=1;else{
   // the middle is the fastest, as with animals. And time runs slower for the big, as when a model is filmed to look full size
-  b->vs=mpow(s,s<1?.35f:-.32f);b->tp=s<1?1:mpow(s,-.35f);b->ls=s<1?mpow(s,.6f):mn(5,mpow(s,.4f));}}
+  b->vs=mpow(s,s<1?.6f:-.32f);b->tp=s<1?1:mpow(s,-.35f);b->ls=s<1?mpow(s,.6f):mn(5,mpow(s,.4f));}}
 void m_size(Match*m,int i,int st,float mass){Ball*b=m->b+i;b->st=st;b->mass=mass;setS(b,sizeOf(b));}
 // a pit only counts for those it can swallow
 int pitB(const Ball*b,float x,float z,float o){int i=pitAt(x,z,o);return i>=0&&b->s>1.8f&&W_.pit[i].r*.95f<BR*b->s?-1:i;}
@@ -209,7 +209,7 @@ static void fold(Match*m){m->K--;m->foldT=0;m->gn=GN*m->K;size_(m);zero(m->gone,
 void m_in(Match*m,int i,In in){m->b[i].in=in;}
 void m_step(Match*m){int np=m->np;size_(m);m->n++;m->t=m->n*DT;if(m->foldT>0){if(m->t>m->foldT)fold(m);}else if(!m->grow&&m->K>1&&m->alive<=160*(m->K-1)*(m->K-1))m->foldT=m->t+3;grid(m);
   for(int i=0;i<np;i++){Ball*b=m->b+i;if(!b->on){if(b->cell||b->out||m->t<=b->backT||m->phase)continue;if(b->wet==1&&d_join(m,i,1))continue;spawn(m,i,0);continue;}if(b->bot)bot_think(m,i);b->yaw0=b->yaw;wish(m,i);}
-  if(m->grow){orbs(m);d_step(m);}pairs(m);for(int s=0;s<SUB;s++){for(int i=0;i<np;i++)if(m->b[i].on){drive(m,i);move(m,i);}touch(m);}meets(m);
+  if(m->grow){orbs(m);d_step(m);}pairs(m);for(int s=0;s<SUB;s++){for(int i=0;i<np;i++)if(m->b[i].on){drive(m,i);move(m,i);}touch(m);}meets(m);if(m->grow)p_step(m);
   nsl=0;for(int i=0;i<np;i++)if(m->b[i].on){face(m,i);fist(m,i);}for(int k=0;k<nsl;k++)slug(m,SL[k].i,SL[k].q,SL[k].l);
   for(int i=0;i<np;i++){Ball*b=m->b+i;if(!b->on)continue;ropes(m,i);b->latJ=(b->in.k&K_HOOK)!=0;if(b->fly){if(m->t-b->thT>.25f&&b->ground)b->fly=0;float k=1-1.3f*DT;b->v.x*=k;b->v.z*=k;}b->p=wrap(b->p);b->pv=b->v;
     if(b->st&&b->pct>=BREAK(b->st))crack(m,i);if(b->p.y<LOW)out(m,i,0);else if(b->p.y>(b->s<1?mn(W_.roof,hfast(b->p.x,b->p.z)+42):W_.roof+(b->s-1)*BR*1.5f)&&m->t-b->thT<5&&b->v.y>0)out(m,i,1);}}
