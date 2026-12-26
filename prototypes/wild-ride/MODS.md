@@ -5,7 +5,7 @@ One file per vehicle or weapon in `mods/`. `node tools/build.mjs` puts them into
 ```js
 MOD('disc',{                                   // the name of the file
   veh:{},                                      // new entries for VEH (see bike, car, truck, heli in index.html)
-  wp:{disc:{dmg:30,rate:2,range:90,bot:40,n:'Disc'}}, // new entries for WP. bot: the range bots use it at. est: real damage a second against dmg*pel*rate, for a weapon with its own `bot` (`tools/botlab.mjs` prints it as %): bots choose weapon, distance and fights by it. vs:[units, rivals]: the same split by target (`tools/calib.mjs` measures it). rad: blast radius
+  wp:{disc:{dmg:30,rate:2,range:90,bot:40,n:'Disc'}}, // new entries for WP. bot: the range bots use it at. est: real damage a second against dmg*pel*rate, for a weapon with its own `bot` (`tools/botlab.mjs` prints it as %): bots choose weapon, distance and fights by it. rad: blast radius
   cards:{disc:{t:'gun',n:'Disc launcher',d:'Bounces off walls',i:'arsenal'},
          split:{t:'wa',q:'disc',mt:1,n:'Splitter',d:'Splits in three on a hit',i:'emp'},   // wa: weapon augment, q: its weapon, mt: good against crowds
          drift1:{t:'va',q:'car',n:'Drifter',d:'...',i:'car'},                              // va: vehicle augment. no:['heli']: not with these cards
