@@ -38,3 +38,8 @@ Fetch and merge `origin/claude/funny-darwin-s34iqf` first; your round 1 is in it
 - Bots must use them; `nb:1` only when there's no way.
 - Combinations live in `mods/zcombo.js`. Don't edit it: send in your report two or three combination ideas (parts, effect), and which existing groups your augments belong to.
 - Balance: `tools/dps.mjs yourweapon`, then `arena.mjs aug=1 fixwa=<all of yours>` (or `fixva=`) with at least 40 matches: every augment within noise of the others, none under 8% or over 18% wins without a reason.
+
+- 06:50: all seven new things merged with the better bots and the first speed-ups. Weapons rifle, sniper, scatter, flame, launcher, swarm, arc, disc, sticky; vehicles bike, car, truck, heli, hover, ball, mech. Augments for all but sticky and mech (being made). 11 combinations over the old augments.
+
+## Brief, round 3: the plain balance of everything together
+From the merged branch. Every machine plays the same build with its own seeds: `node tools/arena.mjs run 60 out.jsonl seed=<yours>`, sends the file on its branch as `balance/<round>-<name>.jsonl` (use `git add -f`), and reports only the fit table. The coordinator adds the files up, changes numbers, and starts the next round. Target: every vehicle and weapon within |z| < 2 of 12.5% over all matches, and no pair under 6% or over 20%.

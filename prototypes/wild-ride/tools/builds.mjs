@@ -1,0 +1,5 @@
+// How often a finished build has a combination, and which augments are in none. node builds.mjs
+const {g}=await import('./load.mjs');const C=g.CARDS;for(const k in C)if(C[k].need)for(const n of C[k].need)for(const q of n.split('|'))if(!C[q])console.log('unknown',k,q);
+const used=new Set(Object.values(C).filter(c=>c.need).flatMap(c=>c.need.flatMap(n=>n.split('|'))));console.log('in no combination',Object.keys(C).filter(k=>(C[k].t==='wa'||C[k].t==='va')&&!used.has(k)).join(' '));
+// how often a finished build (vehicle augment + two weapon augments) has a combination
+const V=Object.keys(C).filter(k=>C[k].t==='va'),W=Object.keys(C).filter(k=>C[k].t==='wa'),co=Object.keys(C).filter(k=>C[k].t==='co');let n=0,T={},h=[0,0,0,0,0];for(const v of V)for(const a of W)for(const b of W)if(C[a].q!==C[b].q){n++;const L=co.filter(k=>C[k].need.every(m=>m.split('|').some(q=>q===v||q===a||q===b)));h[Math.min(4,L.length)]++;for(const k of L)T[k]=(T[k]||0)+1}console.log('builds',n,'with 0..4 combos',h.map(x=>(x/n*100).toFixed(0)+'%').join(' '),Object.entries(T).map(([k,x])=>k+' '+(x/n*100).toFixed(1)).join(', '))
