@@ -1,7 +1,7 @@
 // Sticky bombs. Hold to lay them, let go and they stay, press again and all of them go off. Your own blast throws you but never hurts you
 MOD('sticky',{
   // clip: bombs loaded, max: bombs out, re: seconds to load one, also while the other gun is out, arm: seconds before it can go off, st: what each further bomb adds on one target
-  wp:{sticky:{dmg:74,rate:3.2,range:60,rad:6.5,bot:34,clip:6,max:6,re:.85,arm:.6,st:.9,n:'Sticky bombs'}},
+  wp:{sticky:{dmg:74,rate:3.2,range:60,rad:6.5,bot:34,est:.35,clip:6,max:6,re:.85,arm:.6,st:.9,n:'Sticky bombs'}},
   cards:{sticky:{t:'gun',n:'Sticky bombs',d:'Hold to lay them, click again to blow them all up',i:'sticky'}},
   sim(X){const {S,P,PL,NP,GUN,ENEMY,WP,RAPIER,world,map,rand,DT,ev,each,foes,spotOf,open,land1,gunStats,rideOf,gunOf,gunsOf,alive,exec,G,SOLID,VEHICLE,trainRay,rayGround,pCross,pMap,pVec,barrelsBy,minesBy,hurt,strikeAt}=X;
     const g=13,B=[],R=new Map(),done=new Map(),bang=[],st=PL.map(()=>({clip:6,n:0,hold:0,was:0,hot:0,k:0,val:0})),mine=i=>i===S.me||S.auth&&PL[i].bot,Q=S.sticky={B,R,st,armed:b=>S.t>=b.t+b.arm};let tk=0;
