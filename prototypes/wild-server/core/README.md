@@ -33,14 +33,16 @@ A match has 1/60 s and should take a tenth of a millisecond at most, all in. Loo
 ## Measured (one 2.1 GHz server core)
 | | JS game | C core |
 |---|---|---|
-| a step of a match with 8 bots | 1.6-1.9 ms | 0.06-0.08 ms, 0.05 ms as WebAssembly in node |
-| packets for 8 people, per step | | 0.016-0.02 ms |
-| matches a core, rules and packets, 16 side by side | about 9 | about 175 |
-| 100 matches, 800 people over real UDP, 2% lost | | 80% of a core, sending and receiving included |
+| a step of a match with 8 bots | 1.6-1.9 ms | 0.05-0.07 ms, 0.054 ms as WebAssembly in node |
+| packets for 8 people, per step | | 0.010-0.012 ms |
+| matches a core, rules and packets, side by side | about 9 | about 265 with 4 matches in memory on a busy machine |
+| 100 matches, 800 people over real UDP, 2% lost | | 56% of a core, sending and receiving included |
 | memory a match | about 48 MB | 0.28 MB, and 0.05 MB for each person |
-| data to a person | about 60 KB/s | 24-35 kbit/s, 4.5 of it headers of UDP and IP |
+| data to a person | about 60 KB/s | 28 kbit/s averaged over 16 moments of 4 matches, 4.5 of it headers of UDP and IP |
 
 ## Tools
+**Rails.** A unit marching undisturbed goes from point to point of its road, `off` beside it, at an even speed, and is there at step `tend`. The page runs the same `railNext`, so such a unit costs no thinking and no bytes until something disturbs it (`inWay`, a target, a hit). `offRail` before anything moves it by hand. What pages draw is kept once per match (`Trk`), checked once when the unit thinks (`tell`); each link only compares versions.
+
 `build.sh` makes everything. `build/bench match|hash|full|net`, `build/server run|load MATCHES THREADS SEC PORT LOSS%`, `node wasmtest.mjs` (must give the same hash as `bench hash`), `node page.mjs` the test page. `bn.sh`, `bd.sh`: one bench quickly, or with sanitizers.
 
 ## Style

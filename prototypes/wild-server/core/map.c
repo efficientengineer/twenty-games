@@ -10,12 +10,17 @@ int map_init(const void*f,u32 len,void*scr){const i32*h=f;const u8*b=f;static co
   // still things by 7.5 m squares, each in every square it can touch: counted first, then filled in
   map.sg=scr;map.sn=map.sg+SGN*SGN+1;zero(scr,map_scratch());for(int pass=0;pass<2;pass++){for(int i=0;i<map.nst;i++){const Stat*c=map.st+i;float R=(c->k==1?sq(c->a*c->a+c->b*c->b):c->a)+2;int x0=ifl((c->x-R+HALF)/7.5f),x1=ifl((c->x+R+HALF)/7.5f),z0=ifl((c->z-R+HALF)/7.5f),z1=ifl((c->z+R+HALF)/7.5f);for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){int k=(x+SGN)%SGN*SGN+(z+SGN)%SGN;if(pass)map.sn[--map.sg[k]]=i;else map.sg[k]++;}}
     if(!pass){int s=0;for(int i=0;i<=SGN*SGN;i++){s+=map.sg[i];map.sg[i]=s;}}}
-  map.pg=map.sn+16384;map.pn=map.pg+36*36+1;for(int pass=0;pass<2;pass++){for(int i=0;i<map.nprop;i++){int k=ifl((wr(map.prop[i].x)+HALF)/30)*36+ifl((wr(map.prop[i].z)+HALF)/30);if(pass)map.pn[--map.pg[k]]=i;else map.pg[k]++;}if(!pass){int s=0;for(int i=0;i<=36*36;i++){s+=map.pg[i];map.pg[i]=s;}}}return 1;}
+  map.pg=map.sn+16384;map.pn=map.pg+36*36+1;for(int pass=0;pass<2;pass++){for(int i=0;i<map.nprop;i++){int k=ifl((wr(map.prop[i].x)+HALF)/30)*36+ifl((wr(map.prop[i].z)+HALF)/30);if(pass)map.pn[--map.pg[k]]=i;else map.pg[k]++;}if(!pass){int s=0;for(int i=0;i<=36*36;i++){s+=map.pg[i];map.pg[i]=s;}}}crInit();
+  for(int i=0;i<36*36;i++){map.supg[i]=0;for(int k=0;k<map.nsup;k++){const Super*s=map.sup+k;float X=wr((i/36+.5f)*30-HALF-s->x),Z=wr((i%36+.5f)*30-HALF-s->z),r=sq(s->l*s->l+s->w*s->w)+22;map.supg[i]|=X*X+Z*Z<r*r;}}return 1;}
 SF_(float) crom(float a,float b,float c,float d,float t){return b+.5f*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));}
 SF_(float) crd(float a,float b,float c,float d,float t){return .5f*(c-a+t*(2*(2*a-5*b+4*c-d)+t*3*(3*(b-c)+d-a)));}
-float ground(float x,float z,V3*n){float fx=(x+HALF)/2.5f,fz=(z+HALF)/2.5f;int i=ifl(fx),j=ifl(fz);float u=fx-i,v=fz-j,r[4],d[4];int I[4];for(int k=0;k<4;k++)I[k]=(i-1+k+NW)%NW;
-  for(int k=0;k<4;k++){const float*H=map.H+(j-1+k+NW)%NW*NW;r[k]=crom(H[I[0]],H[I[1]],H[I[2]],H[I[3]],u);if(n)d[k]=crd(H[I[0]],H[I[1]],H[I[2]],H[I[3]],u);}
-  if(n)*n=norm(V(-crom(d[0],d[1],d[2],d[3],v)/2.5f,1,-crd(r[0],r[1],r[2],r[3],v)/2.5f));return crom(r[0],r[1],r[2],r[3],v);}
+typedef float f4 __attribute__((vector_size(16)));
+#define CROM(a,b,c,d,t) (b+.5f*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))))
+#define CRD(a,b,c,d,t) (.5f*(c-a+t*(2*(2*a-5*b+4*c-d)+t*3*(3*(b-c)+d-a))))
+float ground(float x,float z,V3*n){float fx=(x+HALF)/2.5f,fz=(z+HALF)/2.5f;int i=ifl(fx),j=ifl(fz);float u=fx-i,v=fz-j;f4 a,b,c,e;i=in_(i);j=in_(j);
+  if(i&&j&&i<NW-2&&j<NW-2){const float*H=map.H+(j-1)*NW+i-1;f4 q[4];for(int k=0;k<4;k++)__builtin_memcpy(q+k,H+k*NW,16);f4 s=__builtin_shufflevector(q[0],q[1],0,4,1,5),t=__builtin_shufflevector(q[2],q[3],0,4,1,5),y=__builtin_shufflevector(q[0],q[1],2,6,3,7),w=__builtin_shufflevector(q[2],q[3],2,6,3,7);a=__builtin_shufflevector(s,t,0,1,4,5);b=__builtin_shufflevector(s,t,2,3,6,7);c=__builtin_shufflevector(y,w,0,1,4,5);e=__builtin_shufflevector(y,w,2,3,6,7);}
+  else for(int k=0;k<4;k++){int J=j-1+k;a[k]=hat(i-1,J);b[k]=hat(i,J);c[k]=hat(i+1,J);e[k]=hat(i+2,J);}
+  f4 r=CROM(a,b,c,e,u);if(n){f4 d=CRD(a,b,c,e,u);*n=norm(V(-crom(d[0],d[1],d[2],d[3],v)/2.5f,1,-crd(r[0],r[1],r[2],r[3],v)/2.5f));}return crom(r[0],r[1],r[2],r[3],v);}
 SF_(int) gone(const Match*m,const Stat*s){int p=(int)s->prop;return p>=0&&m->gone[p>>5]>>(p&31)&1;}
 // how far along a line of slope v from p until it is inside -h..h. 0: never
 SF_(int) slab(float p,float v,float h,float*t0,float*t1,int*ax,int id){if(fab(v)<1e-9f)return fab(p)<=h;float a=(-h-p)/v,b=(h-p)/v;if(a>b){float c=a;a=b;b=c;}if(a>*t0){*t0=a;*ax=id;}if(b<*t1)*t1=b;return*t0<=*t1;}
@@ -47,5 +52,9 @@ int balls(Match*m,V3 p,float r,int mask,Bump*B,int cap){int c=0;if(mask&R_STAT){
     for(int i=0;i<map.ntun&&c<cap;i++){const Tunnel*q=map.tun+i;float X=wr(p.x-q->x),Z=wr(p.z-q->z),Y=p.y-q->y,a=X*q->ux+Z*q->uz,w=Z*q->ux-X*q->uz;if(fab(a)>q->l/2+r||fab(w)>q->r+2+r||Y>q->r+2+r||Y<-1.5f)continue;float l=sq(w*w+Y*Y),M=q->r+.3f,o=l-M,D=r+.3f-fab(o);if(D<=0||l<.1f)continue;float s=o<0?-1/l:1/l,e=fab(a)-q->l/2;if(e>0){float E=sq(e*e+o*o);if(E>r+.3f)continue;}B[c++]=(Bump){V(-w*q->uz*s,Y*s,w*q->ux*s),D,(Tgt){T_STAT,0,0xffff}};}
     if(p.y>map.SKY-10-r&&p.y<map.SKY+r&&c<cap){float X=wr(p.x-map.skx),Z=wr(p.z-map.skz),l=sq(X*X+Z*Z);if(l<map.SKR+r){float up=map.SKY+r-p.y,si=map.SKR+r-l,dn=p.y-(map.SKY-10-r);B[c++]=up<=si&&up<=dn?(Bump){V(0,1,0),up,(Tgt){T_STAT,0,0xfffe}}:si<dn?(Bump){V(X/l,0,Z/l),si,(Tgt){T_STAT,0,0xfffe}}:(Bump){V(0,-1,0),dn,(Tgt){T_STAT,0,0xfffe}};}}}
   if(mask&R_ICE&&m->nice)c+=ice_ball(m,p,r,B+c,cap-c);return c;}
+// is anything that stands still in reach of a ball of size R? Asked once a step, so most rides never look
+int statNear(Match*m,V3 p,float R){float x=wr(p.x)+HALF,z=wr(p.z)+HALF;int i0=ifl((x-R)/7.5f),i1=ifl((x+R)/7.5f),j0=ifl((z-R)/7.5f),j1=ifl((z+R)/7.5f);for(int i=i0;i<=i1;i++)for(int j=j0;j<=j1;j++){int k=(i<0?i+SGN:i>=SGN?i-SGN:i)*SGN+(j<0?j+SGN:j>=SGN?j-SGN:j);for(int q=map.sg[k];q<map.sg[k+1];q++){const Stat*e=map.st+map.sn[q];float X=wr(p.x-e->x),Z=wr(p.z-e->z),r=(e->k==1?e->a+e->b:e->a)+R;if(X*X+Z*Z<r*r&&p.y-R<e->y+(e->k==2?e->a:e->h)&&p.y+R>e->y-(e->k==2?e->a:0))return 1;}}
+  for(int i=0;i<map.ntun;i++){const Tunnel*q=map.tun+i;float X=wr(p.x-q->x),Z=wr(p.z-q->z),r=q->l/2+q->r+2+R;if(X*X+Z*Z<r*r)return 1;}
+  if(p.y>map.SKY-10-R&&p.y<map.SKY+R){float X=wr(p.x-map.skx),Z=wr(p.z-map.skz),r=map.SKR+R;return X*X+Z*Z<r*r;}return 0;}
 float groundAt(Match*m,float x,float z,float y){float g=ground(x,z,0),t=ray(m,V(x,y,z),V(0,-1,0),60,R_STAT|R_ICE,0,0);return t<60?mx(g,y-t):g;}
 int open_(Match*m,V3 a,V3 b,int hard){V3 d=wv(b,a);int n=ifl(sq(d.x*d.x+d.z*d.z)/2.5f)+1;for(int i=1;i<n;i++){float t=(float)i/n;if(hfast(a.x+d.x*t,a.z+d.z*t)>a.y+d.y*t+.05f)return 0;}if(!hard&&!m->nice)return 1;float l=len(d);if(l<2.5f)return 1;return ray(m,a,mul(d,1/l),l-1.8f,hard?R_STAT|R_ICE|R_TRAIN:R_ICE,0,0)>=l-1.8f;}

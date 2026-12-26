@@ -45,7 +45,7 @@ static float legs(const Strike*s,V3 a,V3 b,int k,V3*A,V3*B){float n=0;for(int j=
 int dartAt(const Match*m,const Strike*s,V3*o){float left=s->at-m->t;if(left<=0)return 0;V3 a=s->a,b=s->t.k?s->m:add(s->p,V(0,.3f,0)),A=a,B=b;a.y+=1.4f;float g=cl(1-left/(s->at-s->t0),0,1)*legs(s,a,b,-1,&A,&B),l;int n=0;
   for(;(l=legs(s,a,b,n,&A,&B))<g&&n<s->nv/2;n++)g-=l;float k=cl(g/(l>0?l:1),0,1);o->x=wr(A.x+wr(B.x-A.x)*k);o->z=wr(A.z+wr(B.z-A.z)*k);o->y=mx(lerp(A.y,B.y,k)+msin(PI*k)*mn(12,s->nv?0:l*.07f),hfast(o->x,o->z)+.4f);return 1;}
 // shock marker: a field that follows the marker. Rival units and engines inside stop, and take half as much damage again
-int inField(Match*m,V3 p,int o){if(!m->d.ne)return 0;for(int k=0;k<NSTRIKE;k++){const Strike*s=&m->d.s[k];if(s->ob.on&&s->k==I_EMP&&s->ob.o!=o&&m->t>s->at+1&&up_(s)==higher(p.y)&&dxz(p.x,p.z,s->p.x,s->p.z)<SAREA[1])return 1;}return 0;}
+int inField(Match*m,V3 p,int o){if(!m->d.ne)return 0;for(int k=0;k<NSTRIKE;k++){const Strike*s=&m->d.s[k];if(s->k==I_EMP&&s->ob.on&&s->ob.o!=o&&m->t>s->at+1&&up_(s)==higher(p.y)&&dxz(p.x,p.z,s->p.x,s->p.z)<SAREA[1])return 1;}return 0;}
 // ---- mine strip: five mines side by side, set off by any rival on the ground. It stays for good: each mine arms itself again some seconds after it went off
 V3 mineAt(const Mine*M,int j){float x=wr(M->x+mcos(M->a)*(j-2)*4.5f),z=wr(M->z-msin(M->a)*(j-2)*4.5f);return V(x,flat_(x,z),z);}
 int mineSpot(const Match*m,int k,V3*p){const Mine*M=&m->d.mi[k/5];if(k>=NMINE*5||!M->ob.on||M->d>>k%5&1)return 0;*p=mineAt(M,k%5);return 1;}

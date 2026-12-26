@@ -43,8 +43,8 @@ SF_(Q4) qturn(Q4 q,V3 w,float h){Q4 r={q.x+.5f*h*(w.x*q.w+w.y*q.z-w.z*q.y),q.y+.
 SF_(Q4) qyaw(float a){return(Q4){0,msin(a/2),0,mcos(a/2)};}
 SF_(float) dxz(float ax,float az,float bx,float bz){float x=wr(ax-bx),z=wr(az-bz);return sq(x*x+z*z);}
 SF_(float) rnd_u(u32*rs){u32 s=*rs+=0x6D2B79F5,t=(s^s>>15)*(1|s);t=(t+(t^t>>7)*(61|t))^t;return((t^t>>14)>>8)/16777216.f;}
-SF_(void) zero(void*p,u32 n){u8*b=p;while(n--)*b++=0;}
-SF_(void) cpy(void*a,const void*b,u32 n){u8*x=a;const u8*y=b;while(n--)*x++=*y++;}
+#define zero(p,n) __builtin_memset(p,0,n)
+#define cpy(a,b,n) __builtin_memcpy(a,b,n)
 SF_(float) sstep(float a,float b,float x){x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);}
 SF_(Q4) qmul(Q4 a,Q4 b){return(Q4){a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w,a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z};}
 SF_(float) masin(float x){x=cl(x,-1,1);return matan2(x,sq(mx(0,1-x*x)));}

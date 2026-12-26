@@ -138,3 +138,8 @@ W_K void burnAdd(Match*m,int i,Tgt t,float d,float time,int src){}
 W_K void fireAt(Match*m,int i,V3 p,float d,float time,int src){}
 W_K int punching(Match*m,int i){return 0;}
 W_K int iceNear(Match*m,V3 p,float R){return 0;}
+W_K void crInit(void){}
+W_K void offRail(Match*m,int i){}
+W_K void railNext(Match*m,int i){}
+W_K void relink(Match*m){}
+W_K P2 railQ(int e,int w,float o){return(P2){0,0};}

@@ -27,7 +27,7 @@ SF_(P2) ptOf(int e,int k){const Edge*q=EDGE(e);return map.pt[(int)q->at+(e&1?(in
 static void roads(const Match*m,int to,int lane,float pen,int own,float*D,u8*nx){u8 done[28]={0};for(int i=0;i<map.nnode;i++)D[i]=1e9f,nx[i]=255;D[to]=0;for(;;){int u=-1;for(int i=0;i<map.nnode;i++)if(!done[i]&&D[i]<1e8f&&(u<0||D[i]<D[u]))u=i;if(u<0)return;done[u]=1;float c=D[u]+(u<NP&&u!=to&&u!=own&&LIVE_(u)?pen:0);
     for(int e=0;e<map.nedge*2;e++)if(endOf(e)==u&&(!lane||EDGE(e)->lane)){int v=endOf(e^1);if(c+EDGE(e)->len<D[v]){D[v]=c+EDGE(e)->len;nx[v]=e;}}}}
 // links join neighbours. When a base falls its links pass on to the bases behind it, so everyone alive always has rivals
-static void relink(Match*m){float near[NP][NP];u8 nb[NP][NP],nn[NP]={0};zero(W.nrv,NP);for(int c=0;c<NP;c++){W.zone[c]=1<<c;if(!LIVE_(c))continue;float D[NP];u8 done=0;for(int i=0;i<NP;i++)D[i]=1e9f;D[c]=0;for(;;){int u=-1;for(int i=0;i<NP;i++)if(!BIT(done,i)&&D[i]<1e8f&&(u<0||D[i]<D[u]))u=i;if(u<0)break;done|=1<<u;if(u!=c&&LIVE_(u)){near[c][nn[c]]=D[u];nb[c][nn[c]++]=u;continue;}W.zone[c]|=1<<u;
+void relink(Match*m){float near[NP][NP];u8 nb[NP][NP],nn[NP]={0};zero(W.nrv,NP);for(int c=0;c<NP;c++){W.zone[c]=1<<c;if(!LIVE_(c))continue;float D[NP];u8 done=0;for(int i=0;i<NP;i++)D[i]=1e9f;D[c]=0;for(;;){int u=-1;for(int i=0;i<NP;i++)if(!BIT(done,i)&&D[i]<1e8f&&(u<0||D[i]<D[u]))u=i;if(u<0)break;done|=1<<u;if(u!=c&&LIVE_(u)){near[c][nn[c]]=D[u];nb[c][nn[c]++]=u;continue;}W.zone[c]|=1<<u;
       for(int i=0;i<map.nlink;i++){int a=map.link[i*3],b=map.link[i*3+1];if(a!=u&&b!=u)continue;int v=a==u?b:a;float d=D[u]+dxz(map.core[a].x,map.core[a].z,map.core[b].x,map.core[b].z);if(d<D[v])D[v]=d;}}}
   for(int i=0;i<NP;i++)for(int j=0;j<nn[i];j++){if(j>3&&near[i][j]>=near[i][3]+1)continue;int q=nb[i][j],h=0;for(int k=0;k<W.nrv[i];k++)h|=W.rv[i][k]==q;if(!h)W.rv[i][W.nrv[i]++]=q;h=0;for(int k=0;k<W.nrv[q];k++)h|=W.rv[q][k]==i;if(!h)W.rv[q][W.nrv[q]++]=i;}
   for(int b=0;b<NP;b++){float D[28];u8 nx[28];roads(m,b,1,5000,-1,D,nx);for(int i=0;i<28;i++)W.nh[i][b]=nx[i];}}
@@ -63,15 +63,19 @@ V3 dronePos(float t,float*yaw,float*len_){float L=0;for(int i=0;i<16;i++)L+=map.
   if(yaw)*yaw=matan2(-wr(B.x-A.x)*d,-wr(B.z-A.z)*d);if(len_)*len_=L;p.y=mx(y,p.y)+10+msin(t*2)*.6f;return p;}
 // ---- units: born and gone. m->nu: one past the highest slot in use. A freed slot may still hang in a square's list until the next grid(): hp is 0 then
 void grid(Match*m){for(int i=0;i<GN*GN;i++)m->gr[i]=-1;for(int i=m->nu-1;i>=0;i--){Unit*e=m->u+i;if(!ONU(e))continue;int k=gc(wr(ux(m,e)))*GN+gc(wr(uz(m,e)));m->nx[i]=m->gr[k];m->gr[k]=i;}}
-static int born(Match*m,int type,int o,int to,float x,float z,float hp){if(m->pred||m->nfree<=0)return -1;int i=m->fr[--m->nfree];if(i>=m->nu)m->nu=i+1;Unit*e=m->u+i;u8 g=e->gen+1;zero(e,sizeof*e);e->gen=g;e->used=1;e->type=type;e->o=o;e->to=e->from=to;e->x=wr(x);e->z=wr(z);e->hp=e->maxHp=hp;e->sln=m->n;e->look=rnd(m)*.3f;e->by=255;e->edge=255;e->y=mx(hfast(e->x,e->z),-1)+(UD[type].air?11:0);return i;}
+SF_(void) bumpT(Match*m,int i){if(!++m->tk.ver[i])m->tk.ver[i]=1;}
+#define HP31(e) (u8)mx(1,rnd_(cl((e)->hp/(e)->maxHp,0,1)*31))
+static void tellNew(Match*m,int i){Unit*e=m->u+i;Trk*T=&m->tk;T->x[i]=e->x;T->z[i]=e->z;T->vx[i]=T->vz[i]=0;T->n[i]=m->n;T->rail[i]=T->st[i]=0;T->hp[i]=e->used?HP31(e):0;T->meta[i]=e->used?1+(e->gen&15)+(e->type<<4):0;bumpT(m,i);}
+void offRail(Match*m,int i){if(m->u[i].rail)m->tk.rail[i]=2;m->u[i].rail=0;m->tend[i]=~0u;} // 2: the pages still have it on rails
+static int born(Match*m,int type,int o,int to,float x,float z,float hp){if(m->pred||m->nfree<=0)return -1;int i=m->fr[--m->nfree];if(i>=m->nu)m->nu=i+1;Unit*e=m->u+i;u8 g=e->gen+1;zero(e,sizeof*e);e->gen=g;e->used=1;e->type=type;e->o=o;e->to=e->from=to;e->x=wr(x);e->z=wr(z);e->hp=e->maxHp=hp;e->sln=m->n;e->look=rnd(m)*.3f;e->by=255;e->edge=255;e->y=mx(hfast(e->x,e->z),-1)+(UD[type].air?11:0);m->tend[i]=~0u;tellNew(m,i);return i;}
 int monster(Match*m,int type,float x,float z,float hp){int i=born(m,type,NEU,0,x,z,hp);if(i>=0)m->u[i].atk=1;return i;}
 // a fresh unit starts at the third point of its road
 static void onRoad(Match*m,Unit*e,int from,int wp){e->edge=from==e->to?255:W.nh[from][e->to];e->wp=wp;e->from=e->to;}
-int spawn(Match*m,int type,int o,int to,float x,float z){if(m->pred)return -1;if(to<0||to>=NP)to=W.nrv[o]?W.rv[o][0]:(o+1)%NP;float a=rnd(m),b=rnd(m),c=rnd(m),d=rnd(m);int i=born(m,type,o,to,x+(a-.5f)*7,z+(b-.5f)*7,UD[type].hp);if(i<0)return i;Unit*e=m->u+i;e->off=(c-.5f)*6;e->atk=d;onRoad(m,e,o,2);return i;}
-void dropUnit(Match*m,int i){Unit*e=m->u+i;if(!e->used)return;e->used=0;e->hp=0;m->fr[m->nfree++]=i;if(UW.pack&&!--W.pn[UW.pack-1])W.pk[UW.pack-1]=m->t+25;while(m->nu&&!m->u[m->nu-1].used)m->nu--;}
+int spawn(Match*m,int type,int o,int to,float x,float z){if(m->pred)return -1;if(to<0||to>=NP)to=W.nrv[o]?W.rv[o][0]:(o+1)%NP;float a=rnd(m),b=rnd(m),c=rnd(m),d=rnd(m);int i=born(m,type,o,to,x+(a-.5f)*7,z+(b-.5f)*7,UD[type].hp);if(i<0)return i;Unit*e=m->u+i;e->off=rnd_((c-.5f)*48)*.125f;e->atk=d;onRoad(m,e,o,2);return i;}
+void dropUnit(Match*m,int i){Unit*e=m->u+i;if(!e->used)return;e->used=0;e->hp=0;m->fr[m->nfree++]=i;offRail(m,i);tellNew(m,i);if(UW.pack&&!--W.pn[UW.pack-1])W.pk[UW.pack-1]=m->t+25;while(m->nu&&!m->u[m->nu-1].used)m->nu--;}
 static void settle(Match*m,Unit*e){e->x=wr(ux(m,e));e->z=wr(uz(m,e));e->sln=m->n;}
 // vx vz: the shove as cards give it. Heavy ones take less
-void shoveUnit(Match*m,int i,float vx,float vz){Unit*e=m->u+i;if(m->pred||!ONU(e))return;settle(m,e);float k=2.4f/(1+UD[e->type].mass);if(!(UD[e->type].spd>0))return;e->vx+=vx*k;e->vz+=vz*k;UW.slp=0;}
+void shoveUnit(Match*m,int i,float vx,float vz){Unit*e=m->u+i;if(m->pred||!ONU(e))return;settle(m,e);offRail(m,i);float k=2.4f/(1+UD[e->type].mass);if(!(UD[e->type].spd>0))return;e->vx+=vx*k;e->vz+=vz*k;UW.slp=0;}
 // a line of walkers, one against every base that stands
 void march(Match*m,int i){if(m->pred)return;V3 q=map.core[i];for(int c=0;c<NP;c++)if(c!=i&&LIVE_(c)){float X=wr(map.core[c].x-q.x),Z=wr(map.core[c].z-q.z),l=sq(X*X+Z*Z);spawn(m,U_boss,i,c,q.x+X/l*24,q.z+Z/l*24);}}
 static Live*liveOf(Match*m,int k){for(int i=0;i<NLV;i++){Live*l=W.lv+i;if(l->ob.on&&l->u.k&&l->u.i==k&&l->u.g==m->u[k].gen)return l;}return 0;}
@@ -94,7 +98,7 @@ void died(Match*m,int o,int by,V3 p){if(m->pred)return;Player*P=m->p+o;int k=by<
 // ---- bases
 static void fall(Match*m,int c,int by){Core*C=W.c+c;if(!C->ob.on)return;C->ob.on=0;C->at=m->t;C->hp=0;touch(C);for(int i=m->nu-1;i>=0;i--)if(m->u[i].used&&m->u[i].o==c)dropUnit(m,i);if(by<NP&&by!=c){gain(m,by,600,c);Player*q=m->p+by;if(q->nau<24)q->au[q->nau++]=2;}
   EV(m,E_coreLost,c,.b=by,.p=add(C->p,V(0,2,0)));Player*p=m->p+c;p->out=1;if(p->veh>=0)leave(m,c,1);for(int i=0;i<NV;i++){Veh*v=m->v+i;if(v->ob.on&&v->o==c){EV(m,E_boom,c,.b=1,.v=60,.p=v->p);dropVeh(m,v);}}p->alive=0;p->onTrain=0;p->deadT=1e9f;
-  relink(m);int n=0,l=c;for(int i=0;i<NP;i++)if(LIVE_(i)){if(!n)l=i;n++;}if(n<=1){m->phase=1;m->winner=l;}}
+  relink(m);for(int i=0;i<m->nu;i++)if(m->u[i].rail)bumpT(m,i);int n=0,l=c;for(int i=0;i<NP;i++)if(LIVE_(i)){if(!n)l=i;n++;}if(n<=1){m->phase=1;m->winner=l;}}
 // bases start out tough and soften from 2:30 to minute 9
 void coreHit(Match*m,int c,float d,int by){Core*C=W.c+c;if(m->pred||!C->ob.on||m->phase)return;C->hp-=d*siegeOf(m)*(1+.6f*R(m,by,C_siege));C->hit=m->t;C->by=by;touch(C);if(C->hp<=0)fall(m,c,by);}
 static void raids(Match*m){for(int i=0;i<NRQ;i++){Raid*q=W.rq+i;if(!q->on||m->t<q->t)continue;q->on=0;if(LIVE_(q->o))hurt(m,(Tgt){T_CORE,0,q->o},q->d,q->k,SR_CARD);}
@@ -110,9 +114,11 @@ static void packs(Match*m){for(int i=m->n%8;i<map.npack;i+=8){const Pack*q=map.p
     for(int k=0;k<n;k++){float a=k*2.4f;int u=monster(m,T[k],q->x+mcos(a)*(2+k),q->z+msin(a)*(2+k),UD[T[k]].hp*(.62f+t*.05f));if(u<0)break;Unit*e=m->u+u;e->home=1;e->hx=e->x;e->hz=e->z;UW.pack=i+1;W.pn[i]++;}}}
 // over every jump between two bases, all at the same moment. Then one on the sky island, one on the mountain top, three in the air off the island's edge, and one in every tunnel
 #define XC(i) ((i)-W.ncr+5+map.ntun)
-V3 crAt(int i,float*br){for(int k=0;k<map.nsup;k++){const Super*s=map.sup+k;if(s->ab0>=0&&!s->rev&&!i--){if(br)*br=9;return V(s->cx,s->cy,s->cz);}}float b=0;V3 p;if(!i)b=26,p=V(map.skx,map.SKY+1.6f,wr(map.skz-28));else if(i==1){const Site*s=map.site;b=16;p=V(s->x,hfast(s->x,s->z+16)+1.6f,s->z+16);}else if(i<5)p=V(wr(map.skx+(i==2?1:i==4?-1:0)*(map.SKR+20)),map.SKY-4,wr(map.skz+(i==3)*(map.SKR+20)));else{const Tunnel*t=map.tun+(i-5);b=7;p=V(t->x,t->y+1.8f,t->z);}if(br)*br=b;return p;}
-static void crates(Match*m){for(int i=m->n&1;i<W.ncr;i+=2){Crate*c=W.cr+i;int x=XC(i),n=x<0?ifl((m->t-20)/60):x==1?ifl((m->t-40)/150):x<5?ifl((m->t-185)/300):ifl((m->t-20)/45);if(n>=0&&n>c->n){c->n=n;if(!c->ob.on){c->ob.on=1;touch(c);}}if(!c->ob.on)continue;
-    float br;V3 q=crAt(i,&br);for(int j=0;j<NP&&c->ob.on;j++){Player*p=m->p+j;if(!LIVE_(j)||!p->alive||m->t<p->wp.grT)continue;Veh*v=rideOf(m,j);V3 d=wv(v?v->p:p->p,q);float r=v?p->bot?br:9:x<0?6:3.5f;if(dot(d,d)<r*r){c->ob.on=0;touch(c);p->wp.grT=m->t+1;EV(m,E_grab,j,.b=i,.p=q);gain(m,j,85,NEU);}}}}
+static V3 crAt_(int i,float*br){for(int k=0;k<map.nsup;k++){const Super*s=map.sup+k;if(s->ab0>=0&&!s->rev&&!i--){if(br)*br=9;return V(s->cx,s->cy,s->cz);}}float b=0;V3 p;if(!i)b=26,p=V(map.skx,map.SKY+1.6f,wr(map.skz-28));else if(i==1){const Site*s=map.site;b=16;p=V(s->x,hfast(s->x,s->z+16)+1.6f,s->z+16);}else if(i<5)p=V(wr(map.skx+(i==2?1:i==4?-1:0)*(map.SKR+20)),map.SKY-4,wr(map.skz+(i==3)*(map.SKR+20)));else{const Tunnel*t=map.tun+(i-5);b=7;p=V(t->x,t->y+1.8f,t->z);}if(br)*br=b;return p;}
+V3 crAt(int i,float*br){if(br)*br=map.crb[i];return map.crp[i];}
+void crInit(void){int n=0;for(int k=0;k<map.nsup;k++)n+=map.sup[k].ab0>=0&&!map.sup[k].rev;n+=5+map.ntun;for(int i=0;i<n&&i<32;i++)map.crp[i]=crAt_(i,map.crb+i);}
+static void crates(Match*m){V3 at[NP];float r_[NP];u8 L[NP];int nl=0;for(int j=0;j<NP;j++){Player*p=m->p+j;if(!LIVE_(j)||!p->alive||m->t<p->wp.grT)continue;Veh*v=rideOf(m,j);at[nl]=v?v->p:p->p;r_[nl]=v?p->bot?-1:9:0;L[nl++]=j;}for(int i=m->n&1;i<W.ncr;i+=2){Crate*c=W.cr+i;int x=XC(i),n=x<0?ifl((m->t-20)/60):x==1?ifl((m->t-40)/150):x<5?ifl((m->t-185)/300):ifl((m->t-20)/45);if(n>=0&&n>c->n){c->n=n;if(!c->ob.on){c->ob.on=1;touch(c);}}if(!c->ob.on)continue;
+    float br;V3 q=crAt(i,&br);for(int e=0;e<nl&&c->ob.on;e++){int j=L[e];Player*p=m->p+j;V3 d=wv(at[e],q);float r=r_[e]<0?br:r_[e]>0?9:x<0?6:3.5f;if(m->t<p->wp.grT)continue;if(dot(d,d)<r*r){c->ob.on=0;touch(c);p->wp.grT=m->t+1;EV(m,E_grab,j,.b=i,.p=q);gain(m,j,85,NEU);}}}}
 // ---- objectives. When one ends, whoever did most of it chooses from gold, the next from silver, everyone else who had a part in it from bronze
 static int order_(Match*m,const float*sc,u8*L){int n=0;float T[NP];for(int i=0;i<NP;i++){if(!LIVE_(i)||!(sc[i]>0))continue;float t=rnd(m);int j=n++;while(j&&(sc[i]>sc[L[j-1]]||(sc[i]==sc[L[j-1]]&&t<T[j-1])))L[j]=L[j-1],T[j]=T[j-1],j--;L[j]=i;T[j]=t;}return n;}
 static int tally(Match*m,float*sc,int w,V3 p){u8 L[NP];int n=order_(m,sc,L);for(int i=0;i<n;i++){Player*q=m->p+L[i];int r=i>1?0:2-i;if(q->nau<24)q->au[q->nau++]=r;q->got+=r;}if(n)EV(m,E_scored,L[0],.b=n>1?L[1]:255,.c=w,.p=p);zero(sc,NP*4);return n?L[0]:255;}
@@ -155,9 +161,9 @@ static void teles(Match*m){for(int j=0;j<NTL;j++){Tele*z=W.tl+j;if(!z->ob.on)con
     int slam=z->k==1&&!l,burst=z->k==2&&l==TVD;if(!slam&&!burst)continue;EV(m,slam?E_slam:E_burst,NEU,.v=(u16)(z->r*10),.p=add(z->p,V(0,burst,0)));Tgt L[32];int n=foes(m,NEU,z->p.x,z->p.z,burst?4.5f:z->r,1<<T_VEH|1<<T_FOOT,L,32);
     for(int i=0;i<n;i++){int f=L[i].k==T_FOOT;V3 p=f?m->p[L[i].i].p:m->v[L[i].i].p;if(inT(z,p,f&&slam?.6f+mx(0,hfast(p.x,p.z)-z->p.y):4)&&(slam||dxz(p.x,p.z,z->p.x,z->p.z)<4.5f))hurt(m,L[i],slam?f?26:45:f?30:60,255,SR_KEEPER);}
     for(int i=slam?0:NBM-KBM;i<NBM;i++){Boom*b=W.bm+i;if(b->ob.on&&dxz(b->p.x,b->p.z,z->p.x,z->p.z)<(slam?z->r:5))lightBarrel(m,i,255,slam?.15f+rnd(m)*.3f:.05f+rnd(m)*.2f);}}}
-static void barrels(Match*m){for(int i=0;i<NBM;i++){Boom*b=W.bm+i;if(!b->ob.on){if(b->at>0&&m->t>b->at){b->at=0;b->ob.on=1;touch(b);}continue;}if(b->fuse>0){if(m->t>=b->fuse)blow(m,b);continue;}
+static void barrels(Match*m){u8 L[NV];int nl=0;for(int k=0;k<NV;k++)if(m->v[k].ob.on&&dot(m->v[k].v,m->v[k].v)>25)L[nl++]=k;for(int i=0;i<NBM;i++){Boom*b=W.bm+i;if(!b->ob.on){if(b->at>0&&m->t>b->at){b->at=0;b->ob.on=1;touch(b);}continue;}if(b->fuse>0){if(m->t>=b->fuse)blow(m,b);continue;}
     if(b->kb){if(m->t>b->at){b->ob.on=0;b->at=1e9f;touch(b);continue;}if((b->v.x||b->v.z)){V3 a=add(b->p,V(0,.6f,0)),q=add(a,mul(b->v,DT)),v=b->v;if(portCross(m,a,&q,&v)){b->p=V(wr(q.x),q.y-.6f,wr(q.z));b->v=v;touch(b);}}}
-    if((i^m->n)&1)for(int k=0;k<NV;k++){Veh*v=m->v+k;if(!v->ob.on||fab(v->p.y-b->p.y)>=3)continue;float r=VD[v->type].half[0]+1.1f,X=wr(v->p.x-b->p.x),Z=wr(v->p.z-b->p.z);if(X*X+Z*Z<r*r&&dot(v->v,v->v)>25)lightBarrel(m,i,v->o,.02f);}}}
+    if((i^m->n)&1)for(int k=0;k<nl;k++){Veh*v=m->v+L[k];if(!v->ob.on||fab(v->p.y-b->p.y)>=3)continue;float r=VD[v->type].half[0]+1.1f,X=wr(v->p.x-b->p.x),Z=wr(v->p.z-b->p.z);if(X*X+Z*Z<r*r&&dot(v->v,v->v)>25)lightBarrel(m,i,v->o,.02f);}}}
 // ---- what the ground, keepers and charging brutes do to one body. Only this player and the clock count, so the player's own machine comes to the same
 static int onSpike(const Spike*k,V3 p,float pad){float X=wr(p.x-k->x),Z=wr(p.z-k->z);return fab(X*k->ux+Z*k->uz)<pad&&fab(Z*k->ux-X*k->uz)<k->w+.3f&&fab(p.y-k->y)<2;}
 static void hazVeh(Match*m,Veh*v,float*spT,int o){const VehT*d=VD+v->type;if(v->parked)return;
@@ -207,15 +213,29 @@ static void reroute(Match*m,Unit*e){float bd=1e9f;onRoad(m,e,e->o,0);int best=25
 // where its road leads. 0: nowhere
 static int onward(Match*m,Unit*e,float*tx,float*tz){if(e->edge==255){onRoad(m,e,e->o,0);if(e->edge==255)return 0;}int n=npOf(e->edge),at=endOf(e->edge),last=at==e->to;if(last)e->from=at;if(e->wp>=n-1&&last){*tx=map.core[e->to].x;*tz=map.core[e->to].z;return 1;}if(e->wp>=n)e->wp=n-1;P2 w=ptOf(e->edge,e->wp);*tx=w.x;*tz=w.z;if(e->wp<n-1){P2 q=ptOf(e->edge,e->wp+1);float X=wr(q.x-e->x),Z=wr(q.z-e->z),l=sq(X*X+Z*Z);if(l>.01f)*tx-=Z/l*e->off,*tz+=X/l*e->off;}
   if(dxz(w.x,w.z,e->x,e->z)<8&&++e->wp>=n){if(at==e->from)e->from=e->to;int q=at==e->from?255:W.nh[at][e->from];if(q==255)e->wp=n-1;else e->edge=q,e->wp=0;}return 1;}
-static void think(Match*m,int i,const Ctx*C,int lazy){Unit*e=m->u+i;const UnitT*E=UD+e->type;int st=m->n-e->sln;float dt=DT*mn(st,8),ox=e->x,oz=e->z,t=m->t;if(st<=0)return;if(e->vx||e->vz){e->x=C->x[i];e->z=C->z[i];}e->sln=m->n;
+// ---- rails
+P2 railQ(int ed,int wp,float off){int n=npOf(ed);P2 p=ptOf(ed,wp),a=wp?ptOf(ed,wp-1):p,b=wp<n-1?ptOf(ed,wp+1):p;float X=wr(b.x-a.x),Z=wr(b.z-a.z),l=sq(X*X+Z*Z);if(l>.01f)p.x=wr(p.x-Z/l*off),p.z=wr(p.z+X/l*off);return p;}
+static void leg(Match*m,int i){Unit*e=m->u+i;P2 q=railQ(e->edge,e->wp,e->off);float X=wr(q.x-e->x),Z=wr(q.z-e->z);int k=-ifl(-sq(X*X+Z*Z)*30/UD[e->type].spd)*2;if(k<2)k=2;m->tend[i]=e->sln+k;e->vx=X*60/k;e->vz=Z*60/k;if(k>4)e->yaw=matan2(-X,-Z);}
+// it is at the end of a leg, exactly. Before a base it leaves the rails
+void railNext(Match*m,int i){Unit*e=m->u+i;P2 q=railQ(e->edge,e->wp,e->off);int at=endOf(e->edge),n=npOf(e->edge),nx;e->x=q.x;e->z=q.z;e->sln=m->tend[i];if(at==e->to)e->from=at;if(++e->wp>=n-1&&at==e->to){float X=wr(map.core[at].x-e->x),Z=wr(map.core[at].z-e->z),l=UD[e->type].spd/mx(sq(X*X+Z*Z),1);offRail(m,i);e->vx=X*l;e->vz=Z*l;return;}
+  if(e->wp>=n){if(at==e->from)e->from=e->to;nx=at==e->from?255:W.nh[at][e->from];if(nx==255){offRail(m,i);e->wp=n-1;e->vx=e->vz=0;return;}e->edge=nx;e->wp=0;}leg(m,i);}
+// something it has to think about: ice, a portal, a parked ride, someone who stands in the way
+static int inWay(Match*m,int i,const Ctx*C,float x,float z,int all){Unit*e=m->u+i;const UnitT*E=UD+e->type;if(m->nice&&!E->air&&iceNear(m,V(x,e->y,z),14))return 1;if(m->mv.open)for(int p=0;p<NP;p++)if(BIT(m->mv.open,p))for(int k=0;k<2;k++)if(dxz(m->mv.po[p].p[k].x,m->mv.po[p].p[k].z,x,z)<16)return 1;if(!E->air)for(int k=0;k<C->nb;k++)if(dxz(C->b[k].p.x,C->b[k].p.z,x,z)<8)return 1;
+  int kx=c3(x),kz=c3(z);for(int a=-1;a<2;a++)for(int b=-1;b<2;b++){int u=kx+a,w_=kz+b,k=(u<0?359:u>359?0:u)*1000+(w_<0?359:w_>359?0:w_);for(int n=C->ch[chk(k)];n>=0;n=C->cn[n]){if(C->ck[n]!=k||n==i||(!all&&m->u[n].rail&&m->u[n].o==e->o))continue;float X=wr(x-C->x[n]),Z=wr(z-C->z[n]),R2=C->r[n],M=E->r+fab(R2)+.2f;if(X*X+Z*Z<M*M&&(R2<0)==(E->air>0)&&ONU(m->u+n))return 1;}}return 0;}
+// is what the pages draw wrong enough to tell them?
+static void tell(Match*m,int i,int lazy){Unit*e=m->u+i;Trk*T=&m->tk;if(!e->used||e->type==U_drone||e->type==U_gunner)return;int st=e->w.cs&3;if(e->rail){T->x[i]=e->x;T->z[i]=e->z;if(T->rail[i]!=1){T->rail[i]=1;bumpT(m,i);}return;}
+  float x=ux(m,e),z=uz(m,e),t=(int)(m->n-T->n[i])*DT,X=wr(T->x[i]+T->vx[i]*t-x),Z=wr(T->z[i]+T->vz[i]*t-z);if(!T->rail[i]&&st==T->st[i]&&X*X+Z*Z<(lazy?4:.16f))return;float sp=sq(e->vx*e->vx+e->vz*e->vz);int v=mn(rnd_(sp*4),127),a=v?rnd_(matan2(e->vz,e->vx)*(128/(2*PI)))&127:0; // to what fits in a packet, so a line stays right however long it lasts
+  T->x[i]=wr(x);T->z[i]=wr(z);T->vx[i]=mcos(a*(2*PI/128))*v*.25f;T->vz[i]=msin(a*(2*PI/128))*v*.25f;T->n[i]=m->n;T->rail[i]=0;T->st[i]=st;bumpT(m,i);}
+static void think(Match*m,int i,const Ctx*C,int lazy){Unit*e=m->u+i;const UnitT*E=UD+e->type;int st=m->n-e->sln;float dt=DT*mn(st,8),ox=e->x,oz=e->z,t=m->t;if(st<=0)return;if(e->vx||e->vz){e->x=wr(ux(m,e));e->z=wr(uz(m,e));}e->sln=m->n;
   if(e->type==U_drone){float y;V3 q=dronePos(t,&y,0);e->x=q.x;e->y=q.y;e->z=q.z;e->yaw=y;e->vx=-msin(y)*22;e->vz=-mcos(y)*22;return;}
   const CarW*tc=e->type==U_gunner?m->w.tc+(e->to?3:1):0;if(tc){e->x=tc->x;e->z=tc->z;e->y=tc->y+ROOF;e->vx=-msin(tc->yaw)*TSP;e->vz=-mcos(tc->yaw)*TSP;}
   if((e->vx||e->vz)&&e->o!=NEU&&!E->air&&e->type!=U_boss&&t>UW.ptT){V3 a=V(ox,e->y+1,oz),b=V(ox+wr(e->x-ox),e->y+1,oz+wr(e->z-oz)),v=V(e->vx,0,e->vz);if(portCross(m,a,&b,&v)){UW.ptT=t+4;e->x=wr(b.x);e->z=wr(b.z);e->vx=v.x;e->vz=v.z;UW.slp=0;reroute(m,e);EV(m,E_warp,e->o,.b=T_UNIT,.v=i,.p=V(e->x,b.y,e->z));}}
-  if(inField(m,V(e->x,e->y,e->z),e->o)){if(!tc)e->vx=e->vz=0;UW.cs=0;e->atk=mx(e->atk,.4f);UW.shock=t+.2f;return;}
+  if(inField(m,V(e->x,e->y,e->z),e->o)){offRail(m,i);if(!tc)e->vx=e->vz=0;UW.cs=0;e->atk=mx(e->atk,.4f);UW.shock=t+.2f;return;}
   e->look-=dt;if(e->look<=0)look_(m,e,C);
+  if(e->rail){if(e->tg.k||!LIVE_(e->to)||e->to==e->o||inWay(m,i,C,e->x,e->z,0))offRail(m,i);else{float h=mx(hfast(e->x,e->z),E->air?0:-1);e->y=E->air?lerp(e->y,h+11,mn(1,st*DT*2)):h;int w=(int)(e->look*60);UW.slp=m->n+(lazy&&w<40+(i&15)?40+(i&15):w);e->look=0;return;}}
   if(e->type==U_brute&&charge(m,e,C)){if(m->nice&&ONU(e))iceStop(m,e,E->r+.2f,90);return;}
   if(e->type==U_beast||e->type==U_titan)keeper(m,e,i);if(e->home&&e->tg.k&&dxz(e->x,e->z,e->hx,e->hz)>75){e->tg.k=0;UW.off2=t+4;e->look=1.5f;}
-  float tx=e->x,tz=e->z,tr=0;int stop=0;V3 p;Tgt T=e->tg;if(T.k&&!tspot(m,T,&p,&tr))T.k=0,e->held=0;int pv=T.k==T_VEH||T.k==T_FOOT;
+  float tx=e->x,tz=e->z,tr=0;int stop=0,road=0;V3 p;Tgt T=e->tg;if(T.k&&!tspot(m,T,&p,&tr))T.k=0,e->held=0;int pv=T.k==T_VEH||T.k==T_FOOT;
   if(T.k){tx=p.x;tz=p.z;float D=dxz(tx,tz,e->x,e->z)-tr-E->r,re=pv&&SQUAD_(e->type)?SEE[e->type][1]:E->reach;
     if(T.k==T_CORE&&D<2){int o=e->o,big=e->type==U_boss;V3 q=V(e->x,e->y+1,e->z);dropUnit(m,i);EV(m,E_boom,o,.b=big,.c=2,.v=(u16)(big?140:25+E->r*16),.p=q);hurt(m,T,E->siege,o,SR_SQUAD);return;}
     int held=T.k!=T_CORE&&D<re;if(held&&re>5){if((e->losT-=dt)<=0){e->losT=.2f;e->los=open_(m,V(e->x,e->y+(E->air?0:mx(1.2f,E->h*.7f)),e->z),p,0);}held=e->los;}e->held=held;
@@ -225,14 +245,15 @@ static void think(Match*m,int i,const Ctx*C,int lazy){Unit*e=m->u+i;const UnitT*
   else if(!(E->spd>0));
   else if(e->home){e->held=0;tx=e->hx;tz=e->hz;if(dxz(tx,tz,e->x,e->z)<2){stop=1;
       // raiders at home sleep from one look around to the next. A hit wakes them
-      if(!T.k&&e->look>.02f&&e->vx*e->vx+e->vz*e->vz<.3f){e->vx=e->vz=0;int w=(int)(e->look*60);UW.slp=m->n+(lazy&&w<26+(i&7)?26+(i&7):w);e->look=0;return;}}}
+      if(!T.k&&e->look>.02f&&e->vx*e->vx+e->vz*e->vz<.3f){e->vx=e->vz=0;int w=(int)(e->look*60);UW.slp=m->n+(lazy&&w<40+(i&15)?40+(i&15):w);e->look=0;return;}}}
   else{e->held=0;if(!LIVE_(e->to)||e->to==e->o)retarget(m,e,i);
     // walkers cross anything in a straight line and leave every base but their own target alone
-    if(e->type==U_boss)tx=map.core[e->to].x,tz=map.core[e->to].z;else if(!onward(m,e,&tx,&tz))stop=1;}
+    if(e->type==U_boss)tx=map.core[e->to].x,tz=map.core[e->to].z;else if(!onward(m,e,&tx,&tz))stop=1;else road=e->edge!=255&&!(e->wp>=npOf(e->edge)-1&&endOf(e->edge)==e->to);}
   float dx=wr(tx-e->x),dz=wr(tz-e->z);
   if(E->spd>0){float l=sq(dx*dx+dz*dz),sp=stop?0:E->spd*(pv&&SQUAD_(e->type)?1.45f:1),sx=0,sz=0;if(l<.001f)l=1;int kx=c3(e->x),kz=c3(e->z);
     // they keep apart
     for(int a=-1;a<2;a++)for(int b=-1;b<2;b++){int u=kx+a,w_=kz+b,k=(u<0?359:u>359?0:u)*1000+(w_<0?359:w_>359?0:w_);for(int n=C->ch[chk(k)];n>=0;n=C->cn[n]){if(C->ck[n]!=k||n==i)continue;float ax=wr(e->x-C->x[n]),az=wr(e->z-C->z[n]),R2=C->r[n],M=E->r+fab(R2)+.2f,D=ax*ax+az*az;if(D<M*M&&D>1e-6f&&(R2<0)==(E->air>0)&&ONU(m->u+n)){D=sq(D);float w=(M-D)/D*.6f;sx+=ax*w;sz+=az*w;}}}
+    if(road&&!sx&&!sz&&t>UW.shock&&!inWay(m,i,C,e->x,e->z,1)){e->rail=1;leg(m,i);UW.slp=m->n+(int)(mx(e->look,.1f)*60);e->look=0;if(m->tend[i]-m->n<500)return;offRail(m,i);}
     float kk=mn(1,dt*7),nx=lerp(e->vx,dx/l*sp+cl(sx*6,-4,4),kk),nz=lerp(e->vz,dz/l*sp+cl(sz*6,-4,4),kk);if(stop&&nx*nx+nz*nz<.0025f)nx=nz=0;e->vx=nx;e->vz=nz;
     if(!E->air)for(int k=0;k<C->nb;k++){const Block*v=C->b+k;float X=wr(e->x-v->p.x),Z=wr(e->z-v->p.z);if(X*X+Z*Z>=36||fab(v->p.y-e->y)>=3)continue;float A=X*v->f.x+Z*v->f.z,B=X*v->r.x+Z*v->r.z,b=v->b+E->r;if(fab(A)<v->a+E->r&&fab(B)<b){float s=(b-fab(B))*(B<0?-1:1)*.94f;e->x=wr(e->x+v->r.x*s);e->z=wr(e->z+v->r.z*s);}}
     if(m->nice&&!E->air)iceStop(m,e,E->r+(e->type==U_boss?1:.2f),(e->type==U_brute?70:28)*dt);
@@ -241,13 +262,15 @@ static void think(Match*m,int i,const Ctx*C,int lazy){Unit*e=m->u+i;const UnitT*
   if(!tc){float y=E->air?lerp(e->y,mx(hfast(e->x,e->z),0)+11,mn(1,dt*2)):mx(hfast(e->x,e->z),-1);if(fab(y-e->y)>.01f)e->y=y;}
   if(stop)e->yaw=matan2(-dx,-dz);else if(E->spd>0&&e->vx*e->vx+e->vz*e->vz>.16f)e->yaw=matan2(-e->vx,-e->vz);}
 SF_(void) markN(u64*N,float x,float z){int i=gc(wr(x)),j=gc(wr(z));u64 r=0x1ffull<<(j+GN-4)%GN;r=(r|r>>GN)&((1ull<<GN)-1);for(int a=-4;a<=4;a++)N[(i+a+GN)%GN]|=r;}
-// a unit thinks 15 times a second, further than 120 m from everyone half as often, a charging brute 30 times. Half of them in every other step, so what they look things up in is made half as often. In between it goes straight on: ux(), uz()
-void unitsStep(Match*m){if(m->pred||!m->nu||m->n&1)return;Ctx C;C.n=C.nb=0;cars(m);zero(C.near,sizeof C.near);for(int i=0;i<NV;i++){Veh*v=m->v+i;if(!v->ob.on)continue;markN(C.near,v->p.x,v->p.z);const VehT*d=VD+v->type;if(v->parked||dot(v->v,v->v)<9)C.b[C.nb++]=(Block){v->p,fwd_(v->q),qrot(v->q,V(1,0,0)),d->half[2],d->half[0]};if(LIVE_(v->o)&&!guarded(m,v))C.v[C.n++]=(PV){{T_VEH,v->gen,(u16)i},v->p,d->half[2]*.8f,0,0,v->v,v->o,d->heli&&v->alt>5};}
+// a unit thinks 15 times a second, further than 120 m from everyone half as often, a charging brute 30 times, one on rails only to look round. In between it goes straight on: ux(), uz()
+void unitsStep(Match*m){if(m->pred||!m->nu||m->n&1)return;for(int i=0;i<m->nu;i++)if(m->n>=m->tend[i]){railNext(m,i);if(!m->u[i].rail)m->u[i].w.slp=0;}int full=!(m->n&3);if(!full&&!W.dash)return;W.dash=0;
+  Ctx C;C.n=C.nb=0;cars(m);zero(C.near,sizeof C.near);for(int i=0;i<NV;i++){Veh*v=m->v+i;if(!v->ob.on)continue;markN(C.near,v->p.x,v->p.z);const VehT*d=VD+v->type;if(v->parked||dot(v->v,v->v)<9)C.b[C.nb++]=(Block){v->p,fwd_(v->q),qrot(v->q,V(1,0,0)),d->half[2],d->half[0]};if(LIVE_(v->o)&&!guarded(m,v))C.v[C.n++]=(PV){{T_VEH,v->gen,(u16)i},v->p,d->half[2]*.8f,0,0,v->v,v->o,d->heli&&v->alt>5};}
   for(int i=0;i<NP;i++){Player*p=m->p+i;if(!p->alive||p->out||p->veh>=0)continue;markN(C.near,p->p.x,p->p.z);if(m->t>=p->safe)C.v[C.n++]=(PV){{T_FOOT,0,(u16)i},p->p,.5f,0,0,p->v,i,0};}
-  for(int i=0;i<CHN;i++)C.ch[i]=-1;for(int i=m->nu-1;i>=0;i--){Unit*e=m->u+i;if(!ONU(e))continue;float x=C.x[i]=wr(ux(m,e)),z=C.z[i]=wr(uz(m,e));int k=c3(x)*1000+c3(z),c=chk(k);C.ck[i]=k;C.r[i]=UD[e->type].air?-UD[e->type].r:UD[e->type].r;C.cn[i]=C.ch[c];C.ch[c]=i;}
-  for(int i=0;i<m->nu;i++){Unit*e=m->u+i;if(!ONU(e)||m->n<UW.slp)continue;int s=(int)(m->n+i*2)&7;if((s&3)&&UW.cs!=2)continue;int lazy=!(C.near[gc(C.x[i])]>>gc(C.z[i])&1);if(lazy&&s&&UW.cs!=2)continue;think(m,i,&C,lazy);}}
+  if(!full){for(int i=0;i<m->nu;i++){Unit*e=m->u+i;if(ONU(e)&&UW.cs==2){think(m,i,&C,0);tell(m,i,0);W.dash|=UW.cs==2;}}return;}
+  for(int i=0;i<CHN;i++)C.ch[i]=-1;for(int i=m->nu-1;i>=0;i--){Unit*e=m->u+i;if(!ONU(e))continue;float x=C.x[i]=wr(ux(m,e)),z=C.z[i]=wr(uz(m,e));int k=c3(x)*1000+c3(z),c=chk(k);C.ck[i]=k;C.r[i]=UD[e->type].air?-UD[e->type].r:UD[e->type].r;C.cn[i]=C.ch[c];C.ch[c]=i;m->tk.hp[i]=HP31(e);if(e->rail&&!UD[e->type].air&&C.near[gc(x)]>>gc(z)&1)e->y=mx(hfast(x,z),-1);}
+  for(int i=0;i<m->nu;i++){Unit*e=m->u+i;if(!ONU(e)||m->n<UW.slp)continue;int lazy=!(C.near[gc(C.x[i])]>>gc(C.z[i])&1);if(lazy&&((m->n>>2)+i&1)&&UW.cs!=2)continue;think(m,i,&C,lazy);tell(m,i,lazy);W.dash|=UW.cs==2;}}
 // ---- everything else, once a step
-void warInit(Match*m){zero(&W,sizeof W);m->nfree=0;m->nu=0;for(int i=MAXU-1;i>=0;i--)m->u[i].used=0,m->fr[m->nfree++]=i;W.tcn=~0u;for(int i=0;i<NP;i++)W.c[i]=(Core){.ob={1,1,i},.p=map.core[i],.hp=8000,.maxHp=8000,.hit=-9,.by=255};for(int i=0;i<NBM;i++){Boom*b=W.bm+i;b->ob.o=NEU;b->by=255;if(i>=NBM-KBM)b->kb=1,b->at=1e9f,b->p.y=-99;else if(i<map.nboom)b->p=map.boom[i],b->ob.on=1;}
+void warInit(Match*m){zero(&W,sizeof W);for(int i=0;i<MAXU;i++)m->tend[i]=~0u;m->nfree=0;m->nu=0;for(int i=MAXU-1;i>=0;i--)m->u[i].used=0,m->fr[m->nfree++]=i;W.tcn=~0u;for(int i=0;i<NP;i++)W.c[i]=(Core){.ob={1,1,i},.p=map.core[i],.hp=8000,.maxHp=8000,.hit=-9,.by=255};for(int i=0;i<NBM;i++){Boom*b=W.bm+i;b->ob.o=NEU;b->by=255;if(i>=NBM-KBM)b->kb=1,b->at=1e9f,b->p.y=-99;else if(i<map.nboom)b->p=map.boom[i],b->ob.on=1;}
   for(int i=0;i<map.npack;i++)W.pk[i]=2+rnd(m)*3;for(int k=0;k<map.nsup;k++)W.ncr+=map.sup[k].ab0>=0&&!map.sup[k].rev;W.ncr+=5+map.ntun;for(int i=0;i<W.ncr;i++)W.cr[i].n=-1;W.tr.at=60;W.tr.who=W.tr.by=255;W.dr.n=-1;W.dr.by=255;for(int i=0;i<NLV;i++)W.lv[i].s=i;relink(m);grid(m);}
 void warWorld(Match*m){teles(m);if(m->pred)return;crush(m);if(!m->phase){packs(m);troops(m);if(m->n%6==0)objectives(m);crates(m);raids(m);}barrels(m);
   // rolling on with nobody at the wheel

@@ -43,9 +43,12 @@ struct Player{u8 alive,out,bot,human,ground,jumped,name,pad;i16 veh;u16 nextGen;
   GunP g;MoveP mp;DartP dp;WarP wp;BotP b;
   In q[16];u32 qs[16];u32 last;u8 miss,ready,ndl;struct{Tgt t;float d;V3 p;u8 dead;}dl[8];};
 #define touchP(p) (void)(p)
-struct Unit{float x,z,y,vx,vz,hp,maxHp,look,atk,losT,off,hx,hz,yaw;u32 sln;Tgt tg;u16 wp;u8 type,o,to,from,held,los,home,used,gen,helpO,edge,by;float helpT,ramT;UnitW w;};
+// A unit marching undisturbed is on rails: from point to point of its road, `off` beside it, at its own even speed, there at step tend. Everybody works that out alike, so it costs no thinking and no bytes
+// Trk: what every page draws. A straight line, or rails. ver goes up when that is wrong enough to notice: found out once for all eight, in war.c
+typedef struct{float x[MAXU],z[MAXU],vx[MAXU],vz[MAXU];u32 n[MAXU];u16 ver[MAXU];u8 rail[MAXU],st[MAXU],hp[MAXU],meta[MAXU];}Trk;
+struct Unit{float x,z,y,vx,vz,hp,maxHp,look,atk,losT,off,hx,hz,yaw;u32 sln;Tgt tg;u16 wp;u8 type,o,to,from,held,los,home,used,gen,helpO,edge,by,rail;float helpT,ramT;UnitW w;};
 struct Match{u32 n,rs,nev,seed;float t;u8 phase,winner,pred,me;u16 nu,nice;i16 nfree;u32 gone[32];Player p[NP];Veh v[NV];Ev ev[NEV];GunW g;MoveW mv;DartW d;WarW w;RideW r;
-  i16 gr[GN*GN],nx[MAXU],fr[MAXU];Unit u[MAXU];}; // pred: this is a player's own machine guessing ahead for player me: nothing is hurt, born or told
+  i16 gr[GN*GN],nx[MAXU],fr[MAXU];Unit u[MAXU];u32 tend[MAXU];Trk tk;}; // pred: this is a player's own machine guessing ahead for player me: nothing is hurt, born or told
 // ---- cards. What a card does when something happens. All get the match, whose card, and last how often it is held
 typedef struct{void(*stat)(Match*,int i,GunS*s,int n);void(*hit)(Match*,int i,GunS*s,Tgt t,V3 p,float D,V3 d,int n);void(*burst)(Match*,int i,GunS*s,V3 p,float r,float d,int n);void(*shot)(Match*,int i,GunS*s,V3 o,V3 d,Veh*v,int n);
   void(*tick)(Match*,int i,Veh*v,V3 at,int n);void(*land)(Match*,int i,Veh*v,float air,float speed,int n);void(*ram)(Match*,int i,Veh*v,Tgt t,float speed,int n);void(*wreck)(Match*,int i,Veh*v,int why,int n);float(*hurt)(Match*,int i,Veh*v,float d,int why,int n);
@@ -92,7 +95,7 @@ void order(Match*m,int i,int act,int arg);void award(Match*m,int i,int c); // aw
 void m_init(Match*m,u32 seed);void m_step(Match*m);void m_input(Match*m,int p,u32 step,In in);void p_step(Match*m,int i,In in); // p_step: all of one player that their own machine guesses ahead
 void setAim(Match*m,int i,In in);                              // where the crosshair looks from and to: the same sum on the page
 // ---- map.c
-float groundRay(V3 o,V3 d,float max,float from);float ray(Match*m,V3 o,V3 d,float max,int mask,V3*n,Tgt*hit);int balls(Match*m,V3 p,float r,int mask,Bump*B,int cap);float groundAt(Match*m,float x,float z,float y);int open_(Match*m,V3 a,V3 b,int hard);
+float groundRay(V3 o,V3 d,float max,float from);float ray(Match*m,V3 o,V3 d,float max,int mask,V3*n,Tgt*hit);int statNear(Match*m,V3 p,float R);int balls(Match*m,V3 p,float r,int mask,Bump*B,int cap);float groundAt(Match*m,float x,float z,float y);int open_(Match*m,V3 a,V3 b,int hard);
 // ---- phys.c: bodies, wheels, crashes, wrecks, on foot
 typedef struct{V3 com,Ii;float im;Q4 q,qi;}Rb;Rb rb_(const Veh*v);V3 invI(const Rb*r,V3 t);void impAt(Veh*v,const Rb*r,V3 j,V3 at);void push(Veh*v,V3 j); // j over the mass is the change in speed
 void torque(Veh*v,const Rb*r,V3 j);V3 inertia(const Veh*v);

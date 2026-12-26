@@ -22,10 +22,10 @@ typedef struct{float ch,off2,rushT,shock,ptT,cT,cc,cx,cz;u32 slp,ht;Tgt cg;u8 ru
 typedef struct{u8 n,e[15];u16 k;}Path; // a way over the roads: edges (index*2, +1 the other way round), from point k of the first
 typedef struct{float x,y,z,yaw,sl,L;}CarW;
 typedef struct{Core c[NP];Boom bm[NBM];Tele tl[NTL];Live lv[NLV];Crate cr[NCR];Cargo tr;Drone dr;Raid rq[NRQ];Fight ft[4];
-  u8 k,ncr,rv[NP][NP],nrv[NP],zone[NP],nh[28][NP],pn[NPK];float pk[NPK];u32 tcn;CarW tc[4];}WarW; // k: rounds so far. rv: a base's rivals, nearest first. zone: bits of the bases its roads reach before they meet a living one. nh: at this crossing, the next road to that base. pn, pk: how many of a pack live, when it is back
+  u8 k,ncr,rv[NP][NP],nrv[NP],zone[NP],nh[28][NP],pn[NPK];float pk[NPK];u32 tcn;CarW tc[4];u8 dash,rel;}WarW; // k: rounds so far. rv: a base's rivals, nearest first. zone: bits of the bases its roads reach before they meet a living one. nh: at this crossing, the next road to that base. pn, pk: how many of a pack live, when it is back
 void unitHurt(Match*m,int k,float d,int by,int src);void unitDead(Match*m,int k,int by,int src);void clash(Match*m,int by,int victim,V3 p);
 void died(Match*m,int o,int by,V3 p);float worth(Match*m,int by,int o,int sq,V3 p); // died: XP for the driver, revenge, the missile. The kill itself is counted by whoever calls it. What the vehicle was worth: ask worth() before this
-float heatOf(const Match*m),siegeOf(const Match*m);V3 dronePos(float t,float*yaw,float*L);V3 crAt(int i,float*br);
+float heatOf(const Match*m),siegeOf(const Match*m);V3 dronePos(float t,float*yaw,float*L);V3 crAt(int i,float*br);void crInit(void);void relink(Match*m);void railNext(Match*m,int i);void offRail(Match*m,int i);P2 railQ(int edge,int wp,float off);
 int canBoard(Match*m,int i);void board(Match*m,int i,int car);int byTrain(Match*m,float x,float z,float r);V3 carSpot(int car,float t,float a,float b); // canBoard: 1 + the car, or 0. carSpot: a along it, b to the right, on the roof
 void pathTo(const Match*m,float x,float z,int to,int own,Path*L);int pathAt(const Path*L,int i,float*x,float*z); // to: a base or a node of the map. pathAt: 0 past the end
 float roundAt(int k),endsAt(const Match*m,const Live*l),holdR(int kind);int spikeUp(int k,float t);

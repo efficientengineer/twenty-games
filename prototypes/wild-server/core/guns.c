@@ -133,7 +133,7 @@ static void arcBurn(Match*m,int i,GunS*s,const Hold*q,V3 d,float gain){GunP*g=&m
 static void arcFire(Match*m,int i,GunS*s,V3 o,V3 d,Veh*v){GunP*g=&m->p[i].g;V3 a=top_(m,i,.5f,1.3f),e;Hold q;float h=arcHeat(m,i),n;int hit=arcFind(m,i,s,o,d,a,&q)==1;if(hit){arcBurn(m,i,s,&q,d,q.off<.12f?1.5f:1-.5f*q.off);n=1/s->rate;}
   else{fireRay(m,i,s,o,d,s->range+mx(0,dot(wv(a,o),d)),s->dmg,0,&e);g->arR=arcR(m,i);if(g->arR>0&&m->t-g->arHit>.45f)g->arHit=m->t-.45f;g->arT=(Tgt){0};g->arE=e;n=.5f/s->rate;}
   if(s->cold)n*=airOf(m,i)?.15f:1-.8f*cl(((v?v->speed:0)-6)/18,0,1);g->arH=h+n/WD[W_arc].heat;g->arOn=m->t;if(g->arH>=1){g->arH=1;g->arOh=1;g->arR=0;if(s->melt&&hit){EV(m,E_boom,i,.b=W_arc,.v=800,.p=q.p);area(m,i,q.p,10,s->dmg*52,s,W_arc|BLAST);}EV(m,E_arcout,i,.p=a);}}
-static void stun(Match*m,int q,float till){Unit*e=m->u+q;e->w.shock=mx(e->w.shock,till);e->x=wr(ux(m,e));e->z=wr(uz(m,e));e->sln=m->n;e->vx=e->vz=0;}
+static void stun(Match*m,int q,float till){Unit*e=m->u+q;offRail(m,q);e->w.shock=mx(e->w.shock,till);e->x=wr(ux(m,e));e->z=wr(uz(m,e));e->sln=m->n;e->vx=e->vz=0;}
 static void arcTick(Match*m,int i){GunP*g=&m->p[i].g;if(!g->arH&&!g->arT.k&&!g->arSi)return;int a=waOf(m,i,W_arc);if(g->arT.k&&m->t-g->arHit>.45f&&arcR(m,i)<=0){g->arT=g->arF[0]=g->arF[1]=(Tgt){0};g->arR=0;}
   if(a==C_lockdn&&!m->pred&&g->arT.k&&m->t-g->arOn<.3f&&arcR(m,i)>=1){V3 p;float r;if(g->arT.k==T_VEH&&spot(m,g->arT,&p,&r)){Veh*v=m->v+g->arT.i;if(!guarded(m,v)&&m->t>v->gv.lkT){v->gv.lkT=m->t+7;v->empT=m->t+2;EV(m,E_arclock,i,.p=v->p);}}else if(g->arT.k==T_UNIT&&spot(m,g->arT,&p,&r)&&UD[m->u[g->arT.i].type].spd)stun(m,g->arT.i,m->t+.3f);}
   if(g->arSi&&m->t>g->arSiT)g->arSi=0;float h=arcHeat(m,i);if(h<=0&&g->arH>0){g->arH=0;if(g->arOh){g->arOh=0;EV(m,E_arcok,i,.p=m->p[i].p);}}
