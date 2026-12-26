@@ -1,12 +1,12 @@
 // Arc gun: a beam that takes hold of what you point at. Held on one target it steps up twice, the closer your aim the sooner. Runs hot
 MOD('arc',{
   // lock, keep: how far off the aim (radians) it takes hold and lets go. hold: how much further than range it stretches. step: seconds to the next stage. heat: seconds until too hot, vent: until it works again
-  wp:{arc:{dmg:4.8,rate:10,range:36,bot:32,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3,4.2],heat:4.6,vent:2.4,n:'Arc gun'}},
+  wp:{arc:{dmg:5.2,rate:10,range:36,bot:32,est:2,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3,4.2],heat:4.6,vent:2.4,n:'Arc gun'}},
   cards:{arc:{t:'gun',n:'Arc gun',d:'A beam that grabs a target and burns hotter the longer you hold on',i:'emp'},
     fork:{t:'wa',q:'arc',mt:1,n:'Forked',d:'The beam splits off to two more targets close by',i:'emp'},
     melt:{t:'wa',q:'arc',mt:1,n:'Meltdown',d:'Overheating blows up what you hold and all around it',i:'nova'},
     siphon:{t:'wa',q:'arc',n:'Siphon',d:'Holding a target charges your other weapon: up to 70% more damage',i:'heart'},
-    lockdn:{t:'wa',q:'arc',n:'Lockdown',d:'The last stage kills its engine for 2 s',i:'mines'},
+    lockdn:{t:'wa',q:'arc',n:'Lockdown',d:'The second stage kills its engine for 2 s and hurts more',i:'mines'},
     aircool:{t:'wa',q:'arc',n:'Air-cooled',d:'Going fast or flying, it hardly gets hot',i:'jet'},
     whiteh:{t:'wa',q:'arc',n:'White heat',d:'While you stand still: a fourth stage that sets things on fire',i:'flame'}},
   sim(X){const {S,P,PL,GUN,DT,ev,ENEMY,foesNear,area,deal,each,airOf,spotOf,open,land1,fireRay,gunStats,gunOf,rideOf,R}=X;
@@ -21,10 +21,10 @@ MOD('arc',{
         const sc=off-(held?s.lock*e:0)+far*.02;if(sc<B&&open(m.x,m.y,m.z,c,1)){B=sc;q={k,o:b,p:c,off:off/(s.keep*e),far:held?Math.max(0,(far-1)/(s.hold-1)):0}}});return q||(near?{...near,no:1}:null)};
     // one beat of the beam on q. gain: how well it is held
     const burn=(i,s,q,o,d,dmg,gain)=>{const a=A[i];if(!same(a,q.k,q.o)){if(a.o!=null&&spotOf([a.k,a.o]))a.r=Math.max(0,a.r-1);a.k=q.k;a.o=q.o}
-      const was=st(a);a.on=a.hit=S.t;a.e=null;a.off=q.off;a.far=q.far;{const w=s.white&&still(i),c=w?3.6:2.6;if(a.r>c)a.r=c;a.r=Math.min(c,a.r+gain/s.rate/s.step*(w?1.8:1))}if(st(a)>was)ev('arcup',{p:q.p,i,n:st(a)});const D=dmg*s.mul[st(a)];land1(i,s,q.k,q.o,q.p,D,d,st(a)>2);a.p=q.p;a.f.length=0;
-      if(s.fork){const L=[];foesNear(i,q.p.x,q.p.z,s.fork,(k,b,x,z,r)=>{if(k==='c'||b===q.o&&k===q.k)return;const l=Math.hypot(wr(x-q.p.x),wr(z-q.p.z))-r;if(l<s.fork)L.push([l,k,b])});L.sort((x,y)=>x[0]-y[0]);for(const [,k,b] of L){if(a.f.length>1)break;const c=spotOf([k,b]);if(!c||Math.abs(c.y-q.p.y)>s.fork||!open(q.p.x,q.p.y+.8,q.p.z,c,1))continue;a.f.push([k,b]);land1(i,s,k,b,V(c.x,c.y,c.z),D*.55,d)}}
+      const was=st(a);a.on=a.hit=S.t;a.e=null;a.off=q.off;a.far=q.far;{const w=s.white&&still(i),c=w?3.6:2.6;if(a.r>c)a.r=c;a.r=Math.min(c,a.r+gain/s.rate/s.step*(w?1.8:1))}if(st(a)>was)ev('arcup',{p:q.p,i,n:st(a)});const D=dmg*s.mul[st(a)]*(s.lockd&&st(a)?1.35:1);land1(i,s,q.k,q.o,q.p,D,d,st(a)>2);a.p=q.p;a.f.length=0;
+      if(s.fork){const L=[];foesNear(i,q.p.x,q.p.z,s.fork,(k,b,x,z,r)=>{if(k==='c'||b===q.o&&k===q.k)return;const l=Math.hypot(wr(x-q.p.x),wr(z-q.p.z))-r;if(l<s.fork)L.push([l,k,b])});L.sort((x,y)=>x[0]-y[0]);for(const [,k,b] of L){if(a.f.length>1)break;const c=spotOf([k,b]);if(!c||Math.abs(c.y-q.p.y)>s.fork||!open(q.p.x,q.p.y+.8,q.p.z,c,1))continue;a.f.push([k,b]);land1(i,s,k,b,V(c.x,c.y,c.z),D*.8,d)}}
       if(s.siph){a.si=Math.min(1,a.si+gain/s.rate/3);a.siT=S.t+8}};
-    const warm=(i,s,n)=>{const a=A[i],v=rideOf(i);if(s.cold)n*=airOf(i)?.15:1-.8*clamp(((v?v.speed:0)-6)/18,0,1);a.h+=n/s.heat;if(a.h>=1){a.h=1;a.oh=1;a.r=0;if(s.melt&&a.o!=null&&a.p){ev('boom',{p:a.p,r:8});area(i,a.p,10,s.dmg*46);each(i,'burst',s,a.p,10)}ev('arcout',{p:{...(rideOf(i)?.pos||P.pos)},i})}};
+    const warm=(i,s,n)=>{const a=A[i],v=rideOf(i);if(s.cold)n*=airOf(i)?.15:1-.8*clamp(((v?v.speed:0)-6)/18,0,1);a.h+=n/s.heat;if(a.h>=1){a.h=1;a.oh=1;a.r=0;if(s.melt&&a.o!=null&&a.p){ev('boom',{p:a.p,r:8});area(i,a.p,10,s.dmg*38);each(i,'burst',s,a.p,10)}ev('arcout',{p:{...(rideOf(i)?.pos||P.pos)},i})}};
     const s0=W=>W.melt;
     GUN.arc={
       trig:(s,g,held)=>held&&!A[S.me].oh,
@@ -37,11 +37,11 @@ MOD('arc',{
         burn(i,W,q,m,D,W.dmg*n,n);if(W.white&&a.r>.2&&v.ground&&!v.remote){const u=v.body.linvel();v.body.setLinvel(V(u.x*.7,u.y,u.z*.7),true)}warm(i,W,n/W.rate);if(a.h>.9&&!a.oh&&!s0(W)||W.siph&&a.si>=1&&X.gunsOf(i).length>1)a.rest=1}};
     // a hot arc gun is no use to a bot: it takes its other weapon
     X.AUG.arc={stat(i,s){const a=A[i];if(s.k==='arc'){if(PL[i].bot&&(a.oh||a.rest))s.bot=1}else if(a.si&&S.t<a.siT)s.dmg*=1+.7*a.si}};
-    Object.assign(X.AUG,{fork:{stat(i,s){s.fork=13}},melt:{stat(i,s){s.melt=1;s.vent*=.6}},siphon:{stat(i,s){s.siph=1}},lockdn:{stat(i,s){s.lockd=1}},aircool:{stat(i,s){s.cold=1}},whiteh:{stat(i,s){s.white=1}}});
+    Object.assign(X.AUG,{fork:{stat(i,s){s.fork=16}},melt:{stat(i,s){s.melt=1;s.vent*=.6}},siphon:{stat(i,s){s.siph=1}},lockdn:{stat(i,s){s.lockd=1}},aircool:{stat(i,s){s.cold=1}},whiteh:{stat(i,s){s.white=1}}});
     const id=(k,o)=>k==='p'?o:o.id;
     return {step(){const W=WP.arc;for(const p of PL){const a=A[p.i],wa=S.waOf(p.i,'arc');
           // the page that drives the target stops its engine
-          if(wa==='lockdn'&&S.t-a.on<.3&&st(a)>1){const o=a.o;if(a.k==='v'&&!o.remote&&!X.guarded(o)&&S.t>(o.lkT||0)){o.lkT=S.t+7;o.empT=S.t+2;ev('arclock',{p:{...o.pos},i:p.i})}else if(a.k==='e'&&S.auth&&ENEMY[o.type].spd)o.shock=S.t+.3}
+          if(wa==='lockdn'&&S.t-a.on<.3&&st(a)>0){const o=a.o;if(a.k==='v'&&!o.remote&&!X.guarded(o)&&S.t>(o.lkT||0)){o.lkT=S.t+7;o.empT=S.t+2;ev('arclock',{p:{...o.pos},i:p.i})}else if(a.k==='e'&&S.auth&&ENEMY[o.type].spd)o.shock=S.t+.3}
           if(a.si&&S.t>a.siT)a.si=0;if(!(p.i===S.me||S.auth&&p.bot))continue;const idle=S.t-a.on;if(idle>.2){a.h=Math.max(0,a.h-DT/(wa==='melt'?W.vent*.6:W.vent)*(1+.2*R(p.i,'cd'))*(a.oh?1:idle>.5?1.25:.4));if(!a.h&&a.oh){a.oh=0;if(p.i===S.me)ev('arcok',{p:{...P.pos}})}if(a.h<.3&&!(wa==='siphon'&&a.si>=1))a.rest=0}
           if(S.t-a.hit>.45){a.r=Math.max(0,a.r-DT*1.1);if(!a.r){a.k='';a.o=null}}}
         // what the picture shows before you fire

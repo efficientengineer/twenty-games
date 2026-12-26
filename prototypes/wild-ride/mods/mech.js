@@ -1,7 +1,7 @@
 // The mech: walks and strafes slowly up anything, crouches on Space and leaps where you look, drops with Space in the air and stomps
 MOD('mech',{
-  veh:{mech:{name:'Mech',mass:2900,half:[.9,1.1,.9],hub:-.9,com:-.5,r:.3,rest:.4,hp:375,mountPos:[[0,2.02,.1]],seat:[0,1,0],cam:[10.5,6],look:1,brk:'Leap',slot:1,
-    top:15,run:1.45,back:.8,leap:[13,29],full:.8,wait:.3,air:11,push:12,drop:34,st:[40,125],sr:[5,4],
+  veh:{mech:{name:'Mech',mass:2900,half:[.9,1.1,.9],hub:-.9,com:-.5,r:.3,rest:.4,hp:395,mountPos:[[0,2.02,.1]],seat:[0,1,0],cam:[10.5,6],look:1,brk:'Leap',slot:0,
+    top:15,run:1.45,back:.8,leap:[13,29],full:.8,wait:.3,air:11,push:12,drop:34,st:[34,105],sr:[5,4],
     tree:2,treeLoss:.08,treeHurt:0,crash:[10,1.5],ramD:4.5,unitD:[2,.3],rmD:4,shove:.7,dot:11,snd:[40,1.6],
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> hold and let go to leap, look up to go higher, press in the air to drop <kbd>Shift</kbd> run, jets in the air <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>F</kbd> get out'}},
   cards:{mech:{t:'veh',n:'Mech',d:'Slow, climbs anything. Leaps over valleys and lands on rivals',i:'walker'},
