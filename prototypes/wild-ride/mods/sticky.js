@@ -2,13 +2,13 @@
 MOD('sticky',{
   // clip: bombs loaded, max: bombs out, re: seconds to load one, also while the other gun is out, arm: seconds before it can go off, st: what each further bomb adds on one target
   wp:{sticky:{dmg:74,rate:3.2,range:60,rad:6.5,bot:34,est:.35,clip:6,max:6,re:.85,arm:.6,st:.9,sp:36,n:'Sticky bombs'}},
-  cards:{sticky:{t:'gun',n:'Sticky bombs',d:'Hold to lay them, click again to blow them all up',i:'sticky'},
-    hair:{t:'wa',q:'sticky',n:'Hair trigger',d:'Four fast bombs that can go off at once, in the air too',i:'flak'},
-    field:{t:'wa',q:'sticky',n:'Minefield',d:'Twelve bombs out. A click only blows those near your crosshair',i:'mines'},
-    weight:{t:'wa',q:'sticky',n:'Dead weight',d:'Bombs home in on vehicles and slow down what they stick to',i:'siege'},
-    batter:{t:'wa',q:'sticky',n:'Battering ram',d:'Bombs go on your own ride. Get close and blow: 60% more damage',i:'skull'},
-    fence:{t:'wa',q:'sticky',mt:1,n:'Tripwire',d:'Bombs close together are joined by lightning that burns who crosses',i:'emp'},
-    domino:{t:'wa',q:'sticky',mt:1,n:'Domino',d:'They blow one after another, each bigger than the last',i:'nova'}},
+  cards:{sticky:{t:'gun',n:'Sticky bombs',d:'Hold to throw bombs that stick, click to blow them up',i:'sticky'},
+    hair:{t:'wa',q:'sticky',n:'Hair trigger',d:'Four quick bombs you can blow up right away, in the air too',i:'flak'},
+    field:{t:'wa',q:'sticky',n:'Minefield',d:'Up to twelve bombs. A click blows those near your aim',i:'mines'},
+    weight:{t:'wa',q:'sticky',n:'Dead weight',d:'Bombs home in on vehicles and slow what they stick to',i:'siege'},
+    batter:{t:'wa',q:'sticky',n:'Battering ram',d:'Bombs stick to your own ride: get close. +60% damage',i:'skull'},
+    fence:{t:'wa',q:'sticky',mt:1,n:'Tripwire',d:'Lightning between your bombs hurts who crosses it',i:'emp'},
+    domino:{t:'wa',q:'sticky',mt:1,n:'Domino',d:'Bombs explode one by one, each bigger than the last',i:'nova'}},
   sim(X){const {S,P,PL,NP,GUN,AUG,atkOf,foesNear,unitsNear,ENEMY,WP,RAPIER,world,map,rand,DT,ev,each,foes,spotOf,open,land1,gunStats,rideOf,gunOf,gunsOf,alive,exec,G,SOLID,VEHICLE,trainRay,rayGround,pCross,pMap,pVec,barrelsBy,minesBy,hurt,strikeAt}=X;
     const g=13,B=[],R=new Map(),done=new Map(),bang=[],st=PL.map(()=>({clip:6,n:0,hold:0,was:0,hot:0,k:0,val:0})),dom=[],mine=i=>i===S.me||S.auth&&PL[i].bot,Q=S.sticky={B,R,st,armed:b=>S.t>=b.t+b.arm};let tk=0;
     const toi=h=>h?h.timeOfImpact??h.toi:1e9,of=i=>B.filter(b=>b.o===i),ready=i=>B.some(b=>b.o===i&&S.t>=b.t+b.arm-.12);
