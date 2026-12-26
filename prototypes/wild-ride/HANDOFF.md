@@ -50,5 +50,8 @@ Looks: `look.mjs`, `unlocks.mjs`, `touchcards.mjs`, or a few lines of your own t
 - Never measured on a real phone: frame rate, heat, battery (the Speed test in the pause menu shows them), loudness of the sounds.
 - Online only tried with several pages in one browser, not on the real platform with several people.
 - Balance is measured with bots only, at two levels of skill.
+- For bots most vehicle augments are hardly felt (`balance/vaugbench.txt`); the next thing to work on.
+- From about level 17 the new cards run out, hands are small percents and ranks again.
+- Three drives of the physics test still go wrong: `node tools/soak.mjs one car aug 157` (stuck), `one hover aug 87` (spins), `one ball aug 166` (falls through).
 - 16 ms script a picture on a slow phone isn't reached (about 21 to 26 at 4x), it falls to a steady 30 there. Less needs the rules in a worker.
 - Left over and unused: see `UNUSED.md`.

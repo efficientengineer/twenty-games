@@ -524,3 +524,10 @@ scatter                     102    9.5  1.2  -2.1  -0.80  0.28  -2.9            
 - No augment stands out in its slot and no combination once its parts are taken out. Most have few seats and are pulled towards 0, so this can miss a strong one; the joint fit of all machines decides.
 - Start bases 8.3 to 18.3% (+-4.3), places 4.10 to 5.03 (+-.30).
 - Matches last 19.4 minutes. Level 30 at 16.7, reached by 53% of seats, and 7% of the match is played at the cap (plain G4: 93%, 14%). XP and place go together much more than before (0.80, plain G4 0.14), so with the new end of a match XP counts.
+
+### G5 together: with all augments, build 0b3173a, three machines, 162 full matches of normal bots, 60 of experts, 60 with half the seats without cards
+Normal bots, win% (+-0.8 to 1.2, even is 12.5): mech 16.5 (z 3.7), ball 13.3, bike 12.7, truck 12.1, car 11.9, hover 10.9, heli 10.9 | sniper 15.9 (z 3.7), rifle 13.6, flame 13.3, disc 12.9, swarm 12.8, launcher 11.5, arc 11.4, sticky 11.0, scatter 10.8 (z -2.1). No augment out in its slot, no combination out with its parts taken out (12.2 to 13.1).
+Experts: sniper 29.6 (z 7.4) with every one of its augments, rifle 20.4 (z 4.0), flame 13.9, swarm 11.2, arc 10.8, disc 10.3, launcher 9.4, scatter 9.3, sticky 7.2 (z -4.3); mech 16.9.
+Half the seats with only power, health, crit and reload: the others win 54 of 60.
+**Step after it (23047f0):** sniper rate .95 -> .8 (its 94 damage stays: exactly one runner), rifle dmg 12.5 -> 11.5, scatter dmg 11.5 -> 12.4, sticky dmg 80 -> 86, mech health 395 -> 365. Not `vs`: that is only what bots expect (afe7f8a had that mistake, nothing was measured on it).
+Also new from there on: a mixed hand always holds a new card, bots with Juggler time their catches.
