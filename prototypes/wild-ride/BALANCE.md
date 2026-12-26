@@ -296,3 +296,7 @@ The ball's level went from +1.09 to +0.22. Its win rate was 7.2 +-2.5% here and 
 - Vehicles 10.5 to 13.3% besides the ball, which was lowered after that.
 - Open: the ball needs 40 matches with its last numbers. The helicopter levels slowly (-0.66) but wins its share. The arc gun, the mech and the truck are at the low end, the sniper at the high end.
 - All of it is measured on bots. They don't use cover, bait or feint, so what rewards that (sniper, sticky traps, disc catches, helicopter height) may be stronger with people.
+
+### Farm 1: all augments, 424 matches on build 28c7d10 (six machines so far)
+Vehicles 11.8 to 12.8% except the helicopter at 13.9 +-0.7. Weapons: rifle 14.2, sniper 13.5, scatter 13.0, flame 12.9, launcher 12.3, swarm 12.1, arc 11.9, sticky 11.6, disc 11.2, each +-0.5. Augments 12.0 to 13.0, combinations 12.2 to 13.3 (shrunk).
+Changes: disc damage 44 to 47, sticky 74 to 77, arc 5.2 to 5.4, helicopter health 305 to 292. The rifle waits for the full-length matches.

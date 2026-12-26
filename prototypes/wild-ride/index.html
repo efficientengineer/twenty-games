@@ -107,7 +107,7 @@ const VEH = {
   bike:  { name:'Motorbike', mass:240, half:[.22,.38,.85], hub:.02, com:-.22, r:.34, rest:.42, track:0, axles:[-.72,.72], drive:[0,1], force:2800, power:62000, hp:285, mountPos:[[0,.54,.75]], lean:true, seat:[0,.75,.15], surf:{asphalt:1,dirt:.95,trail:.95,grass:.92}, drag:{asphalt:0,dirt:.004,trail:.004,grass:.015}, grip:1.4, steer:26, ramK:1, hz:1.2, cam:[4.8,1.9] },
   car:   { name:'Car', mass:1200, half:[.95,.34,2.1], hub:-.05, com:-.32, r:.36, rest:.36, track:.86, axles:[-1.35,1.3], drive:[.25,.75], force:11500, power:330000, hp:370, mountPos:[[0,.77,.5],[0,.4,-1.3]], seat:[-.4,.4,0], surf:{asphalt:1,dirt:.92,trail:.9,grass:.86}, drag:{asphalt:0,dirt:.008,trail:.012,grass:.025}, grip:1, steer:38, ramK:1, hz:1, cam:[6.6,2.3] },
   truck: { name:'Armored truck', mass:5200, half:[1.35,.75,3.1], hub:-.3, com:-.85, r:.62, rest:.55, track:1.2, axles:[-2.1,.6,2.1], drive:[.34,.33,.33], force:29000, power:560000, hp:540, mountPos:[[0,1.44,-1.5],[0,.82,.7],[0,.82,2.3]], seat:[-.6,1,-1.6], surf:{asphalt:.95,dirt:.93,trail:.9,grass:.88}, drag:{asphalt:0,dirt:.003,trail:.005,grass:.01}, grip:.78, steer:38, ramK:1, hz:.85, cam:[10.5,4] },
-  heli:  { name:'Helicopter', mass:1800, half:[.95,.8,1.9], hp:305, mountPos:[[-1.25,-.75,0],[1.25,-.75,0]], seat:[-.4,.2,-.8], heli:true, com:-.3, cam:[11,3.6] },
+  heli:  { name:'Helicopter', mass:1800, half:[.95,.8,1.9], hp:292, mountPos:[[-1.25,-.75,0],[1.25,-.75,0]], seat:[-.4,.2,-.8], heli:true, com:-.3, cam:[11,3.6] },
   jet:   { name:'Jetpack', mass:140, half:[.35,.7,.35], hp:140, mountPos:[], seat:[0,.6,0], heli:true, jet:true, com:0, cam:[6,1.8] } // counts as a helicopter wherever that means no wheels
 };
 // ---- mods: one file each in mods/, put in here by tools/build.mjs. Edit the files, never this block. How they work: MODS.md
@@ -117,7 +117,7 @@ const MODS=[],MOD=(n,m)=>MODS.push({n,...m});
 // Arc gun: a beam that takes hold of what you point at. Held on one target it steps up twice, the closer your aim the sooner. Runs hot
 MOD('arc',{
   // lock, keep: how far off the aim (radians) it takes hold and lets go. hold: how much further than range it stretches. step: seconds to the next stage. heat: seconds until too hot, vent: until it works again
-  wp:{arc:{dmg:5.2,rate:10,range:36,bot:32,est:2,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3,4.2],heat:4.6,vent:2.4,n:'Arc gun'}},
+  wp:{arc:{dmg:5.4,rate:10,range:36,bot:32,est:2,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3,4.2],heat:4.6,vent:2.4,n:'Arc gun'}},
   cards:{arc:{t:'gun',n:'Arc gun',d:'A beam that grabs a target and burns hotter the longer you hold on',i:'emp'},
     fork:{t:'wa',q:'arc',mt:1,n:'Forked',d:'The beam splits off to two more targets close by',i:'emp'},
     melt:{t:'wa',q:'arc',mt:1,n:'Meltdown',d:'Overheating blows up what you hold and all around it',i:'nova'},
@@ -323,7 +323,7 @@ MOD('ball',{
 // Saw disc. Hold shows the way, let go throws: it runs along the ground, cuts through what it meets, bounces off walls, and flies home to wherever you are by then.
 // A press while it is out calls it back. Let go just as it lands in your hand and the next throw is hot.
 MOD('disc',{
-  wp:{disc:{dmg:44,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
+  wp:{disc:{dmg:47,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
   cards:{disc:{t:'gun',n:'Saw disc',d:'Cuts through all, bounces, comes back to you',i:'disc'},
     guided:{t:'wa',q:'disc',n:'On a wire',d:'The saw flies where you look, twice as far',i:'crit'},
     bite:{t:'wa',q:'disc',n:'Chainsaw',d:'Stays stuck in vehicles and big units and keeps cutting',i:'skull'},
@@ -769,7 +769,7 @@ MOD('old',{
 // Sticky bombs. Hold to lay them, let go and they stay, press again and all of them go off. Your own blast throws you but never hurts you
 MOD('sticky',{
   // clip: bombs loaded, max: bombs out, re: seconds to load one, also while the other gun is out, arm: seconds before it can go off, st: what each further bomb adds on one target
-  wp:{sticky:{dmg:74,rate:3.2,range:60,rad:6.5,bot:34,est:.35,clip:6,max:6,re:.85,arm:.6,st:.9,sp:36,n:'Sticky bombs'}},
+  wp:{sticky:{dmg:77,rate:3.2,range:60,rad:6.5,bot:34,est:.35,clip:6,max:6,re:.85,arm:.6,st:.9,sp:36,n:'Sticky bombs'}},
   cards:{sticky:{t:'gun',n:'Sticky bombs',d:'Hold to lay them, click again to blow them all up',i:'sticky'},
     hair:{t:'wa',q:'sticky',n:'Hair trigger',d:'Four fast bombs that can go off at once, in the air too',i:'flak'},
     field:{t:'wa',q:'sticky',n:'Minefield',d:'Twelve bombs out. A click only blows those near your crosshair',i:'mines'},
