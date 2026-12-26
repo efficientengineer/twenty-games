@@ -1,0 +1,60 @@
+# Plain balance: 4 vehicles x 5 weapons, no augments
+
+How to repeat it: `node tools/arena.mjs run 40 out.jsonl seed=80000`, then `node tools/arena.mjs show out.jsonl` (`cells=1` for every vehicle with every weapon). `node tools/botlab.mjs SEED MIN` shows what each bot does in one match: speed, distance, hits, crashes.
+
+## How others do it
+Seen as search summaries only unless marked read; most of these sites are blocked from here.
+- [Riot, champion balance framework](https://www.leagueoflegends.com/en-us/news/dev/dev-champion-balance-framework/) and its [update](https://www.leagueoflegends.com/en-us/news/dev/dev-balance-framework-update/): fixed win rate bands decide what is changed (too strong from about 54.5% down to 52.5% as the ban rate rises, too weak at 49% or less), and where the sample is too small for win rates they use another measure (pick and ban). Here: a fixed band too, and the level at the end as the second, steadier measure.
+- [Supercell, Clash Royale](https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-1): playtests plus use rate and win rate; a [third party](https://royaleapi.com/blog/champion-card-trends) gives 45 to 55% as their band. A win rate is read with what the card is played with. Here: the fit takes the partners out.
+- [Blizzard, Overwatch](https://overwatch.blizzard.com/en-us/news/24003143/directors-take-retrospective-on-season-6-hero-balance/): "unmirrored" win rate, read by skill tier.
+- [Bungie, Halo 3 sniper rifle](https://gamedeveloper.com/design/video-0-2-seconds-to-balancing-i-halo-3-i-s-sniper-rifle): it did too much in other roles, so they changed the time between shots, not the damage: the role stays, the rest gets worse. Here: change the number that hurts what a weapon should not be good at, and leave the one that makes it what it is.
+- [Hunter 2004](https://projecteuclid.org/journals/annals-of-statistics/volume-32/issue-1/MM-algorithms-for-generalized-Bradley-Terry-models/10.1214/aos/1079120141.pdf), [PlackettLuce for R](https://arxiv.org/pdf/1810.12068): a model for whole finishing orders with standard errors. Uses all eight places, not only the winner.
+- [TrueSkill](https://www.microsoft.com/en-us/research/project/trueskill-ranking-system/) (read): eight-player free-for-all needs at least 3 games a player for a rating, two-player 12, and up to three times more in practice. A ranking of eight tells far more than a win.
+
+## How many matches (own arithmetic)
+Every match gives 8 seats: 2 of each of 4 vehicles, about 3 of each of 5 weapons. A win rate of 12.5% over 40 matches (80 seats) has an error of 3.7 points for a vehicle, and only differences over 7 points count. A mean place has an error of 0.26.
+The level at the end has an error of 0.22 after 24 matches, on a mean near 20, so it finds a strong weapon long before the wins do. It only explains part of the place (correlation 0.39), so both are kept: a change is made when the level is off by |z| > 2, or the place is.
+
+## The bots
+- They shoot through the same code as a player: rays, pellets, the flame's cone, grenades that fly. No hit is given away and none is rolled.
+- Their hand (`botAim`) is off by an error that wanders, is large on a new target and grows with how fast the target crosses the view. The sizes are my own choice, set so that a rifle hits about 50%, a sniper 60% and a scattergun lands 25% of its pellets. No study was found that gives them.
+- `dps(weapon, distance, size)` works out what a weapon does from its numbers. From it come the choice of weapon, the distance they fight at (what I do for what comes back), and when to flee. New weapons need nothing but `WP` numbers; one with its own `bot` uses `bot:` as its range.
+- They circle and turn about, drive faster on straights, boost, ram when the numbers of the vehicle (`ramD`, `unitD`, `rmD`, mass) make it pay, run when losing, and swap a damaged ride for a fresh one on the player's clock. Helicopters fly straight, strafe with the nose on the target, and take crates.
+- Not taught: cover, bait, feints, aiming ahead of a turn.
+
+## Log
+Fit columns: win% in an average field, and level against the match's mean, both with +-.
+
+### Round 1: numbers as found, 24 matches, seeds 80200-80223
+| | win% | level | units dmg/min |
+|---|---|---|---|
+| bike | 14.7 +-1.8 | -0.23 +-0.23 | |
+| car | 13.5 +-1.7 | +0.59 | |
+| heli | 11.9 +-1.5 | -0.84 | |
+| truck | 10.3 +-1.4 | +0.48 | |
+| flame | 16.8 +-2.0 | +0.01 +-0.22 | 951 |
+| rifle | 13.3 +-1.7 | -0.24 | 758 |
+| launcher | 12.8 +-1.5 | +1.63 | 4593 |
+| scatter | 10.4 +-1.4 | -0.73 | 546 |
+| sniper | 10.2 +-1.3 | -0.67 | 1037 |
+
+The launcher does five times the damage of the rest: a blast hits a whole pack.
+
+Changes: launcher damage 85 to 66, rate 1.05 to 0.8, blast 6 to 5 m. Scattergun pellet 9.5 to 11.5, spread 0.2 to 0.17. Sniper 88 to 100. Rifle 13 to 14. Helicopter health 215 to 250.
+
+### Round 2: 24 matches, same seeds as round 1
+| | win% | level | units dmg/min |
+|---|---|---|---|
+| car | 14.6 +-1.9 | +0.40 +-0.20 | |
+| truck | 12.7 +-1.6 | +0.65 | |
+| bike | 12.5 +-1.6 | -0.05 | |
+| heli | 10.5 +-1.4 | -1.00 | |
+| rifle | 14.4 +-1.8 | +0.68 +-0.19 | 950 |
+| flame | 14.4 +-1.7 | +0.13 | 894 |
+| sniper | 12.1 +-1.5 | -0.48 | 1375 |
+| scatter | 11.4 +-1.4 | -0.19 | 900 |
+| launcher | 10.5 +-1.3 | -0.14 | 2167 |
+
+The launcher is still the best against crowds (twice the damage to units) and the worst against rivals (25 a minute, others 40 to 118): its character stays.
+
+Changes: rifle damage back to 13. Sniper rate 0.85 to 0.95. Helicopter health 250 to 290, speed 21 to 23 (27 to 30 with boost; the bike does 34 to 36).
