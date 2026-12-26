@@ -1,7 +1,7 @@
 // Arc gun: a beam that takes hold of what you point at. Held on one target it steps up twice, the closer your aim the sooner. Runs hot
 MOD('arc',{
   // lock, keep: how far off the aim (radians) it takes hold and lets go. hold: how much further than range it stretches. step: seconds to the next stage. heat: seconds until too hot, vent: until it works again
-  wp:{arc:{dmg:4.8,rate:10,range:36,bot:32,est:2,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3,4.2],heat:4.6,vent:2.4,n:'Arc gun'}},
+  wp:{arc:{dmg:5.2,rate:10,range:36,bot:32,est:2,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3,4.2],heat:4.6,vent:2.4,n:'Arc gun'}},
   cards:{arc:{t:'gun',n:'Arc gun',d:'A beam that grabs a target and burns hotter the longer you hold on',i:'emp'},
     fork:{t:'wa',q:'arc',mt:1,n:'Forked',d:'The beam splits off to two more targets close by',i:'emp'},
     melt:{t:'wa',q:'arc',mt:1,n:'Meltdown',d:'Overheating blows up what you hold and all around it',i:'nova'},
