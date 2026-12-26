@@ -415,3 +415,10 @@ Fitted win rate, even is 12.5, about +-0.8.
 
 Vehicle with weapon and pairs of weapons (first 160 matches): as spread as chance gives. Left to fix: the helicopter, little damage, maybe how bots fly it (plain-balance agent). Places by base: 3.91 (base 3) to 5.62 (base 0) (ball agent).
 - Checked on 16 full matches (seeds 89100-89115, commit ee9cbba): the helicopter is 4.9% +-1.6 under the mean in XP, in G2 it was 9.7% +-1.0. Rival damage 222 a minute (192), knockouts 6.7 a match (5.9), others about 10. So about half of the gap was the bot. The rest isn't explained: it still hits rivals a third less than the others. The launcher earns more with its lob on the spot (+3.5% +-1.4, G2 -0.4%), arc (-4.9%) and scatter (-4.2%) are low. No vehicle in `deaths.mjs 1` went from healthy to gone within 1.5 s.
+
+### What the helicopter still lacks
+`tools/duels.mjs` compares fights with rivals by vehicle, on build c09213a.
+- It now has a rival as its target as often as the others (9.5%, others 6 to 13%) and hits as well: on the same kind of target at the same distance its rifle does the same damage a shot as from the ground.
+- It is seldom close. Within 45 m of a rival it spends about 29 s in six minutes, the others 50 s, and a shot from under 25 m does up to twice what one from 25 to 45 m does. In one set of four matches it fought at 64 m on average, bike and car at 38 to 45.
+- It can't choose its fights: 23 m/s against rivals at 30 and more. Bots that boost towards a rival didn't help (rival damage 191 to 114 a minute in four matches, noisy), so that is out again.
+- So what is left is the vehicle: it lacks speed to catch or leave, not damage.
