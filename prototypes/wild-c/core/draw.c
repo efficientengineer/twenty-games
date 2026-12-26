@@ -11,17 +11,18 @@ static const char*const SRC[][2]={
 void main(){vec3 p=a.xyz*i.w+i.xyz;w=clamp((1.-Cam.w)*4.,0.,1.)*(1.-smoothstep(6.,45.,length(p)));L=lit(n.xyz);g=1.-c.a;K=a.w>=4.?k.rgb:c.rgb;K*=K;uv=(p.xz+Cam.xz)/320.+.5;gl_Position=place(p,F);}",
 FS "uniform sampler2D T,N;in highp vec2 uv;in vec3 L,K;in vec2 F;in float g,w;out vec4 o;\n" TONE
 "void main(){vec3 t=texture(T,uv).rgb;t*=t;t*=.68+.4*texture(N,uv*80.).r+.24*texture(N,uv*13.).r;t*=1.+w*(1.3*texture(N,uv*431.).r+1.1*texture(N,uv*1777.).r-1.2);o=vec4(mix(enc(mix(K,t,g)*L),SKY,F.x)*F.y,1.);}"},
-// a body. a.w: which limb, and when its step begins. n.w: how far down it. i: where, yaw. q: up, where in the stride. d: the ground under each foot. m: stride, share of it standing, bend, how much in the air. fx: white, size, jaw, size
-{VS "layout(location=0)in vec4 a;layout(location=1)in vec4 n;layout(location=2)in vec4 c;layout(location=3)in vec4 i;layout(location=4)in vec4 q;layout(location=5)in vec4 d;layout(location=6)in vec4 k;layout(location=7)in vec4 fx;layout(location=8)in vec4 m;uniform vec4 U;out vec3 K,Q;out vec2 F;out float Z;\n" TONE
-"void main(){int w=int(a.w),l=w&7;vec3 p=a.xyz/2048.,N=n.xyz;float S=(fx.y*65280.+fx.w*255.)/65535.;S*=S*128.;Q=p;Z=S;\
-float ph=q.w*.5+.5,L=m.x*2.,D=m.y,B=m.z*2.-1.,A=m.w,go=min(1.,L*.9),beat=6.2832*ph,T=U.x/(1.+S*.12)+k.a*40.;\
-float back=smoothstep(.3,3.4,p.z),fore=smoothstep(-.7,-2.3,p.z),leg=0.;\
-if(l>0&&l<7){leg=n.w*n.w*(1.6-.6*n.w);float t=n.w,c=fract(ph+float(w>>3)/16.),x,h=0.;if(c<D)x=.5-c/D;else{float u=(c-D)/(1.-D);x=-.5+u*u*(3.-2.*u);h=sin(3.1416*u);}h*=smoothstep(.0,.2,L);\
-bool R=(l&1)==0;float g=l<3?(R?d.y:d.x):l>4?(R?d.w:d.z):R?(d.y+d.w)*.5:(d.x+d.z)*.5;\
-p+=mix(vec3(0.,h*.34*L+g*.635,-x*L),vec3(0.,.3,.35*sign(p.z)),A)*leg;p.y+=h*.3*L*t*(1.-t)*4.;}\
-if(l==7){float o=fx.z*n.w;p.y-=o*.5;p.z+=o*fx.z*.18;}else if(p.z<-1.2&&l==0)p.y+=fx.z*.22*fore;\
-float up=1.-leg;p.y+=up*(abs(sin(beat))-.5)*.09*go*(1.-A);p.x+=up*(back*back*(sin(beat-p.z*1.1)*.5*go+sin(T*1.7-p.z)*.12)-(back*1.1-fore*.55)*B);p.y+=back*back*(sin(T*1.1-p.z*.8)*.07+A*.5);\
-p*=1.+up*.012*sin(T*2.);\
+// a body. a.w: which limb. n.w: how far down it. i: where, yaw. q: up, how much it sways. fx: white, size, jaw, size. m: crouch, beat, bend, how much in the air. f: how far each foot is from its place. J: hip, knee and foot of every leg. A leg is two stiff bones that bend at the knee so the foot gets there
+{VS "layout(location=0)in vec4 a;layout(location=1)in vec4 n;layout(location=2)in vec4 c;layout(location=3)in vec4 i;layout(location=4)in vec4 q;layout(location=6)in vec4 k;layout(location=7)in vec4 fx;layout(location=8)in vec4 m;layout(location=9)in vec4 f0;layout(location=10)in vec4 f1;layout(location=11)in vec4 f2;layout(location=12)in vec4 f3;layout(location=13)in vec4 f4;layout(location=14)in vec4 f5;uniform vec4 U;uniform vec4 J[24];out vec3 K,Q;out vec2 F;out float Z;\n" TONE
+"vec3 tn(vec3 v,vec3 a,vec3 b){vec3 c=cross(a,b);return v+cross(c,v)+cross(c,cross(c,v))/(1.0001+dot(a,b));}\
+void main(){int l=int(a.w);vec3 p=a.xyz/2048.,N=n.xyz;float S=(fx.y*65280.+fx.w*255.)/65535.;S*=S*128.;Q=p;Z=S;\
+float B=m.z*2.-1.,A=m.w,go=max(0.,q.w),beat=6.2832*m.y,T=U.x/(1.+S*.12)+k.a*40.,big=step(.5,S);\
+float back=smoothstep(.3,3.4,p.z),fore=smoothstep(-.7,-2.3,p.z),dy=-m.x*mix(.42,.2,big)+(abs(sin(beat))-.5)*.09*go*(1.-A)*big;\
+if(l>0&&l<9){int j=(l-1)*3;vec4 f[6]=vec4[6](f0,f1,f2,f3,f4,f5);vec3 H=J[j].xyz,E=J[j+1].xyz,G=J[j+2].xyz,o=vec3(f[j>>2][j&3],f[(j+1)>>2][(j+1)&3],f[(j+2)>>2][(j+2)&3])*4.,h=H+vec3(0.,dy,0.),D=G+o-h;\
+float a1=length(E-H),a2=length(G-E),d=max(length(D),.05),st=max(1.,d/(a1+a2)*1.002);a1*=st;a2*=st;d=max(d,abs(a1-a2)+.02);vec3 u=normalize(D),v=normalize(G-H),w=E-H;w-=v*dot(w,v);w=tn(w,v,u);w=normalize(w-u*dot(w,u));\
+float x=(a1*a1-a2*a2+d*d)/(2.*d),y=sqrt(max(0.,a1*a1-x*x));vec3 e=h+u*x+w*y,g=h+u*d,b0=normalize(E-H),b1=normalize(G-E),c0=normalize(e-h),c1=normalize(g-e);\
+float t=smoothstep(.44,.56,n.w),r=smoothstep(.0,.14,n.w);vec3 P=mix(h+tn(p-H,b0,c0)*st,e+tn(p-E,b1,c1)*st,t);N=normalize(mix(N,mix(tn(N,b0,c0),tn(N,b1,c1),t),r));p=mix(p+vec3(0.,dy,0.),P,r);}\
+else{if(l==9){float o=fx.z*n.w;p.y-=o*.5;p.z+=o*fx.z*.18;}else if(p.z<-1.2)p.y+=fx.z*.22*fore*big;\
+p.x+=back*back*(sin(beat-p.z*1.1)*.5*go+sin(T*1.7-p.z)*.12)-(back*1.1-fore*.55)*B*big;p.y+=dy+back*back*(sin(T*1.1-p.z*.8)*.07+A*.5);p*=1.+.012*sin(T*2.);}\
 vec3 y=normalize(q.xyz),z=vec3(sin(i.w),0.,cos(i.w));z=normalize(z-y*dot(z,y));mat3 M=mat3(cross(y,z),y,z);N=M*N;\
 vec3 t=k.rgb;t=mix(vec3(dot(t,vec3(.3,.5,.2))),t,.8);vec3 b=mix(c.rgb,c.rgb*t,c.a);b*=b;K=enc(b*lit(N)*(.72+.28*smoothstep(-1.2,.5,p.y)));K=mix(K,vec3(1.),fx.x);gl_Position=place(M*p*S+i.xyz,F);F.x*=1.-min(.72,max(0.,S-1.)*.05);K=mix(K,SKY,F.x)*F.y;}",
 FS "in highp vec3 Q;in vec3 K;in vec2 F;in float Z;out vec4 o;\
@@ -38,8 +39,8 @@ FS "uniform sampler2D A;in vec2 uv;in vec4 K;out vec4 o;void main(){o=K*texture(
 {"#version 300 es\nprecision highp float;uniform vec4 R,M,Q;out vec2 q;out highp vec2 uv;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec2 p=M.xy+q*M.z;gl_Position=vec4(p.x*R.x-1.,1.-p.y*R.y,0.,1.);uv=(Q.xy+mat2(Q.z,-Q.w,Q.w,Q.z)*q*M.w)/320.+.5;}",
 FS "uniform sampler2D T;uniform highp vec4 M;in vec2 q;in highp vec2 uv;out vec4 o;void main(){float d=length(q),a=clamp((1.-d)*M.z,0.,1.);vec3 c=texture(T,uv).rgb;c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.7)*.72;c=mix(c,vec3(.95),clamp((d-.97)*M.z,0.,1.));o=vec4(c*a,a);}"}};
 enum{P_WORLD,P_BALL,P_SPR,P_UI,P_MAP,NPROG};
-static struct{u32 id;i32 VP,Cam,R,U,M,Q;}P[NPROG];
-typedef struct{V3 p;float yaw;i16 q[4];i8 d[4];u8 c[4],fx[4],m[4];}BI;typedef struct{V3 p;float s;u8 c[4];}TI;
+static struct{u32 id;i32 VP,Cam,R,U,M,Q,J;}P[NPROG];
+typedef struct{V3 p;float yaw;i16 q[4];u8 c[4],fx[4],m[4];i16 f[24];}BI;typedef struct{V3 p;float s;u8 c[4];}TI;
 #define MAXSPR 5000
 #define NEARS 36
 #define MIDS 110
@@ -58,7 +59,7 @@ static void corners(int part){unsigned long o=W_.part[part].v*16;glBindBuffer(G_
 static void param(int mip,int wrap,int mag){glTexParameteri(G_TEX,0x2801,mip?0x2703:0x2601);glTexParameteri(G_TEX,0x2800,mag);glTexParameteri(G_TEX,0x2802,wrap?0x2901:0x812F);glTexParameteri(G_TEX,0x2803,wrap?0x2901:0x812F);}
 void d_init(void){w_init();
   for(int i=0;i<NPROG;i++){u32 p=P[i].id=glCreateProgram();for(int k=0;k<2;k++){u32 s=glCreateShader(k?0x8B30:0x8B31);glShaderSource(s,1,&SRC[i][k],0);glCompileShader(s);glAttachShader(p,s);}glLinkProgram(p);}
-  for(int i=0;i<NPROG;i++){u32 p=P[i].id;glUseProgram(p);P[i].VP=glGetUniformLocation(p,"VP");P[i].Cam=glGetUniformLocation(p,"Cam");P[i].R=glGetUniformLocation(p,"R");P[i].U=glGetUniformLocation(p,"U");P[i].M=glGetUniformLocation(p,"M");P[i].Q=glGetUniformLocation(p,"Q");i32 l;if((l=glGetUniformLocation(p,"T"))>=0)glUniform1i(l,0);if((l=glGetUniformLocation(p,"N"))>=0)glUniform1i(l,1);if((l=glGetUniformLocation(p,"A"))>=0)glUniform1i(l,2);}
+  for(int i=0;i<NPROG;i++){u32 p=P[i].id;glUseProgram(p);P[i].VP=glGetUniformLocation(p,"VP");P[i].Cam=glGetUniformLocation(p,"Cam");P[i].R=glGetUniformLocation(p,"R");P[i].U=glGetUniformLocation(p,"U");P[i].M=glGetUniformLocation(p,"M");P[i].Q=glGetUniformLocation(p,"Q");P[i].J=glGetUniformLocation(p,"J");i32 l;if((l=glGetUniformLocation(p,"T"))>=0)glUniform1i(l,0);if((l=glGetUniformLocation(p,"N"))>=0)glUniform1i(l,1);if((l=glGetUniformLocation(p,"A"))>=0)glUniform1i(l,2);}
   glGenBuffers(1,&vb);glGenBuffers(1,&ib);glGenBuffers(1,&sb);glGenBuffers(1,&ub);glGenBuffers(1,&ui_i);glGenVertexArrays(24,vao);glGenVertexArrays(3,vfx);glGenVertexArrays(BODY,vbo_);glGenVertexArrays(1,&vui);glBindVertexArray(vao[0]);
   glBindBuffer(G_ARRAY,vb);glBufferData(G_ARRAY,W_.nvtx*16,W_.vtx,G_STATIC);glBindBuffer(G_ELEM,ib);glBufferData(G_ELEM,W_.nidx*2,W_.idx,G_STATIC);
   int np=W_.npart-2-BODY;for(int i=0;i<np;i++){glBindVertexArray(vao[i]);corners(i);}
@@ -78,7 +79,7 @@ void d_init(void){w_init();
     for(int i=0;i<k;i+=3){V3 a=V(dv[i].p[0],dv[i].p[1],dv[i].p[2]),b=V(dv[i+1].p[0],dv[i+1].p[1],dv[i+1].p[2]),c=V(dv[i+2].p[0],dv[i+2].p[1],dv[i+2].p[2]),n=norm(cross(sub(b,a),sub(c,a)));for(int q=0;q<3;q++){dv[i+q].n[0]=n.x*127;dv[i+q].n[1]=n.y*127;dv[i+q].n[2]=n.z*127;}}
     glGenBuffers(1,&dvb);glGenVertexArrays(3,vdt);for(int t=0;t<3;t++){glBindVertexArray(vdt[t]);glBindBuffer(G_ARRAY,dvb);if(!t)glBufferData(G_ARRAY,k*16,dv,G_STATIC);unsigned long o=d0[t]*16;attr(0,4,G_SHORT,0,16,o,0);attr(1,4,G_BYTE,1,16,o+8,0);attr(2,4,G_UBYTE,1,16,o+12,0);glBindBuffer(G_ARRAY,sb);o=__builtin_offsetof(__typeof__(FX),d)+t*sizeof FX.d[0];attr(3,4,G_FLOAT,0,20,o,1);attr(4,4,G_UBYTE,1,20,o+16,1);}}
 #define F_(x) __builtin_offsetof(__typeof__(FX),x)
-  for(int k=0;k<BODY;k++){glBindVertexArray(vbo_[k]);corners(np+k);for(int j=3;j<9;j++){glEnableVertexAttribArray(j);glVertexAttribDivisor(j,1);}}
+  for(int k=0;k<BODY;k++){glBindVertexArray(vbo_[k]);corners(np+k);for(int j=3;j<15;j++)if(j!=5){glEnableVertexAttribArray(j);glVertexAttribDivisor(j,1);}}
   for(int k=0;k<2;k++){glBindVertexArray(vfx[k]);corners(np+BODY+k);glBindBuffer(G_ARRAY,sb);unsigned long o=k?F_(g):F_(t);attr(3,4,G_FLOAT,0,20,o,1);attr(4,4,G_UBYTE,1,20,o+16,1);}
   glBindVertexArray(vfx[2]);glBindBuffer(G_ARRAY,sb);{unsigned long o=F_(s);attr(3,4,G_FLOAT,0,40,o,1);attr(4,4,G_FLOAT,0,40,o+16,1);attr(6,4,G_UBYTE,1,40,o+32,1);attr(7,4,G_UBYTE,1,40,o+36,1);}
   glBindVertexArray(vui);glBindBuffer(G_ARRAY,ub);attr(0,2,G_FLOAT,0,16,0,0);attr(1,2,G_USHORT,0,16,8,0);attr(2,4,G_UBYTE,1,16,12,0);{static u16 q[MAXQ*6];for(int i=0;i<MAXQ;i++){static const u8 o[6]={0,1,2,2,1,3};for(int k=0;k<6;k++)q[i*6+k]=i*4+o[k];}glBindBuffer(G_ELEM,ui_i);glBufferData(G_ELEM,sizeof q,q,G_STATIC);}
@@ -99,11 +100,27 @@ void spr(V3 p,float s,V3 a,int k,const u8*c,int al,int tile,int add_){if(ns>=MAX
 static void use(int i){glUseProgram(P[i].id);if(P[i].VP>=0)glUniformMatrix4fv(P[i].VP,1,0,C.VP);if(P[i].Cam>=0)glUniform4f(P[i].Cam,C.cam.x,C.cam.y,C.cam.z,C.vf);}
 static void inst(int k,int n){const Part*p=W_.part+W_.npart-2+k;if(!n)return;glBindVertexArray(vfx[k]);glDrawElementsInstanced(G_TRI,p->ni,G_USHORT,OFF(p->i*2),n);C.draws++;C.tris+=p->ni/3*n;}
 // the bodies, sorted by shape
-static void bodies(void){int n=0;glUniform4f(P[P_BALL].U,C.t,0,0,0);glBindBuffer(G_ARRAY,sb);for(int k=0;k<BODY;k++){if(!nb_[k])continue;const Part*p=W_.part+W_.npart-2-BODY+k;glBindVertexArray(vbo_[k]);unsigned long o=n*sizeof(BI);const int S=sizeof(BI);glVertexAttribPointer(3,4,G_FLOAT,0,S,OFF(o));glVertexAttribPointer(4,4,G_SHORT,1,S,OFF(o+16));glVertexAttribPointer(5,4,G_BYTE,1,S,OFF(o+24));for(int j=0;j<3;j++)glVertexAttribPointer(6+j,4,G_UBYTE,1,S,OFF(o+28+j*4));glDrawElementsInstanced(G_TRI,p->ni,G_USHORT,OFF(p->i*2),nb_[k]);n+=nb_[k];C.draws++;C.tris+=p->ni/3*nb_[k];}}
+static void bodies(void){int n=0,J=-1;glUniform4f(P[P_BALL].U,C.t,0,0,0);glBindBuffer(G_ARRAY,sb);for(int k=0;k<BODY;k++){if(!nb_[k])continue;const Part*p=W_.part+W_.npart-2-BODY+k;glBindVertexArray(vbo_[k]);unsigned long o=n*sizeof(BI);const int S=sizeof(BI);glVertexAttribPointer(3,4,G_FLOAT,0,S,OFF(o));glVertexAttribPointer(4,4,G_SHORT,1,S,OFF(o+16));for(int j=0;j<3;j++)glVertexAttribPointer(6+j,4,G_UBYTE,1,S,OFF(o+24+j*4));for(int j=0;j<6;j++)glVertexAttribPointer(9+j,4,G_SHORT,1,S,OFF(o+36+j*8));if(k/3!=J){J=k/3;glUniform4fv(P[P_BALL].J,24,W_.leg+J*96);}glDrawElementsInstanced(G_TRI,p->ni,G_USHORT,OFF(p->i*2),nb_[k]);n+=nb_[k];C.draws++;C.tris+=p->ni/3*nb_[k];}}
 // how far full and middling shapes reach: closer when it is crowded, so the nearest always get them
 static float Rn=48,Rm=100;static float reach(float r,int want,int cap,float most){return want>cap?r*.93f:want<cap*3/4?mn(most,r*1.03f):r;}
-static void balls(void){int N=0,wn=0,wm=0;nn=nf=no=0;zero(nb_,sizeof nb_);static const u8 K0[4]={0,0,0,0},PINK[4]={236,96,120,0},DUST[4]={196,170,124,0};
-  for(int i=0;i<C.np&&N<MAXB-500;i++){Look*A=C.a+i,*B=C.b+i;const Ball*b=C.m.b+i;if(!B->on)continue;V3 p=A->on?add(B->p,mul(wv(A->p,B->p),1-C.al)):B->p,r=rel(p);float Z=b->s;if(Z<1)r.y+=.05f*(1-Z)*mn(1,Z*4);float d=len(r);if(d>330*C.vf+Z*12||(i!=C.view&&d<2.6f*Z+mn(1,Z)))continue;
+// the feet of those near: a foot that stands stays where it is in the world. It lifts when its turn comes, or when the body got too far from it, and comes down ahead of where the body goes. id: player, or NP + prey
+#define NFEET 64
+typedef struct{int id;u32 fr;float ph,yaw;struct{V3 p,o;float u;u8 done;}f[8];}Feet;static Feet FT[NFEET];static u32 fr_;static float ft_,fdt;
+static void legs(BI*B,int id,int st,V3 p,float yaw,V3 U,V3 v,V3 car,float air,float ph,int near,int ride,float Z){const float*L=W_.leg+st*96,*w=WALK[st];int n=st?4:8;float hv=sq(v.x*v.x+v.z*v.z),D=w[1];Feet*F=0;zero(B->f,sizeof B->f);
+  if(near){Feet*e=0;for(int k=0;k<NFEET;k++){if(FT[k].id==id+1){F=FT+k;break;}if(!e&&FT[k].fr+1<fr_)e=FT+k;}if(!F&&e){F=e;F->id=id+1;F->fr=0;}}
+  if(!F){for(int k=0;k<n;k++){float c=ph+((k&1^k>>1&1)?.5f:0)+(st>1&&k>1?.25f:0),z,h=0;c-=ifl(c);if(c<D)z=c/D-.5f;else{float u=(c-D)/(1-D);z=.5f-u*u*(3-2*u);h=msin(PI*u);}float g=mn(1,hv/(6*Z)),y=h*w[2]*g+air*.5f;B->f[k*3+1]=y*8191;B->f[k*3+2]=(z*2*w[0]*g*(1-air)+air*(L[k*12+10]<-.3f?-.5f:.35f))*8191;}return;}
+  V3 z=V(msin(yaw),0,mcos(yaw));z=norm(sub(z,mul(U,dot(z,U))));V3 x=cross(U,z);int new=F->fr+1<fr_;float ty=new||fdt<=0?0:fab(ang(yaw-F->yaw))/fdt,ve=hv+ty*Z*1.1f,cy=ve*D/(2*w[0]*Z);F->fr=fr_;F->yaw=yaw;V3 vd=hv>.01f?mul(V(v.x,0,v.z),1/hv):V(0,0,0);int mv=ve>1.2f*Z,up=0;F->ph+=cy*fdt;F->ph-=ifl(F->ph);
+  float rate=mv?mx(cy/(1-D),.5f/w[3]):1/w[3];for(int k=0;k<n;k++)if(F->f[k].u>=0)up|=1<<(k&1^k>>1&1);
+  for(int k=0;k<n;k++){__typeof__(F->f[0])*f=F->f+k;const float*r=L+k*12+8;int gp=k&1^k>>1&1;V3 R=add(add(mul(x,r[0]*Z),mul(U,r[1]*Z)),mul(z,r[2]*Z));
+    if(!ride&&air<.6f){float X=wr(p.x+R.x),Q=wr(p.z+R.z);if(pitAt(X,Q,0)<0)R.y=cl((Z<2?ground(X,Q,0):hfast(X,Q))+(BR+r[1])*Z-p.y,R.y-.7f*Z,R.y+.7f*Z);}
+    V3 q=wv(f->p,p);if(new||dot(q,q)>25*Z*Z){q=R;f->u=-1;f->done=0;}q=add(q,mul(car,fdt));
+    V3 to=add(R,mul(vd,w[0]*Z*mn(1,hv/(4*Z))));float c=F->ph+(gp?.5f:0)+(st>1&&k>1?.25f:0);c-=ifl(c);if(c<D)f->done=0;V3 e=sub(q,R);float er=sq(e.x*e.x+e.z*e.z)/Z;
+    if(f->u<0){int lift=mv?(c>=D&&!f->done)||er>1.7f*w[0]:er>.16f&&!(up&~(1<<gp));if(lift){f->u=0;f->done=1;f->o=wrap(add(p,q));up|=1<<gp;}else if(!ride&&er<3)q.y+=(R.y-q.y)*mn(1,fdt*20);}
+    if(f->u>=0){f->u+=fdt*rate;float u=mn(1,f->u),s=u*u*(3-2*u);V3 o=add(wv(f->o,p),mul(car,fdt));q=lerp3(o,add(to,mul(v,mn(.2f,(1-u)/rate))),s);if(u<1)q.y+=msin(PI*u)*w[2]*Z*mn(1,.45f+er*.6f);else f->u=-1;f->o=wrap(add(f->o,mul(car,fdt)));}
+    f->p=wrap(add(p,q));if(air>.02f){V3 a=add(R,add(mul(U,.5f*Z),mul(z,(r[2]<-.3f?-.5f:.35f)*Z)));q=lerp3(q,a,mn(1,air*1.4f));if(air>.7f){f->p=wrap(add(p,q));f->u=-1;}}
+    float l[3]={dot(q,x)/Z-r[0],dot(q,U)/Z-r[1],dot(q,z)/Z-r[2]};for(int a=0;a<3;a++)B->f[k*3+a]=cl(l[a],-3.9f,3.9f)*8191;}}
+static void balls(void){fdt=cl(C.t-ft_,0,.1f);ft_=C.t;fr_++;int N=0,wn=0,wm=0;nn=nf=no=0;zero(nb_,sizeof nb_);static const u8 K0[4]={0,0,0,0},PINK[4]={236,96,120,0},DUST[4]={196,170,124,0};
+  for(int i=0;i<C.np&&N<MAXB-500;i++){Look*A=C.a+i,*B=C.b+i;const Ball*b=C.m.b+i;if(!B->on)continue;V3 p=A->on?add(B->p,mul(wv(A->p,B->p),1-C.al)):B->p,r=rel(p);float Z=b->s;if(Z<1)r.y+=.05f*(1-Z)*mn(1,Z*4);float d=len(r);if(d>330*C.vf+Z*12||(i!=C.view&&d<1.45f*Z))continue;
     int over=pitAt(p.x,p.z,-.5f)>=0;if(d<110*mx(C.vf,Z*.6f)&&!over){V3 n;float g=ground(p.x,p.z,&n),h=p.y-g;if(h>.5f*Z&&h<40*Z){float s=(1.35f+h/Z*.04f)*Z,a=(i==C.view?165:140)*mx(0,1-h/40/Z);spr(sub(r,V(0,h-.07f*mn(1,Z)-d*.004f-mx(0,Z-1)*.12f,0)),s*1.35f,n,1,K0,a,2,0);}}
     float t=A->on?C.al:1,yw=A->yaw+ang(B->yaw-A->yaw)*t,jaw=0;V3 U=norm(lerp3(A->up,B->up,t)),f=look(yw,0);f=norm(sub(f,mul(U,dot(f,U))));V3 mo=add(r,add(mul(f,1.75f*Z),mul(U,.12f*Z)));
     if(b->pw==1)jaw=.35f+.65f*b->pc+.05f*msin(C.t*50)*b->pc;else if(b->pw==2)jaw=1-sstep(.1f,.2f,b->pt);
@@ -111,14 +128,16 @@ static void balls(void){int N=0,wn=0,wm=0;nn=nf=no=0;zero(nb_,sizeof nb_);static
     if(b->r.k&&(d<140*mx(1,Z)||i==C.view)){jaw=mx(jaw,.6f);V3 q=b->r.k==ROPE_BALL?C.b[b->r.o].p:b->r.big>=0?add(C.b[b->r.big].p,b->r.off):b->r.p,e=sub(rel(q),mo);float k=cl(b->r.t/.1f,.1f,1);if(d<250*C.vf&&vis(mul(add(mo,rel(q)),.5f),len(e)*.5f+1)){spr(mo,.12f*Z+d*.0008f,mul(e,k),2,PINK,255,3,0);spr(add(mo,mul(e,k)),.34f*Z,V(0,0,0),0,PINK,255,0,0);}}
     if(!vis(r,3.6f*Z))continue;
     float dz=d/Z;wn+=dz<Rn;wm+=dz>=Rn&&dz<Rm;int lod=dz<Rn&&nn<NEARS?0:dz<Rm&&nf<MIDS?1:2;*(lod?lod>1?&no:&nf:&nn)+=1;u32 z16=sq(cl(Z/128,0,1))*65535;const u8*c=colr(i);int safe=C.m.t<b->safeT;u8 fl=mx(cl(B->fl,0,1)*230,safe?(msin(C.t*14)*.5f+.5f)*110:0);
-    float ph=B->ph-A->ph;ph=A->ph+(ph-ifl(ph))*t;ph-=ifl(ph);int k=(b->st&3)*3+lod;bk[N]=k;nb_[k]++;
-    BT_[N++]=(BI){r,yw,{U.x*32767,U.y*32767,U.z*32767,(ph*2-1)*32767},{B->h[0],B->h[1],B->h[2],B->h[3]},{c[0],c[1],c[2],i*37&255},{fl,z16>>8,cl(jaw,0,1)*255,z16&255},{cl(B->st*.5f,0,1)*255,B->du*255,B->bend*127+128,B->air*255}};
+    float ph=B->ph-A->ph;ph=A->ph+(ph-ifl(ph+.5f))*t;ph-=ifl(ph);int k=(b->st&3)*3+lod;bk[N]=k;nb_[k]++;
+    int rd=C.m.t<b->rideT;BI*I=BT_+N++;*I=(BI){r,yw,{U.x*32767,U.y*32767,U.z*32767,B->st*32767},{c[0],c[1],c[2],i*37&255},{fl,z16>>8,cl(jaw,0,1)*255,z16&255},{cl(lerp(A->du,B->du,t),0,1)*255,ph*255,B->bend*127+128,B->air*255}};
+    legs(I,i,b->st&3,p,yw,U,rd?sub(b->v,b->rv):b->v,rd?b->rv:V(0,0,0),lerp(A->air,B->air,t),ph,!lod,rd,Z);
     if(C.grow&&i!=C.view&&b->st&&Z>1.3f*C.m.b[C.view].s&&d<40*Z+30){static const u8 WK[4]={255,50,84,0};float u=.5f+.5f*msin(C.t*6);V3 q=add(r,add(mul(f,-1.35f*Z),mul(U,-.1f*Z)));/* seen from behind it lies over the tail */if(dot(f,r)>.3f*d)q=mul(q,mx(.2f,1-1.7f*Z/d));spr(q,.55f*Z,V(0,0,0),0,WK,110+90*u,2,0);spr(q,(.3f+.05f*u)*Z,V(0,0,0),0,WK,230,1,0);}
     if(safe&&d<120*Z)spr(r,2.2f*Z,V(0,0,0),0,c,70,1,0);
     if(b->boosting&&b->ground&&d<150*Z){V3 q=add(r,add(mul(f,-1.6f*Z),mul(U,-.9f*Z)));spr(q,(.6f+.25f*msin(C.t*31+i))*Z,V(0,0,0),0,DUST,90,2,0);}}
   // prey: the same bodies, small and in the colours of the ground
-  static const u8 SH[4]={0,0,1,2},DR[5][4]={{176,140,96},{150,150,110},{196,172,132},{128,112,92},{168,120,92}};static const float ST[4]={.55f,.6f,.8f,.6f};if(C.grow)for(int k=0;k<C.m.npr&&N<MAXB;k++){const Prey*p=C.m.prey+k;if(!p->on)continue;float Z=PS[p->k],q=(1-C.al)*DT*p->v,x=p->x+msin(p->yaw)*q,z=p->z+mcos(p->yaw)*q;V3 r=rel(V(x,C.cam.y,z));float d=sq(r.x*r.x+r.z*r.z);if(d>330*C.vf+Z*12||d>330*Z+4)continue;V3 n;r.y=ground(x,z,&n)+BR*Z-C.cam.y;if(!vis(r,3*Z))continue;
-    int lod=d<26*Z&&nn<NEARS?0:d<100*Z&&nf<MIDS?1:2;*(lod?lod>1?&no:&nf:&nn)+=1;u32 z16=sq(cl(Z/128,0,1))*65535;int s=SH[p->k]*3+lod;bk[N]=s;nb_[s]++;const u8*c=DR[p->sd%5];BT_[N++]=(BI){r,p->yaw,{n.x*32767,n.y*32767,n.z*32767,(p->ph*2-1)*32767},{0,0,0,0},{c[0],c[1],c[2],p->sd},{0,z16>>8,0,z16&255},{cl(ST[p->k]*(.4f+.6f*mn(1,p->v/(PS[p->k]*20))),0,1)*255,150,128,0}};
+  static const u8 SH[4]={0,0,1,2},DR[5][4]={{176,140,96},{150,150,110},{196,172,132},{128,112,92},{168,120,92}};if(C.grow)for(int k=0;k<C.m.npr&&N<MAXB;k++){const Prey*p=C.m.prey+k;if(!p->on)continue;float Z=PS[p->k],q=(1-C.al)*DT*p->v,x=p->x+msin(p->yaw)*q,z=p->z+mcos(p->yaw)*q;V3 r=rel(V(x,C.cam.y,z));float d=sq(r.x*r.x+r.z*r.z);if(d>330*C.vf+Z*12||d>330*Z+4)continue;V3 n;r.y=ground(x,z,&n)+BR*Z-C.cam.y;if(!vis(r,3*Z))continue;
+    int lod=d<26*Z&&nn<NEARS?0:d<100*Z&&nf<MIDS?1:2;*(lod?lod>1?&no:&nf:&nn)+=1;u32 z16=sq(cl(Z/128,0,1))*65535;int s=SH[p->k]*3+lod;bk[N]=s;nb_[s]++;const u8*c=DR[p->sd%5];BI*I=BT_+N++;*I=(BI){r,p->yaw,{n.x*32767,n.y*32767,n.z*32767,mn(1,p->v/(PS[p->k]*20))*32767},{c[0],c[1],c[2],p->sd},{0,z16>>8,0,z16&255},{0,p->ph*255,128,0}};
+    legs(I,NP+k,SH[p->k],V(x,r.y+C.cam.y,z),p->yaw,n,mul(look(p->yaw,0),p->v),V(0,0,0),0,p->ph,!lod,0,Z);
     if(d<60*Z)spr(add(r,V(0,-(BR-.08f)*Z,0)),1.7f*Z,n,1,K0,130,2,0);}
   int at[BODY],n=0;for(int k=0;k<BODY;k++)at[k]=n,n+=nb_[k];for(int i=0;i<N;i++)FX.b[at[bk[i]]++]=BT_[i];
   Rn=reach(Rn,wn,NEARS,42);Rm=mx(Rn,reach(Rm,wm,MIDS,90));}

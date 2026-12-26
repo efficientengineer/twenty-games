@@ -3,7 +3,7 @@
 #include "sim.h"
 #include "gl.h"
 enum{S_MENU,S_PLAY,S_PAUSE,S_END};
-typedef struct{V3 p,up;float yaw,ph,bend,air,st,du,fl,dust;i8 h[4];u8 on;}Look; // one of them in the picture: where, which way up, where in its stride (st: its length, du: the share of it a foot stands), how high the ground is under each foot
+typedef struct{V3 p,up;float yaw,ph,bend,air,st,du,fl,dust;u8 on;}Look; // one of them in the picture: where, which way up, where in its stride, how fast for its size (st), how low it crouches (du)
 typedef struct{V3 p,v;float t,l,s,g,gr;u8 c[4],tile,add;}Puff;
 typedef struct{V3 p;float t,v;u8 c[4];}Num;
 typedef struct{i16 a,b;float t;u8 sky;}Feed;

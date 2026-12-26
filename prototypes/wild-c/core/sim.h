@@ -11,7 +11,7 @@ typedef struct{V3 p,v,pv,n;float yaw,yaw0,boost,air,pct,speed;
   u8 on,ground,latJ,fly,boosting,braking,lives,bot,out;i16 by,sup,hkby;
   u8 pw;float pt,ph,pc,ps,pcap,puD;V3 pe,pw_,pd;u8 pset;
   In in;Rope r;Bot b;u16 kos;float outT;
-  float s,vs,tp,ls,mass,leak,rideT;V3 rn,rv,hp;i16 cell;u8 st,wet;}Ball; // s: how big, 1 is a ball of 2.5 m. vs, tp, ls: what that does to speeds, to the clock it lives by, and to reach
+  float s,vs,js,tp,ls,mass,leak,rideT;V3 rn,rv,hp;i16 cell;u8 st,wet;}Ball; // s: how big, 1 is a ball of 2.5 m. vs, tp, ls: what that does to speeds, to the clock it lives by, and to reach
 typedef struct{float x,y,z,v,t;i16 c;}Orb; // scrap. c: whose, -1 lay there
 typedef struct{u8 k,big;i16 a,b;float v;V3 p,q;}Ev;
 enum{E_HIT=1,E_CRUNCH,E_CLANG,E_KO,E_PUNCH,E_CHARGE,E_SLAM,E_HOOK,E_UNHOOK,E_SNAP,E_YANK,E_LAND,E_JUMP,E_TREE,E_SPAWN,E_OUT,E_WIN,E_FOLD,E_EAT,E_GROW,E_BREAK};
@@ -34,12 +34,12 @@ typedef struct{float x,z,yaw,v,ph,sd;int run;}Fish;
 #define NFISH 520
 typedef struct{Cell c[NC];Fish f[NFISH];Bit b[NBIT];i16 g[DG*DG],nx[NC],bg[DG*DG],bn[NBIT];int n,last;DEv e[64];u32 ne;}Drop;
 #define NPREY 14400
-typedef struct{float x,z,yaw,v,ph;i16 foe;u8 k,on,sd;}Prey;extern const float PS[4],PV[4];
+typedef struct{float x,z,yaw,v,ph;i16 foe;u8 k,on,sd;}Prey;extern const float PS[4],PV[4],WALK[4][4];
 typedef struct{u32 n,rs,nev;float t;i16 np,alive,win;u8 phase;int K,gn;float foldT;u8 grow;int nw,od,nb;i16 bg[NP],bc[576],bx[NP],hg[64],nh,og[GMAX*GMAX],onx[NORB];Orb orb[NORB];u32 gone[KMAX*KMAX*2];i16 g[GMAX*GMAX],nx[NP];float last[NHIT];u16 lastA[NHIT],lastB[NHIT];Ball b[NP];Ev ev[NEV];Drop d;Prey prey[NPREY];int npr;}Match;
 #define FORHUGE(m,q) for(int _k=0,q;_k<(m)->nh&&(q=(m)->hg[_k],1);_k++)
 // ---- the world, the same for every match
 typedef struct{float x,z,r,k,s;}Pit;typedef struct{float t,x,y,z,r,h;}Still;typedef struct{float x,z,ux,uz,l,w,vh,vy,soft;}Super;typedef struct{i32 v,nv,i,ni,ox,oz,y0,y1;}Part;
-typedef struct{const i16*H;const u8*sf;const Pit*pit;const Still*st;const V3*ring;const Super*sup;const u8*col;const char*name;const Part*part;const u8*vtx;const u16*idx;const float*adv;const u8*font;int npit,nst,nring,nsup,npart,nvtx,nidx;float roof;i8 pitc[GN*GN];u32 supc[GN*GN];float ps[16][4];i16 sg[GN*GN+1],sn[512];struct{float x,y,z,r,h;u8 t,c;}det[4096];const V3*pond;int npond;}World; // det: small things for small players, one or none in a square of 5 m
+typedef struct{const i16*H;const u8*sf;const Pit*pit;const Still*st;const V3*ring;const Super*sup;const u8*col;const char*name;const Part*part;const u8*vtx;const u16*idx;const float*adv,*leg;const u8*font;int npit,nst,nring,nsup,npart,nvtx,nidx;float roof;i8 pitc[GN*GN];u32 supc[GN*GN];float ps[16][4];i16 sg[GN*GN+1],sn[512];struct{float x,y,z,r,h;u8 t,c;}det[4096];const V3*pond;int npond;}World; // det: small things for small players, one or none in a square of 5 m
 enum{T_PEBBLE=1,T_SHROOM,T_FLOWER};
 #define HUGE_ 30.f // nothing to look up: they are few, everybody asks each
 #define TINY 1.3f // who is smaller sees and touches them
