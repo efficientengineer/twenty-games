@@ -16,7 +16,7 @@ SF_(void) loose(Match*m,Veh*v,float t,float vmax){float a=m->t+t;if(v->softT<a-.
 SF_(float) bend(float D){return D>190?(D-190)*(D-190)*.0003f:0;}
 static float sight(V3 o,V3 d,float max){float h=sq(d.x*d.x+d.z*d.z);for(float t=2;t<max;t+=t<40?1:2)if(o.y+d.y*t+bend(t*h)<hfast(o.x+d.x*t,o.z+d.z*t))return t;return max;}
 // the train as it is seen: far away it hangs lower
-static float trainB(Match*m,V3 o,V3 d,float max,Tgt*t){float b=1e9f;for(int i=0;i<4;i++){Car c=carAt(m->t,i);b=mn(b,dxz(c.x,c.z,o.x,o.z));}t->k=0;if(b>max+9)return 1e9f;o.y+=bend(b);float x=train_ray(m,o,d,max,t);if(x>=max){t->k=0;return 1e9f;}return x;}
+static float trainB(Match*m,V3 o,V3 d,float max,Tgt*t){float b=1e9f;for(int i=0;i<4;i++){Car c=carNow(m,i);b=mn(b,dxz(c.x,c.z,o.x,o.z));}t->k=0;if(b>max+9)return 1e9f;o.y+=bend(b);float x=train_ray(m,o,d,max,t);if(x>=max){t->k=0;return 1e9f;}return x;}
 static float wall(Match*m,V3 o,V3 d,float max){float l=mn(max,190),w=ray(m,o,d,l,R_SOLID,0,0);Tgt t;if(w>=l)w=1e9f;return mn(w,trainB(m,o,d,max,&t));}
 typedef struct{float q;Tgt t;V3 p,X;}Cand;
 int tagAim(Match*m,int i,V3 o,V3 d,float max,int all,Tag*T){T->nv=0;float gone=0;float hk=R(m,i,C_cable);int me=m->p[i].veh;
@@ -34,10 +34,10 @@ int tagAim(Match*m,int i,V3 o,V3 d,float max,int all,Tag*T){T->nv=0;float gone=0
     float t=mn(sight(o,d,max),wall(m,o,d,max)),pt;int w=all!=2&&hop<4?portRay(m,o,d,mn(t+1,max),&pt):-1;
     if(w>=0){T->via[hop*2]=wrap(add(o,mul(d,pt)));portGo(m,w,&o,&d);T->via[hop*2+1]=wrap(o);max-=pt;gone+=pt;continue;}
     if(t>=max)return 0;V3 p=add(o,mul(d,t));p.y+=bend(t);T->o=o;T->D=t+gone;T->t=(Tgt){0,0,0};T->sky=0;Tgt h;
-    if(trainB(m,o,d,t+.5f,&h)<1e8f)T->t=h;else for(int j=0;j<4;j++){Car c=carAt(m->t,j);if(dxz(c.x,c.z,p.x,p.z)<c.L/2+1&&p.y>c.y-1)T->t=(Tgt){T_TRAIN,0,j};}
+    if(trainB(m,o,d,t+.5f,&h)<1e8f)T->t=h;else for(int j=0;j<4;j++){Car c=carNow(m,j);if(dxz(c.x,c.z,p.x,p.z)<c.L/2+1&&p.y>c.y-1)T->t=(Tgt){T_TRAIN,0,j};}
     if(!T->t.k&&p.y>map.SKY-9&&onSky(p.x,p.z))T->sky=1;T->p=p;return 1;}
   return 0;}
-int tagSpot(const Match*m,Tgt t,V3*p){float r;if(t.k==T_TRAIN){Car c=carAt(m->t,t.i&3);*p=V(c.x,c.y+ROOF,c.z);return 1;}if(t.k==T_FOOT){if(!footOn(m,t.i))return 0;*p=m->p[t.i].p;p->y+=1.4f;return 1;}
+int tagSpot(const Match*m,Tgt t,V3*p){float r;if(t.k==T_TRAIN){Car c=carNow(m,t.i&3);*p=V(c.x,c.y+ROOF,c.z);return 1;}if(t.k==T_FOOT){if(!footOn(m,t.i))return 0;*p=m->p[t.i].p;p->y+=1.4f;return 1;}
   if(t.k==T_VEH){const Veh*v=&m->v[t.i];if(!v->ob.on||v->gen!=t.g)return 0;*p=v->p;p->y+=.8f;return 1;}
   if(t.k!=T_UNIT&&t.k!=T_CORE)return 0;if(!spot(m,t,p,&r))return 0;p->y+=t.k==T_UNIT?UD[m->u[t.i].type].h*.6f:1.5f;return 1;}
 // the straight pieces of a dart's way, portals in between

@@ -145,7 +145,7 @@ static int home(Match*m,int i,V3*h){Player*P=m->p+i;Veh*v=rideP(m,i);if(!P->aliv
 static int saw(Match*m,Disc*q,V3 n){V3 f=gfwd(n);if(q->sk&&(f.x||f.z))n=f;float k=dot(q->d,n);if(k<0)q->d=norm(sub(q->d,mul(n,2*k)));q->n++;return 1;}
 // one step of the way out, also for the preview. 1: bounced, 2: came down on the ground, 3: went through a portal
 static int discFly(Match*m,Disc*q,float dt){float left=q->max-q->path,L=q->sp*cl(left/14,.3f,1)*dt;V3 a=q->p,d=q->d,n={0};q->path+=L;Tgt h,T;float w=ray(m,a,d,L+.6f,R_SOLID,&n,&h),tr=train_ray(m,a,d,L+.6f,&T);
-  if(tr<w){float y=carAt(m->t,T.i).yaw;V3 s=V(mcos(y),0,-msin(y));float k=dot(d,s);q->p=add(a,mul(d,mx(0,tr-.6f)));return saw(m,q,fab(k)>.12f?mul(s,-sgn(k)):mul(d,-1));}
+  if(tr<w){float y=carNow(m,T.i).yaw;V3 s=V(mcos(y),0,-msin(y));float k=dot(d,s);q->p=add(a,mul(d,mx(0,tr-.6f)));return saw(m,q,fab(k)>.12f?mul(s,-sgn(k)):mul(d,-1));}
   if(h.k&&n.y<.6f){q->p=add(a,mul(d,mx(0,w-.6f)));return saw(m,q,n);}
   V3 p=add(a,mul(d,L)),v=d;if(portCross(m,a,&p,&v)){q->p=p;q->d=norm(v);q->sk=0;q->vy=0;return 3;}
   float g=(a.y>map.SKY-1&&onSky(p.x,p.z)?map.SKY:mx(groundAt(m,p.x,p.z,a.y+.9f),0))+DH;
@@ -214,13 +214,13 @@ static int bombFly(Match*m,Bomb*b,float h){V3 a=b->p,mv=V(b->v.x*h,(b->v.y-13*h/
   int k=foes(m,o,q.x,q.z,.5f,1<<T_UNIT,K,32);for(int j=0;j<k;j++){const Unit*e=m->u+K[j].i;const UnitT*E=UD+e->type;float x=wr(q.x-ux(m,e)),z=wr(q.z-uz(m,e)),r=E->r+.35f;if(x*x+z*z<r*r&&q.y>e->y-(E->air?E->r:.3f)&&q.y<e->y+(E->air?E->r:E->h)+.3f){b->p=q;b->on=K[j];b->off=V(x,q.y-e->y,z);return 1;}}
   for(int j=0;j<NP;j++){const Player*p=m->p+j;if(j==o||!p->alive||p->out||p->veh>=0||m->t<p->safe)continue;V3 w=wv(q,p->p);if(w.x*w.x+(w.y-.9f)*(w.y-.9f)+w.z*w.z<1.21f){b->p=q;b->on=(Tgt){T_FOOT,0,j};b->off=w;return 1;}}
   float w=ray(m,a,d,L,R_SOLID,&n,&H),tr=train_ray(m,a,d,L,&T);int hv;float r=vehRay(m,a,d,w,m->p[o].veh,&hv,&vn);
-  if(tr<r){Car c=carAt(m->t,T.i);float C=mcos(c.yaw),N=msin(c.yaw);b->p=add(a,mul(d,tr));float x=wr(b->p.x-c.x),z=wr(b->p.z-c.z);b->on=(Tgt){T_TRAIN,0,T.i};b->off=V(x*C-z*N,b->p.y-c.y,x*N+z*C);return 1;}
+  if(tr<r){Car c=carNow(m,T.i);float C=mcos(c.yaw),N=msin(c.yaw);b->p=add(a,mul(d,tr));float x=wr(b->p.x-c.x),z=wr(b->p.z-c.z);b->on=(Tgt){T_TRAIN,0,T.i};b->off=V(x*C-z*N,b->p.y-c.y,x*N+z*C);return 1;}
   if(hv>=0){const Veh*v=m->v+hv;b->p=add(add(a,mul(d,r)),mul(vn,.14f));b->on=(Tgt){T_VEH,v->gen,hv};b->off=qrot(qinv(v->q),wv(b->p,v->p));return 1;}
   if(H.k){b->p=add(add(a,mul(d,w)),mul(n,.14f));b->on=(Tgt){T_GROUND,0,0};b->off=n;return 1;}
   b->p=q;float y=hfast(q.x,q.z);if(q.y<y+.12f){b->p.y=y+.12f;b->on=(Tgt){T_GROUND,0,0};b->off=V(0,0,0);return 1;}return 0;}
 // where a stuck bomb is now. 0: what held it is gone
 static int bombAt(Match*m,Bomb*b){V3 f=b->off,p;float r;int i=b->on.i;switch(b->on.k){case T_VEH:{const Veh*v=m->v+i;if(!v->ob.on||v->gen!=b->on.g)return 0;b->p=add(v->p,qrot(v->q,f));return 1;}case T_UNIT:{if(!spot(m,b->on,&p,&r))return 0;const Unit*e=m->u+i;b->p=V(ux(m,e)+f.x,e->y+f.y,uz(m,e)+f.z);return 1;}
-    case T_FOOT:{const Player*q=m->p+i;if(!q->alive||q->out||q->veh>=0)return 0;b->p=add(q->p,f);return 1;}case T_TRAIN:{Car c=carAt(m->t,i);float C=mcos(c.yaw),N=msin(c.yaw);b->p=V(c.x+f.x*C+f.z*N,c.y+f.y,c.z-f.x*N+f.z*C);return 1;}}return 1;}
+    case T_FOOT:{const Player*q=m->p+i;if(!q->alive||q->out||q->veh>=0)return 0;b->p=add(q->p,f);return 1;}case T_TRAIN:{Car c=carNow(m,i);float C=mcos(c.yaw),N=msin(c.yaw);b->p=V(c.x+f.x*C+f.z*N,c.y+f.y,c.z-f.x*N+f.z*C);return 1;}}return 1;}
 static void bombDrop(Match*m,Bomb*b,int fizz){b->ob.on=0;b->x=0;touch(b);if(fizz)EV(m,E_fizz,b->ob.o,.p=b->p);}
 typedef struct{Tgt t;V3 c;float d;int n;Bomb*b;}Reach;
 // what bombs L of player i would do to everyone in reach: how much, how many of them reach it and the nearest

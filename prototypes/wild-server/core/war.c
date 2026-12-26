@@ -39,9 +39,11 @@ int pathAt(const Path*L,int i,float*x,float*z){i+=L->k;for(int j=0;j<L->n;j++){i
 static const float CARD[4][2]={{0,11},{-11.2f,9},{-21.4f,9},{-31.6f,9}};
 static V3 railAt(float q){q-=map.raillen*ifl(q/map.raillen);int a=0,b=map.nrail-1;while(b-a>1){int k=(a+b)>>1;if(map.rail[k].s<=q)a=k;else b=k;}const RailP*A=map.rail+a,*B=map.rail+b;float d=B->s-A->s,t=(q-A->s)/(d?d:1);return V(lerp(A->x,B->x,t),lerp(A->y,B->y,t),lerp(A->z,B->z,t));}
 Car carAt(float t,int i){float L=CARD[i][1],q=t*TSP+map.railoff+CARD[i][0];V3 a=railAt(q+L*.33f),b=railAt(q-L*.33f);float X=wr(a.x-b.x),Z=wr(a.z-b.z);return(Car){wr(b.x+X/2),(a.y+b.y)/2,wr(b.z+Z/2),matan2(-X,-Z),(a.y-b.y)/sq(X*X+Z*Z),L};}
+Car carNow(Match*m,int i);
 static CarW*cars(Match*m){if(W.tcn!=m->n){W.tcn=m->n;for(int i=0;i<4;i++){Car c=carAt(m->t,i);W.tc[i]=(CarW){c.x,c.y,c.z,c.yaw,c.sl,c.L};}}return W.tc;}
 // metres along and to the right of a wagon's middle, y: the roof's height there
 SF_(V3) loc(const CarW*c,float x,float z){float X=wr(x-c->x),Z=wr(z-c->z),s=msin(c->yaw),w=mcos(c->yaw),a=-X*s-Z*w;return V(a,c->y+c->sl*a+ROOF,X*w-Z*s);}
+Car carNow(Match*m,int i){CarW c=cars(m)[i];return(Car){c.x,c.y,c.z,c.yaw,c.sl,c.L};}
 V3 carSpot(int i,float t,float a,float b){Car c=carAt(t,i);float s=msin(c.yaw),w=mcos(c.yaw);return V(c.x-s*a+w*b,c.y+c.sl*a+ROOF,c.z-w*a-s*b);}
 float train_ray(Match*m,V3 o,V3 d,float max,Tgt*T){CarW*C=cars(m);float b=max;if(dxz(C[1].x,C[1].z,o.x,o.z)>max+34)return max;for(int i=0;i<4;i++){const CarW*c=C+i;if(dxz(c->x,c->z,o.x,o.z)>max+9)continue;V3 l=loc(c,o.x,o.z);float s=msin(c->yaw),w=mcos(c->yaw),a=-d.x*s-d.z*w,P[3]={l.x,l.z,o.y-l.y},v[3]={a,d.x*w-d.z*s,d.y-c->sl*a},lo[3]={-c->L/2,-1.6f,-ROOF},hi[3]={c->L/2,1.6f,0},t0=0,t1=max;int no=0;
     for(int k=0;k<3;k++){if(fab(v[k])<1e-6f){no|=P[k]<lo[k]||P[k]>hi[k];continue;}float x=(lo[k]-P[k])/v[k],z=(hi[k]-P[k])/v[k];t0=mx(t0,mn(x,z));t1=mn(t1,mx(x,z));}if(!no&&t0<=t1&&t0<b){b=t0;if(T)*T=(Tgt){T_TRAIN,0,(u16)i};}}return b;}

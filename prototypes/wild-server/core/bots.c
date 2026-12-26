@@ -114,11 +114,11 @@ static void brain(Match*m,int i,Veh*v){Player*P=&m->p[i];BotP*b=&P->b;float t=m-
 static void unstick(Match*m,int i,Veh*v){BotP*b=&m->p[i].b;float t=m->t;if(!(v->speed<1))b->stT=t;if(t<b->revT)b->stT=t;float kt=t-b->ktT;int s=t-b->stT>2;if(!s&&kt<=14)return;b->stT=b->ktT=t;if(b->goal>=400){b->hu.k=0;b->hnT=t+15;b->way=0;b->revT=t+1.4f;return;}if(b->mv==MV_CHASE){b->revT=t+1.4f;b->og=-1;return;}
   if(b->isF)b->T.k=0;if(kt<=14&&t-b->stuT>9)b->revT=t+1.4f;else{if(b->k<wayN(b)-1)b->k++;if(t>m->p[i].bikeAt)b->ride=1;else b->revT=t+1.4f;}b->stuT=t;}
 // ---- wheels: the four keys, the brake and boost
-static int steer(Match*m,int i,Veh*v){BotP*b=&m->p[i].b;float t=m->t;V3 p=v->p;int k=0;if(b->mv==MV_NO)return 0;if(b->mv==MV_ON)return K_F;if(b->mv==MV_BRAKE)return K_JUMP;if(b->mv==MV_STOP)return v->fwd>1||b->sf?K_B:K_JUMP;
+static int steer(Match*m,int i,Veh*v){BotP*b=&m->p[i].b;float t=m->t;V3 p=v->p;int k=0;b->spw=0;if(b->mv==MV_NO)return 0;if(b->mv==MV_ON)return K_F;if(b->mv==MV_BRAKE)return K_JUMP;if(b->mv==MV_STOP)return v->fwd>1||b->sf?K_B:K_JUMP;
   V3 f=fwd_(v->q);float y=matan2(-f.x,-f.z),e=ang(yawTo(p,b->q.x,b->q.z)-y),a=fab(e),s=e-v->w.y*.13f;
   if(b->mv==MV_CHASE){if(v->fwd<(a>.8f?8:b->cap))k=K_F;else if(v->fwd>b->cap+2)k=K_B;}
   else{float qd=D2(p,b->q),bd=b->nxOn?fab(ang(matan2(-wr(b->nx.x-b->q.x),-wr(b->nx.z-b->q.z))-(e+y))):1,vq=bd>.8f?9:bd>.35f?16:bd>.15f?24:40,want=mn(a>.8f?8:a>.35f?13:a>.15f?22:b->rm?60:mx(22,mn(45,sq(vq*vq+12*qd))),b->cap);
-    if(b->sk){const Spike*z=&map.spike[b->sk-1];float X=wr(z->x-p.x),Z=wr(z->z-p.z),D=sq(X*X+Z*Z);if(D>=4&&D<=13&&X*f.x+Z*f.z>=D*.6f){float T=t+z->ph,go=D/mx(v->fwd,5);T-=4.2f*ifl(T/4.2f);if(T+go+.5f>2.6f&&T+go<4.3f){b->ktT=b->stT=t;return v->fwd>.5f?K_B:0;}}}
+    if(b->sk){const Spike*z=&map.spike[b->sk-1];float X=wr(z->x-p.x),Z=wr(z->z-p.z),D=sq(X*X+Z*Z);if(D>=4&&D<=13&&X*f.x+Z*f.z>=D*.6f){float T=t+z->ph,go=D/mx(v->fwd,5);T-=4.2f*ifl(T/4.2f);if(T+go+.5f>2.6f&&T+go<4.3f){b->ktT=b->stT=t;b->spw=1;return v->fwd>.5f?K_B:0;}}}
     if(v->fwd<want)k=K_F;else if(v->fwd>want+5)k=K_B;if(a<.3f&&(b->sh||(!b->isF&&want>30&&v->boost>(b->bs?.05f:.6f)))){k|=K_BOOST;b->bs=1;}else b->bs=0;}
   if(s>.05f)k|=K_L;if(s<-.05f)k|=K_R;if(t<b->revT){k=(k&~(K_F|K_L|K_R))|K_B|(k&K_L?K_R:0)|(k&K_R?K_L:0);}return k;}
 // in the air: after a super jump a flip or a spin, and it stops turning in time to land
@@ -146,7 +146,7 @@ static int ball(Match*m,int i,Veh*v,In*in,int*aimed){BotP*b=&m->p[i].b;float t=m
 static int hover(Match*m,int i,Veh*v,In*in,int*aimed){BotP*b=&m->p[i].b;float t=m->t;V3 p=v->p,u=v->v,s;float r,sp=sq(u.x*u.x+u.z*u.z),yaw=in->yaw*(2*PI/65536),wx,wz;if(!b->hd)b->hd=rnd(m)<.5f?1:-1;if(t>b->hbT){b->hbT=t+.3f;if(rnd(m)<.05f)b->hd=-b->hd;}int bits=steer(m,i,v),J=b->goal>=200&&b->goal<400,f=b->T.k&&!J&&spot(m,b->T,&s,&r),jump=0,shift=0;if(b->mv==MV_NO)return 0;
 #define TO_(X,Z,a_,b_,l_) float a_=wr((X)-p.x),b_=wr((Z)-p.z),l_=sq(a_*a_+b_*b_);if(l_<=0)l_=1;a_/=l_;b_/=l_;
   P2 e=b->mv==MV_STOP&&!b->isF?b->nx:b->en;TO_(e.x,e.z,Ex,Ez,El)int slow=(bits&K_JUMP)||((bits&K_B)&&!(bits&K_F));
-  if(slow&&b->sk&&b->mv==MV_GO&&t>=b->revT&&El>42){return K_JUMP;}
+  if(b->spw&&t>=b->revT)return K_JUMP;if(!v->ground&&(b->trI||v->plan&1)&&(v->p.y-mx(0,hfast(v->p.x,v->p.z))>3.8f)){int k=trick(m,i,v);if(k)return k;}
   if(!J&&slow&&El<42&&t>=b->revT){if(!b->hon){b->hon=1;b->ex2=cl(El-3,3,18);}float R_=b->ex2,k=cl((El-R_)/(R_*.4f),-1,1),c=cl(R_/18,.17f,.55f);wx=Ez*b->hd+Ex*k;wz=-Ex*b->hd+Ez*k;float l=sq(wx*wx+wz*wz);if(l<=0)l=1;wx*=c/l;wz*=c/l;jump=sp>4;if(sp>36*c)wx=wz=0;}
   else{b->hon=0;TO_(b->q.x,b->q.z,gx,gz,gl)float al=sp>3?(u.x*gx+u.z*gz)/sp:1,bd=1;if(b->nxOn&&!J){TO_(b->nx.x,b->nx.z,nx,nz,nl)(void)nl;bd=gx*nx+gz*nz;}float k=sp>18&&bd<.6f&&gl<sp*1.1f?.45f:1;wx=gx*k;wz=gz*k;jump=(sp>8&&al<.85f)||(k<1&&sp>16);shift=(!J&&al>.97f&&gl>45&&v->boost>.5f)||(v->boosting&&al>.9f&&v->boost>.1f);
     if((k<1&&sp>16)||(!J&&!b->isF&&b->k>=wayN(b)-1&&sp>13&&gl<12+sp*sp/46)){wx=wz=0;jump=1;shift=0;}if(f&&!jump&&gl>18){float a=msin(t*2.2f+i)*.55f,X=wx+gz*a;wz-=gx*a;wx=X;}}
@@ -180,11 +180,11 @@ static int shoot(Match*m,int i,Veh*v,In*in,int was){Player*p=&m->p[i];BotP*b=&p-
   bombs_(m,i,b);if(b->dueT&&t>=b->dueT){if(!bombReady(m,i)||b->dueT+1<t){b->dueT=0;b->val=0;}else if(wk!=W_sticky){if(t>b->gwT){b->swL=1;b->gwT=t+.3f;}}else if(!was){in->k|=K_FIRE|z;b->dueT=0;b->val=0;return 0;}else return 0;}
   if((p->safe>t||(v&&v->safe>t))&&b->dg)return 0;
   // the saw comes home: caught well, it goes out again at once
-  int home=0;if(C(C_disc)){const Disc*q=&m->g.d[i];home=!q->ob.on||q->md==2;if(home&&b->dout){float a=rnd(m);int jug=waOf(m,i,W_disc)==C_juggle;b->dcT=a<(b->skill>1?.95f:b->skill?jug?.95f:.85f:jug?.45f:.25f)?0:t+WD[W_disc].hotT;}b->dout=!home;}
+  int home=0;if(C(C_disc)){const Disc*q=&m->g.d[i];home=!q->ob.on||q->md==2;if(home&&b->dout){float a=rnd(m);int jug=waOf(m,i,W_disc)==C_juggle;b->dcT=a<(b->skill>1?.95f:b->skill?jug?.95f:.85f:jug?.45f:.25f)?0:t+WD[W_disc].hotT;}b->dout=!home;if(!home&&wk==W_disc&&!was&&!q->ret&&!q->rc&&q->path>b->dcD+(q->a==C_halt?-2:q->a==C_tnt?1:b->one?2:12))in->k|=K_FIRE|z;} // past its target it is called back
   // something that isn't a rival: a barrel beside the target, a mine or a bomb on the ground
   if(t<b->atT&&wk<=W_flame&&spot(m,b->at,&s,&r)){aimTo(m,i,in,s);in->k|=K_FIRE|z;return 1;}
   if(!b->T.k){if(t>b->mnT&&wk<=W_flame){b->mnT=t+.3f;Tgt L[40],B={0,0,0};float D=30;int n=foes(m,i,o.x,o.z,30,1<<T_MINE,L,40);for(int j=0;j<n;j++)if(spot(m,L[j],&s,&r)&&fab(s.y-o.y)<13){float l=dxz(s.x,s.z,o.x,o.z);if(l<D){D=l;B=L[j];}}if(B.k){b->at=B;b->atT=t+.25f;}}
-    if(wk==W_sticky&&was&&!b->dueT)in->k|=0;return 0;}
+    return 0;}
   if(!spot(m,b->T,&s,&r))return 0;Seen q=seen(m,b->T);V3 c=wv(s,o);float D=mx(len(c),.5f),ax=AX[b->skill];int cur=b->ng>1&&g->gs?1:0,k=b->T.k;
   if(b->ng>1&&t>b->gwT&&b->g[cur].k==wk){float S[2];for(int j=0;j<2;j++)S[j]=dps(b->g+j,ax,D,q.r,k)*(1-cl((g->ready[b->g[j].k]-t)/1.5f,0,.6f));if(S[1-cur]>S[cur]*1.25f){b->swL=1;b->gwT=t+1;b->shT=t+.3f;}}
   const BotG*W=b->g+cur;int go=W->k==wk&&dps(W,ax,D,q.r,k)>=8&&t>=b->shT;V3 e=off(m,i,b,c,D,sub(q.u,mv)),P=add(s,e),st=mul(sub(k==T_VEH?q.u:V(0,0,0),mv),DT);float rdy=g->ready[wk]-t;
@@ -193,10 +193,10 @@ static int shoot(Match*m,int i,Veh*v,In*in,int was){Player*p=&m->p[i];BotP*b=&p-
   if(v&&(wk==W_launcher||(W->lob&&wk==W_flame))){ // an arc: where it has to start so that it comes down there. The error is where it lands: one sees that spot
     float v0=W->v0>0?W->v0:44,lf=W->lift,gr=W->grav/2,lx=c.x/D,lz=c.z/D,ex=e.x+lx*e.y*1.7f,ez=e.z+lz*e.y*1.7f,T=D/v0;V3 d=c;for(int n=0;n<4;n++){V3 a=V(c.x+q.u.x*T+ex,c.y+(k==T_UNIT&&!UD[m->u[b->T.i].type].air?-.5f:0)+gr*T*T,c.z+q.u.z*T+ez),u=sub(mul(a,1/mx(T,.02f)),add(mul(mv,.6f),V(0,lf,0)));float l=len(u);d=mul(u,1/mx(l,.1f));T*=cl(l/v0,.5f,2);}
     P=add(o,mul(d,groundRay(o,d,84,1.5f)));aimTo(m,i,in,add(P,st));if(!go)return 1;if(wk==W_launcher){if(!was||rdy>0)in->k|=K_FIRE|z;}else in->k|=K_FIRE|z;return 1;}
-  if(wk==W_disc){float T=D/WD[W_disc].spd,x=rnd(m),y=rnd(m),h=(b->skill>1?.008f:b->skill?.045f:.08f)*D;(void)x;(void)y;P=V(s.x+q.u.x*T+b->ex*h*.5f,s.y,s.z+q.u.z*T+b->ey*h*.5f);aimTo(m,i,in,add(P,st));if(go&&home&&t>=b->dcT&&!was)in->k|=K_FIRE|z;return 1;}
-  if(wk==W_sticky){int bat=waOf(m,i,W_sticky)==C_batter;float T=D/(W->sp+2),h=(.6f+D*.045f)*(b->skill>1?.2f:b->skill?1:1.7f);if(k==T_VEH&&!bat&&((m->n>>5)+i)&1&&W->sp<50)T+=.7f;P=V(s.x+q.u.x*T+b->ex*h*.6f,s.y,s.z+q.u.z*T+b->ey*h*.6f);if(T>D/(W->sp+2)+.1f&&!(k==T_VEH&&VD[m->v[b->T.i].type].heli))P.y=hfast(P.x,P.z);aimTo(m,i,in,add(P,st));
-    if((go||bat)&&!b->dueT&&(was||!bombReady(m,i)||b->val<=0))in->k|=K_FIRE|z;return 1;}
-  if(wk==W_swarm){aimTo(m,i,in,add(s,st));if(!go&&!was)return 1;if(!was){if(rdy>0)return 1;GunS S=gunStats(m,i,W_swarm);float a=rnd(m);b->dh=mx(1,b->skill>1?S.tubes:S.tubes-ifl(a*3));b->swB=t+S.lock*(b->dh+.8f)*1.3f+.5f;in->k|=K_FIRE|z;return 1;}if(g->nlk<b->dh&&t<b->swB)in->k|=K_FIRE|z;return 1;}
+  if(wk==W_disc){float T=D/WD[W_disc].spd,h=(b->skill>1?.008f:b->skill?.045f:.08f)*D;P=V(s.x+q.u.x*T+b->ex*h*.29f,s.y,s.z+q.u.z*T+b->ey*h*.29f);if(home){b->dcD=D;b->one=k!=T_UNIT||b->Tn<2;}aimTo(m,i,in,add(P,st));if(go&&home&&t>=b->dcT&&!was)in->k|=K_FIRE|z;return 1;}
+  if(wk==W_sticky){int bat=waOf(m,i,W_sticky)==C_batter;float T=D/(W->sp+2),h=(.6f+D*.045f)*(b->skill>1?.2f:b->skill?1:1.7f);if(k==T_VEH&&!bat&&((m->n>>5)+i)&1&&waOf(m,i,W_sticky)!=C_hair&&waOf(m,i,W_sticky)!=C_weight)T+=.7f;P=V(s.x+q.u.x*T+b->ex*h*.6f,s.y,s.z+q.u.z*T+b->ey*h*.6f);if(T>D/(W->sp+2)+.1f&&!(k==T_VEH&&VD[m->v[b->T.i].type].heli))P.y=hfast(P.x,P.z);aimTo(m,i,in,add(P,st));
+    if((go||bat)&&!b->dueT&&(was||!bombReady(m,i)||b->val<=30))in->k|=K_FIRE|z;return 1;}
+  if(wk==W_swarm){aimTo(m,i,in,add(s,st));if(!go&&!was)return 1;if(!was){if(rdy>0)return 1;GunS S=gunStats(m,i,W_swarm);float a=rnd(m);b->dh=mx(1,b->skill>1?S.tubes:S.tubes-ifl(a*3));b->swB=t+S.lock*(b->dh+.8f)*1.3f+.5f;in->k|=K_FIRE|z;return 1;}if(g->nlk&&!g->lkC.k)b->swB=mn(b->swB,t+.25f);if(g->nlk<b->dh&&t<b->swB)in->k|=K_FIRE|z;return 1;}
   if(wk==W_arc){P=add(P,V(0,k==T_UNIT&&!UD[m->u[b->T.i].type].air?UD[m->u[b->T.i].type].h*.5f-1:0,0));P=add(P,mul(e,b->skill>1?0:.5f));if(g->arOh||g->arRest)go=0;}
   aimTo(m,i,in,add(P,st));if(go)in->k|=K_FIRE|z;return 1;}
 // ---- specials: what for, then the crosshair on it until the dart can go
@@ -257,9 +257,9 @@ In bot(Match*m,int i){Player*P=&m->p[i];BotP*b=&P->b;float t=m->t;Veh*v=rideOf(m
   const VehT*d=&VD[v->type];if(v->hp<b->hp0-.01f)b->dmT=t;b->hp0=v->hp;
   if(((m->n+i)&3)==0)brain(m,i,v);if(t>=b->iqT){b->iqT=t+2;if(!b->dk)items(m,i,v);}
   int a=0,busy=0;if(b->lay||mvOf(m,i)==C_ice)busy=a=iceWay(m,i,v,&in);if(!a)busy=a=punch(m,i,v,&in,was);if(!busy){a=b->dk?throw_(m,i,v,&in):0;if(!a)a=shoot(m,i,v,&in,was);else if(was&&(gunOf(m,i)==W_launcher||gunOf(m,i)==W_swarm))in.k|=K_FIRE;}
-  int k=0;if(b->lay){}else if(onIce(v))k=K_F;else if(v->mv.pw==2)k=v->ground?steer(m,i,v)&~K_JUMP:0;
+  if(v->ground)b->trI=0;int k=0;if(b->lay){}else if(onIce(v))k=K_F;else if(v->mv.pw==2)k=v->ground?steer(m,i,v)&~K_JUMP:0;
   else if(d->heli)k=heli(m,i,v,&in,&a);else if(v->type==V_ball)k=ball(m,i,v,&in,&a);else if(v->type==V_hover)k=hover(m,i,v,&in,&a);else if(v->type==V_mech)k=mech(m,i,v,&in,&a);
-  else{if(v->ground){b->trI=0;k=steer(m,i,v);}else k=trick(m,i,v);if(v->type==V_car&&C(C_shockb)&&v->boost>.15f&&v->ground&&t>=m->r.p[i].s[S_shockb].t&&near_(m,i,v->p,12,1))k=(k&~K_B)|K_F|K_BOOST;if(!a&&!busy){V3 f=fwd_(v->q);face(&in,matan2(-f.x,-f.z),-.05f);}}
+  else{if(v->ground)k=steer(m,i,v);else{k=trick(m,i,v);if(C(C_rocketb)&&v->boost>.4f&&v->v.y<2)k|=K_BOOST;}if(v->type==V_car&&C(C_shockb)&&v->boost>.15f&&v->ground&&t>=m->r.p[i].s[S_shockb].t&&near_(m,i,v->p,12,1))k=(k&~K_B)|K_F|K_BOOST;if(!a&&!busy){V3 f=fwd_(v->q);face(&in,matan2(-f.x,-f.z),-.05f);}}
   if(!b->lay){if(v->type!=V_mech||!b->lpS)k=dodge(m,i,v,k);k=still(m,i,v,k);}in.k|=k;if(v->ground||d->heli||b->mv==MV_STOP)unstick(m,i,v);if(b->mv==MV_STOP||b->mv==MV_NO||b->qr>0)b->stT=t;
   if(a==2&&in.k&K_FIRE&&!busy){int w=gunOf(m,i);if(!was||(w!=W_launcher&&w!=W_swarm))in.k&=~K_FIRE;}else if(a==2&&was&&(gunOf(m,i)==W_launcher||gunOf(m,i)==W_swarm))in.k|=K_FIRE; // it looks elsewhere for a moment: nothing leaves the tube
   // a hurt ride out of the fight is swapped for a new one, as often as it can be had

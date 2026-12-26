@@ -114,7 +114,7 @@ int portRay(Match*m,V3 o,V3 d,float max,float*t);void portGo(Match*m,int k,V3*o,
 void dartOrder(Match*m,int i,int act,int arg);void dartWorld(Match*m);void turretStep(Match*m,Veh*v);void mineHurt(Match*m,int k,float d,int by);void mineBlast(Match*m,V3 p,float r,int by);int inField(Match*m,V3 p,int o);
 // ---- war.c: units, squads, packs, objectives, crates, train, spikes, barrels, keepers
 void warInit(Match*m);void warWorld(Match*m);void unitsStep(Match*m);void grid(Match*m);int spawn(Match*m,int type,int o,int to,float x,float z);int monster(Match*m,int type,float x,float z,float hp);void dropUnit(Match*m,int i);void shoveUnit(Match*m,int i,float vx,float vz);
-float train_ray(Match*m,V3 o,V3 d,float max,Tgt*t);typedef struct{float x,y,z,yaw,sl,L;}Car;Car carAt(float t,int i);int trainAt(Match*m,V3 p,V3*local);void lightBarrel(Match*m,int k,int by,float in);void barrelBlast(Match*m,V3 p,float r,int by);void hazards(Match*m,int i);void coreHit(Match*m,int c,float d,int by);void march(Match*m,int i);float behind(const Match*m,int i);
+float train_ray(Match*m,V3 o,V3 d,float max,Tgt*t);typedef struct{float x,y,z,yaw,sl,L;}Car;Car carAt(float t,int i),carNow(Match*m,int i);int trainAt(Match*m,V3 p,V3*local);void lightBarrel(Match*m,int k,int by,float in);void barrelBlast(Match*m,V3 p,float r,int by);void hazards(Match*m,int i);void coreHit(Match*m,int c,float d,int by);void march(Match*m,int i);float behind(const Match*m,int i);
 int laneAt(Match*m,int from,int to,int k,float*x,float*z);     // point k of the road from base to base, round living ones. 0: past the end
 // ---- bots.c
 In bot(Match*m,int i);void botPick(Match*m,int i);void botInit(Match*m,int i);
