@@ -1172,7 +1172,7 @@ function buildMap(){
   for(const k of tunnels){k.y=[-28,-14,0,14,28].reduce((s,X)=>s+bil(H,k.x+X*k.ux,k.z+X*k.uz)/5,0);for(let iz=Math.floor((k.z-68+HALF)/CELL);iz<=(k.z+68+HALF)/CELL;iz++)for(let ix=Math.floor((k.x-68+HALF)/CELL);ix<=(k.x+68+HALF)/CELL;ix++){const px=ix*CELL-HALF-k.x,pz=iz*CELL-HALF-k.z,d=Math.hypot(Math.max(Math.abs(px*k.ux+pz*k.uz)-k.l/2-8,0),Math.max(Math.abs(pz*k.ux-px*k.uz)-k.r-4,0)),i=at(ix,iz);H[i]=lerp(k.y,H[i],sstep(0,34,d))}}
   // three jumps on the mountain top throw anyone to a fixed place: the sky island, the island and the crater. Always the same arc
   for(const [x,z,to,e,n,t] of [[-1,0,'f',sky,'Sky island',6],[0,-1,'x',IS,'Island',8.2],[-Math.SQRT1_2,-Math.SQRT1_2,'c',CR,'Crater',7.6]]){const k=kick(MT.x+x*30,MT.z+z*30,x,z,14,4,6),d=D2(MT.x,MT.z,e)-30-25;
-    k.top=k.far=1;k.to=to;k.sky=to==='f'?1:0;k.n=n;k.vh=d/t;k.vy=((k.sky?SKY+1:bil(H,k.x+x*d,k.z+z*d))-bil(H,k.x,k.z))/t+6.5*t}
+    k.top=k.far=1;k.to=to;k.sky=to==='f'?1:0;k.n=n;k.vh=d/t;k.T=t;k.vy=((k.sky?SKY+1:bil(H,k.x+x*d,k.z+z*d))-bil(H,k.x,k.z))/t+6.5*t}
   for(const r of wilds){const y1=bil(H,r.t.x,r.t.z),k=kick(r.x,r.z,r.ux,r.uz,28,r.m?12:9,7),vh=r.m?32:30,D=r.d-(r.m?13:0),t=D/vh;k.wild=1;k.to=r.m?'m':'c';k.soft=r.m?5:13;k.vh=vh;k.vy=(y1-bil(H,k.x,k.z))/t+6.5*t+1}
   // most ramps have a twin facing the other way across a gap, so two players can jump at each other. Islands have water behind them, mountain tops no run-up
   for(const k of [...supers])if(!k.isle&&!k.top){const G=k.ab?GAP:11,q=kick(k.x+k.ux*G,k.z+k.uz*G,-k.ux,-k.uz,28,k.h,k.w);q.rev=1;q.to=k.ab?'r':'o';q.wild=k.wild;k.two=1;if(k.ab){k.tw=q;q.du=k.du;q.o=k.ab[1];q.same=1}else{q.vh=26;q.vy=14}}
@@ -1229,6 +1229,9 @@ function buildMap(){
     for(const e of [1,-1]){arm(26,px*e,pz*e,16);arm(46,ux*e,uz*e,16);arm(66,px*e,pz*e,12);arm(66,ux*e,uz*e,12)}return{x:at.x,z:at.z,y,h:69,nodes}});
   for(let i=props.length;i--;)if(masts.some(k=>D2(props[i].x,props[i].z,k)<9||k.nodes.some(n=>D2(props[i].x,props[i].z,n)<5)))props.splice(i,1);
   for(let i=props.length;i--;)if(lots.some(k=>D2(props[i].x,props[i].z,k)<7))props.splice(i,1);
+  // nothing stands where a super jump flies or comes down
+  const flown=(q,h,R=3.2)=>supers.some(k=>{if(k.rev&&!k.same)return false;const X=wr(q.x-k.x),Z=wr(q.z-k.z),s=X*k.ux+Z*k.uz;if(s<0||s>560||Math.abs(Z*k.ux-X*k.uz)>R)return false;const t=s/(k.vh||30),y=bil(H,k.x-k.ux,k.z-k.uz)+1+(k.vy||15)*t-6.5*t*t,g=bil(H,q.x,q.z);return y<g+h+1.5&&y>g-8});
+  for(let i=props.length;i--;)if(props[i].t!=='rock'&&flown(props[i],props[i].h||1.5))props.splice(i,1);for(let i=booms.length;i--;)if(supers.some(k=>k.far&&D2(booms[i].x,booms[i].z,{x:k.x+k.ux*k.vh*k.T,z:k.z+k.uz*k.vh*k.T})<14))booms.splice(i,1);
   for(const p of props){p.x=wr(p.x);p.z=wr(p.z);p.y=height(p.x,p.z)}
   sites.push({n:'Sky island',...sky,k:'f',e:ALL});
   const skyT=[];for(let i=0;i<200&&skyT.length<16;i++){const a=R()*360,q=34+R()*21,d=a%90;if(Math.abs(d-45)<17)continue;const x=Math.cos(a*DEG)*q,z=Math.sin(a*DEG)*q;if(skyT.every(t=>Math.hypot(t[0]-x,t[1]-z)>6))skyT.push([x,z,7+R()*5])}
