@@ -1,6 +1,6 @@
 # Wild smash in C: brief
 
-Goal: the whole game in C. One program for the browser (WebAssembly) and Android (native), and the same rules on the server. 100 balls at 60 a second on a mid-range phone, 200 without falling apart.
+Goal: the whole game in C. One program for the browser (WebAssembly) and Android (native), and the same rules on the server. 1024 players at 60 a second on a mid-range phone, up to 8192 on a computer.
 
 "Read" = I read the page. "Extract" = only a search summary. "Own" = my judgment.
 
@@ -24,14 +24,22 @@ Goal: the whole game in C. One program for the browser (WebAssembly) and Android
 5. The renderer gets a match and draws it. One draw call a kind of thing, one upload a frame.
 6. No library in the core. The platform gives it: a GL context, input, a clock, one decoded picture.
 
-## Budget, 200 balls, mid-range Android phone (estimates, not measured)
+## Many players
 
-| | ms a frame |
-|---|---|
-| rules, physics, bots | 1.0 |
-| picture, processor side | 1.5 |
-| screen text and map | 0.5 |
-| graphics card | 8 |
+The map is one tile of 320 m. A match of more than 256 repeats it K times each way (up to 6), so there is room for all, and only what is within 330 m is drawn. When enough are out, the world folds to K-1: everybody keeps their place inside their tile, and people from other tiles are suddenly there.
+
+Measured in WebAssembly under node on a shared 2.1 GHz server core, 1920 by 1080, without the graphics card (`tools/speed.mjs`):
+
+| players | ms a step of rules and bots | ms a frame with a step | draws | triangles |
+|---|---|---|---|---|
+| 32 | 0.04 | 0.15 | 42 | 128,000 |
+| 200 | 0.15 | 0.24 | 36 | 118,000 |
+| 1024 | 0.9 | 1.1 | 43 | 156,000 |
+| 2048 | 2.2 | 2.7 | 40 | 138,000 |
+| 4096 | 4.2 | 4.9 | 44 | 169,000 |
+| 8192 | 9.1 | 10.8 | 43 | 158,000 |
+
+Not measured: any real phone or graphics card.
 
 ## Files
 
@@ -39,9 +47,10 @@ Goal: the whole game in C. One program for the browser (WebAssembly) and Android
 |---|---|
 | `tools/bake.mjs` | takes the map and the look out of `../wild-smash/index.html` into `build/world.bin` and `build/ground.jpg` |
 | `core/base.h` | types and maths |
-| `core/sim.h`, `core/sim.c` | rules, physics, bots |
+| `core/sim.h`, `core/sim.c`, `core/bots.c` | rules and physics, bots |
 | `core/draw.c` | the picture |
-| `core/ui.c` | menus, text, map, touch, input |
+| `core/ui.c` | menus, text, map, touch buttons |
+| `core/game.c` | steps, camera, input, what events look and sound like |
 | `core/snd.c` | sound |
 | `web/` | the page around it |
 | `android/` | the app around it |

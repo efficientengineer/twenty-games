@@ -30,7 +30,7 @@ enum{P_WORLD,P_BALL,P_SPR,P_UI,P_MAP,NPROG};
 static struct{u32 id;i32 VP,Cam,R,U,M,Q;}P[NPROG];
 typedef struct{V3 p;float yaw;i16 q[4],d[4];u8 c[4],fx[4];}BI;typedef struct{V3 p;float s;u8 c[4];}TI;
 #define MAXSPR 1800
-#define NEARS 24
+#define NEARS 48
 #define MIDS 160
 #define TUFTS 700
 #define TREES 160
@@ -69,18 +69,21 @@ V3 d_screen(V3 p){const float*m=C.VP;p.y-=bend(p.x,p.z);float w=m[3]*p.x+m[7]*p.
 void spr(V3 p,float s,V3 a,int k,const u8*c,int al,int tile,int add_){if(ns>=MAXSPR)return;FX.s[ns++]=(Spr){p,s,a,k,{c[0],c[1],c[2],al},tile,add_*255,{0,0}};}
 static void use(int i){glUseProgram(P[i].id);if(P[i].VP>=0)glUniformMatrix4fv(P[i].VP,1,0,C.VP);if(P[i].Cam>=0)glUniform4f(P[i].Cam,C.cam.x,C.cam.y,C.cam.z,C.t);}
 static void inst(int k,int n){const Part*p=W_.part+W_.npart-5+k;if(!n)return;glBindVertexArray(vfx[k]);glDrawElementsInstanced(G_TRI,p->ni,G_USHORT,OFF(p->i*2),n);C.draws++;C.tris+=p->ni/3*n;}
-static void balls(void){nn=nf=no=0;static const u8 K0[4]={0,0,0,0},ORG[4]={255,170,50,0},WHT[4]={255,255,255,0};
-  for(int i=0;i<C.np;i++){Look*A=C.a+i,*B=C.b+i;const Ball*b=C.m.b+i;if(!B->on)continue;V3 p=A->on?add(B->p,mul(wv(A->p,B->p),1-C.al)):B->p,r=rel(p);float d=len(r);if(d>330)continue;
+// how far full and middling shapes reach: closer when it is crowded, so the nearest always get them
+static float Rn=48,Rm=100;static float reach(float r,int want,int cap,float most){return want>cap?r*.93f:want<cap*3/4?mn(most,r*1.03f):r;}
+static void balls(void){nn=nf=no=0;int wn=0,wm=0;static const u8 K0[4]={0,0,0,0},ORG[4]={255,170,50,0},WHT[4]={255,255,255,0};
+  for(int i=0;i<C.np;i++){Look*A=C.a+i,*B=C.b+i;const Ball*b=C.m.b+i;if(!B->on)continue;V3 p=A->on?add(B->p,mul(wv(A->p,B->p),1-C.al)):B->p,r=rel(p);float d=len(r);if(d>330||(i!=C.view&&d<3.6f))continue;
     int over=pitAt(p.x,p.z,-.5f)>=0;if(d<110&&!over){V3 n;float g=ground(p.x,p.z,&n),h=p.y-g;if(h>.5f&&h<40){float s=1.25f+h*.04f,a=(i==C.view?150:125)*mx(0,1-h/40);spr(sub(r,V(0,h-.07f-d*.004f,0)),s*1.25f,n,1,K0,a,2,0);}}
     if(b->r.k){V3 q=b->r.k==ROPE_BALL?C.b[b->r.o].p:b->r.p,a=add(r,V(0,.9f,0)),e=sub(rel(q),a);float k=cl(b->r.t/.1f,.1f,1);if(d<250&&vis(mul(add(a,rel(q)),.5f),len(e)*.5f+1)){spr(a,.09f+d*.0008f,mul(e,k),2,colr(i),255,3,0);spr(add(a,mul(e,k)),.45f,V(0,0,0),0,WHT,230,b->r.k==ROPE_BALL?1:0,0);}}
     if(!vis(r,2.4f))continue;float t=C.al;Q4 qa=A->on?A->q:B->q,qb=B->q;float s=qa.x*qb.x+qa.y*qb.y+qa.z*qb.z+qa.w*qb.w<0?-1:1,x=lerp(qa.x*s,qb.x,t),y=lerp(qa.y*s,qb.y,t),z=lerp(qa.z*s,qb.z,t),w=lerp(qa.w*s,qb.w,t),l=32767/sq(x*x+y*y+z*z+w*w);
     float yw=A->yaw+ang(B->yaw-A->yaw)*t,ex=0,ch=0;V3 D=look(i==C.view?C.yaw:b->in.yaw*(2*PI/65536),i==C.view?C.pit:b->in.pit*(PI/65536));if(i==C.view&&C.scr==S_PLAY&&!b->pw)D=look(C.yaw,0);
     if(b->pw==1){ch=b->pc;ex=-.12f*b->pc+.015f*msin(C.t*90)*b->pc;}else if(b->pw==2){ch=b->pc*mx(0,1-b->pt/.7f);ex=sstep(0,.1f,b->pt)*(1-sstep(.3f,.7f,b->pt))*(.35f+.5f*b->pc);D=b->pe;}
-    int near=d<48&&nn<NEARS;BI*o=near?FX.n+nn++:d<100&&nf<MIDS?FX.f+nf++:FX.o+no++;const u8*c=colr(i);int safe=C.m.t<b->safeT;u8 fl=mx(cl(B->fl,0,1)*230,safe?(msin(C.t*14)*.5f+.5f)*150:0);
+    wn+=d<Rn;wm+=d>=Rn&&d<Rm;int near=d<Rn&&nn<NEARS;BI*o=near?FX.n+nn++:d<Rm&&nf<MIDS?FX.f+nf++:FX.o+no++;const u8*c=colr(i);int safe=C.m.t<b->safeT;u8 fl=mx(cl(B->fl,0,1)*230,safe?(msin(C.t*14)*.5f+.5f)*150:0);
     *o=(BI){r,yw,{x*l,y*l,z*l,w*l},{D.x*32000,D.y*32000,D.z*32000,ex*32000},{c[0],c[1],c[2],255},{fl,0,ch*255,0}};
     if(safe&&d<120)spr(r,2.2f,V(0,0,0),0,c,120,1,0);
     if(b->boosting&&d<150){V3 q=add(r,mul(look(yw,0),-1.9f));spr(q,.55f+.2f*msin(C.t*60+i),V(0,0,0),0,ORG,230,2,1);}
-    if(b->pw==1&&d<150)spr(add(add(r,V(0,.75f,0)),mul(D,1.7f)),.6f+1.2f*b->pc,V(0,0,0),0,ORG,90+130*b->pc,2,1);}}
+    if(b->pw==1&&d<150)spr(add(add(r,V(0,.75f,0)),mul(D,1.7f)),.6f+1.2f*b->pc,V(0,0,0),0,ORG,90+130*b->pc,2,1);}
+  Rn=reach(Rn,wn,NEARS,48);Rm=mx(Rn,reach(Rm,wm,MIDS,100));}
 static void plants(void){nt=ng=0;for(int i=0;i<W_.nst;i++){const Still*s=W_.st+i;if(s->t!=0)continue;V3 R=twv(V(s->x,s->y,s->z),C.cam);for(int q=0;q<9&&nt<TREES;q++){V3 r=V(R.x+(q/3-1)*TS,R.y,R.z+(q%3-1)*TS);if(r.x*r.x+r.z*r.z>330*330||!vis(add(r,V(0,4,0)),6)||gone_(&C.m,C.cam.x+r.x,C.cam.z+r.z,i))continue;FX.t[nt++]=(TI){r,s->h/8/2048,{255,255,255,255}};}}
   int X=ifl(C.cam.x/3),Z=ifl(C.cam.z/3);for(int a=-13;a<=13;a++)for(int b=-13;b<=13;b++){if(ng>=TUFTS)return;u32 h=((X+a+4096)*7919u^(Z+b+4096)*104729u)*2654435761u;h^=h>>15;float x=(X+a+(h&255)/256.f)*3,z=(Z+b+(h>>8&255)/256.f)*3,dx=x-C.cam.x,dz=z-C.cam.z,d=sq(dx*dx+dz*dz);if(d>39||W_.sf[((int)((tw(z)+160)*.4f)&127)*128+((int)((tw(x)+160)*.4f)&127)]!=3||pitAt(x,z,7)>=0)continue;V3 r=V(dx,hfast(x,z)-C.cam.y,dz);if(!vis(r,1))continue;u8 k=h>>16&31;FX.g[ng++]=(TI){r,mn(1,(39-d)*.15f)*(.7f+k*.025f)/2048,{104+k,150+k,62+k/2,255}};}}
 void d_frame(void){C.draws=C.tris=0;camera_();ns=0;balls();plants();

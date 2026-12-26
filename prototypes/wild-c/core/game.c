@@ -31,7 +31,7 @@ static void events(void){for(;C.seen<C.m.nev;C.seen++){Ev*e=C.m.ev+C.seen%NEV;in
 static void input(void){Ball*b=C.m.b+C.me;In i={0};u32 k=C.keys;if(k&KW)i.k|=K_F;if(k&KS)i.k|=K_B;if(k&KA)i.k|=K_L;if(k&KD)i.k|=K_R;if(k&KSP)i.k|=K_BRAKE;if(k&KSH)i.k|=K_BOOST;if(k&KL)i.k|=K_PUNCH;if(k&KR)i.k|=K_HOOK;
   if(C.st>=0){if(C.sy>.35f)i.k|=K_F;if(C.sy<-.35f)i.k|=K_B;if(C.sx>.38f)i.k|=K_R;if(C.sx<-.38f)i.k|=K_L;}
   i.yaw=(int)(ang(C.yaw)*(65536/(2*PI)))&65535;i.pit=C.pit*(65536/PI);if(!b->bot)m_in(&C.m,C.me,i);}
-void g_start(int np){C.np=np;static u32 seed;seed+=(u32)(C.t*1000)+77;m_init(&C.m,seed,np);C.me=C.view=0;C.m.b[0].bot=0;C.seen=C.m.nev;C.yaw=C.m.b[0].yaw;C.pit=0;C.acc=0;C.endT=C.koT=-99;C.nfd=C.nnm=0;C.pick=-1;zero(C.a,sizeof C.a);zero(C.b,sizeof C.b);zero(C.pf,sizeof C.pf);zero(C.nm,sizeof C.nm);snap();snap();}
+void g_start(int np){C.np=np;static u32 seed;seed+=(u32)(C.t*1000)+77;m_init(&C.m,seed,np,C.wide?KMAX:1);C.me=C.view=0;C.m.b[0].bot=0;C.seen=C.m.nev;C.yaw=C.m.b[0].yaw;C.pit=0;C.acc=0;C.endT=C.koT=-99;C.nfd=C.nnm=0;C.pick=-1;zero(C.a,sizeof C.a);zero(C.b,sizeof C.b);zero(C.pf,sizeof C.pf);zero(C.nm,sizeof C.nm);snap();snap();}
 void g_screen(int s){if(s==S_PLAY&&C.scr==S_MENU){g_start(C.fps);}C.scr=s;C.keys=0;h_lock(s==S_PLAY);}
 static void step(void){if(C.scr!=S_MENU)input();m_step(&C.m);snap();events();C.spin+=DT;Ball*b=C.m.b+C.view;
   // out for good: watch who did it, then whoever is left
@@ -42,7 +42,7 @@ static void cam(float dt){Look*A=C.a+C.view,*B=C.b+C.view;Ball*b=C.m.b+C.view;V3
   float sp=b->on?b->speed:0,k=mn(1,dt*5);C.D+=(7+sp*.045f+(b->boosting?1.1f:0)-C.D)*k;C.fov+=(62+.5f*mn(sp,50)+(b->boosting?7:0)-C.fov)*k;if(!b->on&&C.scr!=S_MENU){C.D+=(16-C.D)*mn(1,dt*2);p.y=mx(p.y,-30);}
   float pi=cl(.22f-C.pit,-.1f,1.3f),D=C.scr==S_MENU?15:C.D,hd=D*mcos(pi)*1.02f;V3 c=V(p.x+msin(C.yaw)*hd,p.y+1.7f+msin(pi)*D*.85f,p.z+mcos(C.yaw)*hd);C.shake=mn(1.3f,mx(0,C.shake-dt*1.9f));float s=C.shake*C.shake*.5f;c=add(c,V(msin(C.t*71)*s,msin(C.t*83+1)*s,msin(C.t*97+2)*s));if(pitAt(c.x,c.z,-.4f)<0){float g=hfast(c.x,c.z)+.7f;if(c.y<g&&(p.y>-3||pitAt(p.x,p.z,0)<0))c.y=g;}C.cam=wrap(c);}
 EX("file_buf") void*file_buf(void){return file;}
-EX("init") int init(int n,int touch){if(!world_init(file,n))return 0;C.touch=touch;C.st=-1;C.sound=h_load(1)==1;int k=h_load(0);C.fps=k>=8&&k<=NP?k:32;C.fov=70;C.D=12;C.t=1;for(int i=0;i<8;i++)C.tc[i].id=-1;d_init();if(C.scr==S_MENU){g_start(32);C.m.b[0].bot=1;}return 1;}
+EX("init") int init(int n,int touch){if(!world_init(file,n))return 0;C.touch=touch;C.st=-1;C.sound=h_load(1)==1;C.wide=h_load(2)==1;int k=h_load(0);C.fps=k>=8&&k<=NP?k:32;C.fov=70;C.D=12;C.t=1;for(int i=0;i<8;i++)C.tc[i].id=-1;d_init();if(C.scr==S_MENU){g_start(32);C.m.b[0].bot=1;}return 1;}
 EX("gl_init") void gl_init(void){d_init();}
 EX("frame") void frame(float dt,float w,float h,float dpr){C.w=w;C.h=h;C.dpr=dpr;dt=cl(dt,0,.1f);C.t+=dt;C.slow+=(dt-C.slow)*.05f;
   if(C.scr!=S_PAUSE){C.acc+=dt;int n=0;while(C.acc>=DT&&n<4){C.acc-=DT;step();n++;}if(C.acc>DT)C.acc=0;C.al=C.acc/DT;for(int i=0;i<1024;i++){Puff*q=C.pf+i;if(q->t<q->l){q->t+=dt;q->v.y-=q->g*dt;q->p=wrap(add(q->p,mul(q->v,dt)));}}for(int i=0;i<24;i++)C.nm[i].t+=dt;}
@@ -59,6 +59,6 @@ EX("touch") void touch(int id,int ph,float x,float y){C.touch=1;C.cx=x;C.cy=y;if
   if(s<0)return;if(ph==1){if(C.st==s){float r=52*C.s,a=(x-C.ox)/r,b=(C.oy-y)/r,l=mx(1,sq(a*a+b*b));C.sx=a/l;C.sy=b/l;}else{mouse((x-C.tc[s].x)*2.6f/C.dpr,(y-C.tc[s].y)*2.6f/C.dpr);C.tc[s].x=x;C.tc[s].y=y;}return;}
   int b=C.tc[s].b;C.tc[s].id=-1;if(C.st==s){C.st=-1;C.sx=C.sy=0;}if(b==1)C.keys&=~KL;if(b==2)C.keys&=~KR;if(b==3)C.keys&=~KSH;if(b==4)C.keys&=~KSP;}
 EX("stat") int stat(int k){return k==0?C.draws:k==1?C.tris:k==2?C.quads:k==3?C.scr:k==4?(int)C.m.n:k==5?C.m.alive:k==6?C.view:k==7?(int)(C.m.b[C.me].speed*10):k==8?C.m.b[C.me].pw:k==9?C.m.b[C.me].r.k:k==10?(int)(C.yaw*1000):k==11?C.keys:0;}
-EX("start") void start(int n){C.fps=n;C.scr=S_MENU;g_screen(S_PLAY);}
+EX("start") void start(int n,int wide){C.wide=wide;C.fps=n;C.scr=S_MENU;g_screen(S_PLAY);}
 EX("bench") void bench(int n){for(int i=0;i<n;i++)m_step(&C.m);}
 EX("auto_") void auto_(int on,int sec){C.m.b[C.me].bot=on;for(int i=0;i<sec*60;i++){m_step(&C.m);}C.seen=C.m.nev;snap();snap();}

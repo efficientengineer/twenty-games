@@ -5,7 +5,7 @@
 #include <time.h>
 static double now(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec+t.tv_nsec*1e-9;}
 int main(int c,char**v){int np=c>1?atoi(v[1]):32,sec=c>2?atoi(v[2]):900,seed=c>3?atoi(v[3]):1;FILE*f=fopen("build/world.bin","rb");fseek(f,0,2);long n=ftell(f);rewind(f);void*b=aligned_alloc(16,(n+15)&~15);if(fread(b,1,n,f)!=n||!world_init(b,n)){puts("no world");return 1;}
-  static Match m;m_init(&m,seed,np);int cnt[32]={0},pit=0,sky=0,own=0,s3=0,s6=0,tot=0;double pct=0,worst=0,sum=0;float thr=0;u32 e=0;int k=0;float maxv=0;for(;k<sec*60&&!m.phase;k++){double t=now();m_step(&m);t=now()-t;sum+=t;if(t>worst)worst=t;for(;e<m.nev;e++){Ev*E=m.ev+e%NEV;cnt[E->k]++;if(E->k==E_KO){if(E->v)sky++;else pit++;own+=E->a<0;pct+=m.b[E->b].pct;}if(E->k==E_HIT)thr+=E->v;}
+  static Match m;m_init(&m,seed,np,c>4?6:1);int cnt[32]={0},pit=0,sky=0,own=0,s3=0,s6=0,tot=0;double pct=0,worst=0,sum=0;float thr=0;u32 e=0;int k=0;float maxv=0;for(;k<sec*60&&!m.phase;k++){double t=now();m_step(&m);t=now()-t;sum+=t;if(t>worst)worst=t;for(;e<m.nev;e++){Ev*E=m.ev+e%NEV;cnt[E->k]++;if(E->k==E_KO){if(E->v)sky++;else pit++;own+=E->a<0;pct+=m.b[E->b].pct;}if(E->k==E_HIT)thr+=E->v;}
     if(k%30==0)for(int i=0;i<np;i++)if(m.b[i].on){int q=0;for(int j=0;j<np;j++)q+=j!=i&&m.b[j].on&&dxz(m.b[i].p.x,m.b[i].p.z,m.b[j].p.x,m.b[j].p.z)<45;s3+=q>2;s6+=q>5;tot++;}
     for(int i=0;i<np;i++){Ball*b=m.b+i;if(b->p.x!=b->p.x||fab(b->p.x)>HALF+.01f||b->v.x!=b->v.x){printf("bad %d at %d\n",i,k);return 1;}if(b->on&&len(b->v)>maxv)maxv=len(b->v);}}
   u32 h=2166136261u;for(u32 i=0;i<sizeof m;i++)h=(h^((u8*)&m)[i])*16777619u;

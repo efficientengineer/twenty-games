@@ -16,7 +16,7 @@ enum{E_HIT=1,E_CRUNCH,E_CLANG,E_KO,E_PUNCH,E_CHARGE,E_SLAM,E_HOOK,E_UNHOOK,E_SNA
 #define NEV 2048
 #define GN 32 // squares of 10 m in a tile
 #define GMAX (GN*KMAX)
-#define MAXPAIR 32768
+#define MAXPAIR 131072
 #define NHIT 4096
 typedef struct{u32 n,rs,nev;float t;i16 np,alive,win;u8 phase;int K,gn;float foldT;u32 gone[KMAX*KMAX*2];i16 g[GMAX*GMAX],nx[NP];float last[NHIT];u16 lastA[NHIT],lastB[NHIT];Ball b[NP];Ev ev[NEV];}Match;
 // ---- the world, the same for every match
@@ -27,7 +27,7 @@ extern World W_;
 #define BR 1.25f
 int world_init(const void*file,u32 len);
 float ground(float x,float z,V3*n);float hfast(float x,float z);int pitAt(float x,float z,float o);
-void m_init(Match*m,u32 seed,int np);void m_step(Match*m);void m_in(Match*m,int i,In in);
+void m_init(Match*m,u32 seed,int np,int tiles);void m_step(Match*m);void m_in(Match*m,int i,In in);
 void aimRay(const Ball*b,V3*o,V3*d);int hookAim(Match*m,int i,int*ball,V3*p);int hooker(const Match*m,int i);
 void bot_think(Match*m,int i);int rayWorld(V3 o,V3 d,float max,const Match*m,float*t);int seen(const Match*m,V3 a,V3 b);
 float rnd(Match*m);int gone_(const Match*m,float x,float z,int i);void hookAt(Match*m,int i,int ball,V3 p);
