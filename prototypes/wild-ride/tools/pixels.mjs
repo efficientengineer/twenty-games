@@ -1,13 +1,13 @@
-// What the graphics card has to paint, counted per drawing: node tools/pixels.mjs [phone|desktop] [query]. BATTLE=1 a fight around you, T0=start in seconds, SRC=folder writes the shaders
+// What the graphics card has to paint, counted per drawing: node tools/pixels.mjs [phone|desktop] [query]. BATTLE=1 a fight around you, T0=start in seconds, STRIKE=number a special weapon beside you, SRC=folder writes the shaders
 // Dots are read back after every drawing: each adds one to the picture where it paints, with the real depth test. "x screen" = how often the whole screen is painted
 import fs from 'fs';import {open,sleep} from './page.mjs';const [,,kind='phone',qs='']=process.argv,phone=kind==='phone';
 const {b,p}=await open('?'+(phone?'touch&':'')+qs,phone?{viewport:{width:844,height:390},deviceScaleFactor:3,isMobile:true,hasTouch:true}:{viewport:{width:1440,height:900}});
 await p.evaluate(()=>document.getElementById('solo').click());await sleep(1200);
-const r=await p.evaluate(async({T0,battle})=>{window.HOLD=1;let a=12345;const R=Math.random=()=>{a=a*1103515245+12345&0x7fffffff;return a/0x7fffffff},gl=document.getElementById('view').getContext('webgl2'),P=S.player,me=S.me,DR=['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'],O={};
+const r=await p.evaluate(async({T0,battle,strike})=>{window.HOLD=1;let a=12345;const R=Math.random=()=>{a=a*1103515245+12345&0x7fffffff;return a/0x7fffffff},gl=document.getElementById('view').getContext('webgl2'),P=S.player,me=S.me,DR=['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'],O={};
   const real=DR.map(k=>gl[k]);for(const k of DR)gl[k]=()=>{};const md=gl.getExtension('WEBGL_multi_draw'),mm=md?.multiDrawElementsWEBGL;if(md)md.multiDrawElementsWEBGL=()=>{};
   S.t=T0;for(const q of S.players)for(let n=1;n<9;n++)q.xp+=S.LV.need(n);for(let i=0;i<600;i++){const k=S.offer(me);if(k&&k.l.length&&i%3===0)S.pick(k.l[0]);for(const q of S.players)if(q.pkT)q.pkT=0;S.step();S.events.length=0;if(i%60===59)await new Promise(r=>setTimeout(r))}P.safe=1e9;
   if(battle){const v=P.vehicle||P;S.vehicles.filter(v=>v.bot).slice(0,6).forEach((q,j)=>q.body.setTranslation({x:v.pos.x+Math.cos(j)*22,y:v.pos.y+2,z:v.pos.z+Math.sin(j)*22},true));for(let j=0;j<16;j++)S.spawn(['runner','brute','flyer','hunter'][j%4],1+j%7,undefined,v.pos.x+(R()-.5)*70,v.pos.z+(R()-.5)*70)}
-  let now=performance.now();for(let i=0;i<150;i++){now+=17;TICK(now)}
+  if(strike){const v=P.vehicle?P.vehicle.pos:P;S.strikes.push({n:99999,o:1,i:strike,x:v.x+(strike>4?25:0),z:v.z,t:S.STRIKE+(S.VX?.[strike-5]?.end||0)-.5,b:[]})}let now=performance.now();for(let i=0;i<150;i++){now+=17;TICK(now)}
   // shaders once more, painting one step of grey instead of their colour. Discard stays
   const alt=new Map(),src=new Map(),cur={p:null};const orig={use:gl.useProgram.bind(gl)};const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,buf=new Uint8Array(W*H*4);
   DR.forEach((k,i)=>gl[k]=real[i]);if(md)md.multiDrawElementsWEBGL=mm;
@@ -32,7 +32,7 @@ const r=await p.evaluate(async({T0,battle})=>{window.HOLD=1;let a=12345;const R=
   const cc=gl.clearColor.bind(gl);gl.clearColor=()=>cc(0,0,0,0);wrap(gl,'clear',(g,a)=>{if(main()){gl.colorMask(true,true,true,true);cc(0,0,0,0);last=0}g(...a)});
   const N=8;for(let i=0;i<N;i++){busy=0;now+=17;TICK(now);busy=1;for(let j=0;j<45;j++){now+=17;S.step()}}for(const q of Object.values(out)){q.px/=N;q.n/=N}shadow.n/=N;
   for(const q of RENDERER.info.programs)srcs[(q.name||'own')+'#'+q.id]=[gl.getShaderSource(q.vertexShader),gl.getShaderSource(q.fragmentShader).replace('\npc_fragColor=vec4(1./255.);','')];
-  return{W,H,rows:Object.entries(out).map(([k,q])=>({k,...q})),shadow:shadow.n,srcs}},{T0:+(process.env.T0||420),battle:!!process.env.BATTLE});
+  return{W,H,rows:Object.entries(out).map(([k,q])=>({k,...q})),shadow:shadow.n,srcs}},{T0:+(process.env.T0||420),battle:!!process.env.BATTLE,strike:+(process.env.STRIKE||0)});
 const A=r.W*r.H,x=n=>(n/A).toFixed(3).padStart(7),t=f=>r.rows.filter(f).reduce((s,q)=>s+q.px,0);
 console.log(kind,r.W+'x'+r.H,'= '+(A/1e6).toFixed(2)+' million dots. Painted x screen: solid',x(t(q=>!q.b)),'see-through',x(t(q=>q.b)),' drawings',Math.round(r.rows.reduce((s,q)=>s+q.n,0)),'+ shadow '+Math.round(r.shadow));
 for(const q of r.rows.sort((a,b)=>b.px-a.px).slice(0,+(process.env.N||24)))console.log(x(q.px),q.n.toFixed(1).padStart(5),q.k);
