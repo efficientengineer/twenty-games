@@ -145,6 +145,8 @@ const V=(x=0,y=0,z=0)=>({x,y,z}), add=(a,b)=>V(a.x+b.x,a.y+b.y,a.z+b.z), sub=(a,
   dxz=(a,b)=>Math.hypot(wr(a.x-b.x),wr(a.z-b.z)), DEG=Math.PI/180;
 const qrot=(q,v)=>{const tx=2*(q.y*v.z-q.z*v.y),ty=2*(q.z*v.x-q.x*v.z),tz=2*(q.x*v.y-q.y*v.x);
   return V(v.x+q.w*tx+q.y*tz-q.z*ty,v.y+q.w*ty+q.z*tx-q.x*tz,v.z+q.w*tz+q.x*ty-q.y*tx)};
+// from three axes at right angles: right, up, back
+const qmat=(r,u,b)=>{const t=r.x+u.y+b.z;let q;if(t>0){const s=Math.sqrt(t+1)*2;q=[(u.z-b.y)/s,(b.x-r.z)/s,(r.y-u.x)/s,s/4]}else if(r.x>u.y&&r.x>b.z){const s=Math.sqrt(1+r.x-u.y-b.z)*2;q=[s/4,(u.x+r.y)/s,(b.x+r.z)/s,(u.z-b.y)/s]}else if(u.y>b.z){const s=Math.sqrt(1+u.y-r.x-b.z)*2;q=[(u.x+r.y)/s,s/4,(b.y+u.z)/s,(b.x-r.z)/s]}else{const s=Math.sqrt(1+b.z-r.x-u.y)*2;q=[(b.x+r.z)/s,(b.y+u.z)/s,s/4,(r.y-u.x)/s]}return{x:q[0],y:q[1],z:q[2],w:q[3]}};
 const qyaw=a=>({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)});
 const angDiff=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
 const approach=(a,b,d)=>a<b?Math.min(b,a+d):Math.max(b,a-d);
@@ -404,7 +406,7 @@ function createSim(RAPIER,opt={}){
       if(f.x*x+f.z*z>.5&&!inp.e){const e=Math.atan(s)-Math.asin(clamp(f.y,-1,1));if(e>.06)b.applyTorqueImpulse(mul(R,v.I.x*(Math.min(e,.8)*150-dot(b.angvel(),R)*16)*h),true)}}
     b.setLinvel(u,true)}
   // ---- ice slides, after Iceman: strips of points 5 m apart, a smooth bend between them. Everyone can ride them, from either end. n is seat * 1000 + count, i0 the first point not melted yet, br the pieces shot out
-  const ICE=S.ICE={step:5,life:24,lean:1.2,half:2.2,hp:60,tall:30,base:2,wall:20,thin:.8,flare:.14,fall:20,span:16,run:40};S.ice=[];S.lay=0;
+  const ICE=S.ICE={step:5,life:24,lean:1.2,slip:.53,half:2.2,hp:60,tall:30,base:2,wall:20,thin:.8,flare:.14,fall:20,span:16,run:40};S.ice=[];S.lay=0;
   function icePush(st,p){const P=st.P,k=P.length;P.push(p);st.born[k]=S.t;st.v=(st.v||0)+1;
     if(!k)st.a0=S.ice.some(t=>t!==st&&t.o===st.o&&t.P.length&&Math.hypot(wr(t.P.at(-1).x-p.x),t.P.at(-1).y-p.y,wr(t.P.at(-1).z-p.z))<.6)?60:0; // goes on from another wall
     if(k){const j=k-1,hi=p=>p.y-(p.y>map.SKY-2&&map.onSky(p.x,p.z)?map.SKY:Math.max(map.height(wr(p.x),wr(p.z)),0)),h=Math.min(hi(P[j]),hi(p)),O=st.ov??=[],H=st.h0??=[],w=j<ICE.base||h<ICE.wall;O[j]=w?0:(O[j-1]||0)+1;H[j]=w?clamp(h,3,ICE.wall+3):H[j-1]??ICE.wall}const at=i=>P[clamp(i,st.i0,k)],d=(a,b)=>V(wr(b.x-a.x),b.y-a.y,wr(b.z-a.z)),tan=i=>{const a=at(i-1),b=at(i+1);return mul(d(a,b),a===P[i]||b===P[i]?1:.5)},
@@ -450,9 +452,13 @@ function createSim(RAPIER,opt={}){
     const f=qrot(q,V(0,0,-1)),u=qrot(q,V(0,1,0));b.setAngvel(mul(add(cross(f,norm(add(t,mul(R,side*.03)))),cross(u,c.n)),9),true);
     v.icp=[c.st,c.j];if(!v.ic){iceG(v);v.tw=null;v.fl=v.sup=0;v.drift=0}v.ic=1;v.soft=S.t+40;v.softV=6;v.ground=true;v.nGround=v.wheels.length;v.air=v.landV=0;v.groundN=c.n;v.fwd=v.speed=sp;v.slip=0;v.beta=0;v.thr=thr;v.boosting=!!bo;v.rpm=lerp(v.rpm,.7,h*8);for(const x of v.wheels){x.ground=true;x.len=d.rest*.74;x.slip=0;x.rot+=sp/d.r*h}}
   // laying: the head stays a little ahead of you. A and D bend it, looking up or down tilts it, and it never goes below the ground
-  // at the end of a slab that runs into a hill or a wall: the steeper and faster, the harder. A shallow hit just rolls on
-  function iceSmack(v,s,j){const N=s.end?.n,e=s.P.at(-1);if(!N||j<s.P.length-3||S.t<(v.ramT||0))return;const u=v.body.linvel(),d=V(wr(e.x-v.pos.x),e.y-v.pos.y,wr(e.z-v.pos.z)),l=len(u),dv=-dot(u,N);if(dv<7||dot(d,u)/l>v.d.half[2]+1+l*.05)return;v.ramT=S.t+1;ev('crash',{dv,p:{...v.pos},id:v.id,type:v.type});v.ic=0;loopEnd(v);v.lastCrash=dv;
-    v.body.setLinvel(add(mul(add(u,mul(N,dv)),.35),mul(N,dv*.3)),true);if(v.d.lean){hurtVehicle(v,dv*1.8,'crash');if(v.alive&&P.vehicle===v)throwRider(v,dv)}else hurtVehicle(v,(dv-4)**1.35*(v.d.mass>3000?2:3),'crash')}
+  // where a slab ends at a hill or a wall. At a small angle you slide on along the surface, at a big one you crash
+  function iceEnds(){for(const v of S.vehicles){if(v.remote||!v.ic||!v.icp)continue;const [s,j]=v.icp;if(j<s.P.length-3||s===S.myIce&&!s.end)continue;const u=v.body.linvel(),l=len(u),p=v.body.translation();if(l<6)continue;
+    const d=mul(u,1/l),h=world.castRayAndGetNormal(new RAPIER.Ray(p,d),v.d.half[2]+.8+l*.05,true,undefined,G(0xffff,STATIC|TERRAIN),undefined,v.body,c=>c.shape.type!==STY.Ball&&(c.shape.type!==STY.Cylinder||c.shape.radius>5));if(!h)continue;
+    const t=h.timeOfImpact??h.toi,at=add(p,mul(d,t)),gr=at.y<map.hfast(at.x,at.z)+.6,N=gr?map.normal(wr(at.x),wr(at.z)):{...h.normal},dv=-dot(u,N),H=rideH(v.d);if(dv<=0)continue;v.ic=0;v.icp=null;loopEnd(v);v.ramT=S.t+.5;
+    if(dv/l<ICE.slip||dv<8){const w=mul(norm(add(u,mul(N,dv))),l*(1-dv/l*.3));if(N.y>.6){const f=norm(w),R=norm(cross(f,N)),B=mul(f,-1),q=qmat(R,N,B),g=gr?Math.max(map.height(wr(p.x),wr(p.z)),0):at.y;v.body.setRotation(q,true);if(p.y<g+H/N.y)v.body.setTranslation(V(p.x,g+H/N.y,p.z),true)}
+      v.body.setLinvel(w,true);v.body.setAngvel(V(),true);v.lastV=w;v.hitAcc=0;v.hitCool=.5;v.soft=S.t+1;continue}
+    ev('crash',{dv,p:{...p},id:v.id,type:v.type});v.lastCrash=dv;v.body.setLinvel(add(mul(add(u,mul(N,dv)),.35),mul(N,dv*.3)),true);if(v.d.lean){hurtVehicle(v,dv*1.8,'crash');if(v.alive&&P.vehicle===v)throwRider(v,dv)}else hurtVehicle(v,(dv-4)**1.35*(v.d.mass>3000?2:3),'crash')}}
   function iceStep(){for(let i=S.ice.length;i--;){const s=S.ice[i],n=s.P.length-1;if((S.auth||s.o===S.me)&&s!==S.myIce&&S.t-s.born[n]>ICE.life)iceBreak(s,s.i0);
       if(s.rest&&s.rest[0].br.has(s.rest[1]))iceBreak(s,s.i0); // it stood on ice that broke
       // a broken piece takes everything after it down, one after the other
@@ -466,8 +472,7 @@ function createSim(RAPIER,opt={}){
     const next=(s,e)=>{const want=Math.min(want0,(deck(e)+ICE.tall-e.y)/25),n=s.P?.length||0;s.yaw+=st*Math.min(.045,1.15/sp)*ICE.step;if(!s.up||n>ICE.base)s.pit=approach(s.pit,want,(s.pit<want-.5?.07:.035)*ICE.step);
       let p=add(e,mul(look(s.yaw,s.pit),ICE.step));for(let i=0;i<40&&n<=ICE.base&&p.y<deck(p)+.12&&s.pit<1.4;i++){s.pit+=.05;p=add(e,mul(look(s.yaw,s.pit),ICE.step))}
       for(let i=0;i<30&&p.y>deck(p)+ICE.tall+1&&s.pit>-1;i++){s.pit-=.05;p=add(e,mul(look(s.yaw,s.pit),ICE.step))}
-      const d=look(s.yaw,s.pit),h=world.castRayAndGetNormal(new RAPIER.Ray(add(e,V(0,.8,0)),d),ICE.step,true,undefined,G(0xffff,STATIC));if(h){s.end=h.collider.shape.type===STY.Cylinder&&h.collider.shape.radius<1?1:{n:{...h.normal}};p=add(e,mul(d,Math.max(1.5,h.timeOfImpact??h.toi)))}else if(p.y<deck(p))s.end={n:p.y<-.5?V(0,1,0):map.normal(p.x,p.z)};return p};
-    if(v.ic&&v.icp)iceSmack(v,...v.icp);
+      const d=look(s.yaw,s.pit),h=world.castRayAndGetNormal(new RAPIER.Ray(add(e,V(0,.8,0)),d),ICE.step,true,undefined,G(0xffff,STATIC));if(h){s.end=1;p=add(e,mul(d,Math.max(1.5,h.timeOfImpact??h.toi)))}else if(p.y<deck(p)){s.end=1;let a=0,b=1;const m=add(p,mul(e,-1));for(let i=0;i<8;i++){const k=(a+b)/2,q=add(e,mul(m,k));q.y<deck(q)?b=k:a=k}p=add(e,mul(m,Math.max(b,.25)))}return p};
     // back on the button near the end of your own: it goes on from there
     if(!s&&v.ic&&v.icp){const [o,j]=v.icp,n=o.P.length;if(o.o===S.me&&o.cut==null&&o.yaw!=null&&!o.end&&(o.ov[n-2]||0)<ICE.span&&n-j<8)s=S.myIce=o,o.on=S.t}
     if(!s&&S.iceEnd)return;if(!s){const u=v.body.linvel(),f=qrot(v.q,V(0,0,-1)),d=!v.ground&&len(u)>6?norm(u):norm(f),up=v.ground&&want0>-.1,b=add(add(v.pos,V(0,-rideH(v.d),0)),mul(d,up?-1.2:-3)),s0={yaw:Math.atan2(-d.x,-d.z),pit:clamp(Math.asin(d.y),-.25,.6),up}; // from the ground the base rears up, so it's a wall worth the name
@@ -1454,7 +1459,7 @@ function createSim(RAPIER,opt={}){
     world.gravity.y=-TUNE.gravity;S.t+=DT;seam();trainStep();for(const v of S.vehicles)v.prev=v.cur;P.prev=P.curp||{...P.pos};
     PL[S.me].av={on:P.alive&&!P.out,x:P.pos.x,y:P.pos.y,z:P.pos.z,vid:P.vehicle?P.vehicle.id:0,safe:S.t<P.safe};if(S.auth&&S.phase==='play'){economy();lotStep();bots();meter()}strikes();watch();tell();
     if(!S.auth&&S.hits.size&&(S.ht=(S.ht||0)+DT)>.12){S.ht=0;S.cmd(['h',[...S.hits].slice(0,12).map(([k,d])=>[k[0],+k.slice(1),Math.round(d)])]);S.hits.clear()}
-    iceStep();iceRam();iceBody();vehicleStep();playerStep();ropeStep();hazardStep();keeperStep();grab();gunStep();shotsStep();towerStep();baseStep();unitStep();for(const c of S.cores)c.hit=Math.max(0,c.hit-DT*2);
+    iceStep();iceEnds();iceRam();iceBody();vehicleStep();playerStep();ropeStep();hazardStep();keeperStep();grab();gunStep();shotsStep();towerStep();baseStep();unitStep();for(const c of S.cores)c.hit=Math.max(0,c.hit-DT*2);
     for(const v of S.vehicles)v.cur={p:v.pos,q:v.q};P.curp={...P.pos};portalStep()};
   S.nearVehicle=(r=5)=>{let b=null,bd=r;for(const v of S.vehicles){if(v.o!==S.me||v.bot)continue;const D=dxz(v.pos,P.pos)-v.d.half[2]*.6;if(D<bd&&Math.abs(v.pos.y-P.pos.y)<5){bd=D;b=v}}return b};
   S.toggleVehicle=()=>{if(!P.alive||P.out&&!P.vehicle)return;const q=S.canBoard(),L=!q&&S.nearLot();if(L&&!P.exitCool){P.exitCool=.5;S.cmd(['lo',S.lots.indexOf(L),L.k]);return}if(P.vehicle)q?board(q):leave(P.vehicle);else if(!P.exitCool){const v=S.nearVehicle();if(v)enter(v);else if(q)board(q);else ev('deny',{t:'No vehicle near. Bring a bike instead'})}};
