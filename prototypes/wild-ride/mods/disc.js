@@ -3,7 +3,7 @@
 MOD('disc',{
   wp:{disc:{dmg:44,rate:2,range:80,sp:0,bot:42,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
   cards:{disc:{t:'gun',n:'Saw disc',d:'Cuts through all, bounces, comes back to you',i:'disc'}},
-  sim(X){const {S,P,PL,GUN,WP,RAPIER,world,map,ENEMY,DT,rand,ev,foes,spotOf,open,land1,rideOf,gunStats,gunOf,groundAt,rayGround,trainRay,pCross,pMap,pVec,strikeAt,G,SOLID}=X,W=WP.disc,H=.65,
+  sim(X){const {S,P,PL,GUN,WP,RAPIER,world,map,ENEMY,DT,rand,ev,foes,foesNear,spotOf,open,land1,rideOf,gunStats,gunOf,groundAt,rayGround,trainRay,pCross,pMap,pVec,strikeAt,G,SOLID}=X,W=WP.disc,H=.65,
     D=S.discs=[],st=S.discMe={h:0,lt:-9,dn:0,tap:0,q:0,cd:0,hotT:0,wait:0,hot:0},
     home=i=>{const v=rideOf(i);if(v)return v.alive===false?null:V(v.pos.x,v.pos.y+v.d.half[1]*.6,v.pos.z);if(i===S.me)return P.alive&&!P.out?V(P.pos.x,P.pos.y+1.1,P.pos.z):null;const a=PL[i].av;return a?.on?V(a.x,a.y+1.1,a.z):null},
     flat=d=>{const l=Math.hypot(d.x,d.z);return l>.05?V(d.x/l,0,d.z/l):null},
@@ -21,19 +21,19 @@ MOD('disc',{
   // the way home. Nothing stops it, and it takes at most about a second and a half
   const back=(q,h)=>{const to=V(wr(h.x-q.p.x),h.y-q.p.y,wr(h.z-q.p.z)),l=len(to);q.rt+=DT;q.sp=Math.max(Math.min(q.sp+150*DT,105),q.rt>.9?l/Math.max(.12,1.5-q.rt):0);const L=q.sp*DT;if(l<L+2.4)return true;let e=mul(to,1/l);
     // it bends a little towards what it hasn't cut yet
-    if(!q.g){if((q.pt=(q.pt||0)-1)<0){q.pt=4;q.mk=null;let b=1e9;foes(q.i,(k,o,x,z)=>{if(k==='c'||q.see.has(k+(k==='p'?o:o.id)))return;const X=wr(x-q.p.x),Z=wr(z-q.p.z),f=X*e.x+Z*e.z;if(f<3||f>l-4||f>b||Math.abs(X*e.z-Z*e.x)>Math.min(W.pull,f*.5))return;b=f;q.mk=[k,o]})}
+    if(!q.g){if((q.pt=(q.pt||0)-1)<0){q.pt=4;q.mk=null;let b=1e9;foesNear(q.i,q.p.x,q.p.z,60,(k,o,x,z)=>{if(k==='c'||q.see.has(k+(k==='p'?o:o.id)))return;const X=wr(x-q.p.x),Z=wr(z-q.p.z),f=X*e.x+Z*e.z;if(f<3||f>l-4||f>b||Math.abs(X*e.z-Z*e.x)>Math.min(W.pull,f*.5))return;b=f;q.mk=[k,o]})}
       const s=q.mk&&!q.see.has(q.mk[0]+(q.mk[0]==='p'?q.mk[1]:q.mk[1].id))&&spotOf(q.mk);if(s){const m=V(wr(s.x-q.p.x),s.y-q.p.y,wr(s.z-q.p.z));if(dot(m,e)>1.5)e=norm(m)}}
     q.d=e;const p=add(q.p,mul(q.d,L));p.y=Math.max(p.y,Math.max(map.hfast(p.x,p.z),0)+H);q.p=p;q.t+=DT;return false};
   const turn=S.discTurn=q=>{if(q.ret)return;q.ret=1;q.rt=0;q.sp=22;q.k=1;q.see.clear();ev('dturn',{p:q.p})};
   // everyone the blade touched between a and b, nearest first
-  const touch=(i,a,b,f)=>{const dx=wr(b.x-a.x),dy=b.y-a.y,dz=wr(b.z-a.z),L=dx*dx+dy*dy+dz*dz||1;foes(i,(k,o,x,z,r,air)=>{if(k==='c')return;const X=wr(x-a.x),Z=wr(z-a.z);if(X*X+Z*Z>400)return;const s=spotOf([k,o]);if(!s)return;let y=s.y,h=1;if(k==='e'){const E=ENEMY[o.type];if(E.air)h=E.r;else{h=E.h/2+.2;y=o.y+E.h/2}}else if(k==='v'){y=o.pos.y+.2;h=o.d.half[1]+.6;r=o.d.half[2]*.75}const Y=y-a.y,t=clamp((X*dx+Y*dy+Z*dz)/L,0,1);if((X-dx*t)**2+(Z-dz*t)**2<(r+W.fatW)**2&&Math.abs(Y-dy*t)<h+.35)f(k,o,V(a.x+X,y,a.z+Z),t)})};
+  const touch=(i,a,b,f)=>{const dx=wr(b.x-a.x),dy=b.y-a.y,dz=wr(b.z-a.z),L=dx*dx+dy*dy+dz*dz||1;foesNear(i,b.x,b.z,8,(k,o,x,z,r,air)=>{if(k==='c')return;const X=wr(x-a.x),Z=wr(z-a.z);if(X*X+Z*Z>400)return;const s=spotOf([k,o]);if(!s)return;let y=s.y,h=1;if(k==='e'){const E=ENEMY[o.type];if(E.air)h=E.r;else{h=E.h/2+.2;y=o.y+E.h/2}}else if(k==='v'){y=o.pos.y+.2;h=o.d.half[1]+.6;r=o.d.half[2]*.75}const Y=y-a.y,t=clamp((X*dx+Y*dy+Z*dz)/L,0,1);if((X-dx*t)**2+(Z-dz*t)**2<(r+W.fatW)**2&&Math.abs(Y-dy*t)<h+.35)f(k,o,V(a.x+X,y,a.z+Z),t)})};
   const cut=(q,a)=>touch(q.i,a,q.p,(k,o,p)=>{const id=k+(k==='p'?o:o.id);if(q.see.has(id))return;if(q.ret&&!open(a.x,a.y+.4,a.z,p,1))return;q.see.add(id);const at=V(p.x,q.p.y,p.z);land1(q.i,q.s,k,o,at,q.s.dmg*q.k*(q.hot?W.hot:1),q.d);q.k=Math.max(.4,q.k*W.keep);ev('dcut',{p:at,hot:q.hot,big:k==='v'})});
   const things=q=>{for(let j=0;j<S.booms.length;j++){const b=S.booms[j];if(b.up&&Math.abs(wr(b.x-q.p.x))<2&&Math.abs(wr(b.z-q.p.z))<2&&Math.abs(b.y+.6-q.p.y)<1.8)strikeAt('b',j,1)}
     for(const M of S.mines)if(M.o!==q.i&&Math.abs(wr(M.x-q.p.x))<12&&Math.abs(wr(M.z-q.p.z))<12)for(let j=0;j<5;j++)if(!(M.d>>j&1)){const m=S.mineAt(M,j);if(Math.hypot(wr(m.x-q.p.x),wr(m.z-q.p.z))<1.8&&Math.abs(m.y-q.p.y)<2)strikeAt('m',M.n*5+j,200)}};
   const make=(i,s,o,d,v,hot,far)=>{const u=v?dot(v.vel,d):0;return{i,s,p:o,d,hd:flat(d)||flat(v?qrot(v.q,V(0,0,-1)):V(0,0,-1))||V(1,0,0),sp:Math.max(40,W.spd*(s.rate/W.rate)*(hot?1.2:1)+Math.max(0,u)*.8),max:s.range,path:0,t:0,n:0,k:1,sk:0,vy:0,ret:0,rt:0,see:new Set(),hot,far}};
   // from the roof to the spot under the crosshair
   const aimed=(s,o,d,v)=>{const m=v?add(v.pos,V(0,v.d.half[1]+.5,0)):add(P.pos,V(0,1.3,0)),w=world.castRay(new RAPIER.Ray(o,d),s.range,true,undefined,G(0xffff,SOLID));let t=Math.min(rayGround(o,d,s.range),w?w.timeOfImpact??w.toi:1e9);
-    foes(S.me,(k,e,x,z,r)=>{if(k==='c')return;const p=spotOf([k,e]);if(!p)return;const X=wr(x-o.x),Y=p.y-o.y,Z=wr(z-o.z),l=X*d.x+Y*d.y+Z*d.z;if(l>4&&l<t&&(X-d.x*l)**2+(Y-d.y*l)**2+(Z-d.z*l)**2<(r+.5)**2)t=l});
+    foes(S.me,(k,e,x,z,r)=>{if(k==='c'||(wr(x-o.x)*d.z-wr(z-o.z)*d.x)**2>60)return;const p=spotOf([k,e]);if(!p)return;const X=wr(x-o.x),Y=p.y-o.y,Z=wr(z-o.z),l=X*d.x+Y*d.y+Z*d.z;if(l>4&&l<t&&(X-d.x*l)**2+(Y-d.y*l)**2+(Z-d.z*l)**2<(r+.5)**2)t=l});
     const e=add(o,mul(d,t)),q=V(wr(e.x-m.x),e.y-m.y,wr(e.z-m.z));return[m,len(q)>2?norm(q):d]};
   const throwIt=(i,s,o,d,v,hot,far)=>{D[i]=make(i,s,o,d,v,hot,far);ev('dthrow',{p:o,hot,own:i===S.me})};
   GUN.disc={
