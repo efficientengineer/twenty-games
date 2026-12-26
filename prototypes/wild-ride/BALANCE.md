@@ -259,3 +259,44 @@ g arc                       169   10.7  1.1  -1.5  -0.31  0.15  -2.0
 v mech                      114   10.5  1.2  -1.6   0.42  0.18   2.4
 of 230 numbers about 10 are this far out by chance
 ```
+
+## Does a short match rank like a full one?
+12 full matches (fast=1, seeds 80700-80711, 1244 s each) against the short rounds 4 and 5 (701 s). The numbers differ slightly: the ball was lowered in between.
+- The differences between full and short are about as large as chance makes them: mean square z 1.35 for the win strength and 1.10 for the level, where 1 is pure chance. Two short rounds against each other give 0.77 and 1.11.
+- The levels correlate 0.51 (two short rounds: 0.77), the win strength 0.12 (two short rounds: 0.31). Everything is close to even, so there is little ranking left to agree on.
+- Largest differences: the rifle won less in full matches (6.1 +-1.8%, short 13 to 14), the helicopter levelled better.
+So nothing says that short matches mislead, but 12 full ones can't prove that they don't. The rifle is worth 40 full matches.
+
+### Round 6: the lowered ball, 12 matches, seeds 80800-80811
+```
+fit, 12 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+truck                        16   18.8  5.2   1.4   0.83  0.37   2.2            4813    265
+hover                        13   15.2  4.1   0.7  -0.41  0.42  -1.0            4408    200
+heli                         14   14.1  3.9   0.4  -0.75  0.40  -1.9            3901    163
+car                          14   13.8  3.6   0.4   0.26  0.38   0.7            4269    276
+bike                         12   11.7  3.2  -0.2  -0.15  0.41  -0.4            4207    219
+mech                         13    9.9  3.4  -0.7  -0.00  0.42  -0.0            4945    277
+ball                         14    7.2  2.5  -1.7   0.22  0.41   0.5            4463    265
+
+fit, 12 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+arc                          22   19.4  4.5   1.8   0.77  0.36   2.1            1248    117
+rifle                        22   14.3  3.7   0.5  -0.16  0.36  -0.4             524     59
+swarm                        23   12.6  3.1   0.0   0.64  0.34   1.9            2096    102
+scatter                      18   12.6  3.2   0.0   0.13  0.38   0.4             966    125
+launcher                     22   12.6  3.2   0.0  -0.06  0.36  -0.2            1798     37
+disc                         20   11.7  3.2  -0.2  -0.19  0.35  -0.5            1906     51
+sniper                       22   11.7  2.9  -0.3  -0.56  0.34  -1.6            1140    137
+flame                        21   11.5  3.0  -0.3  -0.11  0.35  -0.3             880     68
+sticky                       22    8.3  2.4  -1.5  -0.46  0.35  -1.3            3466     55
+```
+The ball's level went from +1.09 to +0.22. Its win rate was 7.2 +-2.5% here and 20.8 +-5.4% in the full matches with the same numbers: too few to say more.
+
+## Where it stands
+- Even within the noise: all nine weapons (100 matches, 10.7 to 14.2%), every cell, every pair.
+- Vehicles 10.5 to 13.3% besides the ball, which was lowered after that.
+- Open: the ball needs 40 matches with its last numbers. The helicopter levels slowly (-0.66) but wins its share. The arc gun, the mech and the truck are at the low end, the sniper at the high end.
+- All of it is measured on bots. They don't use cover, bait or feint, so what rewards that (sniper, sticky traps, disc catches, helicopter height) may be stronger with people.
+
+### Farm 1: all augments, 424 matches on build 28c7d10 (six machines so far)
+Vehicles 11.8 to 12.8% except the helicopter at 13.9 +-0.7. Weapons: rifle 14.2, sniper 13.5, scatter 13.0, flame 12.9, launcher 12.3, swarm 12.1, arc 11.9, sticky 11.6, disc 11.2, each +-0.5. Augments 12.0 to 13.0, combinations 12.2 to 13.3 (shrunk).
+Changes: disc damage 44 to 47, sticky 74 to 77, arc 5.2 to 5.4, helicopter health 305 to 292. The rifle waits for the full-length matches.
