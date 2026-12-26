@@ -1,0 +1,15 @@
+// What one page plays, the others near it see and hear too: blasts, bolts, shock waves, landings, flames on the ground. Looks only, never damage.
+// An event both pages come up with by themselves plays once: same kind, same place, same moment
+MOD('zrelay',{
+  sim({S,P,PL,NP}){
+    const KN=['boom','zap','pulse','slam','phoenix','flares','fire','burn','wire','hbomb','hpress','hkick','clang','bowl','stomp','mleap','dash','arcout','dgrind','dcut','swout','fizz','plop','ram'],MX=7,REACH=190,now=[],out=[],seen=new Map(),buf=new Uint8Array(120),dv=new DataView(buf.buffer);let sq=0;
+    const same=(k,p,rl)=>now.some(q=>q.k===k&&q.rl!==rl&&S.t-q.t<(k==='zap'?.2:.5)&&Math.abs(wr(q.p.x-p.x))+Math.abs(wr(q.p.z-p.z))<(k==='zap'?3:7)),
+      note=(k,p,rl)=>{now.push({k,p:{x:p.x,z:p.z},t:S.t,rl});if(now.length>60)now.shift()},
+      crowd=p=>PL.some(q=>!q.bot&&q.i!==S.me&&q.av?.on&&Math.abs(wr(q.av.x-p.x))+Math.abs(wr(q.av.z-p.z))<REACH),
+      keep=(k,p,e,r,o,b)=>{if(!crowd(p)||(k==='zap'||k==='burn')&&out.filter(q=>q.k===k).length>3)return;out.push({k,p:{x:p.x,y:p.y,z:p.z},e,r:r||0,o:o??15,b:b?1:0,n:sq=sq+1&255,c:3,t:S.t});if(out.length>24)out.shift()};
+    const E=S.events,push=E.push.bind(E);E.push=e=>{const p=e.k==='zap'?e.e:e.p;if(!p||e.rl||!KN.includes(e.k))return push(e);if((e.k==='pulse'||e.k==='slam'||e.k==='boom')&&same(e.k,p,0))return E.length;note(e.k,p,0);keep(e.k,p,e.k==='zap'?e.o:null,[e.r,e.v,e.n,e.c].find(x=>typeof x==='number'),e.o?.x!=null?e.t:e.o,e.big);return push(e)};
+    const F=S.fire,fpush=F.push.bind(F);F.push=f=>{if(!f.rl&&f.i==null&&(f.o===S.me||S.auth&&PL[f.o]?.bot))keep('fire',f,null,Math.min(9,f.t-S.t),f.o);return fpush(f)};
+    return{out(){while(out[0]&&S.t-out[0].t>.6)out.shift();const L=out.filter(q=>q.c>0).sort((a,b)=>b.c-a.c||b.t-a.t).slice(0,MX);if(!L.length)return null;let a=0;for(const q of L){q.c--;const z=q.k==='zap';if(a+(z?16:10)>108)break;dv.setUint8(a,KN.indexOf(q.k)|(q.b?128:0));dv.setUint8(a+1,q.n);dv.setUint8(a+2,q.o&15);dv.setUint8(a+3,clamp(Math.round(Math.abs(+q.r||0)*6),0,255));dv.setInt16(a+4,wr(q.p.x)*32);dv.setInt16(a+6,q.p.y*32);dv.setInt16(a+8,wr(q.p.z)*32);if(z){dv.setInt16(a+10,wr(q.e.x)*32);dv.setInt16(a+12,q.e.y*32);dv.setInt16(a+14,wr(q.e.z)*32)}a+=z?16:10}let s='';for(let j=0;j<a;j++)s+=String.fromCharCode(buf[j]);return[btoa(s)]},
+      in(seat,d){if(typeof d?.[0]!=='string'||d[0].length>180)return;const s=atob(d[0]),b=Uint8Array.from(s,c=>c.charCodeAt(0)),q=new DataView(b.buffer);for(let a=0;a+10<=b.length;){const f=q.getUint8(a),k=KN[f&127],n=q.getUint8(a+1),z=k==='zap',o=q.getUint8(a+2)&15,r=q.getUint8(a+3)/6,p=V(q.getInt16(a+4)/32,q.getInt16(a+6)/32,q.getInt16(a+8)/32),at=a;a+=z?16:10;if(!k||a>b.length)return;const id=seat*256+n;if(S.t-(seen.get(id)??-9)<2)continue;seen.set(id,S.t);
+        if(k==='fire'){fpush({...p,o:PL[o]?o:0,t:S.t+r,d:0,rl:1});if(F.length>220)F.shift();continue}if(same(k,p,1))continue;note(k,p,1);const e={k,p,r,n:k==='clang'?V(0,1,0):r,v:r,s:1,c:Math.min(r,1),rl:1,o:PL[o]?o:0,d:V(0,1,0),big:f>>7};if(z){e.o=V(q.getInt16(at+10)/32,q.getInt16(at+12)/32,q.getInt16(at+14)/32);e.e=p;e.t=PL[o]?o:0}push(e)}}}}
+})

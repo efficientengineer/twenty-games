@@ -1,14 +1,14 @@
 // Hovercraft: floats, keeps its momentum every way, faces the crosshair while it drifts another way. Space with a direction carves (the speed turns, it doesn't go), Space alone brakes. Shift kicks where the keys point.
 // d.look: the nose follows the crosshair and the keys go as you look, for camera, stick and super jumps
 MOD('hover',{
-  veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:345,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,ramK:1,cam:[7.4,2.7],slot:1,
+  veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:345,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,lab:(v,S)=>S.R(v.o,'hang')&&!v.ground&&v.air>.2?'Hang':'Brake',ramK:1,cam:[7.4,2.7],slot:1,
     top:30,acc:18,side:.92,back:.75,grip:1.5,coast:.3,carve:3.4,brake:27,kick:7,turn:5,lift:1,crash:[5.5,1.5],tree:14,treeLoss:.5,ramD:2.4,rmD:3,dot:9,snd:[66,1.5],qt:4}},
-  cards:{hover:{t:'veh',n:'Hovercraft',d:'Glides any way while you aim, also over water. Hates bumps',i:'hover'},
-    sidew:{t:'va',q:'hover',n:'Sidewinder',d:'Gliding sideways: 50% more damage',i:'crit'},
-    ghosts:{t:'va',q:'hover',n:'Ghost step',d:'Starting a boost: nothing hits you for a moment',i:'shield'},
-    layer:{t:'va',q:'hover',mt:1,n:'Bomb layer',d:'Starting a boost leaves a bomb behind',i:'mines'},
-    hang:{t:'va',q:'hover',n:'Hang time',d:'Boost hops. Hold Space in the air to hang there and hit harder',i:'jet'},
-    press:{t:'va',q:'hover',mt:1,n:'Pressure cooker',d:'Stand still to charge up, move off to let out a blast',i:'nova'}},
+  cards:{hover:{t:'veh',n:'Hovercraft',d:'Glides any way while you aim, over water too',i:'hover'},
+    sidew:{t:'va',q:'hover',n:'Sidewinder',d:'Gliding sideways: +50% damage',i:'crit'},
+    ghosts:{t:'va',q:'hover',n:'Ghost step',d:'Starting a boost: nothing hurts you for a moment',i:'shield'},
+    layer:{t:'va',q:'hover',mt:1,n:'Bomb layer',d:'Starting a boost drops a bomb behind you',i:'mines'},
+    hang:{t:'va',q:'hover',n:'Hang time',d:'Boost to hop. Hold Space in the air to hover: +60% damage',i:'jet'},
+    press:{t:'va',q:'hover',mt:1,n:'Pressure cooker',d:'Stand still to charge up, then drive off: a blast',i:'nova'}},
   sim(X){const {S,P,PL,R:RK,AUG,area,atkOf,DRV,TUNE,h,DT,map,world,wheelContact,pre,trickLand,ev,foesNear,spotOf,gunStats,gate,rand,NOIN}=X,D=Math.PI/180;
     const ang=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d},yawOf=u=>Math.atan2(-u.x,-u.z),dxz2=(a,b)=>Math.hypot(wr(a.x-b.x),wr(a.z-b.z));
     // bots: along their way, round what they fight or hold, nose on the nearest rival

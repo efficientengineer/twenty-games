@@ -2,13 +2,13 @@
 MOD('sticky',{
   // clip: bombs loaded, max: bombs out, re: seconds to load one, also while the other gun is out, arm: seconds before it can go off, st: what each further bomb adds on one target
   wp:{sticky:{dmg:77,rate:3.2,range:60,rad:6.5,bot:34,est:.35,clip:6,max:6,re:.85,arm:.6,st:.9,sp:36,n:'Sticky bombs'}},
-  cards:{sticky:{t:'gun',n:'Sticky bombs',d:'Hold to lay them, click again to blow them all up',i:'sticky'},
-    hair:{t:'wa',q:'sticky',n:'Hair trigger',d:'Four fast bombs that can go off at once, in the air too',i:'flak'},
-    field:{t:'wa',q:'sticky',n:'Minefield',d:'Twelve bombs out. A click only blows those near your crosshair',i:'mines'},
-    weight:{t:'wa',q:'sticky',n:'Dead weight',d:'Bombs home in on vehicles and slow down what they stick to',i:'siege'},
-    batter:{t:'wa',q:'sticky',n:'Battering ram',d:'Bombs go on your own ride. Get close and blow: 60% more damage',i:'skull'},
-    fence:{t:'wa',q:'sticky',mt:1,n:'Tripwire',d:'Bombs close together are joined by lightning that burns who crosses',i:'emp'},
-    domino:{t:'wa',q:'sticky',mt:1,n:'Domino',d:'They blow one after another, each bigger than the last',i:'nova'}},
+  cards:{sticky:{t:'gun',n:'Sticky bombs',d:'Hold to throw bombs that stick, click to blow them up',i:'sticky'},
+    hair:{t:'wa',q:'sticky',n:'Hair trigger',d:'Four quick bombs you can blow up right away, in the air too',i:'flak'},
+    field:{t:'wa',q:'sticky',n:'Minefield',d:'Up to twelve bombs. A click blows those near your aim',i:'mines'},
+    weight:{t:'wa',q:'sticky',n:'Dead weight',d:'Bombs home in on vehicles and slow what they stick to',i:'siege'},
+    batter:{t:'wa',q:'sticky',n:'Battering ram',d:'Bombs stick to your own ride: get close. +60% damage',i:'skull'},
+    fence:{t:'wa',q:'sticky',mt:1,n:'Tripwire',d:'Lightning between your bombs hurts who crosses it',i:'emp'},
+    domino:{t:'wa',q:'sticky',mt:1,n:'Domino',d:'Bombs explode one by one, each bigger than the last',i:'nova'}},
   sim(X){const {S,P,PL,NP,GUN,AUG,atkOf,foesNear,unitsNear,ENEMY,WP,RAPIER,world,map,rand,DT,ev,each,foes,spotOf,open,land1,gunStats,rideOf,gunOf,gunsOf,alive,exec,G,SOLID,VEHICLE,trainRay,rayGround,pCross,pMap,pVec,barrelsBy,minesBy,hurt,strikeAt}=X;
     const g=13,B=[],R=new Map(),done=new Map(),bang=[],st=PL.map(()=>({clip:6,n:0,hold:0,was:0,hot:0,k:0,val:0})),dom=[],mine=i=>i===S.me||S.auth&&PL[i].bot,Q=S.sticky={B,R,st,armed:b=>S.t>=b.t+b.arm};let tk=0;
     const toi=h=>h?h.timeOfImpact??h.toi:1e9,of=i=>B.filter(b=>b.o===i),ready=i=>B.some(b=>b.o===i&&S.t>=b.t+b.arm-.12);
@@ -32,12 +32,12 @@ MOD('sticky',{
     const W1={field:90,fence:45,batter:60},put=(i,s,p,v,own)=>{const q=st[i],L=of(i);if(L.length>=s.max)blow(i,[L[0]]);q.clip--;const b={o:i,n:q.n=q.n+1&255,p,v,fl:1,k:'w',t:S.t,arm:s.arm,r:s.rad,dmg:s.dmg,s,own,life:W1[s.a]||30,mag:s.a==='weight'};if(s.a==='batter'&&(own=rideOf(i))){const a=(L.length%6)*1.047+.3,h=own.d.half;Object.assign(b,{fl:0,k:'v',id:own.id,ob:own,hull:1,off:V(Math.sin(a)*(h[0]+.1),h[1]*.6,-Math.cos(a)*h[2]*.8)})}B.push(b);ev('plop',{p:{...p},me:i===S.me});return b};
     const drop=(b,why)=>{const j=B.indexOf(b);if(j>=0)B.splice(j,1);if(why)ev('fizz',{p:{...b.p}})},near=(p,r,o)=>{for(const b of [...B])if(b.o!==o&&Math.hypot(wr(b.p.x-p.x),b.p.y-p.y,wr(b.p.z-p.z))<r)drop(b,1)};
     // what bombs L of player i do to everyone in reach: f(k,o,damage,where,how many,the nearest)
-    const reach=(i,L,f)=>{const a=L[0].p;let R=0;for(const b of L)R=Math.max(R,Math.hypot(wr(b.p.x-a.x),wr(b.p.z-a.z))+b.r+3);foesNear(i,a.x,a.z,R,(k,o,x,z,r)=>{if(k==='c'||!L.some(b=>Math.abs(wr(x-b.p.x))<b.r+r+3&&Math.abs(wr(z-b.p.z))<b.r+r+3))return;const c=spotOf([k,o]);if(!c)return;const D=[];let n=null,m=1e9;for(const b of L){const X=wr(c.x-b.p.x),Z=wr(c.z-b.p.z);if(Math.abs(X)+Math.abs(Z)>b.r*3+r)continue;const on=b.ob&&(b.ob===o||b.k==='p'&&b.id===o),d=on?0:Math.max(0,Math.hypot(X,c.y-b.p.y,Z)-r);if(d<b.r){D.push(b.dmg*(1-.6*d/b.r));if(d<m){m=d;n=b}}}if(D.length)f(k,o,D.sort((a,b)=>b-a).reduce((a,d,j)=>a+d*L[0].s.st**j,0),c,D.length,n)})};
+    const reach=(i,L,f)=>{const a=L[0].p;let R=0;for(const b of L)R=Math.max(R,Math.hypot(wr(b.p.x-a.x),wr(b.p.z-a.z))+b.r+3);foesNear(i,a.x,a.z,R,(k,o,x,z,r)=>{if(k==='c'||!L.some(b=>Math.abs(wr(x-b.p.x))<b.r+r+3&&Math.abs(wr(z-b.p.z))<b.r+r+3))return;const c=spotOf([k,o]);if(!c)return;const D=[];let n=null,m=1e9;for(const b of L){const h=b.hull&&b.ob?.pos,q=h||b.p,X=wr(c.x-q.x),Z=wr(c.z-q.z);if(Math.abs(X)+Math.abs(Z)>b.r*3+r)continue;const on=b.ob&&(b.ob===o||b.k==='p'&&b.id===o),d=on?0:Math.max(0,Math.hypot(X,c.y-q.y,Z)-r-(h?b.ob.d.half[2]*.9:0));if(d<b.r){D.push(b.dmg*(1-.6*d/b.r));if(d<m){m=d;n=b}}}if(D.length)f(k,o,D.sort((a,b)=>b-a).reduce((a,d,j)=>a+d*L[0].s.st**j,0),c,D.length,n)})};
     const mark=(i,L)=>{ // Minefield: the bomb nearest to the crosshair and what lies around it. Bots: those with someone in reach
       if(PL[i].bot&&i!==S.me){const H=L.filter(b=>b.hot);return H.length?H:L}const A=P.vehicle&&S.aim,o=A?A.o:S.eye(),d=A?A.d:S.look();let m=null,k=-2;for(const b of L){const w=V(wr(b.p.x-o.x),b.p.y-o.y,wr(b.p.z-o.z)),c=dot(w,d)/(len(w)||1);if(c>k){k=c;m=b}}return L.filter(b=>Math.hypot(wr(b.p.x-m.p.x),b.p.y-m.p.y,wr(b.p.z-m.p.z))<9)};
     function blow(i,L=B.filter(b=>b.o===i&&S.t>=b.t+b.arm-.12)){if(!L.length)return 0;const a=L[0].s.a;if(a==='field'&&L.length>1)L=mark(i,L);if(a==='domino'&&L.length>1){for(const b of L){drop(b);b.k='w';b.ob=null}dom.push({i,L,n:0,t:0});return L.length}return boom(i,L)}
     function boom(i,L,fly1=1){if(!L.length)return 0;const s=L[0].s,v=rideOf(i),me=i===S.me,K=[];for(const b of L)drop(b);
-      reach(i,L,(k,o,d,c,n,b)=>{const x=wr(c.x-b.p.x),z=wr(c.z-b.p.z),l=Math.hypot(x,z)||1,u=V(x/l,.3,z/l);land1(i,s,k,o,V(c.x,c.y,c.z),d,u);if(k==='v'||k==='e')K.push([k==='v'?0:1,k,o.id,x/l*(5+3*n),z/l*(5+3*n)])});
+      reach(i,L,(k,o,d,c,n,b)=>{const x=wr(c.x-b.p.x),z=wr(c.z-b.p.z),l=Math.hypot(x,z)||1,u=V(x/l,.3,z/l);land1(i,s,k,o,V(c.x,c.y,c.z),d,u);if(k==='v'||k==='e')K.push([k==='v'?0:1,k,o.id,x/l*(5+3*n)*(s.a==='domino'?.5:1),z/l*(5+3*n)*(s.a==='domino'?.5:1)])});
       K.sort((a,b)=>a[0]-b[0]).slice(0,5).forEach(([,...c])=>{const a=['kn',...c.map(x=>typeof x==='number'?Math.round(x*10)/10:x)];me?S.cmd(a):exec(i,a)});
       // your own ride: away from the blast and up
       const at=v?v.pos:me?P.pos:null;if(at){let u=V(),n=0;for(const b of L){const d=V(wr(at.x-b.p.x),at.y-b.p.y,wr(at.z-b.p.z)),D=len(d);if(D>b.r+1)continue;const e=norm(V(d.x,Math.abs(d.y)*.5+.1,d.z)),k=1-.5*D/(b.r+1);u=add(u,mul(norm(V(e.x*.8,.85,e.z*.8)),k));n++}

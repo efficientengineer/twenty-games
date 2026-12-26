@@ -291,6 +291,13 @@ sticky                       22    8.3  2.4  -1.5  -0.46  0.35  -1.3            
 ```
 The ball's level went from +1.09 to +0.22. Its win rate was 7.2 +-2.5% here and 20.8 +-5.4% in the full matches with the same numbers: too few to say more.
 
+### Farm 1: all augments, 590 matches on build 28c7d10, eight machines, none lost
+All files together (`balance/F1.jsonl.gz`): vehicles 12.1 to 12.5%, helicopter 13.5 +-0.6; rifle 14.0, sniper 13.1, scatter and flame 12.6, launcher 12.3, swarm 12.2, sticky 12.1, arc 12.0, disc 11.9, each +-0.5. Level: Flak +2.0, Hard light and Gunner +0.7. The changes below were made after 424 of them.
+
+After 424:
+Vehicles 11.8 to 12.8% except the helicopter at 13.9 +-0.7. Weapons: rifle 14.2, sniper 13.5, scatter 13.0, flame 12.9, launcher 12.3, swarm 12.1, arc 11.9, sticky 11.6, disc 11.2, each +-0.5. Augments 12.0 to 13.0, combinations 12.2 to 13.3 (shrunk).
+Changes: disc damage 44 to 47, sticky 74 to 77, arc 5.2 to 5.4, helicopter health 305 to 292. The rifle waits for the full-length matches.
+
 ### Round 7: full length, 48 matches (fast=1, seeds 85000-85047)
 ```
 fit, 48 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
