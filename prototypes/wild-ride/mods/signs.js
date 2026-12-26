@@ -8,7 +8,7 @@ const SG=(()=>{const T=()=>SGS.t,on=x=>x?2:0,cd=(h,n,u)=>T()<(h?.u||-1)?2:1-clam
   guided:['P','dish'],bite:['P','blade'],juggle:['P','blade',(i,p)=>(p.jug||0)>=5?2:(p.jug||0)/5],orbit:['P','blade'],halt:['P','blade'],tnt:['O','bomb'],
   spin:['Y','drum',(i,p,v,h)=>{const n=h?clamp(h.n-Math.max(0,T()-h.t-.35)*1.2,0,1):0;return n>.8?2:n}],tracer:['R','long',(i,p,v,h)=>h&&T()-h.t<2.5?h.n>=12?2:h.n/12:0],driveby:['R','fin',(i,p,v)=>v?v.speed>26?2:clamp((v.speed-6)/22,0,.9):0,1],adren:['G','tank',.3],hard:['C','coil'],blastr:['O','drum'],
   fball:['O','bomb'],blue:['B','long'],after:['O','jet'],backb:['R','twin',.5],napalm:['O','tank'],pyre:['O','tank',i=>{let n=0;for(const b of SGS.burn.values())if(b.i===i&&T()<b.t)n++;return n>4?2:n/5},1],
-  direct:['R','long'],airst:['Y','wing',(i,p,v)=>on(SGS.airOf(i)||v?.d.heli),1],rjump:['O','jet'],prox:['O','dish'],bouncer:['O','bomb'],barrage:['O','rack'],
+  direct:['R','long'],airst:['Y','wing',air,1],rjump:['O','jet'],prox:['O','dish'],bouncer:['O','bomb'],barrage:['O','rack'],
   hair:['Y','bomb'],field:['P','rack'],weight:['P','plate'],batter:['R','spike'],fence:['C','coil'],domino:['O','rack'],
   laser:['R','dish'],wolf:['O','rack'],javelin:['R','long'],sleeper:['P','bomb'],battery:['Y','rack',(i,p)=>T()<p.swB?2:clamp((p.swb||0)*2,0,1),1],skyh:['Y','wing',(i,p)=>on(T()<p.swA),1],
   piled:['P','spike',(i,p,v,h)=>on(h?.on)],spind:['Y','jet',(i,p,v,h)=>h?h.on>T()?2:h.n:0],superb:['O','spike'],thick:['B','plate',.5],scrap:['P','plate',(i,p,v,h)=>h?Math.min(1,h.n/24):0],

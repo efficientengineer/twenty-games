@@ -1,0 +1,13 @@
+// the same build in a bot's hands and in a player's: damage a second against a still truck R m away. node botdps.mjs R [weapon,...]
+import {sim,kit,keep,hold,aim,foeCar,g,C,WP,wr} from './lib.mjs';
+const map=g.buildMap(),R=+process.argv[2]||22,GN=(process.argv[3]||Object.keys(WP).join()).split(','),o={x:-20,z:-160},gy=(x,z)=>map.hfast(x,z),p={x:o.x,y:gy(o.x,o.z)+1.3,z:o.z},q={x:o.x,y:gy(o.x,o.z-R)+1.5,z:wr(o.z-R)};
+const S=sim(7,{map});let D=0,on=0,who=0,bm=0;S.probe=(by,k,d,sq)=>{if(!sq&&k==='v'&&by===who&&on)D+=d};
+const clear=()=>{for(const x of [...S.vehicles])if(x!==S.player.vehicle)S.removeVehicle(x);S.shots.length=0;S.burn.clear();S.fire.length=0;if(S.sticky)S.sticky.B.length=0;if(S.sw)S.sw.MS.length=0;for(let j=0;j<8;j++)S.discs&&(S.discs[j]=null)};
+const me=(w,a,sec=12)=>{const v=kit(S,{car:1,[w]:1,...(a?{[a]:1}:{})});clear();const T=foeCar(S,'truck',q.x,q.z,2);T.o=2;for(let i=0;i<40;i++){keep(S);hold(S,v,p);hold(S,T,q);S.step();S.events.length=0}D=0;on=1;who=0;bm=0;
+ for(let i=0;i<60*sec;i++){keep(S);hold(S,v,p);hold(S,T,q);T.hp=T.maxHp;S.vd[T.id]=0;const s=S.gunStats(0,w),lob=w==='launcher'||s.lob||a==='fball',v0=s.v0||44,t=R/v0,up=lob?(s.g??13)*t*t/2-(s.lift??4)*t:0;aim(S,{x:p.x,y:p.y+1.5,z:p.z},{x:q.x,y:q.y+.2+up,z:q.z});const qd=S.discs?.[0];S.input.fire=w==='launcher'?(i%4<2?1:0):w==='swarm'?(S.gun.sw?.L?.length>=s.tubes?0:1):w==='sticky'?(i%200<150?1:0):w==='disc'?(i%2):1;S.step();for(const e of S.events)if(e.k==='boom'||e.k==='bang')bm++;S.events.length=0}
+ on=0;S.input.fire=0;return[D/sec,bm/sec]};
+const bot=(w,a,sec=24)=>{kit(S,{car:1,rifle:1});clear();const me=S.player.vehicle,b=foeCar(S,'car',p.x,p.z,1),T=foeCar(S,'truck',q.x,q.z,2);const P1=S.players[1];P1.ca={grapple:1,car:1,[w]:1,...(a?{[a]:1}:{})};P1.gs=0;P1.h={};P1.T=null;P1.sw=null;P1.jug=0;P1.bot=true;b.ai={f:0,b:0,l:0,r:0,jump:0,shift:0};
+ for(let i=0;i<60*3;i++){keep(S);hold(S,me,{x:p.x+60,y:p.y+40,z:p.z});b.hp=b.maxHp;hold(S,b,p);hold(S,T,q);T.hp=T.maxHp;S.vd[T.id]=0;S.step();S.events.length=0}D=0;on=1;who=1;bm=0;
+ for(let i=0;i<60*sec;i++){keep(S);hold(S,me,{x:p.x+60,y:p.y+40,z:p.z});b.hp=b.maxHp;S.vd[b.id]=0;hold(S,b,p);hold(S,T,q);T.hp=T.maxHp;S.vd[T.id]=0;if(b.gra)b.gra=null;b.pw=null;P1.fiT=1e9;S.step();for(const e of S.events)if(e.k==='boom'||e.k==='bang')bm++;S.events.length=0}
+ on=0;return[D/sec,bm/sec]};
+for(const w of GN)for(const a of ['',...Object.keys(C).filter(k=>C[k].t==='wa'&&C[k].q===w)]){const x=me(w,a),y=bot(w,a);console.log(w.padEnd(9),(a||'plain').padEnd(9),'player',x[0].toFixed(0).padStart(4),'bot',y[0].toFixed(0).padStart(4),'bot/player',(y[0]/(x[0]||1)).toFixed(2),'  blasts/s',x[1].toFixed(1),y[1].toFixed(1))}

@@ -42,10 +42,10 @@ MOD('sticky',{
       // your own ride: away from the blast and up
       const at=v?v.pos:me?P.pos:null;if(at){let u=V(),n=0;for(const b of L){const d=V(wr(at.x-b.p.x),at.y-b.p.y,wr(at.z-b.p.z)),D=len(d);if(D>b.r+1)continue;const e=norm(V(d.x,Math.abs(d.y)*.5+.1,d.z)),k=1-.5*D/(b.r+1);u=add(u,mul(norm(V(e.x*.8,.85,e.z*.8)),k));n++}
         if(n){const c=(L[0].hull?.6:1)*fly1*Math.min(16,9+2.2*n)*(v?v.d.shove**.25*(v.d.heli?.7:1):.8);u=mul(norm(u),c*Math.min(1,len(u)));if(v){const w=v.body.linvel(),q=V(w.x+u.x,Math.max(w.y,0)+u.y,w.z+u.z),l=len(q);v.fl=0;v.body.setLinvel(l>55?mul(q,55/l):q,true);v.lastV=v.body.linvel();v.soft=S.t+5;v.softV=6;v.pun=S.t+1.2}else{P.vel=add(P.vel,u);P.vel.y=Math.max(P.vel.y,u.y);P.onGround=false;P.glide=S.t+4}if(me)ev('hopp',{p:{...at},n})}}
-      for(const b of L)B.includes(b)&&drop(b);L.forEach((b,j)=>{barrelsBy(b.p,b.r);minesBy(b.p,b.r,i,id=>me?strikeAt('m',id,200):hurt('m',id,200,i));near(b.p,b.r*.8,i);each(i,'burst',s,b.p,b.r);bang.push({...b,bm:S.t});ev('bang',{p:{...b.p},j,n:L.length,o:i,r:b.r})});return L.length}
+      for(const b of L)B.includes(b)&&drop(b);L.forEach((b,j)=>{barrelsBy(b.p,b.r);minesBy(b.p,b.r,i,id=>me?strikeAt('m',id,200):hurt('m',id,200,i));near(b.p,b.r*.8,i);each(i,'burst',s,b.p,b.r,b.dmg);bang.push({...b,bm:S.t});ev('bang',{p:{...b.p},j,n:L.length,o:i,r:b.r})});return L.length}
     Q.blow=blow;
     Object.assign(AUG,{hair:{stat(i,s){s.arm=.05;s.clip=s.max=4;s.sp=62;s.range=100;s.bot=52;s.re*=.9}},field:{stat(i,s){s.max=12;s.re*=.72;s.dmg*=1.12}},weight:{stat(i,s){s.dmg*=1.05}},batter:{stat(i,s){s.dmg*=1.6;s.rad+=1.5;s.bot=16;s.arm=.3}},fence:{stat(i,s){s.max=8}},domino:{}});
-    GUN.sticky={
+    GUN.sticky={load(i){st[i].clip=st[i].max||6},
       // the click that blows them up comes before the fist
       down(){const q=st[S.me];if(!ready(S.me))return 0;q.q=1;return 1},label:()=>ready(S.me)?'Boom':'',
       trig(s,G,held){const q=st[S.me],e=held&&!q.was;q.was=held;if(q.q||e&&ready(S.me)){q.q=0;blow(S.me);q.hold=S.t+.35;return 0}return held&&S.t>=q.hold&&q.clip>=1&&!(s.a==='batter'&&of(S.me).length>=s.max)},
