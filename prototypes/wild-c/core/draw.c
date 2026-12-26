@@ -11,13 +11,23 @@ static const char*const SRC[][2]={
 void main(){vec3 p=a.xyz*i.w+i.xyz;w=clamp((1.-Cam.w)*4.,0.,1.)*(1.-smoothstep(6.,45.,length(p)));L=lit(n.xyz);g=1.-c.a;K=a.w>=4.?k.rgb:c.rgb;K*=K;uv=(p.xz+Cam.xz)/320.+.5;gl_Position=place(p,F);}",
 FS "uniform sampler2D T,N;in highp vec2 uv;in vec3 L,K;in vec2 F;in float g,w;out vec4 o;\n" TONE
 "void main(){vec3 t=texture(T,uv).rgb;t*=t;t*=.68+.4*texture(N,uv*80.).r+.24*texture(N,uv*13.).r;t*=1.+w*(1.3*texture(N,uv*431.).r+1.1*texture(N,uv*1777.).r-1.2);o=vec4(mix(enc(mix(K,t,g)*L),SKY,F.x)*F.y,1.);}"},
-{VS "layout(location=0)in vec4 a;layout(location=1)in vec4 n;layout(location=2)in vec4 c;layout(location=3)in vec4 i;layout(location=4)in vec4 q;layout(location=5)in vec4 d;layout(location=6)in vec4 k;layout(location=7)in vec4 fx;out vec3 K,Q;out vec2 F;out float Z;\n" TONE
-"vec3 rot(vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}\
-void main(){int f=int(a.w),m=f&3;vec3 p=a.xyz/2048.,N=n.xyz;if(m==3){p=rot(p);N=rot(N);}else if(m==1){float s=sin(i.w),c=cos(i.w);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);p=R*p;N=R*N;}\
-else{vec3 z=-normalize(d.xyz),x=normalize(cross(vec3(0.,1.,0.),z)),y=cross(z,x);mat3 R=mat3(x,y,z);p=R*(p*(1.+.7*fx.z))+vec3(0.,.55,0.)-z*(1.45+d.w*5.);N=R*N;}\
-float S=(fx.y*65280.+fx.w*255.)/65535.;S*=S*128.;Q=a.xyz/2048.*S;Z=smoothstep(4.,8.,S);\
-vec3 b=(f&4)!=0?k.rgb:c.rgb;b*=b;K=enc((f&8)!=0?b*1.6:b*lit(N));K=mix(K,vec3(1.),fx.x);gl_Position=place(p*S+i.xyz,F);F.x*=1.-min(.72,max(0.,S-1.)*.05);K=mix(K,SKY,F.x)*F.y;}",
-FS "in highp vec3 Q;in vec3 K;in vec2 F;in float Z;out vec4 o;void main(){vec3 k=K;if(Z>0.){highp vec3 q=Q/2.6,w=fwidth(q),h=Q/20.8;float D=max(w.x,max(w.y,w.z)),A=Z*(1.-smoothstep(.12,.45,D)),B=Z*(1.-smoothstep(.9,3.,D));vec3 g=abs(fract(q)-.5)*step(.0008,w/(D+.0001)),c=floor(q),e=abs(fract(h)-.5)*step(.0008,w/(D+.0001));float n=fract(sin(dot(c,vec3(12.99,78.23,37.72)))*437.5);k*=1.-A*(.12*n+.28*smoothstep(.455,.49,max(g.x,max(g.y,g.z))))-B*.3*smoothstep(.475,.49,max(e.x,max(e.y,e.z)));if(n>.955&&max(g.x,max(g.y,g.z))<.42&&F.y>0.)k=mix(k,vec3(1.,.86,.5),A*.9);k=mix(k,K,F.x);}o=vec4(k,1.);}"},
+// a body. a.w: which limb, and when its step begins. n.w: how far down it. i: where, yaw. q: up, where in the stride. d: the ground under each foot. m: stride, share of it standing, bend, how much in the air. fx: white, size, jaw, size
+{VS "layout(location=0)in vec4 a;layout(location=1)in vec4 n;layout(location=2)in vec4 c;layout(location=3)in vec4 i;layout(location=4)in vec4 q;layout(location=5)in vec4 d;layout(location=6)in vec4 k;layout(location=7)in vec4 fx;layout(location=8)in vec4 m;uniform vec4 U;out vec3 K,Q;out vec2 F;out float Z;\n" TONE
+"void main(){int w=int(a.w),l=w&7;vec3 p=a.xyz/2048.,N=n.xyz;float S=(fx.y*65280.+fx.w*255.)/65535.;S*=S*128.;Q=p;Z=S;\
+float ph=q.w*.5+.5,L=m.x*2.,D=m.y,B=m.z*2.-1.,A=m.w,go=min(1.,L*.9),beat=6.2832*ph,T=U.x/(1.+S*.12)+k.a*40.;\
+float back=smoothstep(.3,3.4,p.z),fore=smoothstep(-.7,-2.3,p.z),leg=0.;\
+if(l>0&&l<7){leg=n.w*n.w*(1.6-.6*n.w);float t=n.w,c=fract(ph+float(w>>3)/16.),x,h=0.;if(c<D)x=.5-c/D;else{float u=(c-D)/(1.-D);x=-.5+u*u*(3.-2.*u);h=sin(3.1416*u);}h*=smoothstep(.0,.2,L);\
+bool R=(l&1)==0;float g=l<3?(R?d.y:d.x):l>4?(R?d.w:d.z):R?(d.y+d.w)*.5:(d.x+d.z)*.5;\
+p+=mix(vec3(0.,h*.34*L+g*.635,-x*L),vec3(0.,.3,.35*sign(p.z)),A)*leg;p.y+=h*.3*L*t*(1.-t)*4.;}\
+if(l==7){float o=fx.z*n.w;p.y-=o*.5;p.z+=o*fx.z*.18;}else if(p.z<-1.2&&l==0)p.y+=fx.z*.22*fore;\
+float up=1.-leg;p.y+=up*(abs(sin(beat))-.5)*.09*go*(1.-A);p.x+=up*(back*back*(sin(beat-p.z*1.1)*.5*go+sin(T*1.7-p.z)*.12)-(back*1.1-fore*.55)*B);p.y+=back*back*(sin(T*1.1-p.z*.8)*.07+A*.5);\
+p*=1.+up*.012*sin(T*2.);\
+vec3 y=normalize(q.xyz),z=vec3(sin(i.w),0.,cos(i.w));z=normalize(z-y*dot(z,y));mat3 M=mat3(cross(y,z),y,z);N=M*N;\
+vec3 t=k.rgb;t=mix(vec3(dot(t,vec3(.3,.5,.2))),t,.8);vec3 b=mix(c.rgb,c.rgb*t,c.a);b*=b;K=enc(b*lit(N)*(.72+.28*smoothstep(-1.2,.5,p.y)));K=mix(K,vec3(1.),fx.x);gl_Position=place(M*p*S+i.xyz,F);F.x*=1.-min(.72,max(0.,S-1.)*.05);K=mix(K,SKY,F.x)*F.y;}",
+FS "in highp vec3 Q;in vec3 K;in vec2 F;in float Z;out vec4 o;\
+float h3(highp vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\
+float ns(highp vec3 x){highp vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\
+void main(){vec3 k=K;if(Z>3.){highp vec3 w=fwidth(Q);highp float D=max(w.x,max(w.y,w.z)),e=7.;for(int j=0;j<3;j++){float a=1.-smoothstep(.12,.5,D*e);if(a>0.)k*=1.+a*(ns(Q*e)-.5)*.42;e*=5.;if(e>2.5*Z)break;}k=mix(k,K,F.x);}o=vec4(k,1.);}"},
 {VS "layout(location=3)in vec4 i;layout(location=4)in vec4 x;layout(location=6)in vec4 k;layout(location=7)in vec4 t;uniform vec4 R,U;out vec2 uv;out vec4 K;\
 void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec3 p=i.xyz;if(x.w<.5)p+=(R.xyz*c.x+U.xyz*c.y)*i.w;else if(x.w<1.5){vec3 a=normalize(cross(x.xyz,vec3(0.,.1,1.))),b=cross(x.xyz,a);p+=(a*c.x+b*c.y)*i.w;}\
 else{p+=x.xyz*(c.y*.5+.5);p+=normalize(cross(x.xyz,p))*c.x*i.w;}\
@@ -29,17 +39,18 @@ FS "uniform sampler2D A;in vec2 uv;in vec4 K;out vec4 o;void main(){o=K*texture(
 FS "uniform sampler2D T;uniform highp vec4 M;in vec2 q;in highp vec2 uv;out vec4 o;void main(){float d=length(q),a=clamp((1.-d)*M.z,0.,1.);vec3 c=texture(T,uv).rgb;c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.7)*.72;c=mix(c,vec3(.95),clamp((d-.97)*M.z,0.,1.));o=vec4(c*a,a);}"}};
 enum{P_WORLD,P_BALL,P_SPR,P_UI,P_MAP,NPROG};
 static struct{u32 id;i32 VP,Cam,R,U,M,Q;}P[NPROG];
-typedef struct{V3 p;float yaw;i16 q[4],d[4];u8 c[4],fx[4];}BI;typedef struct{V3 p;float s;u8 c[4];}TI;
+typedef struct{V3 p;float yaw;i16 q[4];i8 d[4];u8 c[4],fx[4],m[4];}BI;typedef struct{V3 p;float s;u8 c[4];}TI;
 #define MAXSPR 5000
-#define NEARS 48
-#define MIDS 160
+#define NEARS 36
+#define MIDS 110
+#define BODY 12 // parts: four bodies, three finenesses
 #define TUFTS 3000
 #define DETS 900
 #define TREES 500
-static struct{BI n[NEARS],f[MIDS],o[NP];TI t[TREES],g[TUFTS],d[3][DETS];Spr s[MAXSPR];}FX;static int nd[3];static u32 dvb,vdt[3];static int dn[3];static int nn,nf,no,nt,ng,ns;
+static struct{BI b[NP];TI t[TREES],g[TUFTS],d[3][DETS];Spr s[MAXSPR];}FX;static int nd[3];static u32 dvb,vdt[3];static int dn[3];static BI BT_[NP];static u8 bk[NP];static int nb_[BODY],nn,nf,no,nt,ng,ns;
 #define MAXQ 6000
 UV_ UQ[MAXQ*4];int nuq;
-static u32 cvb,cib,vco[16];static u32 vao[24],vb,ib,sb,ub,ui_i,vfx[6],vui,tex[3];
+static u32 cvb,cib,vco[16];static u32 vao[24],vb,ib,sb,ub,ui_i,vfx[3],vbo_[BODY],vui,tex[3];
 #define OFF(x) ((const void*)(unsigned long)(x))
 static void attr(int l,int n,int ty,int nrm,int st,unsigned long o,int dv){glEnableVertexAttribArray(l);glVertexAttribPointer(l,n,ty,nrm,st,OFF(o));if(dv)glVertexAttribDivisor(l,1);}
 static void corners(int part){unsigned long o=W_.part[part].v*16;glBindBuffer(G_ARRAY,vb);attr(0,4,G_SHORT,0,16,o,0);attr(1,4,G_BYTE,1,16,o+8,0);attr(2,4,G_UBYTE,1,16,o+12,0);glBindBuffer(G_ELEM,ib);}
@@ -47,9 +58,9 @@ static void param(int mip,int wrap,int mag){glTexParameteri(G_TEX,0x2801,mip?0x2
 void d_init(void){
   for(int i=0;i<NPROG;i++){u32 p=P[i].id=glCreateProgram();for(int k=0;k<2;k++){u32 s=glCreateShader(k?0x8B30:0x8B31);glShaderSource(s,1,&SRC[i][k],0);glCompileShader(s);glAttachShader(p,s);}glLinkProgram(p);}
   for(int i=0;i<NPROG;i++){u32 p=P[i].id;glUseProgram(p);P[i].VP=glGetUniformLocation(p,"VP");P[i].Cam=glGetUniformLocation(p,"Cam");P[i].R=glGetUniformLocation(p,"R");P[i].U=glGetUniformLocation(p,"U");P[i].M=glGetUniformLocation(p,"M");P[i].Q=glGetUniformLocation(p,"Q");i32 l;if((l=glGetUniformLocation(p,"T"))>=0)glUniform1i(l,0);if((l=glGetUniformLocation(p,"N"))>=0)glUniform1i(l,1);if((l=glGetUniformLocation(p,"A"))>=0)glUniform1i(l,2);}
-  glGenBuffers(1,&vb);glGenBuffers(1,&ib);glGenBuffers(1,&sb);glGenBuffers(1,&ub);glGenBuffers(1,&ui_i);glGenVertexArrays(24,vao);glGenVertexArrays(6,vfx);glGenVertexArrays(1,&vui);glBindVertexArray(vao[0]);
+  glGenBuffers(1,&vb);glGenBuffers(1,&ib);glGenBuffers(1,&sb);glGenBuffers(1,&ub);glGenBuffers(1,&ui_i);glGenVertexArrays(24,vao);glGenVertexArrays(3,vfx);glGenVertexArrays(BODY,vbo_);glGenVertexArrays(1,&vui);glBindVertexArray(vao[0]);
   glBindBuffer(G_ARRAY,vb);glBufferData(G_ARRAY,W_.nvtx*16,W_.vtx,G_STATIC);glBindBuffer(G_ELEM,ib);glBufferData(G_ELEM,W_.nidx*2,W_.idx,G_STATIC);
-  int np=W_.npart-5;for(int i=0;i<np;i++){glBindVertexArray(vao[i]);corners(i);}
+  int np=W_.npart-2-BODY;for(int i=0;i<np;i++){glBindVertexArray(vao[i]);corners(i);}
 // the same ground in squares of 5 m, for what is far from someone big: 16 pieces like the fine one
   {typedef struct{i16 p[4];i8 n[4];u8 c[4];}CV;static CV cv[16*289];static u16 ci[1536];int k=0;for(int x=0;x<16;x++)for(int z=0;z<16;z++){int a=z*17+x,q[6]={a,a+17,a+1,a+1,a+17,a+18};for(int i=0;i<6;i++)ci[k++]=q[i];}
     for(int i=0;i<16;i++){const Part*p=W_.part+i;for(int j=0;j<289;j++){float x=p->ox+(j%17-8)*5,z=p->oz+(j/17-8)*5;V3 n;float h=ground(x,z,&n);int in=pitAt(x,z,-1)>=0;if(in)h-=30;cv[i*289+j]=(CV){{(j%17-8)*640,h*128,(j/17-8)*640,0},{n.x*127,n.y*127,n.z*127,0},{20,14,10,in?255:0}};}}
@@ -66,9 +77,9 @@ void d_init(void){
     for(int i=0;i<k;i+=3){V3 a=V(dv[i].p[0],dv[i].p[1],dv[i].p[2]),b=V(dv[i+1].p[0],dv[i+1].p[1],dv[i+1].p[2]),c=V(dv[i+2].p[0],dv[i+2].p[1],dv[i+2].p[2]),n=norm(cross(sub(b,a),sub(c,a)));for(int q=0;q<3;q++){dv[i+q].n[0]=n.x*127;dv[i+q].n[1]=n.y*127;dv[i+q].n[2]=n.z*127;}}
     glGenBuffers(1,&dvb);glGenVertexArrays(3,vdt);for(int t=0;t<3;t++){glBindVertexArray(vdt[t]);glBindBuffer(G_ARRAY,dvb);if(!t)glBufferData(G_ARRAY,k*16,dv,G_STATIC);unsigned long o=d0[t]*16;attr(0,4,G_SHORT,0,16,o,0);attr(1,4,G_BYTE,1,16,o+8,0);attr(2,4,G_UBYTE,1,16,o+12,0);glBindBuffer(G_ARRAY,sb);o=__builtin_offsetof(__typeof__(FX),d)+t*sizeof FX.d[0];attr(3,4,G_FLOAT,0,20,o,1);attr(4,4,G_UBYTE,1,20,o+16,1);}}
 #define F_(x) __builtin_offsetof(__typeof__(FX),x)
-  for(int k=0;k<3;k++){glBindVertexArray(vfx[k]);corners(np+k);glBindBuffer(G_ARRAY,sb);unsigned long o=k>1?F_(o):k?F_(f):F_(n);attr(3,4,G_FLOAT,0,40,o,1);attr(4,4,G_SHORT,1,40,o+16,1);attr(5,4,G_SHORT,1,40,o+24,1);attr(6,4,G_UBYTE,1,40,o+32,1);attr(7,4,G_UBYTE,1,40,o+36,1);}
-  for(int k=0;k<2;k++){glBindVertexArray(vfx[3+k]);corners(np+3+k);glBindBuffer(G_ARRAY,sb);unsigned long o=k?F_(g):F_(t);attr(3,4,G_FLOAT,0,20,o,1);attr(4,4,G_UBYTE,1,20,o+16,1);}
-  glBindVertexArray(vfx[5]);glBindBuffer(G_ARRAY,sb);{unsigned long o=F_(s);attr(3,4,G_FLOAT,0,40,o,1);attr(4,4,G_FLOAT,0,40,o+16,1);attr(6,4,G_UBYTE,1,40,o+32,1);attr(7,4,G_UBYTE,1,40,o+36,1);}
+  for(int k=0;k<BODY;k++){glBindVertexArray(vbo_[k]);corners(np+k);for(int j=3;j<9;j++){glEnableVertexAttribArray(j);glVertexAttribDivisor(j,1);}}
+  for(int k=0;k<2;k++){glBindVertexArray(vfx[k]);corners(np+BODY+k);glBindBuffer(G_ARRAY,sb);unsigned long o=k?F_(g):F_(t);attr(3,4,G_FLOAT,0,20,o,1);attr(4,4,G_UBYTE,1,20,o+16,1);}
+  glBindVertexArray(vfx[2]);glBindBuffer(G_ARRAY,sb);{unsigned long o=F_(s);attr(3,4,G_FLOAT,0,40,o,1);attr(4,4,G_FLOAT,0,40,o+16,1);attr(6,4,G_UBYTE,1,40,o+32,1);attr(7,4,G_UBYTE,1,40,o+36,1);}
   glBindVertexArray(vui);glBindBuffer(G_ARRAY,ub);attr(0,2,G_FLOAT,0,16,0,0);attr(1,2,G_USHORT,0,16,8,0);attr(2,4,G_UBYTE,1,16,12,0);{static u16 q[MAXQ*6];for(int i=0;i<MAXQ;i++){static const u8 o[6]={0,1,2,2,1,3};for(int k=0;k<6;k++)q[i*6+k]=i*4+o[k];}glBindBuffer(G_ELEM,ui_i);glBufferData(G_ELEM,sizeof q,q,G_STATIC);}
   glGenTextures(3,tex);glActiveTexture(0x84C0);glBindTexture(G_TEX,tex[0]);{static const u8 g[4]={127,166,80,255};glTexImage2D(G_TEX,0,0x1908,1,1,0,0x1908,G_UBYTE,g);param(0,1,0x2601);}h_ground(tex[0]);
   // grain for the ground, soft and without a seam
@@ -85,23 +96,27 @@ static int vis(V3 p,float r){float b=bend(p.x,p.z);for(int i=0;i<5;i++)if(C.f[i]
 V3 d_screen(V3 p){const float*m=C.VP;p.y-=bend(p.x,p.z);float w=m[3]*p.x+m[7]*p.y+m[11]*p.z,x=m[0]*p.x+m[4]*p.y+m[8]*p.z,y=m[1]*p.x+m[5]*p.y+m[9]*p.z;if(w<.1f)return V(0,0,-1);return V((x/w*.5f+.5f)*C.w,(.5f-y/w*.5f)*C.h,w);}
 void spr(V3 p,float s,V3 a,int k,const u8*c,int al,int tile,int add_){if(ns>=MAXSPR)return;FX.s[ns++]=(Spr){p,s,a,k,{c[0],c[1],c[2],al},tile,add_*255,{0,0}};}
 static void use(int i){glUseProgram(P[i].id);if(P[i].VP>=0)glUniformMatrix4fv(P[i].VP,1,0,C.VP);if(P[i].Cam>=0)glUniform4f(P[i].Cam,C.cam.x,C.cam.y,C.cam.z,C.vf);}
-static void inst(int k,int n){const Part*p=W_.part+W_.npart-5+k;if(!n)return;glBindVertexArray(vfx[k]);glDrawElementsInstanced(G_TRI,p->ni,G_USHORT,OFF(p->i*2),n);C.draws++;C.tris+=p->ni/3*n;}
+static void inst(int k,int n){const Part*p=W_.part+W_.npart-2+k;if(!n)return;glBindVertexArray(vfx[k]);glDrawElementsInstanced(G_TRI,p->ni,G_USHORT,OFF(p->i*2),n);C.draws++;C.tris+=p->ni/3*n;}
+// the bodies, sorted by shape
+static void bodies(void){int n=0;glUniform4f(P[P_BALL].U,C.t,0,0,0);glBindBuffer(G_ARRAY,sb);for(int k=0;k<BODY;k++){if(!nb_[k])continue;const Part*p=W_.part+W_.npart-2-BODY+k;glBindVertexArray(vbo_[k]);unsigned long o=n*sizeof(BI);const int S=sizeof(BI);glVertexAttribPointer(3,4,G_FLOAT,0,S,OFF(o));glVertexAttribPointer(4,4,G_SHORT,1,S,OFF(o+16));glVertexAttribPointer(5,4,G_BYTE,1,S,OFF(o+24));for(int j=0;j<3;j++)glVertexAttribPointer(6+j,4,G_UBYTE,1,S,OFF(o+28+j*4));glDrawElementsInstanced(G_TRI,p->ni,G_USHORT,OFF(p->i*2),nb_[k]);n+=nb_[k];C.draws++;C.tris+=p->ni/3*nb_[k];}}
 // how far full and middling shapes reach: closer when it is crowded, so the nearest always get them
 static float Rn=48,Rm=100;static float reach(float r,int want,int cap,float most){return want>cap?r*.93f:want<cap*3/4?mn(most,r*1.03f):r;}
-static void balls(void){nn=nf=no=0;int wn=0,wm=0;static const u8 K0[4]={0,0,0,0},ORG[4]={255,170,50,0},WHT[4]={255,255,255,0};
+static void balls(void){int N=0,wn=0,wm=0;nn=nf=no=0;zero(nb_,sizeof nb_);static const u8 K0[4]={0,0,0,0},PINK[4]={236,96,120,0},DUST[4]={196,170,124,0};
   for(int i=0;i<C.np;i++){Look*A=C.a+i,*B=C.b+i;const Ball*b=C.m.b+i;if(!B->on)continue;V3 p=A->on?add(B->p,mul(wv(A->p,B->p),1-C.al)):B->p,r=rel(p);float Z=b->s;if(Z<1)r.y+=.05f*(1-Z)*mn(1,Z*4);float d=len(r);if(d>330*C.vf+Z*12||(i!=C.view&&d<2.6f*Z+mn(1,Z)))continue;
-    int over=pitAt(p.x,p.z,-.5f)>=0;if(d<110*mx(C.vf,Z*.6f)&&!over){V3 n;float g=ground(p.x,p.z,&n),h=p.y-g;if(h>.5f*Z&&h<40*Z){float s=(1.25f+h/Z*.04f)*Z,a=(i==C.view?150:125)*mx(0,1-h/40/Z);spr(sub(r,V(0,h-.07f*mn(1,Z)-d*.004f-mx(0,Z-1)*.12f,0)),s*1.25f,n,1,K0,a,2,0);}}
-    if(b->r.k&&(d<140*mx(1,Z)||i==C.view)){V3 q=b->r.k==ROPE_BALL?C.b[b->r.o].p:b->r.big>=0?add(C.b[b->r.big].p,b->r.off):b->r.p,a=add(r,V(0,.9f*Z,0)),e=sub(rel(q),a);float k=cl(b->r.t/.1f,.1f,1);if(d<250*C.vf&&vis(mul(add(a,rel(q)),.5f),len(e)*.5f+1)){spr(a,.09f*Z+d*.0008f,mul(e,k),2,colr(i),255,3,0);spr(add(a,mul(e,k)),.45f*Z,V(0,0,0),0,WHT,230,b->r.k==ROPE_BALL?1:0,0);}}
-    if(!vis(r,2.4f*Z))continue;float t=C.al;Q4 qa=A->on?A->q:B->q,qb=B->q;float s=qa.x*qb.x+qa.y*qb.y+qa.z*qb.z+qa.w*qb.w<0?-1:1,x=lerp(qa.x*s,qb.x,t),y=lerp(qa.y*s,qb.y,t),z=lerp(qa.z*s,qb.z,t),w=lerp(qa.w*s,qb.w,t),l=32767/sq(x*x+y*y+z*z+w*w);
-    float yw=A->yaw+ang(B->yaw-A->yaw)*t,ex=0,ch=0;V3 D=look(i==C.view?C.yaw:b->in.yaw*(2*PI/65536),i==C.view?C.pit:b->in.pit*(PI/65536));if(i==C.view&&C.scr==S_PLAY&&!b->pw)D=look(C.yaw,0);
-    if(b->pw==1){ch=b->pc;ex=-.12f*b->pc+.015f*msin(C.t*90)*b->pc;}else if(b->pw==2){ch=b->pc*mx(0,1-b->pt/.7f);ex=sstep(0,.1f,b->pt)*(1-sstep(.3f,.7f,b->pt))*(.35f+.5f*b->pc);D=b->pe;}
-    float dz=d/Z;wn+=dz<Rn;wm+=dz>=Rn&&dz<Rm;int near=dz<Rn&&nn<NEARS;u32 z16=sq(cl(Z/128,0,1))*65535;BI*o=near?FX.n+nn++:dz<Rm&&nf<MIDS?FX.f+nf++:FX.o+no++;const u8*c=colr(i);int safe=C.m.t<b->safeT;u8 fl=mx(cl(B->fl,0,1)*230,safe?(msin(C.t*14)*.5f+.5f)*150:0);
-    *o=(BI){r,yw,{x*l,y*l,z*l,w*l},{D.x*32000,D.y*32000,D.z*32000,ex*32000},{c[0],c[1],c[2],255},{fl,z16>>8,ch*255,z16&255}};
-    if(safe&&d<120*Z)spr(r,2.2f*Z,V(0,0,0),0,c,120,1,0);
-    if(b->boosting&&d<150*Z){V3 q=add(r,mul(look(yw,0),-1.9f*Z));spr(q,(.55f+.2f*msin(C.t*60+i))*Z,V(0,0,0),0,ORG,230,2,1);}
-    if(b->pw==1&&d<150*Z)spr(add(add(r,V(0,.75f*Z,0)),mul(D,1.7f*Z)),(.6f+1.2f*b->pc)*Z,V(0,0,0),0,ORG,90+130*b->pc,2,1);}
-  Rn=reach(Rn,wn,NEARS,48);Rm=mx(Rn,reach(Rm,wm,MIDS,100));}
-static void scraps(void){if(!C.grow)return;static const u8 GO[4]={255,196,60,0},K0[4]={0,0,0,0};float z=C.m.b[C.view].s,far=z<.3f?26:z<2?70:mn(700,60*sq(z)*1.2f);const Ball*vb=C.m.b+C.view;for(int k=0;k<NORB;k++){const Orb*o=C.m.orb+k;if(!eats(vb,o->v)||ns>MAXSPR-900)continue;V3 r=wv(V(o->x,o->y,o->z),C.cam);float d2=r.x*r.x+r.z*r.z;if(d2>far*far)continue;float R=mx(o->v<2?.045f:.05f*mpow(o->v,.72f),.05f*mn(z,20));r.y+=R*1.5f+.3f*R*msin(C.t*3+k);if(!vis(r,R))continue;float d=sq(d2),a=cl((far-d)*.06f,0,1)*(k>=NWORB?cl(o->t-C.m.t,0,1):1);const u8*c=o->c<0?GO:colr(o->c);spr(r,R*1.35f,V(0,0,0),0,K0,150*a,0,0);spr(mul(r,.998f),R,V(0,0,0),0,c,255*a,0,0);spr(mul(r,.997f),R*.4f,V(0,0,0),0,(const u8[4]){255,255,255,0},200*a,0,0);}}
+    int over=pitAt(p.x,p.z,-.5f)>=0;if(d<110*mx(C.vf,Z*.6f)&&!over){V3 n;float g=ground(p.x,p.z,&n),h=p.y-g;if(h>.5f*Z&&h<40*Z){float s=(1.35f+h/Z*.04f)*Z,a=(i==C.view?165:140)*mx(0,1-h/40/Z);spr(sub(r,V(0,h-.07f*mn(1,Z)-d*.004f-mx(0,Z-1)*.12f,0)),s*1.35f,n,1,K0,a,2,0);}}
+    float t=A->on?C.al:1,yw=A->yaw+ang(B->yaw-A->yaw)*t,jaw=0;V3 U=norm(lerp3(A->up,B->up,t)),f=look(yw,0);f=norm(sub(f,mul(U,dot(f,U))));V3 mo=add(r,add(mul(f,1.75f*Z),mul(U,.12f*Z)));
+    if(b->pw==1)jaw=.35f+.65f*b->pc+.05f*msin(C.t*50)*b->pc;else if(b->pw==2)jaw=1-sstep(.1f,.2f,b->pt);
+    // the tongue
+    if(b->r.k&&(d<140*mx(1,Z)||i==C.view)){jaw=mx(jaw,.6f);V3 q=b->r.k==ROPE_BALL?C.b[b->r.o].p:b->r.big>=0?add(C.b[b->r.big].p,b->r.off):b->r.p,e=sub(rel(q),mo);float k=cl(b->r.t/.1f,.1f,1);if(d<250*C.vf&&vis(mul(add(mo,rel(q)),.5f),len(e)*.5f+1)){spr(mo,.12f*Z+d*.0008f,mul(e,k),2,PINK,255,3,0);spr(add(mo,mul(e,k)),.34f*Z,V(0,0,0),0,PINK,255,0,0);}}
+    if(!vis(r,3.6f*Z))continue;
+    float dz=d/Z;wn+=dz<Rn;wm+=dz>=Rn&&dz<Rm;int lod=dz<Rn&&nn<NEARS?0:dz<Rm&&nf<MIDS?1:2;*(lod?lod>1?&no:&nf:&nn)+=1;u32 z16=sq(cl(Z/128,0,1))*65535;const u8*c=colr(i);int safe=C.m.t<b->safeT;u8 fl=mx(cl(B->fl,0,1)*230,safe?(msin(C.t*14)*.5f+.5f)*110:0);
+    float ph=B->ph-A->ph;ph=A->ph+(ph-ifl(ph))*t;ph-=ifl(ph);int k=(b->st&3)*3+lod;bk[N]=k;nb_[k]++;
+    BT_[N++]=(BI){r,yw,{U.x*32767,U.y*32767,U.z*32767,(ph*2-1)*32767},{B->h[0],B->h[1],B->h[2],B->h[3]},{c[0],c[1],c[2],i*37&255},{fl,z16>>8,cl(jaw,0,1)*255,z16&255},{cl(B->st*.5f,0,1)*255,B->du*255,B->bend*127+128,B->air*255}};
+    if(safe&&d<120*Z)spr(r,2.2f*Z,V(0,0,0),0,c,70,1,0);
+    if(b->boosting&&b->ground&&d<150*Z){V3 q=add(r,add(mul(f,-1.6f*Z),mul(U,-.9f*Z)));spr(q,(.6f+.25f*msin(C.t*31+i))*Z,V(0,0,0),0,DUST,90,2,0);}}
+  int at[BODY],n=0;for(int k=0;k<BODY;k++)at[k]=n,n+=nb_[k];for(int i=0;i<N;i++)FX.b[at[bk[i]]++]=BT_[i];
+  Rn=reach(Rn,wn,NEARS,42);Rm=mx(Rn,reach(Rm,wm,MIDS,90));}
+static void scraps(void){if(!C.grow)return;static const u8 GO[3][4]={{206,226,96,0},{255,150,70,0},{232,84,84,0}},MEAT[4]={206,62,58,0},K0[4]={0,0,0,0};float z=C.m.b[C.view].s,far=z<.3f?26:z<2?70:mn(700,60*sq(z)*1.2f);const Ball*vb=C.m.b+C.view;for(int k=0;k<NORB;k++){const Orb*o=C.m.orb+k;if(!eats(vb,o->v)||ns>MAXSPR-900)continue;V3 r=wv(V(o->x,o->y,o->z),C.cam);float d2=r.x*r.x+r.z*r.z;if(d2>far*far)continue;float R=mx(o->v<2?.045f:.05f*mpow(o->v,.72f),.05f*mn(z,20));r.y+=R*1.5f+.3f*R*msin(C.t*3+k);if(!vis(r,R))continue;float d=sq(d2),a=cl((far-d)*.06f,0,1)*(k>=NWORB?cl(o->t-C.m.t,0,1):1);const u8*c=o->c<0?GO[o->v>30?2:o->v>2]:MEAT;spr(r,R*1.35f,V(0,0,0),0,K0,150*a,0,0);spr(mul(r,.998f),R,V(0,0,0),0,c,255*a,0,0);spr(mul(r,.997f),R*.4f,V(0,0,0),0,(const u8[4]){255,255,255,0},200*a,0,0);}}
 static void plants(void){nt=ng=0;for(int i=0;i<W_.nst;i++){const Still*s=W_.st+i;if(s->t!=0)continue;V3 R=twv(V(s->x,s->y,s->z),C.cam);int w=C.vf>1.2f?2:1;for(int a=-w;a<=w;a++)for(int b=-w;b<=w;b++){if(nt>=TREES)break;V3 r=V(R.x+a*TS,R.y,R.z+b*TS);if(r.x*r.x+r.z*r.z>330*330*C.vf*C.vf||!vis(add(r,V(0,4,0)),6)||gone_(&C.m,C.cam.x+r.x,C.cam.z+r.z,i))continue;FX.t[nt++]=(TI){r,s->h/8/2048,{255,255,255,255}};}}
   // grass. For the small it is a forest, in meadows, and it makes way for the camera
   float vs_=C.m.b[C.view].s;int tiny=C.grow&&vs_<TINY,mini=tiny&&vs_<.3f;float c=mini?.4f:tiny?1:3,far=mini?12.8f:tiny?31:39;int N=tiny?32:13,X=ifl(C.cam.x/c),Z=ifl(C.cam.z/c);if(C.grow&&vs_>5)N=-1;for(int a=-N;a<=N;a++)for(int b=-N;b<=N;b++){if(ng>=TUFTS)break;u32 h=((X+a+4096)*7919u^(Z+b+4096)*104729u)*2654435761u;h^=h>>15;float x=(X+a+(h&255)/256.f)*c,z=(Z+b+(h>>8&255)/256.f)*c,dx=x-C.cam.x,dz=z-C.cam.z,d=sq(dx*dx+dz*dz);if(d>far||(W_.sf[((int)((tw(z)+160)*.4f)&127)*128+((int)((tw(x)+160)*.4f)&127)]&3)!=3||pitAt(x,z,tiny?1:7)>=0)continue;u8 k=h>>16&31;float s=.7f+k*.025f;
@@ -115,10 +130,10 @@ void d_frame(void){C.draws=C.tris=0;camera_();ns=0;balls();scraps();plants();
   for(int i=0;i<1024;i++){Puff*q=C.pf+i;if(q->t>=q->l)continue;V3 r=rel(q->p);if(!vis(r,q->s))continue;float k=q->t/q->l;spr(r,q->s*(1+q->gr*k),V(0,0,0),0,q->c,q->c[3]*(1-k),q->tile,q->add);}
   if(C.scr==S_PLAY&&C.aimK){static const u8 a[4]={255,214,60,0},b[4]={255,80,60,0};V3 r=rel(C.aimB>=0&&C.m.b[C.aimB].s<=2.5f*C.m.b[C.view].s?C.b[C.aimB].p:C.aimP);spr(mul(r,.985f),mx(.7f*C.m.b[C.view].s,len(r)*.022f)*(C.aimB>=0?1.6f:1),V(0,0,0),0,C.aimB>=0?b:a,240,1,0);}
   glViewport(0,0,C.w,C.h);glDepthMask(1);glEnable(G_DEPTH);glDisable(G_BLEND);glClear(0x4100);glBindBuffer(G_ARRAY,sb);glBufferData(G_ARRAY,F_(s)+ns*sizeof(Spr),&FX,G_STREAM);
-  use(P_BALL);inst(0,nn);inst(1,nf);inst(2,no);use(P_WORLD);inst(3,nt);inst(4,ng);for(int t=0;t<3;t++)if(nd[t]){glBindVertexArray(vdt[t]);glDrawArraysInstanced(G_TRI,0,dn[t],nd[t]);C.draws++;C.tris+=dn[t]/3*nd[t];}
+  use(P_BALL);bodies();use(P_WORLD);inst(0,nt);inst(1,ng);for(int t=0;t<3;t++)if(nd[t]){glBindVertexArray(vdt[t]);glDrawArraysInstanced(G_TRI,0,dn[t],nd[t]);C.draws++;C.tris+=dn[t]/3*nd[t];}
   // the still world, nearest first: what is hidden behind it costs nothing
-  static struct{float d,x,y,z;int p,far;}L[200];int n=0;for(int i=0;i<W_.npart-5;i++){const Part*p=W_.part+i;int w=C.vf>1.15f?2:1;for(int a=-w;a<=w;a++)for(int b=-w;b<=w;b++){float x=tw(p->ox-C.cam.x)+a*TS,z=tw(p->oz-C.cam.z)+b*TS,y=(p->y0+p->y1)*.5f-C.cam.y,h=(p->y1-p->y0)*.5f,d=sq(x*x+z*z);if(d>330*C.vf+57||!vis(V(x,y,z),sq(3300+h*h))||n>199)continue;int k=n++;while(k&&L[k-1].d>d){L[k]=L[k-1];k--;}L[k].d=d;L[k].x=x;L[k].y=-C.cam.y;L[k].z=z;L[k].p=i;L[k].far=C.vf>1.15f&&d>(C.vf>1.8f?140:210*C.vf);}}
+  static struct{float d,x,y,z;int p,far;}L[200];int n=0;for(int i=0;i<W_.npart-2-BODY;i++){const Part*p=W_.part+i;int w=C.vf>1.15f?2:1;for(int a=-w;a<=w;a++)for(int b=-w;b<=w;b++){float x=tw(p->ox-C.cam.x)+a*TS,z=tw(p->oz-C.cam.z)+b*TS,y=(p->y0+p->y1)*.5f-C.cam.y,h=(p->y1-p->y0)*.5f,d=sq(x*x+z*z);if(d>330*C.vf+57||!vis(V(x,y,z),sq(3300+h*h))||n>199)continue;int k=n++;while(k&&L[k-1].d>d){L[k]=L[k-1];k--;}L[k].d=d;L[k].x=x;L[k].y=-C.cam.y;L[k].z=z;L[k].p=i;L[k].far=C.vf>1.15f&&d>(C.vf>1.8f?140:210*C.vf);}}
   for(int k=0;k<n;k++){const Part*p=W_.part+L[k].p;int fa=L[k].far;glBindVertexArray(fa?vco[L[k].p]:vao[L[k].p]);glVertexAttrib4f(3,L[k].x,L[k].y,L[k].z,1/128.f);glDrawElements(G_TRI,fa?1536:p->ni,G_USHORT,OFF(fa?0:p->i*2));C.draws++;C.tris+=fa?512:p->ni/3;}
-  if(ns){glDepthMask(0);glEnable(G_BLEND);glDisable(G_CULL);use(P_SPR);float sy=msin(C.yaw),cy=mcos(C.yaw),sp=msin(C.pit),cp=mcos(C.pit);glUniform4f(P[P_SPR].R,cy,0,-sy,0);glUniform4f(P[P_SPR].U,sy*sp,cp,cy*sp,0);glBindVertexArray(vfx[5]);glDrawArraysInstanced(G_STRIP,0,4,ns);glEnable(G_CULL);C.draws++;}}
-void d_map(float x,float y,float r,float yaw,float range){glDisable(G_DEPTH);glDisable(G_CULL);glEnable(G_BLEND);glUseProgram(P[P_MAP].id);glUniform4f(P[P_MAP].R,2/C.w,2/C.h,0,0);glUniform4f(P[P_MAP].M,x,y,r,range);V3 p=C.b[C.view].p;glUniform4f(P[P_MAP].Q,p.x,p.z,mcos(yaw),msin(yaw));glBindVertexArray(vfx[5]);glDrawArraysInstanced(G_STRIP,0,4,1);C.draws++;}
+  if(ns){glDepthMask(0);glEnable(G_BLEND);glDisable(G_CULL);use(P_SPR);float sy=msin(C.yaw),cy=mcos(C.yaw),sp=msin(C.pit),cp=mcos(C.pit);glUniform4f(P[P_SPR].R,cy,0,-sy,0);glUniform4f(P[P_SPR].U,sy*sp,cp,cy*sp,0);glBindVertexArray(vfx[2]);glDrawArraysInstanced(G_STRIP,0,4,ns);glEnable(G_CULL);C.draws++;}}
+void d_map(float x,float y,float r,float yaw,float range){glDisable(G_DEPTH);glDisable(G_CULL);glEnable(G_BLEND);glUseProgram(P[P_MAP].id);glUniform4f(P[P_MAP].R,2/C.w,2/C.h,0,0);glUniform4f(P[P_MAP].M,x,y,r,range);V3 p=C.b[C.view].p;glUniform4f(P[P_MAP].Q,p.x,p.z,mcos(yaw),msin(yaw));glBindVertexArray(vfx[2]);glDrawArraysInstanced(G_STRIP,0,4,1);C.draws++;}
 void d_ui(void){C.quads=nuq/4;if(!nuq)return;glDisable(G_DEPTH);glDisable(G_CULL);glEnable(G_BLEND);glUseProgram(P[P_UI].id);glUniform4f(P[P_UI].R,2/C.w,2/C.h,0,0);glBindVertexArray(vui);glBindBuffer(G_ARRAY,ub);glBufferData(G_ARRAY,nuq*16,UQ,G_STREAM);glDrawElements(G_TRI,nuq/4*6,G_USHORT,0);glEnable(G_CULL);C.draws++;nuq=0;}

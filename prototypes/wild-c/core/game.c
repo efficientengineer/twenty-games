@@ -8,7 +8,13 @@ void puff(V3 p,V3 v,const u8*c,float s,float l,int tile,int add_,float grow,floa
 static void burst(V3 p,const u8*c,int n,float sp,float s,float l,float gr){for(int i=0;i<n;i++)puff(p,V(R2()*sp,R1()*sp*.8f,R2()*sp),c,s*(.6f+R1()*.8f),l*(.6f+R1()*.6f),0,0,-.5f,gr);}
 static void star(V3 p,const u8*c,int n,float sp){for(int i=0;i<n;i++){float a=i*6.283f/n;puff(p,V(mcos(a)*sp,(R1()-.3f)*sp*.7f,msin(a)*sp),c,.5f,.4f,2,1,.5f,0);}}
 static float vol(V3 p){float d=len(rel(p));return d>140?0:1/(1+d*d*.0012f);}
-static void snap(void){for(int i=0;i<C.np;i++){Ball*b=C.m.b+i;Look*l=C.b+i;C.a[i]=*l;if(b->on&&!l->on){l->q=(Q4){0,0,0,1};C.a[i].on=0;}if(b->on&&len(rel(b->p))<340*C.vf+b->s*20){V3 u=b->v;if(b->ground)l->w=mul(cross(b->n,u),1/(BR*b->s));else l->w=mul(l->w,.995f);l->q=qturn(l->q,l->w,DT);}l->p=b->p;l->yaw=b->yaw;l->on=b->on;l->fl=mx(0,l->fl-DT*5);}}
+// the walk: a stride as long as the speed asks, and the foot that stands stays where it is
+static void gait(const Ball*b,Look*l){static const float K[4][4]={{1.75f,1.5f,.9f},{.92f,.85f,1.5f},{.82f,.74f,.75f},{1.02f,.92f,.6f}};const float*k=K[b->st&3],Z=b->s;int ride=C.m.t<b->rideT,gr=b->ground||ride;V3 u=ride?sub(b->v,b->rv):b->v,n=ride?b->rn:b->ground?b->n:V(0,1,0);float h=sq(u.x*u.x+u.z*u.z),v=h/(28*b->vs),r=mn(1,DT*9*mx(b->tp,.3f));
+  float y=b->pw?matan2(-b->pe.x,-b->pe.z):b->yaw,dy=ang(y-l->yaw);l->yaw=ang(l->yaw+dy*mn(1,(b->pw?14:20)*DT*b->tp));l->bend+=(cl(dy*2.2f,-1,1)-l->bend)*r;
+  if(!gr){float q=len(u);V3 f=look(l->yaw,0);if(q>2)n=norm(sub(V(0,1,0),mul(f,.8f*u.y/q)));}l->up=norm(lerp3(l->up,n,r));l->air+=((gr?0:1)-l->air)*r;
+  v=mn(v,1.3f);l->st=mn(2,k[2]*(.45f+.75f*v));l->du=lerp(b->st>1?.8f:.7f,b->st>1?.6f:.36f,mn(1,v));{V3 f=look(l->yaw,0);if(f.x*u.x+f.z*u.z<0)h=-h;}if(gr)l->ph+=h*DT*l->du/(l->st*Z);l->ph-=ifl(l->ph);
+  float s=msin(l->yaw),c=mcos(l->yaw),d=len(rel(b->p));for(int i=0;i<4;i++){float a=0;if(gr&&!ride&&d<60*Z&&n.y>.5f){float x=(i&1?1:-1)*k[0]*Z,z=(i&2?1:-1)*k[1]*Z,X=c*x+s*z,W=-s*x+c*z;a=(hfast(b->p.x+X,b->p.z+W)-(b->p.y-(n.x*X+n.z*W+BR*Z)/n.y))/Z;}l->h[i]=lerp(l->h[i],cl(a,-.6f,.6f)*200,.3f);}}
+static void snap(void){for(int i=0;i<C.np;i++){Ball*b=C.m.b+i;Look*l=C.b+i;C.a[i]=*l;if(b->on&&!l->on){l->up=V(0,1,0);l->yaw=b->yaw;l->bend=l->air=0;C.a[i].on=0;}if(b->on&&len(rel(b->p))<340*C.vf+b->s*20)gait(b,l);l->p=b->p;l->on=b->on;l->fl=mx(0,l->fl-DT*5);}}
 static void events(void){for(;C.seen<C.m.nev;C.seen++){Ev*e=C.m.ev+C.seen%NEV;int me=e->a==C.view||e->b==C.view;float v=vol(e->p);V3 p=e->p;if(v<=0&&!me&&e->k!=E_KO&&e->k!=E_WIN&&e->k!=E_FOLD&&e->k!=E_OUT)continue;{int q=e->b>=0&&e->k!=E_TREE&&e->k!=E_SLAM&&e->k!=E_GROW?e->b:e->a;EZ=C.grow&&q>=0&&e->k!=E_GROW&&e->k!=E_BREAK&&e->k!=E_TREE&&e->k!=E_EAT?mx(e->k==E_KO?.4f:.08f,C.m.b[q].s>2?2*mpow(C.m.b[q].s*.5f,.55f):C.m.b[q].s):1;}switch(e->k){
   case E_HIT:{float k=mn(1.6f,e->v/30);C.b[e->b].fl=1;puff(p,V(0,0,0),WHITE,1.6f+2.6f*k,.14f,0,1,.6f,0);star(p,k>1?GOLD:CREAM,6+7*k,9+9*k);burst(p,colr(e->b),5*k,16,.2f,.6f,14);s_noise(.12f+.12f*k,900,120,(.5f+.5f*k)*v);s_tone(190-50*k,45,.18f+.14f*k,(.4f+.3f*k)*v,1);if(me)C.shake=mx(C.shake,.25f+.4f*k);if(e->b==C.view)C.hitT=C.t;
     if(me||v>.3f){Num*n=C.nm+C.nnm++%24;const u8*c=e->b==C.view?RED:e->a==C.view?GOLD:WHITE;*n=(Num){add(p,V(0,2*C.m.b[e->b].s,0)),0,C.m.b[e->b].pct,{c[0],c[1],c[2],255}};}break;}
@@ -52,7 +58,9 @@ EX("gl_init") void gl_init(void){d_init();}
 EX("frame") void frame(float dt,float w,float h,float dpr){C.w=w;C.h=h;C.dpr=dpr;dt=cl(dt,0,.1f);C.t+=dt;C.slow+=(dt-C.slow)*.05f;
   if(C.scr!=S_PAUSE){C.acc+=dt;int n=0;while(C.acc>=DT&&n<4){C.acc-=DT;step();n++;}if(C.acc>DT)C.acc=0;C.al=C.acc/DT;for(int i=0;i<1024;i++){Puff*q=C.pf+i;if(q->t<q->l){q->t+=dt;q->v.y-=q->g*dt;q->p=wrap(add(q->p,mul(q->v,dt)));}}for(int i=0;i<24;i++)C.nm[i].t+=dt;}
   if(C.scr==S_MENU&&C.m.phase){g_start(C.grow?256:32);C.m.b[0].bot=1;}if(C.scr==S_PLAY&&C.m.phase&&C.t-C.endT>2.5f&&C.endT>0)g_screen(S_END);
-  cam(dt);d_frame();ui_frame();}
+  C.yaw+=C.orb;cam(dt);d_frame();C.yaw-=C.orb;if(!C.bare)ui_frame();}
+// for pictures: look from the side, and leave the letters out
+EX("orbit") void orbit(float a,int bare){C.orb=a;C.bare=bare;}
 EX("key") void key(int c,int d){u32 b=c=='W'?KW:c=='S'?KS:c=='A'?KA:c=='D'?KD:c==32?KSP:c==1?KSH:0;if(C.scr==S_PLAY){if(b){if(d)C.keys|=b;else C.keys&=~b;}if(d&&c=='P')g_screen(S_PAUSE);if(c==9)C.showmap=d;}else if(d&&(c==13||c==32||(c=='P'&&C.scr==S_PAUSE)))g_screen(C.scr==S_END?(C.scr=S_MENU,S_PLAY):S_PLAY);if(d&&c=='M'){C.sound=!C.sound;h_save(1,C.sound);}}
 EX("mouse") void mouse(float dx,float dy){if(C.scr!=S_PLAY||C.m.b[C.view].bot||(!C.locked&&!C.touch))return;C.yaw=ang(C.yaw-dx*.0021f);C.pit=cl(C.pit-dy*.0021f,-1.25f,1.35f);}
 EX("point") void point(float x,float y){C.cx=x;C.cy=y;}

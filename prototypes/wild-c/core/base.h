@@ -44,6 +44,7 @@ SF_(float) dot(V3 a,V3 b){return a.x*b.x+a.y*b.y+a.z*b.z;}
 SF_(V3) cross(V3 a,V3 b){return V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}
 SF_(float) len(V3 a){return sq(dot(a,a));}
 SF_(V3) norm(V3 a){float l=len(a);return mul(a,l>0?1/l:1);}
+SF_(V3) lerp3(V3 a,V3 b,float t){return V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);}
 SF_(V3) qrot(Q4 q,V3 v){V3 t=mul(cross(V(q.x,q.y,q.z),v),2);return add(add(v,mul(t,q.w)),cross(V(q.x,q.y,q.z),t));}
 SF_(Q4) qinv(Q4 q){return(Q4){-q.x,-q.y,-q.z,q.w};}
 SF_(Q4) qturn(Q4 q,V3 w,float h){Q4 r={q.x+.5f*h*(w.x*q.w+w.y*q.z-w.z*q.y),q.y+.5f*h*(w.y*q.w+w.z*q.x-w.x*q.z),q.z+.5f*h*(w.z*q.w+w.x*q.y-w.y*q.x),q.w-.5f*h*(w.x*q.x+w.y*q.y+w.z*q.z)};float l=1/sq(r.x*r.x+r.y*r.y+r.z*r.z+r.w*r.w);return(Q4){r.x*l,r.y*l,r.z*l,r.w*l};}
