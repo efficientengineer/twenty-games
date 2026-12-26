@@ -53,3 +53,9 @@ Every augment and combination needs a row in `SG` in `mods/signs.js`: `[color, p
 Code style: dense, short names, like the file. No unit tests, no error handling, few comments. Keep in-game text short. Esc and Ctrl are never game keys.
 
 A weapon augment may also replace how the weapon works: `AUG.x={fire,trig,aid,bot}` with the same shapes as in `GUN`. `nb:1` on a card: bots never pick it. Hook `trick(i,v)`: a landed trick. `tools/dps.mjs weapon` shows what every augment of a weapon does in the player's hands. Examples of every kind: `mods/old.js`.
+
+## Sound
+`tone(from Hz, to Hz, seconds, volume, type, delay)` and `noise(seconds, from, to, volume, filter, q)`. Hear nothing? `node tools/sounds.mjs weapons` (or `vehicles`, `events`, `fight`, `loops`) plays the game into a file and measures it. Sound is off until someone turns it on, and quiet: aim at -30 to -34 lufs for your own weapon, 6 to 10 less for a rival's 40 m away, engines under -36, signals -40 to -50.
+- A phone plays nothing under 300 Hz: the `phone` column must stay within 3 of `lufs`. A low `tone` brings an overtone along by itself.
+- A weapon's shot is one entry in `GS`, called with `Y.gunS('name', volume)` for you and for rivals, so it is known by its sound. An engine is one line in `ENG`.
+- Voices are capped (26, phones 18): the quietest goes. Repeats of one event within its `GAP` are not heard. No loops of your own unless they stop when the thing is gone (`loops` checks).
