@@ -1,5 +1,6 @@
 MOD('swarm',{
   // tubes: missiles in a volley, lock: seconds for each lock, cone: half the lock circle (rad), turn: sideways pull (m/s2), spd: top speed, life: seconds of fuel, see: degrees off its nose where it loses you, fuse: how near is a hit, arm: seconds before it hits at full force
+<<<<<<< HEAD
   wp:{swarm:{dmg:34,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
   cards:{swarm:{t:'gun',n:'Missile pod',d:'Hold to lock on, let go to fire missiles',i:'siege'},
     laser:{t:'wa',q:'swarm',mt:1,n:'Laser guided',d:'Aim at a rival: missiles turn twice as hard towards it',i:'crit'},
@@ -8,6 +9,16 @@ MOD('swarm',{
     sleeper:{t:'wa',q:'swarm',n:'Sleepers',d:'Missed missiles, and two extra, wait on the ground as mines',i:'mines'},
     battery:{t:'wa',q:'swarm',n:'Battery',d:'Stand still for a moment: ten missiles, faster locks for 4 s',i:'arsenal'},
     skyh:{t:'wa',q:'swarm',n:'Sky hunter',d:'In the air: locks at once and reloads twice as fast',i:'jet'}},
+=======
+  wp:{swarm:{dmg:32,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
+  cards:{swarm:{t:'gun',n:'Missile pod',d:'Hold to lock on, let go to fire',i:'siege'},
+    laser:{t:'wa',q:'swarm',mt:1,n:'Laser guided',d:'Keep the crosshair on them: missiles turn twice as hard',i:'crit'},
+    wolf:{t:'wa',q:'swarm',mt:1,n:'Wolfpack',d:'Every hit lets three small missiles loose',i:'hunters'},
+    javelin:{t:'wa',q:'swarm',n:'Javelin',d:'All locks make one huge missile. Your speed adds to the hit',i:'pierce'},
+    sleeper:{t:'wa',q:'swarm',n:'Sleepers',d:'Misses, and two from every volley, lie in wait for who comes near',i:'mines'},
+    battery:{t:'wa',q:'swarm',n:'Battery',d:'Stand still a moment: ten missiles and faster locks for 4 s',i:'arsenal'},
+    skyh:{t:'wa',q:'swarm',n:'Sky hunter',d:'In the air and just after: locks at once, reloads twice as fast',i:'jet'}},
+>>>>>>> origin/claude/wild-ride-plain-balance
   sim(X){const {S,P,PL,GUN,WP,ENEMY,DT,map,world,RAPIER,G,SOLID,rand,ev,AUG,airOf,area,each,foesNear,spotOf,open,land1,rideOf,trainRay,rayGround,pCross,pMap,pVec}=X,MS=[],REC=[],SEEN=new Map(),PT=[];let VN=0;
     const id=(k,o)=>k+(k==='p'?o:o.id),find=q=>{const k=q[0],n=+q.slice(1),o=k==='p'?n:k==='e'?S.enemies.find(e=>e.id===n):S.vehicles.find(v=>v.id===n);return o==null?null:[k,o]},mine=i=>i===S.me||S.auth&&PL[i].bot,rel=(a,b)=>V(wr(a.x-b.x),a.y-b.y,wr(a.z-b.z));
     const velOf=([k,o])=>k==='e'?V(o.vx||0,0,o.vz||0):k==='v'?o.vel||V():o===S.me?P.vel:V();
