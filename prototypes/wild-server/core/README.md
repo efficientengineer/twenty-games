@@ -30,5 +30,18 @@ The rules of `../../wild-ride/index.html` (between `// ===== GAME RULES` and `EN
 ## Speed
 A match has 1/60 s and should take a tenth of a millisecond at most, all in. Look things up by `NEARU` and `foes(...R...)`, never all units. No rays that nobody needs, long checks a few times a second, spread over players or things by `(m->n+i)%k`.
 
+## Measured (one 2.1 GHz server core)
+| | JS game | C core |
+|---|---|---|
+| a step of a match with 8 bots | 1.6-1.9 ms | 0.06-0.08 ms, 0.05 ms as WebAssembly in node |
+| packets for 8 people, per step | | 0.017 ms |
+| matches a core, rules and packets, 16 side by side | about 9 | about 175 |
+| 100 matches, 800 people over real UDP, 2% lost | | 80% of a core, sending and receiving included |
+| memory a match | about 48 MB | 0.28 MB, and 0.05 MB for each person |
+| data to a person | about 60 KB/s | 35-45 kbit/s |
+
+## Tools
+`build.sh` makes everything. `build/bench match|hash|full|net`, `build/server run|load MATCHES THREADS SEC PORT LOSS%`, `node wasmtest.mjs` (must give the same hash as `bench hash`), `node page.mjs` the test page. `bn.sh`, `bd.sh`: one bench quickly, or with sanitizers.
+
 ## Style
 Dense, short names, like the rest. A comment says why, in plain words. No tests, no error handling, no layers.
