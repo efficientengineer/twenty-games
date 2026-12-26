@@ -12,11 +12,11 @@ MOD('zcombo',{
     draw:{t:'co',need:['far|rail|slug|direct|semi','saw|auto|backb|after|blue|recoil|breach'],n:'Quick draw',d:'After a swap your next shot does double damage',i:'crit'},
     pinball:{t:'co',need:['rico|hard','bouncer|semi|flak|blastr|spin'],n:'Pinball',d:'Bounces go twice as far and get stronger',i:'emp'},
     army:{t:'co',need:['gunner|bay|buzz|plow|gust|shockb','hard|blastr|napalm|pyre|barrage|bouncer|flak|rail|rico|dragon','spin|tracer|semi|saw|auto|direct|fball|blue|slug|airst|backb'],n:'One-man army',d:'25% faster reload. All your damage repairs you a little',i:'crown'}},
-  sim({S,P,PL,R,AUG,foes,spotOf,deal,area,heal,rideOf,atkOf,ev,exec,airOf,map,DT}){
+  sim({S,P,PL,R,AUG,foes,foesNear,spotOf,deal,area,heal,rideOf,atkOf,ev,exec,airOf,map,DT}){
     const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),jolt=(i,o,x,z)=>{const c=['kn','v',o.id,+x.toFixed(1),+z.toFixed(1)];i===S.me?S.cmd(c):exec(i,c)};let deep=0;
     Object.assign(AUG,{
       acrobat:{hurt(i,v,d,why){if(!v.ground&&v.air>.2&&why!=='crash')return d*.5},land(i,v,air){if(air<.7)return;const r=8+Math.min(air,3)*2;ev('slam',{p:{...v.pos},r});area(i,v.pos,r,60*Math.min(air,2.5)*atkOf(i))}},
-      ignite:{tick(i,v,mine,at){const h=H(i,'ign');if(!v||v.speed<17||S.t<h.t)return;h.t=S.t+.4;if(!mine)return;foes(i,(k,o,x,z,r,air)=>{if(k==='c')return;const s=spotOf([k,o]);if(s&&Math.hypot(wr(x-at.x),s.y-at.y,wr(z-at.z))<11+r){const id=k+(k==='p'?o:o.id)+'_'+i;S.burn.set(id,{i,k,o,t:S.t+4,d:22*atkOf(i)})}})}},
+      ignite:{tick(i,v,mine,at){const h=H(i,'ign');if(!v||v.speed<17||S.t<h.t)return;h.t=S.t+.4;if(!mine)return;foesNear(i,at.x,at.z,13,(k,o,x,z,r,air)=>{if(k==='c')return;const s=spotOf([k,o]);if(s&&Math.hypot(wr(x-at.x),s.y-at.y,wr(z-at.z))<11+r){const id=k+(k==='p'?o:o.id)+'_'+i;S.burn.set(id,{i,k,o,t:S.t+4,d:22*atkOf(i)})}})}},
       broad:{},
       airraid:{burst(i,s,p,r){const h=H(i,'rai');if(S.t<h.t)return;h.t=S.t+.5;(h.q??=[]).push([S.t+.35,{x:p.x,y:p.y,z:p.z},r,s.dmg*.6])},tick(i,v,mine){const h=H(i,'rai');if(mine&&h.q?.length&&S.t>h.q[0][0]){const [,p,r,d]=h.q.shift();ev('boom',{p,r});area(i,p,r+1.5,d)}}},
       siegem:{tick(i,v){const h=H(i,'sie');h.n=v&&v.speed<4?h.n+DT:0},stat(i,s){if(H(i,'sie').n>1.5){s.dmg*=1.5;s.pierce=Math.max(s.pierce,5)}}},
