@@ -299,12 +299,16 @@ function buildMap(){
   links.forEach(([a,b,g],i)=>{const o=outposts[a],[ux,uz,l]=dir(o,outposts[b]);for(const [h,c] of i<8?a%2?[[g,1],[-g,2]]:[[g,3],[-g,5]]:[[g,6]])lot([34,37,40,44,14,11,8,48,52,4,0,-6,56,60].flatMap(v=>[0,8,-8].map(q=>[o.x+ux*(l/2+q)+uz*v*h,o.z+uz*(l/2+q)-ux*v*h])),Math.atan2(-ux,-uz),c,[a,b])});
   // the grapple stands before every flat loop, as the portal gun does before the upright ones
   for(const k of loops)if(k.h)lot([24,28,20,32,36,16,40].flatMap(u=>[9,-9,11,-11,13,-13,16,-16].map(v=>[k.x-k.ux*u-k.uz*v,k.z-k.uz*u+k.ux*v])),Math.atan2(-k.ux,-k.uz),4,[outposts.reduce((a,o,i)=>D2(k.x,k.z,o)<D2(k.x,k.z,outposts[a])?i:a,0)]);
+  // swing masts: one halfway along every road between neighbours, so each base has two at the same distance. Arms at three heights, a ring to hook at every end; the lowest hangs over the road
+  const masts=links.slice(0,8).map(([a,b,g])=>{const o=outposts[a],[ux,uz,l]=dir(o,outposts[b]),at=[20,24,-20,-24].map(v=>({x:wr(o.x+ux*l/2+uz*v*g),z:wr(o.z+uz*l/2-ux*v*g),s:Math.sign(v)*g})).find(q=>height(q.x,q.z)>1&&bil(dist.rail,q.x,q.z)>5&&!lots.some(k=>D2(k.x,k.z,q)<9))||(()=>{throw Error('no room for a mast')})(),y=height(at.x,at.z),nodes=[],arm=(h,X,Z,L)=>nodes.push({x:wr(at.x+X*L),y:y+h,z:wr(at.z+Z*L)}),px=-uz*at.s,pz=ux*at.s;
+    for(const e of [1,-1]){arm(26,px*e,pz*e,16);arm(46,ux*e,uz*e,16);arm(66,px*e,pz*e,12);arm(66,ux*e,uz*e,12)}return{x:at.x,z:at.z,y,h:69,nodes}});
+  for(let i=props.length;i--;)if(masts.some(k=>D2(props[i].x,props[i].z,k)<9||k.nodes.some(n=>D2(props[i].x,props[i].z,n)<5)))props.splice(i,1);
   for(let i=props.length;i--;)if(lots.some(k=>D2(props[i].x,props[i].z,k)<7))props.splice(i,1);
   for(const p of props){p.x=wr(p.x);p.z=wr(p.z);p.y=height(p.x,p.z)}
   sites.push({n:'Sky island',...sky,k:'f',e:ALL});
   const skyT=[];for(let i=0;i<200&&skyT.length<16;i++){const a=R()*360,q=34+R()*21,d=a%90;if(Math.abs(d-45)<17)continue;const x=Math.cos(a*DEG)*q,z=Math.sin(a*DEG)*q;if(skyT.every(t=>Math.hypot(t[0]-x,t[1]-z)>6))skyT.push([x,z,7+R()*5])}
   const skyTrees=skyT.filter(([x,z])=>z<-14||Math.abs(z)>10&&Math.abs(x)>10); // clear runs to the three crates off the edge
-  return {ring,skyTrees,SKY,SKR,sky,onSky:(x,z)=>D2(x,z,sky)<SKR,SIZE,CELL,N,W,HALF,H,height,hfast:(x,z)=>bil(H,x,z),normal,nfast,surface,dist,bil,outposts,sites,isles,cells,links,nav,s0,paths,rails,walls,ringR,kickers,supers,loops,lots,fields,booms,spikes,props:props.filter(p=>(p.keep||!lane8(p.x,p.z))&&!loops.some(k=>D2(p.x,p.z,{x:k.x+k.ux*4+(k.h?k.uz*9*k.g:0),z:k.z+k.uz*4-(k.h?k.ux*9*k.g:0)})<(k.h?31:24)))}
+  return {ring,skyTrees,SKY,SKR,sky,onSky:(x,z)=>D2(x,z,sky)<SKR,SIZE,CELL,N,W,HALF,H,height,hfast:(x,z)=>bil(H,x,z),normal,nfast,surface,dist,bil,outposts,sites,isles,cells,links,nav,s0,paths,rails,walls,ringR,kickers,supers,loops,lots,masts,fields,booms,spikes,props:props.filter(p=>(p.keep||!lane8(p.x,p.z))&&!loops.some(k=>D2(p.x,p.z,{x:k.x+k.ux*4+(k.h?k.uz*9*k.g:0),z:k.z+k.uz*4-(k.h?k.ux*9*k.g:0)})<(k.h?31:24)))}
 }
 
 // a point on a railway, q metres along it
@@ -323,6 +327,7 @@ function createSim(RAPIER,opt={}){
     world.createCollider(RAPIER.ColliderDesc.heightfield(n,n,hs,V(n*map.CELL,1,n*map.CELL),RAPIER.HeightFieldFlags?.FIX_INTERNAL_EDGES).setFriction(.55).setCollisionGroups(G(TERRAIN,0xffff)))}
   const rep=(x,z,f)=>{const L=[];for(const i of [-SIZE,0,SIZE])for(const j of [-SIZE,0,SIZE])if(Math.abs(x+i)<map.HALF+200&&Math.abs(z+j)<map.HALF+200)L.push(f(x+i,z+j));return L};
   const box=(x0,y,z0,yaw,a,b,c,fr=.3,g=STATIC)=>rep(x0,z0,(x,z)=>world.createCollider(RAPIER.ColliderDesc.cuboid(a,b,c).setTranslation(x,y,z).setRotation(qyaw(yaw)).setFriction(fr).setCollisionGroups(G(g,0xffff))));
+  for(const m of map.masts)rep(m.x,m.z,(x,z)=>world.createCollider(RAPIER.ColliderDesc.cylinder(m.h/2,1.1).setTranslation(x,m.y+m.h/2,z).setFriction(.1).setCollisionGroups(G(STATIC,0xffff))));
   for(const w of map.walls)box(w.x,w.y+.1,w.z,w.yaw,w.l/2+.05,1.0,.45,.15);
   rep(map.sky.x,map.sky.z,(x,z)=>world.createCollider(RAPIER.ColliderDesc.cylinder(5,map.SKR).setTranslation(x,map.SKY-5,z).setFriction(.55).setCollisionGroups(G(STATIC,0xffff))));
   for(const [a,b,h] of map.skyTrees)rep(map.sky.x+a,map.sky.z+b,(x,z)=>world.createCollider(RAPIER.ColliderDesc.cylinder(h/2,.45).setTranslation(x,map.SKY+h/2,z).setCollisionGroups(G(STATIC,0xffff))));
@@ -1057,13 +1062,15 @@ function createSim(RAPIER,opt={}){
   S.myRope=()=>S.ropes.find(r=>r.o===S.me);
   // something under the crosshair, else a treetop, ramp or loop close to it, else the ground ahead: a click always hooks
   S.gAim=()=>{const v=P.vehicle,c=S.cam;if(!v?.gra||v.lp||!c||S.t<(S.grT||0))return null;const a=S.tagAim(2,GR+15,c),D=p=>Math.hypot(wr(p.x-v.pos.x),p.y-v.pos.y,wr(p.z-v.pos.z));
+    // the rings on the masts first, with the most room above and below: you look at the road, they hang above it
+    if(!a||!a.k){let T=null,m=1;const yw=Math.atan2(c.d.x,c.d.z),pt=Math.asin(clamp(c.d.y,-1,1));for(const M of map.masts)if(dxz(M,v.pos)<GR+20)for(const q of M.nodes){const X=wr(q.x-c.o.x),Y=q.y-c.o.y,Z=wr(q.z-c.o.z),h=Math.hypot(X,Z),l=D(q);if(l<11||l>GR)continue;const e=Math.hypot(angDiff(Math.atan2(X,Z),yw)/(.09+1.5/h),(q=>q/((q>0?.42:.2)+1.5/h))(Math.atan2(Y,h)-pt));if(e<m&&sight(c.o,norm(V(X,Y,Z)),l-3)>=l-3){m=e;T=q}}if(T)return{p:{...T},D:D(T),k:'',id:0}}
     // a tree near the crosshair counts as hit: it is the post you turn around
     if(!a||!a.k){const h=Math.hypot(c.d.x,c.d.z)||1,ux=c.d.x/h,uz=c.d.z/h;let T=null,m=1;for(const p of S.props)if(p.t==='tree'&&!p.gone&&p.alive!==false){const X=wr(p.x-c.o.x),Z=wr(p.z-c.o.z),t=X*ux+Z*uz;if(t<4||t>GR||a&&t>a.D+6)continue;const q=Math.abs(X*uz-Z*ux)/(2+t*.05),g=map.hfast(p.x,p.z),y=c.o.y+c.d.y/h*t-g,l=dxz(p,v.pos);if(q<m&&y>-2-t*.04&&y<p.h+2+t*.04&&l>6&&l<GR-5){m=q;T=V(p.x,g+2.5,p.z)}}if(T)return{p:T,D:D(T),k:'',id:0}}
     if(a&&D(a.p)>13&&D(a.p)<GR)return a;
     let b=null,q=.97;const chk=(x,y,z)=>{const d=V(wr(x-c.o.x),y-c.o.y,wr(z-c.o.z)),l=len(d),k=dot(d,c.d)/l,p=V(x,y,z),m=D(p);if(k>q&&m>13&&m<GR){q=k;b=p}};if(!a||D(a.p)>=GR){for(const p of S.props)if(p.t==='tree'&&!p.gone&&p.alive!==false&&Math.abs(wr(p.x-v.pos.x))<GR&&Math.abs(wr(p.z-v.pos.z))<GR)chk(p.x,map.hfast(p.x,p.z)+5,p.z);for(const k of map.supers)chk(k.x,map.hfast(k.x,k.z)+5,k.z);for(const k of map.loops)if(!k.h)chk(k.x,k.y+15,k.z)}
     if(b)return{p:b,D:D(b),k:'',id:0};const l=Math.hypot(c.d.x,c.d.z)||1;for(const t of [62,45,30,18]){const x=v.pos.x+c.d.x/l*t,z=v.pos.z+c.d.z/l*t,g=map.height(x,z);if(D(V(x,g,z))<GR)return{p:V(x,Math.max(g,0)+1,z),D:t,k:'',id:0,far:1}}return null};
-  S.grapple=()=>{const a=S.gAim();if(!a||S.myRope())return null;P.safe=0;const v=P.vehicle,E=[a.k,a.id||0,r1(wr(a.p.x)),r1(a.p.y),r1(wr(a.p.z))];S.cmd(['hp',...E]);if(!S.auth)hook(S.me,E,1);if(v.ground&&!v.d.heli&&a.p.y-v.pos.y>14)v.body.setLinvel(add(v.body.linvel(),V(0,5.5,0)),true);return a};
-  S.letGo=()=>{const i=S.ropes.findIndex(r=>r.o===S.me);if(i<0)return;const r=S.ropes[i],v=P.vehicle,u=v?.body.linvel();if(u&&r.hop&&v.ground&&!v.d.heli)v.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true);S.ropes.splice(i,1);S.cmd(['hx']);S.grT=S.t+1.2;ev('unhook')};
+  S.grapple=()=>{const a=S.gAim();if(!a||S.myRope())return null;P.safe=0;const v=P.vehicle,E=[a.k,a.id||0,r1(wr(a.p.x)),r1(a.p.y),r1(wr(a.p.z))];S.cmd(['hp',...E]);if(!S.auth)hook(S.me,E,1);if(v.ground&&!v.d.heli&&a.p.y-v.pos.y>7)v.body.setLinvel(add(v.body.linvel(),V(0,5.5,0)),true);return a};
+  S.letGo=()=>{const i=S.ropes.findIndex(r=>r.o===S.me);if(i<0)return;const r=S.ropes[i],v=P.vehicle,u=v?.body.linvel();if(u&&r.hop&&v.ground&&!v.d.heli)v.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true);S.ropes.splice(i,1);S.cmd(['hx']);S.grT=S.t+.4;ev('unhook')};
   function hook(o,E,own){const p=PL[o],v=S.vehicles.find(v=>v.o===o&&(p.bot?v.bot:v.id===(o===S.me?P.vehicle?.id:p.av?.vid)));if(!v||upOf(o,v.type)!=='grapple'||!['','s','e','v','p','c','t'].includes(E[0])||!E.slice(2).every(isFinite))return;
     S.ropes=S.ropes.filter(r=>r.o!==o);const r={n:own?-1:S.sn=(S.sn||0)+1,o,a:['v',v.id,0,0,0],b:E,t:0},B=endAt(r.b);if(!B)return;r.L=Math.hypot(wr(B.x-v.pos.x),B.y-v.pos.y,wr(B.z-v.pos.z));S.ropes.push(r);ev('hook',{p:B,n:r.n})}
   const INF=1e9,body=(E,o)=>{const [k,i]=E,car=v=>v.remote||guarded(v)&&v.o!==o?{m:v.remote?v.d.mass:INF,v:v.vel}:{m:v.d.mass,v:v.parked?V():v.body.linvel(),c:v,go:(d,x)=>{if(v.parked){if(x<.5)return;unpark(v)}if(v.lp)loopEnd(v);if(x>1)v.fl=0;v.soft=S.t+2;v.softV=6;v.body.setLinvel(add(v.body.linvel(),d),true)}};
@@ -1072,34 +1079,38 @@ function createSim(RAPIER,opt={}){
     if(k==='b'){const b=BM[i];b.v??=V();return{m:220,v:b.v,go:S.auth?d=>{b.v=add(b.v,d)}:null}}
     if(k==='e'){const e=S.enemies.find(e=>e.id===i),E=e&&ENEMY[e.type],m=e&&E.spd&&e.o!==NEU?E.mass*1000:INF;return{m,v:V(e?.vx||0,0,e?.vz||0),e,go:S.auth&&m<INF?(d,x,n)=>{const q=Math.min(x,15*DT);e.x=wr(e.x+n.x*q);e.z=wr(e.z+n.z*q)}:null}}
     return{m:INF,v:V()}};
-  // a string, not a spring: it never pulls you back or sideways. It takes up its slack as you come closer, and once you are past it holds that length and turns your speed around the anchor, none lost.
-  // Only an anchor straight ahead also reels you in. A low anchor is a post: the turn is flat. Under a high one you hang and swing
+  // taut from the first moment: it never gets longer, it turns your speed around the anchor, none lost, and winds itself in to ROPE metres, past the anchor on the side you are on. Then it only holds.
+  // A low anchor is a post: the turn is flat. Under a high one you hang and swing
+  const ROPE=S.ROPE=10;
   // turns the speed and the vehicle together
   const spin=(v,t,mx)=>{const u=v.body.linvel(),th=clamp(Math.atan2(u.z*t.x-u.x*t.z,u.x*t.x+u.z*t.z),-mx,mx),c=Math.cos(th),q=Math.sin(th);v.body.setLinvel(V(u.x*c+u.z*q,u.y,-u.x*q+u.z*c),true);v.body.setRotation(qmul(qyaw(th),v.body.rotation()),true)};
   function ropeStep(){for(const r of [...S.ropes]){const me=r.o===S.me,bot=PL[r.o].bot,off=()=>me?S.letGo():S.auth&&S.ropes.splice(S.ropes.indexOf(r),1),A=endAt(r.a),B=endAt(r.b);r.t+=DT;if(!A||!B||!alive(r.o)||bot&&r.t>1.5||me&&P.vehicle?.id!==r.a[1]){off();continue}if(me&&P.vehicle.lp)r.L0=0;if(r.t<.1||me&&P.vehicle.lp)continue;
-    const d=V(wr(B.x-A.x),B.y-A.y,wr(B.z-A.z)),low=r.low??=d.y<14,D0=len(d)||.01,n0=mul(d,1/D0),H=Math.hypot(d.x,d.z)||.01,D=low?H:D0,n=low?V(d.x/H,0,d.z/H):n0,a=body(r.a,r.o),b=body(r.b,r.o),sh=b.m===INF?1:b.m/(a.m+b.m),v=a.c,I=S.input;if(bot&&D0>GR+35){off();continue}
-    const rel=add(a.v,mul(b.v,-1)),k=dot(rel,n),fix=sh>.85&&len(b.v)<2,sp=len(rel),min=low&&sh>.5?14:sh>.5?clamp(sp*.42,8,19):8;
-    if(k>6)r.go=1;if(!r.in&&(r.go&&k<=0||D<(sh>.5?6:8))){r.in=1;if(sh<=.6&&b.go&&k>0){b.go(mul(n,k*(1-sh)),0,mul(n,-1));if(a.go)a.go(mul(n,-k*sh),2)}}
+    const d=V(wr(B.x-A.x),B.y-A.y,wr(B.z-A.z)),low=r.low??=d.y<Math.max(7,Math.hypot(d.x,d.z)*.2),D0=len(d)||.01,n0=mul(d,1/D0),H=Math.hypot(d.x,d.z)||.01,D=low?H:D0,n=low?V(d.x/H,0,d.z/H):n0,a=body(r.a,r.o),b=body(r.b,r.o),sh=b.m===INF?1:b.m/(a.m+b.m),v=a.c,I=S.input;if(bot&&D0>GR+35){off();continue}
+    const rel=add(a.v,mul(b.v,-1)),k=dot(rel,n);r.nd??=!r.b[0]&&map.masts.some(m=>dxz(m,B)<22&&m.nodes.some(q=>dxz(q,B)<1&&Math.abs(q.y-B.y)<1));const fix=sh>.85&&len(b.v)<2,sp=len(rel),min=8;
+    if(k>6)r.go=1;if(!r.in&&D<(sh>.5?ROPE:8)){r.in=1;if(sh<=.6&&b.go&&k>0){b.go(mul(n,k*(1-sh)),0,mul(n,-1));if(a.go)a.go(mul(n,-k*sh),2)}}
     r.L=Math.max(min,Math.min(r.L0?r.L:D,D));r.L0=1;
     if(b.c&&sh<1)b.c.hitCool=Math.max(b.c.hitCool||0,.4);
     if(a.go&&v){v.hitCool=Math.max(v.hitCool||0,.4);let g=V();
-      // reeling in: all of it with the anchor ahead, nothing with it to the side
-      const al=sp<8||!low?1:clamp((dot(rel,n)/(Math.hypot(rel.x,rel.z)||1)-.88)/.09,0,1);
-      if(!r.in&&al&&sh>.02&&dot(a.v,n0)<44){let p=n0;
-        // dead ahead it would run you into the post: pass it on one side, the one you steer or look for
-        if(low&&sh>.5&&D<50&&D>1){const R=V(-n.z,0,n.x),miss=-dot(rel,R)*D/Math.max(k,1);if(r.sd||Math.abs(miss)<12){r.sd=me&&I.l!==I.r&&Math.abs(miss)<6?I.l?1:-1:r.sd||-Math.sign(miss)||1;if(Math.abs(miss)<13||miss*r.sd>0){p=norm(add(d,mul(R,r.sd*15)));spin(v,V(p.x,0,p.z),3.5*DT)}}}
-        g=mul(p,60*sh*al*DT)}
+      if(!r.in&&sh>.02&&dot(a.v,n0)<44){let p=n0;
+        if(low&&sh>.5&&D>1){const R=V(-n.z,0,n.x),miss=k>1?-dot(rel,R)*D/k:0;r.sd=me&&I.l!==I.r&&Math.abs(miss)<6?I.l?1:-1:r.sd||-Math.sign(miss||-dot(rel,R))||1;p=norm(add(d,mul(R,r.sd*(ROPE-1))));
+          if(k>1&&sp>8&&(Math.abs(miss)<ROPE-2||miss*r.sd>0))spin(v,V(p.x,0,p.z),5*DT);
+          // the nose follows the pull
+          else if(v.ground&&sp>8){const u=v.body.linvel(),f=qrot(v.body.rotation(),V(0,0,-1)),th=Math.atan2(f.z*u.x-f.x*u.z,f.x*u.x+f.z*u.z);if(Math.abs(th)<2)v.body.setRotation(qmul(qyaw(clamp(th,-4*DT,4*DT)),v.body.rotation()),true)}}
+        // a swing point is passed underneath, or on the side you are on
+        else if(!low&&r.nd){let R=sub(rel,mul(n,k));if(len(R)<6)R=add(V(0,-1,0),mul(n,n.y));p=norm(add(d,mul(norm(R),ROPE-1)))}
+        g=mul(p,(low&&sh>.5?Math.max(60,1.7*(sp*sp-k*k)/D):60)*sh*DT);if(low&&sh>.5&&k<0)g=add(g,mul(n,-k*2.5*DT))}
       if(!v.ground&&sh>.4){if(!low||!r.in)g.y+=TUNE.gravity*(r.in?.3:.6)*DT;if(me&&S.cam&&!low){g.x+=S.cam.d.x*12*DT;g.z+=S.cam.d.z*12*DT}if(!v.d.heli)v.rt=r.in&&me&&(I.b||I.l||I.r)?0:S.t+.4}
       if(sh>.4){const u=v.body.linvel(),w=add(u,g),l=len(w),c=Math.max(46,len(u)-20*DT);if(l>c)g=add(mul(w,c/l),mul(u,-1))}if(len(g)>0)a.go(g,2);
       // taut
-      const u=v.body.linvel(),w=add(u,mul(b.v,-1)),o=-dot(w,n);
-      if(D>=r.L-.05&&o>0){
+      const u={...v.body.linvel()},w=add(u,mul(b.v,-1)),o=-dot(w,n);
+      const rv=r.rv=r.in||!fix?0:o>-(r.rv||0)-1.5?Math.min(16,(r.rv||0)+45*DT):r.rv||0;
+      if(D>=r.L-.05&&o>-rv){
         if(!fix){v.body.setLinvel(add(u,mul(n,(o+clamp((D-r.L)*3,0,8))*sh)),true);if(b.go)b.go(mul(n,-(o+clamp((D-r.L)*3,0,8))*(1-sh)),(1-sh)*34*DT,mul(n,-1))}
-        else if(low){const l=Math.hypot(u.x,u.z);if(l>.5){let tx=u.x+n.x*o,tz=u.z+n.z*o,t=Math.hypot(tx,tz);if(t<l*.12){const R=V(-n.z,0,n.x),q=me&&I.l!==I.r?I.l?-1:1:me&&S.cam?Math.sign(dot(S.cam.d,R))||1:1;tx=R.x*q;tz=R.z*q;t=1}tx/=t;tz/=t;
+        else if(low){const q0=Math.max(0,-o),l=Math.sqrt(Math.max(0,u.x*u.x+u.z*u.z-q0*q0));if(l>.5){if(q0){u.x-=n.x*q0;u.z-=n.z*q0}let tx=u.x+n.x*Math.max(0,o),tz=u.z+n.z*Math.max(0,o),t=Math.hypot(tx,tz);if(t<l*.12){const R=V(-n.z,0,n.x),q=me&&I.l!==I.r?I.l?-1:1:me&&S.cam?Math.sign(dot(S.cam.d,R))||1:1;tx=R.x*q;tz=R.z*q;t=1}tx/=t;tz/=t;
           // turned, at most so fast; what is left over the rope pays out
-          const full=Math.atan2(u.z*tx-u.x*tz,u.x*tx+u.z*tz),mx=Math.max(7,l/r.L*1.3)*DT,th=clamp(full,-mx,mx),c=Math.cos(th),q=Math.sin(th),l2=l>46?Math.max(46,l-20*DT)/l:1;let x=(u.x*c+u.z*q)*l2,z=(-u.x*q+u.z*c)*l2;if(Math.abs(full)>mx)r.L=Math.max(r.L,Math.min(D,40));else{const e=clamp((D-r.L)*4,0,6);x+=n.x*e;z+=n.z*e}
-          v.body.setLinvel(V(x,u.y,z),true);v.body.setRotation(qmul(qyaw(th),v.body.rotation()),true);r.hop=1}}
-        else{const t=add(u,mul(n,o)),lt=len(t),ex=Math.max(0,o-TUNE.gravity*1.5*DT),e=clamp((D-r.L)*4,0,6);const want=Math.min(Math.hypot(lt,ex),Math.max(46,len(u)-20*DT));v.body.setLinvel(add(mul(t,lt>.5?want/lt:1),mul(n,e)),true)}}
+          const full=Math.atan2(u.z*tx-u.x*tz,u.x*tx+u.z*tz),mx=Math.max(7,l/r.L*1.3)*DT,th=clamp(full,-mx,mx),c=Math.cos(th),q=Math.sin(th),l2=l>46?Math.max(46,l-20*DT)/l:1;let x=(u.x*c+u.z*q)*l2,z=(-u.x*q+u.z*c)*l2;if(Math.abs(full)>mx)r.L=Math.max(r.L,Math.min(D,40));else{const e=Math.max(rv,clamp((D-r.L)*4,0,6));x+=n.x*e;z+=n.z*e}
+          const lq=Math.hypot(x,z),cq=Math.max(46,l-20*DT);if(lq>cq){x*=cq/lq;z*=cq/lq}v.body.setLinvel(V(x,u.y,z),true);v.body.setRotation(qmul(qyaw(th),v.body.rotation()),true);r.hop=1}}
+        else{const t=add(u,mul(n,o)),lt=len(t),ex=o<0?0:Math.max(0,o-TUNE.gravity*1.5*DT),e=Math.max(rv,clamp((D-r.L)*4,0,6));const want=Math.min(Math.hypot(lt,ex),Math.max(46,len(u)-20*DT));let q=add(mul(t,lt>.5?want/lt:1),mul(n,e));const lq=len(q),cq=Math.max(46,len(u)-20*DT);if(lq>cq)q=mul(q,cq/lq);v.body.setLinvel(q,true)}}
       else if(low&&!r.in&&k>10)r.hop=1}
     // a light one comes to you
     if(b.go&&sh<1&&!r.in)b.go(mul(n0,-Math.min(1,Math.max(0,34+dot(b.v,n0))*.1)*70*(1-sh)*DT),(1-sh)*34*DT,mul(n0,-1));
@@ -1406,6 +1417,8 @@ for(const k of map.loops){const P=[],C1=[],I=[],n=k.T.length,a=new Color(0xff7a1
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C1,3));g.setIndex(I);g.computeVertexNormals();const m=new Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:2}));m.position.set(k.x,k.y,k.z);m.castShadow=!LOW;scene.add(m);
   const at=(X,W)=>[k.x+X*k.ux-W*k.g*k.uz,k.z+X*k.uz+W*k.g*k.ux],yaw=Math.atan2(-k.ux,-k.uz),E=k.T.at(-1);for(const i of k.h?[16,26,36,46,56,66,84]:[15,n-16,23,n-24]){const q=k.T[i];for(const e of [-3.7,3.7]){const X=q.X+q.e.x*e,W=q.w+q.e.z*e,Y=q.Y+q.e.y*e,[x,z]=at(X,W);if(Y>1.5)C(.16,.2,Y,0x8d98a3,x,k.y+Y/2,z,scene)}}
   for(let i=0;i<4;i++)for(const [X,W] of [[-12+i*3,0],[E.X+12-i*3,E.w]])for(const e of [-1,1]){const [x,z]=at(X,W+e*1.3),q=B(3,.06,.7,0xffd21f,x,k.y+.12,z,scene);q.rotation.y=yaw+e*k.g*(W?.5:-.5)}}
+// swing masts: a thin striped mast, arms with a ring under every end
+for(const m of map.masts){const g=new Group();g.position.set(m.x,m.y,m.z);for(let i=0;i<12;i++)C(.75-i*.03,.78-i*.03,m.h/12,i&1?0xf2f2ea:0xe8542f,0,(i+.5)*m.h/12,0,g);C(2.2,2.6,1,0x6b7278,0,.5,0,g);for(const q of m.nodes){const X=wr(q.x-m.x),Z=wr(q.z-m.z),l=Math.hypot(X,Z),Y=q.y-m.y+2.2,a=B(.45,.45,l,0x8d98a3,X/2,Y,Z/2,g);a.rotation.y=Math.atan2(X,Z);const w=B(.14,.14,Math.hypot(l*.7,5),0x8d98a3,X*.35,Y+2.5,Z*.35,g);w.position.set(X*.35,Y+2.5,Z*.35);w.lookAt(m.x+X*.7,m.y+Y,m.z+Z*.7);const t=new Mesh(new THREE.TorusGeometry(1.7,.42,8,20),new THREE.MeshBasicMaterial({color:0xff9d1a}));t.position.set(X,q.y-m.y,Z);t.rotation.y=Math.atan2(X,Z);g.add(t)}scene.add(g)}
 for(const o of scene.children.slice(N0))if(o.geometry?.type!=='CircleGeometry')FARS.push({x:o.position.x,z:o.position.z,o});
 // the sky island: always drawn, out of the haze, so it shows from most of the world
 {const g=new Group(),R=rng(5),F={},m=c=>F[c]??=mat(c,{fog:false}),K=map.SKR,cyl=(a,b,h,c,x,y,z,n)=>C(a,b,h,m(c),x,y,z,g,n);g.position.set(map.sky.x,map.SKY,map.sky.z);
@@ -1500,7 +1513,7 @@ $('paused').onclick=e=>{if(!e.target.closest('.box'))resume()};cv.addEventListen
 const mouse={l:0,r:0,x:0,y:0};
 addEventListener('mousemove',e=>{if(!running||ended||!(locked||dragMode&&(e.buttons||0)))return;const s=.0021*(mouse.r&&!S.player.vehicle?.6:1);look(clamp(e.movementX,-160,160),clamp(e.movementY,-160,160),s)});
 function look(dx,dy,s){const v=S.player.vehicle;const pv=placing&&placing.i!==2;if(pv)s*=cam.fov/74;if(pv&&v){placing.y-=dx*s;placing.p=clamp(placing.p-dy*s,-1.5,1.3);return}
-  if(v&&!v.d.jet){if(v.d.heli){S.input.mx+=dx;orbit.p=clamp(orbit.p-dy*s,-.3,.9);orbit.t=0}else if(v.type==='bike'){orbit.y-=dx*s;orbit.p=clamp(orbit.p+dy*s,-.7,.9);orbit.t=0}else{orbit.y-=dx*s;orbit.p=clamp(orbit.p-dy*s,-.3,.9);orbit.t=0}}else{S.player.yaw-=dx*s;S.player.pitch=clamp(S.player.pitch-dy*s,-1.5,1.5)}}
+  if(v&&!v.d.jet){if(v.d.heli){S.input.mx+=dx;orbit.p=clamp(orbit.p-dy*s,-.3,.9);orbit.t=0}else if(v.type==='bike'||v.gra){orbit.y-=dx*s;orbit.p=clamp(orbit.p+dy*s,v.gra?-1.1:-.7,.9);orbit.t=0}else{orbit.y-=dx*s;orbit.p=clamp(orbit.p-dy*s,-.3,.9);orbit.t=0}}else{S.player.yaw-=dx*s;S.player.pitch=clamp(S.player.pitch-dy*s,-1.5,1.5)}}
 addEventListener('mousedown',e=>{if(!running||ended||!(locked||dragMode))return;if(placing){if(e.button===0)place();else if(e.button===2)setPlacing(null);return}if(e.button===0)mouse.l=1;if(e.button===2){if(rmb())poDown();else mouse.r=1}});
 addEventListener('wheel',e=>{if(placing?.i===2)placing.a+=e.deltaY>0?.2:-.2;else if(placing)placing.z=clamp(placing.z*(e.deltaY>0?1.2:1/1.2),7,50)},{passive:true});const rmb=()=>S.player.vehicle?.por||S.player.vehicle?.gra;function poDown(){if(S.player.vehicle.gra){if(S.grapple()){tone(300,90,.2,.4*1,'square');noise(.25,3000,300,.5)}return}if(S.portalAim()?.fl)S.portal();else S.poT=S.t}function poFire(){if(S?.myRope())S.letGo();if(S?.poT==null)return;if(S.player.vehicle?.por&&!placing)S.portal();S.poT=null}
 addEventListener('mouseup',e=>{if(e.button===2)poFire()});addEventListener('mouseup',e=>{if(e.button===0)mouse.l=0;if(e.button===2)mouse.r=0});addEventListener('contextmenu',e=>e.preventDefault());
@@ -1695,7 +1708,7 @@ function camera(dt,al,paused){const P=S.player,v=P.vehicle;if(CP&&(CP.v!==v||pla
       if(l.z<.3||far){Object.assign(CSQ,S.pVec(A,B,V(CSQ.x+wr(q.x-cp.x),CSQ.y+q.y-cp.y,CSQ.z+wr(q.z-cp.z))));thruCam();return camera(0,al,paused)}
       cp.x+=wr(q.x-cp.x);cp.y=q.y;cp.z+=wr(q.z-cp.z)}
     cam.position.set(cp.x+(Math.random()-.5)*sh,cp.y+(Math.random()-.5)*sh,cp.z+(Math.random()-.5)*sh);
-    if(sc){const c=Math.cos(placing.p),d=V(-Math.sin(placing.y)*c,Math.sin(placing.p),-Math.cos(placing.y)*c),o=V(p.x,camY+v.d.half[1]+1.3,p.z);cam.position.set(o.x,o.y,o.z);S.aim={o,d,yaw:placing.y,pitch:placing.p};lk.set(o.x+d.x*20,o.y+d.y*20,o.z+d.z*20)}else if(bk){const pt=-.04-orbit.p,c=Math.cos(pt),d=V(-Math.sin(y)*c,Math.sin(pt),-Math.cos(y)*c),q=cam.position,n=hd+.6;S.aim={o:V(q.x+d.x*n,q.y+d.y*n,q.z+d.z*n),d,yaw:y,pitch:pt};lk.set(q.x+d.x*20,q.y+d.y*20,q.z+d.z*20)}else lk.set(p.x+vel.x*.05,camY+ch*.42,p.z+vel.z*.05);cam.lookAt(lk);cam.rotateZ(clamp(angDiff(want,camYaw)*(d.lean?.12:.05),-.08,.08));cam.fov=fov;
+    if(sc){const c=Math.cos(placing.p),d=V(-Math.sin(placing.y)*c,Math.sin(placing.p),-Math.cos(placing.y)*c),o=V(p.x,camY+v.d.half[1]+1.3,p.z);cam.position.set(o.x,o.y,o.z);S.aim={o,d,yaw:placing.y,pitch:placing.p};lk.set(o.x+d.x*20,o.y+d.y*20,o.z+d.z*20)}else if(bk){const pt=-.04-orbit.p,c=Math.cos(pt),d=V(-Math.sin(y)*c,Math.sin(pt),-Math.cos(y)*c),q=cam.position,n=hd+.6;S.aim={o:V(q.x+d.x*n,q.y+d.y*n,q.z+d.z*n),d,yaw:y,pitch:pt};lk.set(q.x+d.x*20,q.y+d.y*20,q.z+d.z*20)}else lk.set(p.x+vel.x*.05,camY+ch*.42+(v.gra&&!d.heli?Math.tan(clamp(-orbit.p-.1,0,1.1))*hd:0),p.z+vel.z*.05);cam.lookAt(lk);cam.rotateZ(clamp(angDiff(want,camYaw)*(d.lean?.12:.05),-.08,.08));cam.fov=fov;
     if(CP&&bk&&S.aim){const a=S.aim;a.o=S.pMap(CP.A,CP.B,a.o);a.d=S.pVec(CP.A,CP.B,a.d);a.yaw+=dy}
     // in a loop the camera rides the track behind you, the right way up for the track, so the world turns over
     if(lp&&!sc){const {k,D}=lp,E=k.T.at(-1).s,s=lerp(lp.ps??lp.s,lp.s,al),at=(s,u)=>{const c=S.loopAt(k,s,u);return add(c.p,mul(c.t,s<0?s:s>E?s-E:0))},c=at(s-D*(d.half[2]*1.3+3.6),1.6+d.half[1]*2),t=at(s+D*4.5,1.2);LC.dp=V(wr(c.x-p.x),c.y-p.y,wr(c.z-p.z));const n=S.loopAt(k,s-D).n;LC.q.setFromRotationMatrix(LC.m.lookAt(new Vector3(c.x,c.y,c.z),new Vector3(t.x,t.y,t.z),new Vector3(n.x,n.y,n.z)));LC.w=Math.min(1,LC.w+dt/.3)}else LC.w=sc?0:Math.max(0,LC.w-dt/.5);
@@ -1844,6 +1857,7 @@ function drawMap(c,W,z,big){const H=W/2,RR=H-12,dm=dome(W),yaw=mapYaw(),C=Math.c
   const halo=(x,y,r,w,sq)=>{c.beginPath();sq?c.roundRect(x-r,y-r,2*r,2*r,r*.4):c.arc(x,y,r,0,7);c.strokeStyle='#f4f6f0';c.lineWidth=w;c.stroke()},dot=(p,r,col,edge='#000',w=2)=>{const [x,y]=pt(p.x,p.z);if(r>10)halo(x,y,r*Z(p.x,p.z),w+4);c.beginPath();c.arc(x,y,r*Z(p.x,p.z),0,7);c.fillStyle=col;c.fill();c.strokeStyle=edge;c.lineWidth=w;c.stroke()};
   for(const e of S.enemies)if(e.o!==NEU&&e.type!=='boss'&&IN(e.x,e.z))dot(e,{runner:4.5,flyer:5.5,hunter:6.5,brute:8.5}[e.type],CSTR[e.o]);
   // jumps: an arrow the way they throw you, in the colour of the place they lead to. The ones between bases go both ways
+  for(const m of map.masts){const [x,y]=pt(m.x,m.z),q=(big?7:5)*Z(m.x,m.z);c.strokeStyle='#ffc93a';c.lineWidth=big?3:2;c.beginPath();c.moveTo(x-q,y);c.lineTo(x+q,y);c.moveTo(x,y-q);c.lineTo(x,y+q);c.stroke()}
   for(const k of map.loops){const q=k.T[k.T.length>>1];c.strokeStyle='#ff9a3a';c.lineWidth=big?4:3;c.beginPath();c.arc(...pt(wr(k.x+4*k.ux-q.w*k.g*k.uz*.5),wr(k.z+4*k.uz+q.w*k.g*k.ux*.5)),big?7:5,0,7);c.stroke()}
   S.ports[S.me]?.p.forEach((p,i)=>{if(!p)return;const q=pt(p[0][0],p[0][2]);c.beginPath();c.ellipse(q[0],q[1],big?6:4.5,big?8:6,0,0,7);c.lineWidth=big?3.5:2.5;c.strokeStyle=hex(PCOL[i]);c.stroke()});
   for(const j of map.supers){if(j.rev)continue;c.save();c.translate(...pt(j.cx!==undefined&&j.ab?j.cx:j.x,j.ab?j.cz:j.z));c.rotate(turn(j.x,j.z,j.ux,j.uz));{const m=Z(j.x,j.z)*(big?1:1.05);c.scale(m,m)}c.beginPath();(j.ab?[[-22,0],[-9,-11],[-9,-4],[9,-4],[9,-11],[22,0],[9,11],[9,4],[-9,4],[-9,11]]:[[-15,-4],[2,-4],[2,-11],[17,0],[2,11],[2,4],[-15,4]]).forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](x,y));c.closePath();c.lineJoin='round';c.strokeStyle='#10181f';c.lineWidth=5;c.stroke();c.fillStyle='#'+JCOL(j).toString(16).padStart(6,'0');c.fill();c.restore()}
@@ -2007,7 +2021,7 @@ function novaHit(p){for(const e of S.enemies)if(e.type!=='boss'&&e.o<NP&&Math.hy
 const DK=new Map();
 const RK=new Map(),RG=new THREE.CylinderGeometry(.1,.1,1,6).translate(0,.5,0).rotateX(Math.PI/2);const GAIM=new Mesh(new THREE.RingGeometry(.7,1,4),new THREE.MeshBasicMaterial({transparent:true,opacity:.9,depthTest:false,depthWrite:false,fog:false}));GAIM.renderOrder=9;GAIM.visible=false;scene.add(GAIM);
 function drawRopes(){{const a=S.player.vehicle?.gra&&!placing&&!S.myRope()&&S.gAim();GAIM.visible=!!a;if(a){const c=cam.position;GAIM.position.set(c.x+wr(a.p.x-c.x),a.p.y,c.z+wr(a.p.z-c.z));GAIM.quaternion.copy(cam.quaternion);GAIM.scale.setScalar(GAIM.position.distanceTo(c)*.03);GAIM.material.color.set(a.k&&a.k!=='s'?0xff5a45:0xffffff)}}const see=new Set(),P=S.player;for(const r of S.ropes){let A=S.endAt(r.a),B=S.endAt(r.b);if(!A||!B)continue;const nr=p=>V(P.pos.x+wr(p.x-P.pos.x),p.y,P.pos.z+wr(p.z-P.pos.z));A=nr(A);B=nr(B);see.add(r.n);let q=RK.get(r.n);if(!q){q=[0,1,2,3,4,5].map(()=>new Mesh(RG,new THREE.MeshBasicMaterial({color:0xffb12e})));q.h=new Mesh(new THREE.ConeGeometry(.22,.7,8).rotateX(Math.PI/2),M(0xe8edf2));scene.add(...q,q.h);RK.set(r.n,q)}
-  const k=Math.min(1,r.t/.1),D=Math.hypot(B.x-A.x,B.y-A.y,B.z-A.z),sag=Math.min(3,Math.max(0,r.L-D)*.8),at=t=>new Vector3(lerp(A.x,B.x,t*k),lerp(A.y,B.y,t*k)-sag*4*t*(1-t),lerp(A.z,B.z,t*k));q.forEach((m,i)=>{const a=at(i/6),b=at((i+1)/6);m.position.copy(a);m.lookAt(b);m.scale.set(1,1,a.distanceTo(b))});q.h.position.copy(at(1));q.h.lookAt(at(.9));q.h.rotateY(Math.PI)}
+  const k=Math.min(1,r.t/.1),D=Math.hypot(B.x-A.x,B.y-A.y,B.z-A.z),at=t=>new Vector3(lerp(A.x,B.x,t*k),lerp(A.y,B.y,t*k),lerp(A.z,B.z,t*k));q.forEach((m,i)=>{const a=at(i/6),b=at((i+1)/6);m.position.copy(a);m.lookAt(b);m.scale.set(1,1,a.distanceTo(b))});q.h.position.copy(at(1));q.h.lookAt(at(.9));q.h.rotateY(Math.PI)}
   for(const [n,q] of RK)if(!see.has(n)){scene.remove(...q,q.h);for(const m of q)m.material.dispose();RK.delete(n)}}
 function drawDarts(){const see=new Set();for(const s of S.strikes){const d=S.dart(s);if(!d)continue;see.add(s.n);let g=DK.get(s.n);if(!g){g=new Group();const m=new THREE.MeshBasicMaterial({color:ICOL[s.i]});const a=new Mesh(new THREE.CylinderGeometry(.09,.09,1.5,8).rotateX(Math.PI/2),M(0x30363f)),b=new Mesh(new THREE.SphereGeometry(.24,10,8),m);b.position.z=.75;g.add(a,b);for(let i=0;i<3;i++){const f=new Mesh(new THREE.BoxGeometry(.7,.03,.4),m);f.position.z=-.7;f.rotation.z=i*Math.PI/3;g.add(f)}scene.add(g);DK.set(s.n,g);g.l=d;if(s.o!==S.me)tone(1700,900,.1,.15*distVol(d),'sine')}
     const l=g.l,D=Math.hypot(wr(d.x-cam.position.x),wr(d.z-cam.position.z));g.position.set(d.x,d.y,d.z);if(l!==d&&Math.hypot(wr(d.x-l.x),d.y-l.y,wr(d.z-l.z))>.02){g.lookAt(d.x+wr(d.x-l.x),d.y+d.y-l.y,d.z+wr(d.z-l.z));puff(V(d.x,d.y,d.z),V(0,.3,0),'#'+new Color(ICOL[s.i]).getHexString(),.35+D/160,.7,{a:.75})}g.scale.setScalar(1+D/45);g.l=d}
