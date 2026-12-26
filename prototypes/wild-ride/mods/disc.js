@@ -64,7 +64,7 @@ MOD('disc',{
     while(q.path<q.max-1&&q.n<=W.bn&&L.length<90){const a=q.p,r=fly(q,2*DT);if(r==='b'){B.push(q.p);if(q.n>W.bn)break}L.push(q.p);if(r==='p')break;touch(S.me,a,q.p,(k,o,p)=>{if(hit.length<12&&!hit.some(h=>h[1]===o))hit.push([p,o,k==='v'?o.d.half[2]:k==='e'?ENEMY[o.type].r+.5:1])})}return{L,B,hit}};
   const caught=q=>{if(q.s.a==='orbit'&&!q.g){q.md=2;q.ht=0;q.hot=0}else D[q.i]=null;if(q.g)return;if(q.i===S.me){st.cd=S.t+W.re/(q.s.rate/W.rate);st.hotT=S.t+W.hotT;if(gunOf(S.me)==='disc'&&st.q>S.t)st.cd=0}else{const p=PL[q.i],v=rideOf(q.i),sk=S.skill(q.i),w=rand()<(sk>1?.95:sk?q.s.a==='juggle'?.8:.65:.2)?0:W.re/(q.s.rate/W.rate);p.dhot=!w;p.dcT=S.t+w;if(v&&gunOf(q.i)==='disc')v.gt=w}ev('dcatch',{p:q.p,own:q.i===S.me})};
   Object.assign(AUG,{
-    guided:{stat(i,s){s.dmg*=1.1;s.range=150;s.bot=70}},
+    guided:{stat(i,s){s.range=150;s.bot=70}},
     bite:{stat(i,s){s.dmg*=.9}},
     juggle:{stat(i,s){const n=PL[i].jug||0;s.up+=.09*n;s.fast+=.04*n}},
     orbit:{stat(i,s){s.dmg*=.95}},halt:{},tnt:{stat(i,s){s.dmg*=.95}}});
