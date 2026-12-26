@@ -391,3 +391,27 @@ Where a seat starts matters more: base 0 wins 4%, base 5 21%. Being worked on.
 
 ### After the strict review: bonuses add up
 Strongest of ~146,000 builds against its plain weapon x24.2 to x7.4, builds over x3 10.4% to 3.0%, the median x1.38 to x1.35 (tools/power.mjs). Healthy to gone within 1 s: 8.1% of 322 vehicles to 0 of 208. A disc called back does half damage on the way home (165 a second at one target before). Trick shot, Sawn-off, Sky barrage, Powder saw, Blender and Sky hunter lowered. Farm results with augments from before this are not comparable.
+
+### The helicopter's missing XP, and arc's row in `vs`
+- G2 had the helicopter 9.7% under the mean in XP. Its gun damage to units is as high as the others' and it has a target 97% of the time. By source (four matches of 11 minutes, 5 helicopter seats): from units 777 a minute, like everyone (708 to 916); from rivals 75, others 118 to 211. It had a rival as its target 5% of the time, others 5 to 11%.
+- Why: from the air a bot nearly always sees some raider that is nearer than the rival, and bots took what was near. A rival is worth hundreds of XP, a raider 22. Now a rival counts as less than half as far away (.45, was .75). Same four matches: helicopter from rivals 116, in all 1023 (was 925); the mean of the other vehicles stayed about the same.
+- `SOLO=arc node tools/calib.mjs SEED MIN` measures a weapon that is never swapped, so its row in `vs` doesn't depend on how often bots pick it. Damage a second at levels 1 to 10, units / rivals: flame 203 / 116, sticky 125 / 21, arc 76 / 67, launcher 57 / 21, sniper 53 / 49, swarm 44 / 25, scatter 40 / 41, rifle 38 / 33 (disc: another agent). Arc's row was right within 10%. It is starved only next to sticky bombs and the disc, which do more to units at the same range; against rivals only the flamethrower beats it.
+- Rows set again: arc .7/.6, sticky 1.65/.25, sniper 1.6/1.2, rifle 1.4/1, scatter .8/.65. The lob's error is on the landing spot again (lost when bots and people got one `shoot()`).
+
+## G2: without augments, 210 full-length matches on 0a6f5f1 (bots fixed)
+Fitted win rate, even is 12.5, about +-0.8.
+
+| vehicle | win% | weapon | win% |
+|---|---|---|---|
+| truck | 14.6 (z 2.5) | flame | 14.0 (z 2.1) |
+| ball | 13.5 | scatter | 13.6 |
+| hover | 13.1 | arc | 12.6 |
+| car | 13.0 | sniper | 12.5 |
+| bike | 12.7 | disc | 12.3 |
+| mech | 11.2 | rifle | 12.2 |
+| heli | 9.9 (z -3.6) | swarm | 12.0 |
+| | | launcher | 11.8 |
+| | | sticky | 11.7 |
+
+Vehicle with weapon and pairs of weapons (first 160 matches): as spread as chance gives. Left to fix: the helicopter, little damage, maybe how bots fly it (plain-balance agent). Places by base: 3.91 (base 3) to 5.62 (base 0) (ball agent).
+- Checked on 16 full matches (seeds 89100-89115, commit ee9cbba): the helicopter is 4.9% +-1.6 under the mean in XP, in G2 it was 9.7% +-1.0. Rival damage 222 a minute (192), knockouts 6.7 a match (5.9), others about 10. So about half of the gap was the bot. The rest isn't explained: it still hits rivals a third less than the others. The launcher earns more with its lob on the spot (+3.5% +-1.4, G2 -0.4%), arc (-4.9%) and scatter (-4.2%) are low. No vehicle in `deaths.mjs 1` went from healthy to gone within 1.5 s.

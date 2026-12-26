@@ -109,6 +109,47 @@ Tried and left out:
 
 **Speed test** (start screen, or the pause screen of a match against bots): the same 20 seconds of a busy match, driven by itself, then one screenful of numbers to send as a screenshot.
 
+## Fourth pass: late fights, long matches, memory, coming back
+**Script time: no gain that shows.** A fight at minute 13 with about 850 units, 4 times slower, three runs each side by side: before 21.3 to 26.1 median and 29 to 38 at the 95th percentile, now 21 to 22.9 and 30. The aim of 16 at the 95th percentile is far off. Where it goes, 60 seconds at server speed, 4.2 ms a picture:
+
+| Rules | three.js and WebGL | Drawing code | HTML and HUD | Physics | Garbage | Sound |
+|---|---|---|---|---|---|---|
+| 1.40 | 1.26 | 0.67 | 0.51 | 0.29 | 0.03 | 0.00 |
+
+Fifteen largest by own time, ms: unitStep 0.198, one inside three.js 0.140, draw of the map 0.110, S.step 0.085, draw 0.081, vehicleStep 0.064, wr 0.059, drawUnits 0.058, bufferSubData 0.057, renderBufferDirect 0.056, a Rapier one 0.051, bil 0.050, txt 0.048, updateMatrixWorld 0.048, another three.js one 0.047. The largest is 5%: taking any one away would not be felt. Small vectors are not worth hunting, garbage is under 1%. What would help is structure: fewer units awake, rules in a worker, or 30 pictures a second (the saver).
+
+| | Before | Now |
+|---|---|---|
+| Drawings, quiet minute (picture + shadow) | 93 + 30 | 74 + 17 |
+| Drawings, fight (one scene) | 163 + 48 | 83 + 32 |
+| Triangles (picture + shadow) | 172,000 + 48,000 | 164,000 + 41,000 |
+| Pictures and shapes on the graphics card | 75 MB | 73 MB |
+| Canvases in the page | 9.3 MB | 1.3 MB |
+| Copy of the ground picture in memory | 36 MB | gone after loading |
+
+- Trees, rocks, fences, posts, walls and poles are one drawing cut into 36 squares (`PROPS`), shockwaves one, barrels one instead of three. It saves work in the graphics driver, which the script times here leave out.
+- Button words were written anew in every picture, which made the browser check every rule with `:has`. Now only when they change (`tx`). Layout and style are 10 to 25 ms a second either way.
+- Phones that say they have 3 GB or less get a ground picture of 2048 dots: 21 MB instead of 48. iPhones do not say.
+- Largest on the card: the ground 48 MB. In all about 95 MB with the picture itself, plus 28 MB of scripts (`tools/mem.mjs`).
+- Twenty minutes, then two more matches (`leak.mjs 20 2`): scripts 18 to 28 MB and flat from minute 12, shapes 110 to 230 going up and down, listeners 91 throughout. A picture takes 4.4 ms at minute 2 and 5.0 at minute 20, with more units about.
+- Lost graphics card: the game pauses, paints the ground again and comes back whole. Turning the phone works. In the background a phone pauses and stops its sound, online too. Tried with simulated events, not on a phone.
+
+## Fifth pass: units, and a steady rate
+**Units further off at half the steps: tried, taken out.** Units over 120 m from every vehicle already took one step of four and raiders at home sleep, so 150 to 200 of 600 step at a time in minute 13. With one of two between 60 and 120 m: 24 matches each, seeds 93000 to 93023, all cards. Length 700 +-3 s against 694 +-3, level 21.4 against 21.3, kills and deaths 6.1 +-0.2 against 5.9 +-0.2, all within chance. But 2.26 against 2.23 ms a step, and `unitStep` in minute 13 over three seeds 0.50 against 0.48. Nothing gained.
+
+**A steady 30 instead of a jumping 45** (`pace`). A phone that misses its rate by more than 8% for three seconds in a row gives way in this order:
+1. What is hardly seen: fewer dots if the graphics card is slow, slower maps and fewer far units if the scripts are.
+2. Every second picture. The rules keep their 60 steps, things are drawn in between.
+3. Only if 30 is not held either: more of 1, shadows, sharpness. A blurry picture is seen all the time, an even 30 is not.
+
+It tries 60 again after two minutes without trouble and with scripts under 11 ms. If that lasts less than five minutes it goes back, and the next try takes twice as long, up to 32 minutes. `tools/pace.mjs` plays made-up phones: a slow one settles in 6 to 15 s and stays, one that keeps getting better and worse changes 6 times in 20 minutes. A 90 Hz screen gets 45, a 120 Hz screen 60. The battery saver (off at first) was there already and keeps 30.
+
+Finger to picture, measured on the page: the camera turns with every picture at 30 too. The finger's place is 5 ms old in a picture at 60, 7 at 30. The picture then stays up to 33 ms instead of 17.
+
+**The small ground** (2048 dots, phones with 3 GB or less) against the normal one, phone size: seen on asphalt, where the middle line and the white edges are softer. Dirt road and base look the same.
+
+Sources: [Android frame pacing](https://developer.android.com/games/sdk/frame-pacing), read in full: uneven pictures are felt as stutter. As search summaries only: [Unreal](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-optimization-in-unreal-engine) (far characters at 15 a second or less), Factorio [67](https://www.factorio.com/blog/post/fff-67) and [148](https://www.factorio.com/blog/post/fff-148) (things with nothing to do sleep until a neighbour wakes them). StarCraft 2 and crowd games on phones were not looked up.
+
 ## Only a real phone can tell
 Pictures a second and heat after 15 minutes, battery use with and without the saver, whether 1.25 dots per CSS pixel is limited by the graphics card or the processor, whether the 1024 shadows look rough, how even 90 Hz screens feel.
 
