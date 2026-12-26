@@ -573,8 +573,8 @@ MOD('hover',{
 // ---- mods/mech.js
 // The mech: walks and strafes slowly up anything, crouches on Space and leaps where you look, drops with Space in the air and stomps
 MOD('mech',{
-  veh:{mech:{name:'Mech',mass:2900,half:[.9,1.1,.9],hub:-.9,com:-.5,r:.3,rest:.4,hp:365,mountPos:[[0,2.02,.1]],seat:[0,1,0],cam:[10.5,6],look:1,brk:'Leap',lab:(v,S)=>v.ground||S.R(v.o,'sprung')&&!v.dj?'Leap':'Drop',slot:0,
-    top:18,run:1.3,back:.8,leap:[13,29],full:.8,wait:.3,air:11,push:12,drop:34,st:[34,105],sr:[5,4],
+  veh:{mech:{name:'Mech',mass:2900,half:[.9,1.1,.9],hub:-.9,com:-.5,r:.3,rest:.4,hp:330,mountPos:[[0,2.02,.1]],seat:[0,1,0],cam:[10.5,6],look:1,brk:'Leap',lab:(v,S)=>v.ground||S.R(v.o,'sprung')&&!v.dj?'Leap':'Drop',slot:0,
+    top:18,run:1.3,back:.8,leap:[13,29],full:.8,wait:.3,air:11,push:12,drop:34,st:[30,90],sr:[5,4],
     tree:2,treeLoss:.08,treeHurt:0,crash:[10,1.5],ramD:4.5,unitD:[2,.3],rmD:4,shove:.7,dot:11,snd:[40,1.6],
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> hold and let go to leap, look up to go higher, press in the air to drop <kbd>Shift</kbd> run, jets in the air <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>F</kbd> get out'}},
   cards:{mech:{t:'veh',n:'Mech',d:'Slow, but climbs anything. Hold Space to leap on rivals',i:'walker'},
@@ -1189,7 +1189,7 @@ const CARDS={
   tesla:{t:'aug',r:2,m:3,n:'Tesla hull',d:'Lightning hits the nearest rival every 0.8 s',i:'emp'},quake:{t:'aug',r:2,m:2,no:['heli'],n:'Quake landing',d:'Landing after a long jump damages everything near you',i:'brute'},jugger:{t:'aug',r:2,m:3,n:'Juggernaut',d:'+45% health',i:'armor'},berserk:{t:'aug',r:2,m:3,n:'Berserker',d:'+30% damage',i:'skull'},phoenix:{t:'aug',r:2,m:1,n:'Phoenix',d:'Once a minute you survive a deadly hit with half health',i:'flame'},walkers:{t:'aug',r:2,m:9,n:'War machine',d:'Sends a walker to every rival base',i:'walker'},over:{t:'aug',r:2,m:2,n:'Overcharge',d:'Your special recharges twice as fast',i:'arsenal'}},CK=Object.keys(Object.assign(CARDS,...MODS.map(m=>m.cards||{})));
 // troops march down every road to the bases at its end. n: how many to each, t: seconds between two sends. Ranks 2 and 4 send more, 3 and 5 send sooner
 const TROOP={runner:{n:4,t:30},brute:{n:1,t:50},flyer:{n:3,t:36},hunter:{n:1,t:40}},troop=(k,r)=>({n:TROOP[k].n+(r>>1),t:Math.round(TROOP[k].t*[1,.72,.52][r-1>>1])});
-const WP={rifle:{vs:[1.4,1],dmg:11.5,rate:5.6,range:170,sp:.012,bot:48,n:'Rifle'},sniper:{vs:[1.6,1.2],dmg:94,rate:.8,range:230,sp:.001,bot:95,n:'Sniper'},scatter:{vs:[.8,.65],dmg:12.4,rate:1.3,range:60,sp:.17,sv:.055,pel:12,bot:26,n:'Scattergun'},flame:{vs:[1.5,.8],dmg:10,rate:10,range:22,bot:20,n:'Flamethrower'},launcher:{vs:[1.9,.35],dmg:68,rate:.85,range:120,rad:5.5,bot:50,n:'Grenades'}};
+const WP={rifle:{vs:[1.4,1],dmg:11.5,rate:5.6,range:170,sp:.012,bot:48,n:'Rifle'},sniper:{vs:[1.6,1.2],dmg:94,rate:.74,range:230,sp:.001,bot:95,n:'Sniper'},scatter:{vs:[.8,.65],dmg:12.4,rate:1.3,range:60,sp:.17,sv:.055,pel:12,bot:26,n:'Scattergun'},flame:{vs:[1.5,.8],dmg:10,rate:10,range:22,bot:20,n:'Flamethrower'},launcher:{vs:[1.9,.35],dmg:68,rate:.85,range:120,rad:5.5,bot:50,n:'Grenades'}};
 // what a weapon augment does to the numbers. fat: how far beside a target still hits
 const WA={saw:s=>{s.dmg*=1.25;s.rate*=1.05;s.range=45;s.bot=30;s.fat=.35},far:s=>{s.range+=60;s.bot=110},semi:s=>{s.dmg*=.5;s.rate*=3},trick:(s,air)=>{if(air)s.up+=.75},rail:s=>{s.dmg*=1.15;s.pierce=9},rico:s=>{},
   slug:s=>{s.dmg*=4.6;s.vs=[1.55,1.05];s.pel=1;s.sv=0;s.sp=.002;s.range=170;s.bot=75},flak:s=>{s.dmg*=.9;s.vs=[2.2,1.5];s.pel=1;s.sv=0;s.sp=.004;s.range=110;s.bot=50;s.fat=2.5;s.rad=5.5},auto:s=>{s.dmg*=.45;s.rate*=2.6},breach:s=>{},recoil:s=>{s.dmg*=1.35},dragon:s=>{}};
