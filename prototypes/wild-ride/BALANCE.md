@@ -375,3 +375,6 @@ The hovercraft still levels slowly (-1.18), so health was not the reason. In ful
 - What is left is the weapon: against moving rivals a grenade does 3 to 10 damage a second whoever throws it that well. That is its gap.
 
 These bot changes are held back (commit b0328e9) until the combined table of the fixed build is there. No numbers changed.
+
+### Do bots keep shooting after tricks?
+Share of its time a living bot has a target, same match before and after the fix (one match each, 14 minutes, rifle and scattergun for all): hovercraft 87 to 87%, car 79 to 90, bike 79 to 84, truck 58 to 83, helicopter 88 to 89, ball 83 to 85, mech 85 to 86. Which vehicle was hit is chance in a single match (in another the hovercraft had 32%, the car 51%); after the fix all are at 83 to 90%.
