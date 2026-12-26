@@ -942,7 +942,7 @@ function createSim(RAPIER,opt={}){
   function propHits(v){
     if(v.parked||v.d.heli&&v.alt>8)return;const p=v.body.translation(),vel=v.body.linvel(),sp=Math.hypot(vel.x,vel.z);if(sp<1)return;
     const q=v.body.rotation(),f=qrot(q,V(0,0,-1)),r=qrot(q,V(1,0,0)),m=v.d.mass;
-    nearProps(p.x,p.z,o=>{if(o.t==='rock')return;const dx=wr(o.x-p.x),dz=wr(o.z-p.z),a=dx*f.x+dz*f.z,b=dx*r.x+dz*r.z,la=sp*.035;
+    nearProps(p.x,p.z,o=>{if(o.t==='rock'||!v.alive)return;const dx=wr(o.x-p.x),dz=wr(o.z-p.z),a=dx*f.x+dz*f.z,b=dx*r.x+dz*r.z,la=sp*.035;
       if(Math.abs(a)>v.d.half[2]+o.r+la||Math.abs(b)>v.d.half[0]+o.r+.1)return;if(p.y-v.d.half[1]>o.y+(o.t==='tree'?o.h:o.up?2.4:1.4))return;
       if((dx*vel.x+dz*vel.z)<0)return;
       if(o.t==='tree'){const need=v.d.tree;if(sp<need)return;
