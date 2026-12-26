@@ -11,7 +11,7 @@ A copy of `../eight-bases` turned into a card game on wheels: Vampire Survivors 
 - **Catch-up**: behind the average level gives faster XP, a fourth card and one reroll.
 - **Vehicles**: health in `VEH`, recharge of Q after losing one in `QT`. Q carries damage over, so it is no free repair.
 - **Portals are orbs**: only the centre counts. In from any side, out of the other one the same way; two on one spot turn you about (`pPair` makes a disc facing the viewer or the mover, so the old plane code still does the rest). They stand 9 m off a wall. A dive that comes out near the ground turns into speed along it (`pFling`).
-- **Grapple punch** (`PUNCH`, `punchStep`): boost on the rope, or just after it, throws you where you look; held it keeps pushing. It has a wind-up, a strike that builds the speed up and a way home (`v.pw`, drawn by `fist()`, which also eases the camera); other players do not see the fist yet. The first thing you hit takes the speed as damage.
+- **Grapple punch** (`PUNCH`, `punchStep`): on the rope, or just after it, hold boost to charge (1 s is full, limited by the boost bar) and let go to be thrown where you look. Speed, cost and damage follow the charge. State in `v.pw`, drawn by `fist()`, which also eases the camera; other players do not see the fist yet.
 - Effects that work by themselves (trail, pulse, tesla, quake, rams) run in `autoStep`: every page plays them, only the page that controls the player deals the damage.
 
 ## Checks
