@@ -24,7 +24,7 @@ The level at the end has an error of 0.22 after 24 matches, on a mean near 20, s
 
 ## Log
 
-> **Rounds 1 to 8 and farm 1 were played by bots with a bug, found at 08:45.** Their timer for looking for a target (`p.tkT`) shared its name with the pay time of tricks, so after a landed trick a bot saw no target for as many seconds as the match was old. It hit what jumps most (hovercraft, car), and grew worse late in a match, so the full-length rounds are off most. Read those tables as history. The arena now warns of such bots (BLIND).
+> **Not valid: rounds 1 to 8 and farm 1 were measured with bots that stopped shooting after tricks. Found at 08:45.** Their timer for looking for a target (`p.tkT`) shared its name with the pay time of tricks, so after a landed trick a bot saw no target for as many seconds as the match was old. It hit what jumps most (hovercraft, car), and grew worse late in a match, so the full-length rounds are off most. Read those tables as history. The arena now warns of such bots (BLIND).
 Fit columns: win% in an average field, and level against the match's mean, both with +-.
 
 ### Round 1: numbers as found, 24 matches, seeds 80200-80223
@@ -369,7 +369,9 @@ The hovercraft still levels slowly (-1.18), so health was not the reason. In ful
 
 ### Flamethrower and launcher
 `tools/calib.mjs` sets what a weapon does against what bots expect of it (`dps`). It was the bots:
-- The flamethrower does 190 to 200 a second to a pack, they expected 130 to 145, and on the way to a crate, half of their time, they never stopped for raiders. Now they do, except on the run-up to the jump.
-- They expected two to three times too much of slow shots (launcher, sticky bombs, disc, missiles) against rivals. `vs:[units, rivals]` in `WP` holds the measured shares; bots now take the other weapon.
-- The launcher's aim error was put on the launch angle and became metres of range. A player sees where the grenade lands, so the error is now on that spot.
-- What is left is the weapon: against moving rivals a grenade does 3 to 10 damage a second whoever throws it that well. That is its gap. No numbers changed.
+- The flamethrower does 190 to 200 a second to a pack, they expected 130 to 145, and on the way to a crate, half of their time, they never stopped for raiders. Letting them, except on the run-up to the jump, is ready too.
+- They expected two to three times too much of slow shots (launcher, sticky bombs, disc, missiles) against rivals. `vs:[units, rivals]` in `WP` holds the measured shares; with that bots take the other weapon.
+- The launcher's aim error was put on the launch angle and became metres of range. A player sees where the grenade lands, so the error belongs on that spot.
+- What is left is the weapon: against moving rivals a grenade does 3 to 10 damage a second whoever throws it that well. That is its gap.
+
+These bot changes are held back (commit b0328e9) until the combined table of the fixed build is there. No numbers changed.

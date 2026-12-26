@@ -1,7 +1,7 @@
 // Sticky bombs. Hold to lay them, let go and they stay, press again and all of them go off. Your own blast throws you but never hurts you
 MOD('sticky',{
   // clip: bombs loaded, max: bombs out, re: seconds to load one, also while the other gun is out, arm: seconds before it can go off, st: what each further bomb adds on one target
-  wp:{sticky:{vs:[1.5,.35],dmg:77,rate:3.2,range:60,rad:6.5,bot:34,est:.35,clip:6,max:6,re:.85,arm:.6,st:.9,sp:36,n:'Sticky bombs'}},
+  wp:{sticky:{dmg:77,rate:3.2,range:60,rad:6.5,bot:34,est:.35,clip:6,max:6,re:.85,arm:.6,st:.9,sp:36,n:'Sticky bombs'}},
   cards:{sticky:{t:'gun',n:'Sticky bombs',d:'Hold to throw bombs that stick, click to blow them up',i:'sticky'},
     hair:{t:'wa',q:'sticky',n:'Hair trigger',d:'Four quick bombs you can blow up right away, in the air too',i:'flak'},
     field:{t:'wa',q:'sticky',n:'Minefield',d:'Up to twelve bombs. A click blows those near your aim',i:'mines'},
