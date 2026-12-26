@@ -1,0 +1,32 @@
+// The fit behind `arena.mjs show`. A Plackett-Luce model of the finishing order: a seat's strength is the sum of its terms (vehicle, both weapons, and whatever else is asked for).
+// Vehicles and weapons are free. Every other group (cells, pairs, augments, combinations) is pulled towards 0 by as much as the data says its members differ: its spread is estimated again after each fit (empirical Bayes).
+// The level at the end, against the match's mean, gets the same model by least squares.
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;[M[i],M[p]]=[M[p],M[i]];const R=M[i],d=R[i];for(let k=i;k<2*n;k++)R[k]/=d;for(let j=0;j<n;j++)if(j!==i){const f=M[j][i];if(f){const Q=M[j];for(let k=i;k<2*n;k++)Q[k]-=f*R[k]}}}return M.map(r=>r.slice(n))}
+const mv=(A,v)=>A.map(r=>{let s=0;for(let i=0;i<v.length;i++)s+=r[i]*v[i];return s}),mean=L=>L.length?L.reduce((a,b)=>a+b,0)/L.length:0;
+// groups: {name:{of:row=>[labels], free, slot:label=>which ones it is compared with}}
+export function model(F,groups){const G={};for(const r of F)(G[r.s]??=[]).push(r);const ms=Object.values(G).filter(m=>m.length===8),T=[],ix={};
+  for(const g in groups)for(const k of [...new Set(ms.flat().flatMap(r=>groups[g].of(r)))].sort()){ix[g+'|'+k]=T.length;T.push({g,k,n:0})}
+  const n=T.length,X=new Map();for(const r of ms.flat()){const L=[];for(const g in groups)for(const k of groups[g].of(r))L.push(ix[g+'|'+k]);for(const i of L)T[i].n++;X.set(r,L)}
+  const D=ms.map(m=>{const a=mean(m.map(r=>r.lv));return[...m].sort((x,y)=>x.pl-y.pl).map(r=>({L:X.get(r),y:r.lv-a}))}),zero=()=>T.map(()=>new Float64Array(n)),start=v=>Object.fromEntries(Object.keys(groups).map(g=>[g,groups[g].free?1e2*v:.04*v]));
+  const spread=(b,C,V,max)=>{for(const g in groups)if(!groups[g].free){const I=T.map((_,i)=>i).filter(i=>T[i].g===g);if(I.length)V[g]=Math.min(max,Math.max(1e-4,mean(I.map(i=>b[i]**2+C[i][i]))))}};
+  let b=Array(n).fill(0),C,V=start(1);
+  for(let it=0;it<30;it++){const H=zero(),g=b.map((x,i)=>-x/V[T[i].g]);for(let i=0;i<n;i++)H[i][i]+=1/V[T[i].g];
+    for(const m of D){const w=m.map(r=>Math.exp(r.L.reduce((a,i)=>a+b[i],0)));let W=0;const e=new Map(),c=Array(8).fill(0),S=[];for(let k=7;k>=0;k--){W+=w[k];S[k]=W}let q=0;for(let k=0;k<8;k++){if(k<7)q+=1/S[k];c[k]=q*w[k]}
+      for(let j=0;j<8;j++)for(const p of m[j].L){g[p]+=(j<7?1:0)-c[j];for(const q of m[j].L)H[p][q]+=c[j]}
+      for(let k=7;k>=0;k--){for(const p of m[k].L)e.set(p,(e.get(p)||0)+w[k]);if(k<7){const E=[...e],z=1/S[k]**2;for(const [p,x] of E)for(const [q,y] of E)H[p][q]-=x*y*z}}}
+    C=inv(H.map(r=>[...r]));const d=mv(C,g),big=Math.max(...d.map(Math.abs));for(let i=0;i<n;i++)b[i]+=big>1?d[i]/big:d[i];if(it>2)spread(b,C,V,1);if(it>12&&big<1e-3)break}
+  let Vl=start(4),s2=3,c,Cl;{const Q=zero(),y=Array(n).fill(0);let N=0;for(const m of D)for(const r of m){N++;for(const p of r.L){y[p]+=r.y;for(const q of r.L)Q[p][q]++}}
+    for(let it=0;it<20;it++){Cl=inv(Q.map((r,i)=>{const a=[...r].map(x=>x/s2);a[i]+=1/Vl[T[i].g];return a}));c=mv(Cl,y.map(x=>x/s2));let ss=0,df=0;for(const m of D)for(const r of m)ss+=(r.y-r.L.reduce((a,i)=>a+c[i],0))**2;for(let i=0;i<n;i++)df+=1-Cl[i][i]/Vl[T[i].g];s2=ss/Math.max(20,N-ms.length-df);spread(c,Cl,Vl,16)}}
+  // a term against the mean of those it is compared with, itself included
+  const cmp=(i,v,C)=>{const t=T[i],s=groups[t.g].slot,I=groups[t.g].free||s?T.map((_,j)=>j).filter(j=>T[j].g===t.g&&(!s||s(T[j].k)===s(t.k))):[];if(I.length<2)return[v[i],Math.sqrt(C[i][i])];const u=I.map(j=>(j===i)-1/I.length);let x=0,z=0;I.forEach((j,a)=>{x+=u[a]*v[j];I.forEach((l,q)=>z+=u[a]*u[q]*C[j][l])});return[x,Math.sqrt(Math.max(1e-12,z))]};
+  T.forEach((t,i)=>{[t.x,t.e]=cmp(i,b,C);[t.l,t.f]=cmp(i,c,Cl);const w=Math.exp(t.x)/(Math.exp(t.x)+7);t.win=100*w;t.err=100*w*(1-w)*t.e;t.z=t.x/t.e;t.lz=t.l/t.f});return{T,ms,sd:Object.fromEntries(Object.entries(V).map(([k,v])=>[k,Math.sqrt(v)]))}}
+const line=(k,t,x='')=>k.padEnd(26)+String(t.n).padStart(5)+t.win.toFixed(1).padStart(7)+t.err.toFixed(1).padStart(5)+t.z.toFixed(1).padStart(6)+t.l.toFixed(2).padStart(7)+t.f.toFixed(2).padStart(6)+t.lz.toFixed(1).padStart(6)+x,head=(s,x='')=>console.log('\n'+s.padEnd(26)+'    n   win%  +-     z     lv    +-     z'+x);
+export async function fit(F,opts){const base={v:{free:1,of:r=>[r.veh]},g:{free:1,of:r=>r.gun}},pair=r=>r.gun.length>1?[[...r.gun].sort().join('+')]:[],cells=r=>r.gun.map(g=>r.veh+'+'+g),aug=opts.fit==='aug',Q={};
+  if(aug){process.env.NOBUILD=1;const {g}=await import('./load.mjs');for(const k in g.CARDS)Q[k]=g.CARDS[k].q}
+  const groups={...base,...(opts.cells?{cell:{of:cells}}:{}),...(opts.pairs?{pair:{of:pair}}:{}),...(aug?{aug:{of:r=>r.au,slot:k=>Q[k]},co:{of:r=>r.co}}:{})},{T,ms,sd}=model(F,groups);if(ms.length<3)return;
+  const dm=(r,re)=>Object.entries(r.dm||{}).filter(([k])=>re.test(k)).reduce((s,[,d])=>s+d,0)/r.t*60,by=g=>T.filter(t=>t.g===g).sort((a,b)=>b.x-a.x);
+  for(const [g,n] of [['v','vehicle'],['g','weapon']]){head('fit, '+ms.length+' matches: '+n,'   dmg/min units rivals');for(const t of by(g)){const R=F.filter(r=>g==='v'?r.veh===t.k:r.gun.includes(t.k)),q=g==='g'?'^'+t.k:'';console.log(line(t.k,t,mean(R.map(r=>dm(r,RegExp(q+'>u')))).toFixed(0).padStart(16)+mean(R.map(r=>dm(r,RegExp(q+'>r')))).toFixed(0).padStart(7)))}}
+  for(const [g,n] of [['cell','vehicle x weapon'],['pair','weapon pair'],['aug','augment'],['co','combination']])if(groups[g]){head(n+(g==='aug'?', against its slot':', parts taken out'));for(const t of by(g))console.log(line(g==='aug'?(Q[t.k]||'?')+': '+t.k:t.k,t));console.log('real spread between them, in strength: '+sd[g].toFixed(2)+(sd[g]<.06?' (none to be seen)':''))}
+  const odd=T.filter(t=>Math.abs(t.z)>2||Math.abs(t.lz)>2);if(odd.length){head('|z| over 2');for(const t of odd.sort((a,b)=>b.x-a.x))console.log(line(t.g+' '+t.k,t));console.log('of '+2*T.length+' numbers about '+Math.round(.0455*2*T.length)+' are this far out by chance')}
+  {let a=0,b=0,c=0;for(const m of ms){const l=mean(m.map(r=>r.lv));for(const r of m){a+=(r.lv-l)*(4.5-r.pl);b+=(r.lv-l)**2;c+=(4.5-r.pl)**2}}console.log('\nlevel against place',(a/Math.sqrt(b*c)).toFixed(2))}
+  {const D={};for(const r of F)for(const k in r.dm||{}){const w=k.split('>')[0];D[w]=(D[w]||0)+r.dm[k]}const S=Object.values(D).reduce((a,b)=>a+b,0);if(S)console.log('damage by source',Object.entries(D).sort((a,b)=>b[1]-a[1]).map(([k,d])=>k+' '+(100*d/S).toFixed(0)+'%').join(', '))}}
