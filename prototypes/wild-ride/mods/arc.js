@@ -3,13 +3,13 @@ MOD('arc',{
   // lock, keep: how far off the aim (radians) it takes hold and lets go. hold: how much further than range it stretches. step: seconds to the next stage. heat: seconds until too hot, vent: until it works again
   wp:{arc:{dmg:4.8,rate:10,range:36,bot:32,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3],heat:4.6,vent:2.4,n:'Arc gun'}},
   cards:{arc:{t:'gun',n:'Arc gun',d:'A beam that grabs a target and burns hotter the longer you hold on',i:'emp'}},
-  sim(X){const {S,P,PL,GUN,DT,ev,ENEMY,foes,spotOf,open,land1,fireRay,gunStats,gunOf,rideOf,R}=X;
+  sim(X){const {S,P,PL,GUN,DT,ev,ENEMY,foesNear,spotOf,open,land1,fireRay,gunStats,gunOf,rideOf,R}=X;
     // k,o: what it holds. e: where a loose beam ends. on: when it last fired. r: 0 to 3, whole numbers are stages. h: heat. oh: too hot. off: how far the aim is from the target, 0 to 1. far: 1 at the end of its reach
     const A=S.arc=PL.map(()=>({k:'',o:null,e:null,on:-9,hit:-9,r:0,h:0,oh:0,rest:0,off:0,far:0})),st=S.arcSt=a=>Math.min(2,a.r|0),
       up=v=>v?V(v.pos.x,v.pos.y+v.d.half[1]+.5,v.pos.z):V(P.pos.x,P.pos.y+1.3,P.pos.z),same=(a,k,o)=>a.k===k&&a.o===o,
       tall=(k,o,s)=>V(s.x,s.y+(k==='e'&&!ENEMY[o.type].air?ENEMY[o.type].h*.5-1:0),s.z);
     // what the aim would take hold of. o, d: the aim, m: where the beam starts
-    const find=S.arcFind=(i,s,o,d,m,a)=>{let q=null,B=9,near=null,nb=s.lock*1.5;const e=i===S.me?S.ease||1:1;foes(i,(k,b,x,z,r)=>{if(k==='c')return;const D=Math.hypot(wr(x-m.x),wr(z-m.z)),held=same(a,k,b)&&S.t-a.hit<.6;if(D-r>s.range*2)return;const p=spotOf([k,b]);if(!p)return;const c=tall(k,b,p),X=wr(c.x-o.x),Y=c.y-o.y,Z=wr(c.z-o.z),l=X*d.x+Y*d.y+Z*d.z;if(l<1)return;
+    const find=S.arcFind=(i,s,o,d,m,a)=>{let q=null,B=9,near=null,nb=s.lock*1.5;const e=i===S.me?S.ease||1:1;foesNear(i,m.x,m.z,s.range*1.6,(k,b,x,z,r)=>{if(k==='c')return;const D=Math.hypot(wr(x-m.x),wr(z-m.z)),held=same(a,k,b)&&S.t-a.hit<.6;if(D-r>s.range*1.6)return;const p=spotOf([k,b]);if(!p)return;const c=tall(k,b,p),X=wr(c.x-o.x),Y=c.y-o.y,Z=wr(c.z-o.z),l=X*d.x+Y*d.y+Z*d.z;if(l<1)return;
         const px=X-d.x*l,py=Y-d.y*l,pz=Z-d.z*l,hh=(k==='e'?ENEMY[b.type].h*.5:.6)+.7,u=Math.max(0,Math.hypot(px,pz)-r),w=Math.max(0,Math.abs(py)-hh),off=Math.hypot(u,w)/l,far=(Math.hypot(D,c.y-m.y)-r)/s.range,cone=(held?s.keep:s.lock)*e;if(off>cone)return;
         if(far>(held?s.hold:1)){if(off<nb&&!held&&open(m.x,m.y,m.z,c,1)){nb=off;near={k,o:b,p:c,D:far*s.range}}return}
         const sc=off-(held?s.lock*e:0)+far*.02;if(sc<B&&open(m.x,m.y,m.z,c,1)){B=sc;q={k,o:b,p:c,off:off/(s.keep*e),far:held?Math.max(0,(far-1)/(s.hold-1)):0}}});return q||(near?{...near,no:1}:null)};
@@ -27,7 +27,7 @@ MOD('arc',{
         if(!q)q={k:T[0],o:T[1],p:tall(T[0],T[1],s)};q.off=.3;q.far=0;const n=W.rate/sr;if(X.rand()<.12){a.on=S.t;warm(i,W,n/W.rate);return}
         burn(i,W,q,m,D,W.dmg*n,n);warm(i,W,n/W.rate);if(a.h>.9&&!a.oh)a.rest=1}};
     // a hot arc gun is no use to a bot: it takes its other weapon
-    X.AUG.arc={stat(i,s){if(s.k==='arc'&&i!==S.me&&(A[i].oh||A[i].rest))s.bot=1}};
+    X.AUG.arc={stat(i,s){if(s.k==='arc'&&PL[i].bot&&(A[i].oh||A[i].rest))s.bot=1}};
     const id=(k,o)=>k==='p'?o:o.id;
     return {step(){const W=WP.arc;for(const p of PL){const a=A[p.i];if(!(p.i===S.me||S.auth&&p.bot))continue;const idle=S.t-a.on;if(idle>.2){a.h=Math.max(0,a.h-DT/W.vent*(1+.2*R(p.i,'cd'))*(a.oh?1:idle>.5?1.25:.4));if(!a.h&&a.oh){a.oh=0;if(p.i===S.me)ev('arcok',{p:{...P.pos}})}if(a.h<.3)a.rest=0}
           if(S.t-a.hit>.45){a.r=Math.max(0,a.r-DT*1.1);if(!a.r){a.k='';a.o=null}}}

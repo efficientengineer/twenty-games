@@ -29,3 +29,12 @@ Plain only in round 1: no augments yet, but keep the numbers they will need in t
 Performance matters on phones: no per-frame allocation of big things, one shared mesh or InstancedMesh for many objects, few draw calls, no new lights, no shadows for small things.
 
 Time: report within about 60 minutes. Commit often. Report in under 250 words: branch and commit, what it is and how it plays, sources, changes to the core, the balance table for your thing, what is unfinished or untested.
+
+## Brief, round 2: augments
+Fetch and merge `origin/claude/funny-darwin-s34iqf` first; your round 1 is in it. Now make the augments of your own vehicle or weapon, in your own mod file, kinds `va` or `wa`: five for a vehicle, six for a weapon.
+- Look at `mods/old.js` (38 augments) and the sniper and scattergun cards in index.html: don't repeat one, and keep the names in the same tone.
+- Research first: what alternate modes, exotics, overclocks, hammers, augments of the same kind of weapon or vehicle do in the best games. Each augment: the finding, source link, closest existing thing, what differs.
+- Each must change how you play. Two of a weapon's six close its gap (`mt:1`), the rest go another way. At least one works well with the air, one with speed, one with staying still or holding ground, one with explosions or fire, so combinations with vehicle augments exist.
+- Bots must use them; `nb:1` only when there's no way.
+- Combinations live in `mods/zcombo.js`. Don't edit it: send in your report two or three combination ideas (parts, effect), and which existing groups your augments belong to.
+- Balance: `tools/dps.mjs yourweapon`, then `arena.mjs aug=1 fixwa=<all of yours>` (or `fixva=`) with at least 40 matches: every augment within noise of the others, none under 8% or over 18% wins without a reason.
