@@ -2,7 +2,7 @@
 // d.look: the nose follows the crosshair and the keys go as you look, for camera, stick and super jumps
 MOD('hover',{
   veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:300,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,ramK:1,cam:[7.4,2.7],slot:1,
-    top:30,acc:18,side:.92,back:.75,grip:1.5,coast:.3,carve:3.4,brake:27,kick:7,turn:5,lift:1,crash:[5,2.2],tree:14,treeLoss:.5,ramD:2.4,rmD:3,dot:9,snd:[66,1.5],qt:4}},
+    top:30,acc:18,side:.92,back:.75,grip:1.5,coast:.3,carve:3.4,brake:27,kick:7,turn:5,lift:1,crash:[5.5,1.8],tree:14,treeLoss:.5,ramD:2.4,rmD:3,dot:9,snd:[66,1.5],qt:4}},
   cards:{hover:{t:'veh',n:'Hovercraft',d:'Glides any way while you aim, also over water. Hates bumps',i:'hover'}},
   sim(X){const {S,P,PL,DRV,TUNE,h,DT,map,world,wheelContact,pre,trickLand,ev,foes,spotOf,gunStats,gate,rand,NOIN}=X,D=Math.PI/180;
     const ang=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d},yawOf=u=>Math.atan2(-u.x,-u.z);
@@ -69,7 +69,7 @@ MOD('hover',{
   view(Y){const {B,C,M,THREE,Mesh,puff,noise,distVol,rv,wr,map}=Y;
     const hull=new THREE.SphereGeometry(1,20,12),skirt=new THREE.TorusGeometry(1,.26,8,28),fan=new THREE.TorusGeometry(.62,.1,8,22),glow=new THREE.MeshBasicMaterial({color:0x8fe9ff});
     return{icon:{hover:'M12 3c3 0 5 1.500 6 4l4 3.500v3H2v-3L6 7c1-2.500 3-4 6-4zM12 5c-2 0-3.300 1-4 2.500h8C15.300 6 14 5 12 5zM1.500 15h21l-2 3h-17zM5 19.500h2V22H5zM11 19.500h2V22h-2zM17 19.500h2V22h-2z'},
-      how:{hover:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> glide as you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> brake, with a direction: sharp turn <kbd>Shift</kbd> boost any way <kbd>F</kbd> get out'},
+      how:{hover:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> glide as you look <kbd>Space</kbd> brake, with a direction turn sharp <kbd>Shift</kbd> boost any way '},
       model:{hover(g,d,tc){const t=new Y.Group(),k=new Mesh(skirt,M(0x24282c));k.rotation.x=Math.PI/2;k.scale.set(.88,1.62,1.05);k.position.y=-.3;k.castShadow=true;t.add(k);
         const h=new Mesh(hull,M(tc));h.scale.set(.98,.4,1.85);h.position.y=.02;h.castShadow=true;t.add(h);const w=new Mesh(hull,M(0x1d2830));w.scale.set(.5,.38,.72);w.position.set(0,.3,-.32);t.add(w);
         B(1.9,.05,.34,0xf6f0e2,0,.14,-1.02,t).rotation.x=.16;
