@@ -491,3 +491,31 @@ Win% and mean place by base. G3 (120 matches, before, +-3.0 and +-.21), G4 (40 m
 | G4 place | 4.58 | 4.50 | 4.03 | 4.58 | 4.50 | 4.97 | 4.10 | 4.75 |
 
 Spread of the places against chance (chi square on 7, over 14.1 is unlikely by chance): 36.6 before, 4.6 after. The wins: 15.2 and 7.2. With 40 matches a base can still be off by half a place without showing.
+
+### G5, my part of the last round: with all augments, build 0b3173a, 60 full matches (seeds 93000-93059, none lost, no BLIND seats)
+lv is total XP against the match's mean, in tenths.
+```
+fit, 60 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+mech                         67   17.2  2.2   2.4   0.67  0.31   2.1            7599    294
+truck                        67   12.7  1.7   0.1   0.10  0.32   0.3            7109    292
+bike                         65   12.2  1.7  -0.2  -0.22  0.33  -0.7            6692    335
+ball                         69   12.0  1.7  -0.3   0.19  0.32   0.6            7135    312
+car                          71   11.9  1.6  -0.3  -0.14  0.31  -0.5            6516    306
+heli                         73   11.2  1.6  -0.8  -0.30  0.32  -0.9            6459    268
+hover                        68   11.0  1.5  -0.9  -0.30  0.31  -1.0            6603    312
+
+fit, 60 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+sniper                      108   17.4  2.0   2.9   0.87  0.27   3.2            3172    267
+flame                       110   14.7  1.8   1.3   0.55  0.28   1.9            1811     87
+rifle                       110   14.4  1.7   1.2   0.41  0.27   1.5             908     96
+swarm                       103   12.3  1.5  -0.2  -0.16  0.28  -0.6            2674    121
+arc                         106   12.2  1.5  -0.2  -0.56  0.27  -2.0             919     70
+launcher                    110   11.8  1.5  -0.5   0.02  0.28   0.1            3985     60
+disc                        102   11.1  1.4  -0.9   0.08  0.28   0.3            2925     86
+sticky                      109   10.7  1.3  -1.3  -0.42  0.27  -1.5            4982     65
+scatter                     102    9.5  1.2  -2.1  -0.80  0.28  -2.9             864     97
+```
+- Of 240 numbers in this fit four are beyond |z| 2, about 11 would be by chance alone. Beyond 2.5 only the sniper (17.4%) on wins, and on XP the sniper (+8.7%) and the scattergun (-8.0%).
+- No augment stands out in its slot and no combination once its parts are taken out. Most have few seats and are pulled towards 0, so this can miss a strong one; the joint fit of all machines decides.
+- Start bases 8.3 to 18.3% (+-4.3), places 4.10 to 5.03 (+-.30).
+- Matches last 19.4 minutes. Level 30 at 16.7, reached by 53% of seats, and 7% of the match is played at the cap (plain G4: 93%, 14%). XP and place go together much more than before (0.80, plain G4 0.14), so with the new end of a match XP counts.
