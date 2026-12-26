@@ -6,7 +6,7 @@ MOD('ball',{
     tree:13,treeLoss:.1,treeHurt:0,crash:[99,0],ramD:4.2,plow:.25,unitD:[1.2,.12],rmD:4.6,shove:.6,dot:11,skid:.3,snd:[38,2.4],qt:4,slot:1,look:1,
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll where you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> brake, hard turn <kbd>Shift</kbd> boost <kbd>F</kbd> get out'}},
   cards:{ball:{t:'veh',n:'Ball',d:'Slow to start, hard to stop. Bowls over what it hits',i:'ball'}},
-  sim(X){const {S,P,PL,RAPIER,TUNE,VEH,ENEMY,h,DT,ev,foes,exec,wheelContact,pre,trickLand,hitEnemy,hurtVehicle,atkOf,guarded,open,ram,alive}=X,B=BALL,UP=V(0,1,0),Q=(q,v)=>qrot(q,v),yawOf=d=>Math.atan2(-d.x,-d.z),
+  sim(X){const {S,P,PL,RAPIER,TUNE,VEH,ENEMY,h,DT,ev,unitsNear,foes,foesNear,exec,wheelContact,pre,trickLand,hitEnemy,hurtVehicle,atkOf,guarded,open,ram,alive}=X,B=BALL,UP=V(0,1,0),Q=(q,v)=>qrot(q,v),yawOf=d=>Math.atan2(-d.x,-d.z),
     angD=(a,b)=>{let d=(a-b)%(2*Math.PI);return d>Math.PI?d-2*Math.PI:d<-Math.PI?d+2*Math.PI:d},
     shape=v=>{v.shp=1;v.col.setShape(new RAPIER.Ball(B.R-.12));v.col.setTranslationWrtParent(V());v.col.setFriction(0);v.col.setRestitution(0)};
     const D=X.DRV.ball=(v,inp)=>{
@@ -48,15 +48,15 @@ MOD('ball',{
     const say=(i,c)=>i===S.me?S.cmd(c):exec(i,c),r1=x=>Math.round(x*10)/10;
     // pins: what it hits flies into what stands behind it
     function bowl(v){const s=len(v.vel),i=v.o;if(s<8)return;const f=norm(V(v.vel.x,0,v.vel.z));let N=0;
-      for(const e of S.enemies)if(e.ramT===S.t&&dxz(e,v.pos)<9){const E=ENEMY[e.type];if(E.mass>50){v.body.setLinvel(add(mul(f,-s*.6),V(0,3,0)),true);v.bn=.4;continue}N++;const c=['kn','e',e.id,r1(f.x*s*.5),r1(f.z*s*.5)];say(i,c);
-        if(s>=16)for(const q of S.enemies){if(N>7)break;const Q=ENEMY[q.type];if(q===e||q.o===i||q.gone||q.hp<=0||Q.mass>50||S.t-(q.ramT||-9)<.35)continue;const x=wr(q.x-e.x),z=wr(q.z-e.z),D=Math.hypot(x,z);if(D>6.5||x*f.x+z*f.z<-1||Math.abs(q.y-e.y)>3)continue;q.ramT=S.t-.1;N++;hitEnemy(q,s*3.4*atkOf(i),'ram','ram',mul(f,s*.7),i);say(i,['kn','e',q.id,r1(f.x*s*.3),r1(f.z*s*.3)])}}
+      unitsNear(v.pos.x,v.pos.z,9,e=>{if(e.ramT!==S.t||dxz(e,v.pos)>9)return;const E=ENEMY[e.type];if(E.mass>50){v.body.setLinvel(add(mul(f,-s*.6),V(0,3,0)),true);v.bn=.4;return}N++;const c=['kn','e',e.id,r1(f.x*s*.5),r1(f.z*s*.5)];say(i,c);
+        if(s>=16)unitsNear(e.x,e.z,7,q=>{const Q=ENEMY[q.type];if(N>7||q===e||q.o===i||q.gone||q.hp<=0||Q.mass>50||S.t-(q.ramT||-9)<.35)return;const x=wr(q.x-e.x),z=wr(q.z-e.z),D=Math.hypot(x,z);if(D>6.5||x*f.x+z*f.z<-1||Math.abs(q.y-e.y)>3)return;q.ramT=S.t-.1;N++;hitEnemy(q,s*3.4*atkOf(i),'ram','ram',mul(f,s*.7),i);say(i,['kn','e',q.id,r1(f.x*s*.3),r1(f.z*s*.3)])})});
       if(N)ev('bowl',{p:{...v.pos},n:N});
       if((v.rmT||0)!==(v.rm0||0)){v.rm0=v.rmT;let T=null,b=9;for(const q of S.vehicles)if(q!==v&&q.o!==i&&dxz(q.pos,v.pos)<b){b=dxz(q.pos,v.pos);T=q}if(T){const k=Math.min(s,34)*.4;say(i,['kn','v',T.id,r1(f.x*k),r1(f.z*k)]);ev('clang',{v:s,p:{...T.pos},n:f,big:1})}}}
     // a bot goes for what stands in the open ahead: a rival, or the thick of a pack. It rolls through, turns wide and comes again
     function prey(v){v.goT=0;const a=v.ai,i=v.o;if(!a||a.dg||v.ic||v.gapT||!v.ground||v.hp<v.maxHp*.3||a.goal>=200&&a.goal<400)return;const f=norm(V(v.vel.x,0,v.vel.z)),s=len(v.vel);let b=0,T=null;
       const see=(x,y,z,vx,vz,w,R)=>{const X=wr(x-v.pos.x),Z=wr(z-v.pos.z),D=Math.hypot(X,Z);if(D>R||D<1||Math.abs(y-v.pos.y)>5)return;const k=w*(1.3-D/R)*(s>6?.75+.5*(X*f.x+Z*f.z)/D:1);if(k<=b||!open(v.pos.x,v.pos.y+.6,v.pos.z,V(x,y+.8,z),1))return;const t=D/Math.max(s,14);b=k;T=V(X+vx*t,0,Z+vz*t)};
       for(const q of S.vehicles)if(q.o!==i&&q.driver&&q.alive&&!guarded(q)&&!(q.d.heli&&q.alt>2))see(q.pos.x,q.pos.y,q.pos.z,q.vel.x,q.vel.z,3,60);
-      for(const e of S.enemies)if(e.o!==i&&!e.gone&&e.hp>0&&!ENEMY[e.type].air&&ENEMY[e.type].mass<50)see(e.x,e.y,e.z,e.vx||0,e.vz||0,e.type==='brute'?1:1.6,40);
+      unitsNear(v.pos.x,v.pos.z,40,e=>{if(e.o!==i&&!e.gone&&e.hp>0&&!ENEMY[e.type].air&&ENEMY[e.type].mass<50)see(e.x,e.y,e.z,e.vx||0,e.vz||0,e.type==='brute'?1:1.6,40)});
       if(T){v.go=norm(T);v.goT=S.t+.3}}
     return{step(){for(const v of S.vehicles)if(v.type==='ball'){if(!v.shp)shape(v);if(v.remote||!v.driver)continue;bowl(v);if(v.bot&&(v.pyT=(v.pyT||0)-DT)<0){v.pyT=.15;prey(v)}}}}},
   view(Y){const {THREE,B,C,M,Mesh,Group,puff,noise,tone,distVol}=Y,R=BALL.R,q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),ax=new THREE.Vector3(),HC=new THREE.Color(0xffb03a);if(Y.ICON)Y.ICON.ball='M12 4a9 9 0 1 0 .01 0zM12 7a6 6 0 0 1 6 6h-2.600A3.400 3.400 0 0 0 12 9.600zM1 12h2v2H1zM21 12h2v2h-2zM8 1h8v2H8z';
