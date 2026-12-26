@@ -22,15 +22,20 @@ enum{E_HIT=1,E_CRUNCH,E_CLANG,E_KO,E_PUNCH,E_CHARGE,E_SLAM,E_HOOK,E_UNHOOK,E_SNA
 #define NHIT 4096
 #define NORB 32768
 #define NWORB 24576
-typedef struct{u32 n,rs,nev;float t;i16 np,alive,win;u8 phase;int K,gn;float foldT;u8 grow;int nw,od,nb;i16 bg[NP],bc[576],bx[NP],og[GMAX*GMAX],onx[NORB];Orb orb[NORB];u32 gone[KMAX*KMAX*2];i16 g[GMAX*GMAX],nx[NP];float last[NHIT];u16 lastA[NHIT],lastB[NHIT];Ball b[NP];Ev ev[NEV];}Match;
+typedef struct{u32 n,rs,nev;float t;i16 np,alive,win;u8 phase;int K,gn;float foldT;u8 grow;int nw,od,nb;i16 bg[NP],bc[576],bx[NP],hg[64],nh,og[GMAX*GMAX],onx[NORB];Orb orb[NORB];u32 gone[KMAX*KMAX*2];i16 g[GMAX*GMAX],nx[NP];float last[NHIT];u16 lastA[NHIT],lastB[NHIT];Ball b[NP];Ev ev[NEV];}Match;
+#define FORHUGE(m,q) for(int _k=0,q;_k<(m)->nh&&(q=(m)->hg[_k],1);_k++)
 // ---- the world, the same for every match
 typedef struct{float x,z,r,k,s;}Pit;typedef struct{float t,x,y,z,r,h;}Still;typedef struct{float x,z,ux,uz,l,w,vh,vy,soft;}Super;typedef struct{i32 v,nv,i,ni,ox,oz,y0,y1;}Part;
 typedef struct{const i16*H;const u8*sf;const Pit*pit;const Still*st;const V3*ring;const Super*sup;const u8*col;const char*name;const Part*part;const u8*vtx;const u16*idx;const float*adv;const u8*font;int npit,nst,nring,nsup,npart,nvtx,nidx;float roof;i8 pitc[GN*GN];u32 supc[GN*GN];float ps[16][4];i16 sg[GN*GN+1],sn[512];struct{float x,y,z,r,h;u8 t,c;}det[4096];}World; // det: small things for small players, one or none in a square of 5 m
 enum{T_PEBBLE=1,T_SHROOM,T_FLOWER};
-#define TINY .9f // who is smaller sees and touches them
+#define HUGE_ 30.f // nothing to look up: they are few, everybody asks each
+#define TINY 1.3f // who is smaller sees and touches them
 extern World W_;
-#define BREAK(st) ((st)>1?400.f:200.f)
-extern const float NEED[4],BASE[3];
+#define BREAK(st) TOUGH[st]
+#define TOP 3
+extern const float NEED[5],BASE[4],LEAST[4],TOUGH[4];
+// how far back the eye sits: not quite in step for the huge, or it would look round the world
+SF_(float) eye_(float s){return s>20?20*mpow(s/20,.8f):s;}
 #define LOW (-85.f)
 #define BR 1.25f
 int world_init(const void*file,u32 len);
