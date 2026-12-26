@@ -1,14 +1,14 @@
 // augments for the first weapons and vehicles
 MOD('old',{
   cards:{
-    spin:{t:'wa',q:'rifle',n:'Minigun',d:'Fires faster the longer you hold the trigger',i:'rapid'},
+    spin:{t:'wa',q:'rifle',n:'Minigun',d:'Starts slow, then fires faster and faster',i:'rapid'},
     tracer:{t:'wa',q:'rifle',n:'Zeroed in',d:'Each hit in a row on one rival does 5% more damage',i:'crit'},
     driveby:{t:'wa',q:'rifle',n:'Drive-by',d:'Up to 75% more damage the faster you go',i:'bolt'},
     adren:{t:'wa',q:'rifle',n:'Adrenaline',d:'Hits refill your boost and repair you',i:'heart'},
     hard:{t:'wa',q:'rifle',mt:1,n:'Hard light',d:'Bullets jump to two more rivals',i:'emp'},
     blastr:{t:'wa',q:'rifle',mt:1,n:'Explosive rounds',d:'Every bullet sets off a small blast. Bullets hit 28% weaker',i:'nova'},
     fball:{t:'wa',q:'flame',n:'Fireball',d:'Throws fireballs up to 75 m. Double damage to what burns',i:'launcher'},
-    blue:{t:'wa',q:'flame',n:'Blue flame',d:'A narrow flame that reaches twice as far',i:'pierce'},
+    blue:{t:'wa',q:'flame',n:'Blue flame',d:'Twice the reach in a narrow jet, a third less damage',i:'pierce'},
     after:{t:'wa',q:'flame',nb:1,n:'Afterburner',d:'+30% damage. The flame pushes you the other way',i:'jet'},
     backb:{t:'wa',q:'flame',n:'Backburner',d:'Double damage unless they face you',i:'skull'},
     napalm:{t:'wa',q:'flame',mt:1,n:'Napalm',d:'The ground you spray keeps burning',i:'flame'},

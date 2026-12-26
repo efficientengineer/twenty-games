@@ -136,7 +136,7 @@ MOD('arc',{
   wp:{arc:{vs:[.7,.6],dmg:5.4,rate:10,range:36,bot:32,est:2,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3,4.2],heat:4.6,vent:2.4,n:'Arc gun'}},
   cards:{arc:{t:'gun',n:'Arc gun',d:'Hold it on a rival: the beam gets stronger, then overheats',i:'emp'},
     fork:{t:'wa',q:'arc',mt:1,n:'Forked',d:'The beam also hits two more rivals close by',i:'emp'},
-    melt:{t:'wa',q:'arc',mt:1,n:'Meltdown',d:'When it overheats, the rival you hold explodes',i:'nova'},
+    melt:{t:'wa',q:'arc',mt:1,n:'Meltdown',d:'When it overheats, your target explodes. Cools slower',i:'nova'},
     siphon:{t:'wa',q:'arc',n:'Siphon',d:'Hold a rival: your other weapon does up to 70% more damage',i:'heart'},
     lockdn:{t:'wa',q:'arc',n:'Lockdown',d:'Hold a rival: its engine stops for 2 s and it hurts more',i:'mines'},
     aircool:{t:'wa',q:'arc',n:'Air-cooled',d:'Going fast or in the air it hardly heats up',i:'jet'},
@@ -400,12 +400,12 @@ MOD('disc',{
   // where a throw would go now
   S.discPath=()=>{const v=P.vehicle;if(!S.input.fire||!P.alive||P.out||v&&(!S.aim||v.d.jet)||gunOf(S.me)!=='disc')return null;const s=gunStats(),[m,e]=aimed(s,v?S.aim.o:S.eye(),v?S.aim.d:S.look(),v),q=make(S.me,s,m,e,v,0,0),L=[q.p],B=[],hit=[];
     while(q.path<q.max-1&&q.n<=W.bn&&L.length<90){const a=q.p,r=fly(q,2*DT);if(r==='b'){B.push(q.p);if(q.n>W.bn)break}L.push(q.p);if(r==='p')break;touch(S.me,a,q.p,(k,o,p)=>{if(hit.length<12&&!hit.some(h=>h[1]===o))hit.push([p,o,k==='v'?o.d.half[2]:k==='e'?ENEMY[o.type].r+.5:1])})}return{L,B,hit}};
-  const caught=q=>{if(q.s.a==='orbit'&&!q.g){q.md=2;q.ht=0;q.hot=0}else D[q.i]=null;if(q.g)return;if(q.i===S.me){st.cd=S.t+W.re/(q.s.rate/W.rate);st.hotT=S.t+W.hotT;if(gunOf(S.me)==='disc'&&st.q>S.t)st.cd=0}else{const p=PL[q.i],v=rideOf(q.i),sk=S.skill(q.i),w=rand()<(sk>1?.95:sk?q.s.a==='juggle'?.8:.65:.2)?0:W.re/(q.s.rate/W.rate);p.dhot=!w;p.dcT=S.t+w;if(v&&gunOf(q.i)==='disc')v.gt=w}ev('dcatch',{p:q.p,own:q.i===S.me})};
+  const caught=q=>{if(q.s.a==='orbit'&&!q.g){q.md=2;q.ht=0;q.hot=0}else D[q.i]=null;if(q.g)return;if(q.i===S.me){st.cd=S.t+W.re/(q.s.rate/W.rate);st.hotT=S.t+W.hotT;if(gunOf(S.me)==='disc'&&st.q>S.t)st.cd=0}else{const p=PL[q.i],v=rideOf(q.i),sk=S.skill(q.i),w=rand()<(sk>1?.95:sk?.85:.25)?0:W.re/(q.s.rate/W.rate);p.dhot=!w;p.dcT=S.t+w;if(v&&gunOf(q.i)==='disc')v.gt=w}ev('dcatch',{p:q.p,own:q.i===S.me})};
   Object.assign(AUG,{
     guided:{stat(i,s){s.range=150;s.bot=70}},
-    bite:{stat(i,s){s.dmg*=.9}},
+    bite:{},
     juggle:{stat(i,s){const n=PL[i].jug||0;s.up+=.09*n;s.fast+=.04*n}},
-    orbit:{stat(i,s){s.dmg*=.95}},halt:{},tnt:{stat(i,s){s.dmg*=.95}}});
+    orbit:{},halt:{},tnt:{}});
   const r4=x=>Math.round(x*4);
   return{
     step(){for(let i=0;i<D.length;i++){const q=D[i];if(!q)continue;const h=home(i);if(!h){D[i]=null;ev('dlost',{p:q.p});if(i===S.me)st.cd=S.t+1;continue}
@@ -691,14 +691,14 @@ MOD('mech',{
 // augments for the first weapons and vehicles
 MOD('old',{
   cards:{
-    spin:{t:'wa',q:'rifle',n:'Minigun',d:'Fires faster the longer you hold the trigger',i:'rapid'},
+    spin:{t:'wa',q:'rifle',n:'Minigun',d:'Starts slow, then fires faster and faster',i:'rapid'},
     tracer:{t:'wa',q:'rifle',n:'Zeroed in',d:'Each hit in a row on one rival does 5% more damage',i:'crit'},
     driveby:{t:'wa',q:'rifle',n:'Drive-by',d:'Up to 75% more damage the faster you go',i:'bolt'},
     adren:{t:'wa',q:'rifle',n:'Adrenaline',d:'Hits refill your boost and repair you',i:'heart'},
     hard:{t:'wa',q:'rifle',mt:1,n:'Hard light',d:'Bullets jump to two more rivals',i:'emp'},
     blastr:{t:'wa',q:'rifle',mt:1,n:'Explosive rounds',d:'Every bullet sets off a small blast. Bullets hit 28% weaker',i:'nova'},
     fball:{t:'wa',q:'flame',n:'Fireball',d:'Throws fireballs up to 75 m. Double damage to what burns',i:'launcher'},
-    blue:{t:'wa',q:'flame',n:'Blue flame',d:'A narrow flame that reaches twice as far',i:'pierce'},
+    blue:{t:'wa',q:'flame',n:'Blue flame',d:'Twice the reach in a narrow jet, a third less damage',i:'pierce'},
     after:{t:'wa',q:'flame',nb:1,n:'Afterburner',d:'+30% damage. The flame pushes you the other way',i:'jet'},
     backb:{t:'wa',q:'flame',n:'Backburner',d:'Double damage unless they face you',i:'skull'},
     napalm:{t:'wa',q:'flame',mt:1,n:'Napalm',d:'The ground you spray keeps burning',i:'flame'},
@@ -931,7 +931,7 @@ MOD('sticky',{
           const q=at(b);if(!q){b.k='w';b.ob=b.nr=null;b.fl=1;b.v=V(0,2,0);b.own=null;continue}b.p=q;
           if(b.nr&&!((j+S.t*60|0)%40)){const n=b.nr,c=V(wr(b.p.x),b.p.y,wr(b.p.z));if(!world.castRay(new RAPIER.Ray(add(c,mul(n,.2)),mul(n,-1)),.9,true,undefined,G(0xffff,SOLID))&&c.y>map.hfast(c.x,c.z)+.3){b.nr=null;b.fl=1;b.v=V()}}}
         for(const v of S.vehicles){if(v.remote||v.parked||!v.alive)continue;let n=0;for(const b of B)if(b.ob===v&&b.mag&&!b.fl)n++;for(const b of R.values())if(b.ob===v&&!b.fl&&b.o!==v.o&&S.waOf(b.o,'sticky')==='weight')n++;if(n){const u=v.body.linvel(),k=Math.exp(-DT*Math.min(.6,.16*n));v.body.setLinvel(V(u.x*k,u.y,u.z*k),true);v.lastV=v.body.linvel()}}
-        for(let j=dom.length-1;j>=0;j--){const d=dom[j];if(S.t<d.t)continue;d.t=S.t+.1;const b=d.L.shift(),n=d.n++;if(!alive(d.i)||!d.L.length)dom.splice(j,1);b.dmg*=.95*(1+.24*n);b.r*=.95+.07*n;boom(d.i,[b],n?.55:1)}
+        for(let j=dom.length-1;j>=0;j--){const d=dom[j];if(S.t<d.t)continue;d.t=S.t+.1;const b=d.L.shift(),n=d.n++;if(!alive(d.i)||!d.L.length)dom.splice(j,1);b.dmg*=1+.24*n;b.r*=.95+.07*n;boom(d.i,[b],n?.55:1)}
         while(bang[0]&&S.t-bang[0].bm>.6)bang.shift();for(const [k,b] of R)if(S.t-b.seen>1.5||b.k!=='w'&&!at(b))R.delete(k);
         if((tk+=DT)>.1){tk=0;slow()}},
       // eight bytes a bomb, at most 17 a message: what just went off first, then the ones near other people in turn
@@ -1020,7 +1020,7 @@ MOD('swarm',{
         if(w.c){w.t+=DT;if(w.t>=s.lock*(w.L.length?1:1.8)){w.L.push(w.c);w.t=0;w.f=0;ev('swlock',{n:w.L.length,full:w.L.length>=s.tubes});w.c=null}}else w.t=0;return false},
       fire({i,s,o,d,g}){const L=g.sw.L,w=world.castRay(new RAPIER.Ray(o,d),s.range,true,undefined,G(0xffff,SOLID)),t=Math.min(rayGround(o,d,s.range),w?w.timeOfImpact??w.toi:1e9);launch(i,s,add(o,mul(d,t)),L,++VN);g.cool=cool(s,Math.max(2,L.length));g.sw.cd=g.cool;g.sw.L=[];g.sw.c=null},
       bot({p,W,T,o,D}){if(p.sw)return;const L=[],n=S.skill(p.i)>1?W.tubes:W.tubes-(rand()*3|0);for(let j=0;j<n;j++){const c=pick(p.i,W,o,D,.22,L);if(!c)break;L.push(c)}if(!L.length)L.push({k:T[0],o:T[1],id:id(...T)});p.sw={t:S.t+W.lock*(L.length+.8)+.15,s:W,L}}};
-    Object.assign(AUG,{laser:{stat(i,s){s.laser=1}},wolf:{stat(i,s){s.wolf=1;s.dmg*=.85}},javelin:{stat(i,s){s.jav=1;s.spd=88;s.life=3.2;s.turn=34;s.fuse=1.8}},sleeper:{stat(i,s){s.sleep=1;s.dmg*=1.1}},
+    Object.assign(AUG,{laser:{stat(i,s){s.laser=1}},wolf:{stat(i,s){s.wolf=1}},javelin:{stat(i,s){s.jav=1;s.spd=88;s.life=3.2;s.turn=34;s.fuse=1.8}},sleeper:{stat(i,s){s.sleep=1;s.dmg*=1.1}},
       battery:{tick(i,v){const p=PL[i],still=v?v.speed<5:i===S.me&&Math.hypot(P.vel.x,P.vel.z)<1;p.swb=still?(p.swb||0)+DT:0;if(p.swb>.5)p.swB=S.t+4},stat(i,s){if(S.t<PL[i].swB){s.tubes=10;s.est=(s.est||1)*1.5;s.lock*=.5;s.fast+=.4}}},
       skyh:{tick(i){if(airOf(i))PL[i].swA=S.t+2.5},stat(i,s){if(S.t<PL[i].swA){s.lock*=.25;s.fast+=.4}}}});
     S.sw={MS,inbound,toMe,PT};
@@ -1159,8 +1159,8 @@ const CARDS={
   bike:{t:'veh',n:'Motorbike',d:'Small and quick. Recharges everything in 30% less time',i:'bike'},car:{t:'veh',n:'Car',d:'Fastest on roads. Hits hard when it rams',i:'car'},truck:{t:'veh',n:'Truck',d:'Slow and tough. Crushes what it rams',i:'truck'},heli:{t:'veh',n:'Helicopter',d:'Flies. Little health, and slow to replace',i:'heli'},
   rifle:{t:'gun',n:'Rifle',d:'Fires fast and reaches far',i:'rapid',e:'cd',en:'Storm rifle',ed:'Fires 60% faster'},sniper:{t:'gun',n:'Sniper',d:'One heavy shot. R opens the scope',i:'pierce'},scatter:{t:'gun',n:'Scattergun',d:'A wide blast. Strong up close',i:'arsenal'},flame:{t:'gun',n:'Flamethrower',d:'Sprays fire at what is right in front of you',i:'flame',e:'trail',en:'Dragon',ed:'Reaches 60% further'},launcher:{t:'gun',n:'Grenade launcher',d:'Hold to see where it lands, let go to lob it',i:'launcher',e:'pow',en:'Cluster bombs',ed:'Every grenade splits in five'},
   // weapon augments: one per weapon, q says whose. mt: good against crowds
-  saw:{t:'wa',q:'sniper',n:'Sawn-off',d:'Reaches only 45 m, but 25% more damage and a wider bullet',i:'cannon'},far:{t:'wa',q:'sniper',n:'Long shot',d:'More damage the further it flies, less up close',i:'crit'},semi:{t:'wa',q:'sniper',n:'Semi-auto',d:'Fires three times as fast for half the damage',i:'rapid'},trick:{t:'wa',q:'sniper',no:['heli'],n:'Trick shot',d:'In the air: double damage',i:'bike'},rail:{t:'wa',q:'sniper',mt:1,n:'Railgun',d:'Shoots through everything in line',i:'pierce'},rico:{t:'wa',q:'sniper',mt:1,n:'Ricochet',d:'After a kill the bullet jumps to the next rival',i:'emp'},
-  slug:{t:'wa',q:'scatter',n:'Slug',d:'One heavy bullet that reaches 170 m',i:'pierce'},flak:{t:'wa',q:'scatter',mt:1,n:'Flak shells',d:'Shells burst near aircraft and where they hit, up to 140 m',i:'flak'},auto:{t:'wa',q:'scatter',n:'Full auto',d:'Fires 2.6 times as fast for half the damage',i:'rapid'},breach:{t:'wa',q:'scatter',n:'Breacher',d:'Knocks what it hits into the others, vehicles too',i:'siege'},recoil:{t:'wa',q:'scatter',nb:1,n:'Recoil',d:'+35% damage. Each shot kicks your ride backwards',i:'bolt'},dragon:{t:'wa',q:'scatter',mt:1,n:"Dragon's breath",d:'Sets rivals and the ground on fire',i:'flame'},
+  saw:{t:'wa',q:'sniper',n:'Sawn-off',d:'Reaches only 45 m, but 25% more damage and a wider bullet',i:'cannon'},far:{t:'wa',q:'sniper',n:'Long shot',d:'More damage the further it flies, less up close',i:'crit'},semi:{t:'wa',q:'sniper',n:'Semi-auto',d:'Fires three times as fast for half the damage',i:'rapid'},trick:{t:'wa',q:'sniper',no:['heli'],n:'Trick shot',d:'In the air: 75% more damage',i:'bike'},rail:{t:'wa',q:'sniper',mt:1,n:'Railgun',d:'Shoots through everything in line',i:'pierce'},rico:{t:'wa',q:'sniper',mt:1,n:'Ricochet',d:'After a kill the bullet jumps to the next rival',i:'emp'},
+  slug:{t:'wa',q:'scatter',n:'Slug',d:'One heavy bullet that reaches 170 m, weaker up close',i:'pierce'},flak:{t:'wa',q:'scatter',mt:1,n:'Flak shells',d:'Shells burst near rivals, up to 140 m. Weak up close',i:'flak'},auto:{t:'wa',q:'scatter',n:'Full auto',d:'Fires 2.6 times as fast for half the damage',i:'rapid'},breach:{t:'wa',q:'scatter',n:'Breacher',d:'Knocks what it hits into the others, vehicles too',i:'siege'},recoil:{t:'wa',q:'scatter',nb:1,n:'Recoil',d:'+35% damage. Each shot kicks your ride backwards',i:'bolt'},dragon:{t:'wa',q:'scatter',mt:1,n:"Dragon's breath",d:'Sets rivals and the ground on fire',i:'flame'},
   strike:{t:'sp',n:'Air strike',d:'Middle click: bombs fall on what you mark',i:'strike'},emp:{t:'sp',n:'Shock marker',d:'Middle click: stops engines for 7 s',i:'emp'},mines:{t:'sp',n:'Mine strip',d:'Middle click: lay five mines that rearm',i:'mines'},grav:{t:'sp',n:'Gravity dart',d:'Middle click: a dart that pulls everything in',i:'grav'},meteor:{t:'sp',n:'Meteor dart',d:'Middle click: pulls rivals in, then a meteor lands',i:'meteor'},nova:{t:'sp',n:'Vortex bomb',d:'Middle click: pulls rivals in, then throws them out',i:'nova'},
   pow:{t:'kit',m:5,n:'Power',d:'+12% damage',i:'bolt',st:1},hp:{t:'kit',m:5,n:'Plating',d:'+15% health',i:'shield',st:1},crit:{t:'kit',m:4,n:'Sharp eye',d:'+15% chance to do double damage',i:'crown',st:1},cd:{t:'kit',m:4,n:'Quick hands',d:'Everything recharges 20% faster',i:'bolt',st:1},
   multi:{t:'kit',m:0,n:'Extra barrel',d:'One more shot beside each shot',i:'turret'},scope:{t:'kit',m:3,q:'sniper',n:'Long scope',d:'+50 m range, more zoom, +15% damage while zoomed in',i:'crit'},chain:{t:'kit',m:0,n:'Chain shot',d:'Hits jump to one more enemy',i:'emp'},burn:{t:'kit',m:3,n:'Hot rounds',d:'Your hits set rivals on fire',i:'flame'},boom:{t:'kit',m:0,n:'Volatile',d:'What you kill explodes',i:'nova'},turret:{t:'kit',m:2,n:'Roof gun',d:'A gun on your roof fires by itself. Rank 2: anti-air flak',i:'turret'},trail:{t:'kit',m:3,no:['heli'],n:'Fire trail',d:'Going fast leaves fire behind you',i:'flame'},ram:{t:'kit',m:3,n:'Ram plate',d:'Your rams do more damage, crashes hurt you less',i:'siege'},pulse:{t:'kit',m:3,n:'Pulse',d:'Every 4 s a blast goes off around you',i:'nova'},mag:{t:'kit',m:3,q:'portal',n:'Long reach',d:'Your portals reach 35% further',i:'arsenal'},
@@ -1174,7 +1174,7 @@ const CARDS={
 const TROOP={runner:{n:4,t:30},brute:{n:1,t:50},flyer:{n:3,t:36},hunter:{n:1,t:40}},troop=(k,r)=>({n:TROOP[k].n+(r>>1),t:Math.round(TROOP[k].t*[1,.72,.52][r-1>>1])});
 const WP={rifle:{vs:[1.4,1],dmg:13,rate:5.6,range:170,sp:.012,bot:48,n:'Rifle'},sniper:{vs:[1.6,1.2],dmg:94,rate:.95,range:230,sp:.001,bot:95,n:'Sniper'},scatter:{vs:[.8,.65],dmg:11.5,rate:1.3,range:60,sp:.17,sv:.055,pel:12,bot:26,n:'Scattergun'},flame:{vs:[1.5,.8],dmg:10,rate:10,range:22,bot:20,n:'Flamethrower'},launcher:{vs:[1.9,.35],dmg:68,rate:.85,range:120,rad:5.5,bot:50,n:'Grenades'}};
 // what a weapon augment does to the numbers. fat: how far beside a target still hits
-const WA={saw:s=>{s.dmg*=1.25;s.rate*=1.05;s.range=45;s.bot=30;s.fat=.35},far:s=>{s.range+=60;s.bot=110},semi:s=>{s.dmg*=.5;s.rate*=3},trick:(s,air)=>{if(air)s.up+=1},rail:s=>{s.dmg*=1.15;s.pierce=9},rico:s=>{},
+const WA={saw:s=>{s.dmg*=1.25;s.rate*=1.05;s.range=45;s.bot=30;s.fat=.35},far:s=>{s.range+=60;s.bot=110},semi:s=>{s.dmg*=.5;s.rate*=3},trick:(s,air)=>{if(air)s.up+=.75},rail:s=>{s.dmg*=1.15;s.pierce=9},rico:s=>{},
   slug:s=>{s.dmg*=6;s.pel=1;s.sv=0;s.sp=.002;s.range=170;s.bot=75},flak:s=>{s.dmg*=1.6;s.pel=1;s.sv=0;s.sp=.004;s.range=140;s.bot=65;s.fat=2.5;s.rad=5.5},auto:s=>{s.dmg*=.48;s.rate*=2.6},breach:s=>{},recoil:s=>{s.dmg*=1.35},dragon:s=>{}};
 for(const m of MODS){Object.assign(WP,m.wp);for(const k in m.wa||{})WA[k]=m.wa[k]}
 const QT=Object.fromEntries(Object.keys(VEH).map(k=>[k,VEH[k].qt])),SPT={strike:45,emp:28,mines:22,grav:26,meteor:40,nova:34};

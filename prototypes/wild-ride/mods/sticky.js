@@ -71,7 +71,7 @@ MOD('sticky',{
           const q=at(b);if(!q){b.k='w';b.ob=b.nr=null;b.fl=1;b.v=V(0,2,0);b.own=null;continue}b.p=q;
           if(b.nr&&!((j+S.t*60|0)%40)){const n=b.nr,c=V(wr(b.p.x),b.p.y,wr(b.p.z));if(!world.castRay(new RAPIER.Ray(add(c,mul(n,.2)),mul(n,-1)),.9,true,undefined,G(0xffff,SOLID))&&c.y>map.hfast(c.x,c.z)+.3){b.nr=null;b.fl=1;b.v=V()}}}
         for(const v of S.vehicles){if(v.remote||v.parked||!v.alive)continue;let n=0;for(const b of B)if(b.ob===v&&b.mag&&!b.fl)n++;for(const b of R.values())if(b.ob===v&&!b.fl&&b.o!==v.o&&S.waOf(b.o,'sticky')==='weight')n++;if(n){const u=v.body.linvel(),k=Math.exp(-DT*Math.min(.6,.16*n));v.body.setLinvel(V(u.x*k,u.y,u.z*k),true);v.lastV=v.body.linvel()}}
-        for(let j=dom.length-1;j>=0;j--){const d=dom[j];if(S.t<d.t)continue;d.t=S.t+.1;const b=d.L.shift(),n=d.n++;if(!alive(d.i)||!d.L.length)dom.splice(j,1);b.dmg*=.95*(1+.24*n);b.r*=.95+.07*n;boom(d.i,[b],n?.55:1)}
+        for(let j=dom.length-1;j>=0;j--){const d=dom[j];if(S.t<d.t)continue;d.t=S.t+.1;const b=d.L.shift(),n=d.n++;if(!alive(d.i)||!d.L.length)dom.splice(j,1);b.dmg*=1+.24*n;b.r*=.95+.07*n;boom(d.i,[b],n?.55:1)}
         while(bang[0]&&S.t-bang[0].bm>.6)bang.shift();for(const [k,b] of R)if(S.t-b.seen>1.5||b.k!=='w'&&!at(b))R.delete(k);
         if((tk+=DT)>.1){tk=0;slow()}},
       // eight bytes a bomb, at most 17 a message: what just went off first, then the ones near other people in turn
