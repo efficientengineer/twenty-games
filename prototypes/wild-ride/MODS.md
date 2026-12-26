@@ -42,6 +42,9 @@ Speed: a phone runs all of this. Looking for targets within a reach: `X.foesNear
 - Text on a card: one short line, as in League. No jargon, no numbers beyond one or two.
 - Bots play by the same rules. If a bot can't use a card, teach it, or say so in the report.
 
+## Signs
+Every augment and combination needs a row in `SG` in `mods/signs.js`: `[color, part, state, big]`. Color says what it does: R harder, Y faster, B protects, G repairs, O fire and blasts, C lightning, P grips and cuts. The part sits on the vehicle, fills while `state` goes 0 to 1, shines above 1. `big`: shards circle the vehicle. The HUD pip, the sound, the bullet color and what other players see follow from it. A card that only does its work now and then calls `S.sig(i,'card',p)` at that moment and has a number for `state`: how long it stays lit. `node tools/signs.mjs` lists cards without a row and how often each is lit; `node tools/signshot.mjs` takes pictures (`CLOSE=1`: each vehicle).
+
 ## Balance
 `tools/arena.mjs`: see its first lines. Even is 12.5% wins and place 4.5. Read the +-: a difference under twice that is noise. Plain first (`aug=0`), then `aug=1`.
 

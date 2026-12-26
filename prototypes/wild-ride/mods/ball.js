@@ -7,15 +7,15 @@ MOD('ball',{
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll where you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> brake, hard turn <kbd>Shift</kbd> boost <kbd>F</kbd> get out'}},
   cards:{ball:{t:'veh',n:'Ball',d:'Slow to start, hard to stop. Bowls over what it hits',i:'ball'},
     // Overwatch's Piledriver, on call and again and again
-    piled:{t:'va',q:'ball',n:'Pile driver',d:'Tap Space to hop. Space in the air slams you down',i:'brute'},
+    piled:{t:'va',q:'ball',n:'Pile driver',d:'Tap Space to hop. Press it in the air to slam down',i:'brute'},
     // Sonic's spin dash
-    spind:{t:'va',q:'ball',n:'Spin dash',d:'Hold Space to rev up, let go to shoot off',i:'bolt'},
+    spind:{t:'va',q:'ball',n:'Spin dash',d:'Hold Space to rev up, let go to shoot forward',i:'bolt'},
     // Marble Blast's super bounce
-    superb:{t:'va',q:'ball',mt:1,n:'Super bounce',d:'Every crash throws you on faster and sets off a blast',i:'nova'},
+    superb:{t:'va',q:'ball',mt:1,n:'Super bounce',d:'Each crash bounces you faster and sets off a blast',i:'nova'},
     // Overwatch's adaptive shield
-    thick:{t:'va',q:'ball',n:'Crowd shield',d:'The more rivals near you, the less you get hurt',i:'shield'},
+    thick:{t:'va',q:'ball',n:'Crowd shield',d:'The more rivals near you, the less damage you take',i:'shield'},
     // Katamari
-    scrap:{t:'va',q:'ball',mt:1,n:'Scrap ball',d:'What you roll over sticks to you as armor and weight',i:'siege'}},
+    scrap:{t:'va',q:'ball',mt:1,n:'Scrap ball',d:'What you roll over sticks to you as armor',i:'siege'}},
   sim(X){const {S,P,PL,RAPIER,TUNE,VEH,ENEMY,h,DT,ev,unitsNear,foes,foesNear,exec,wheelContact,pre,trickLand,hitEnemy,hurtVehicle,atkOf,guarded,open,alive,area,deal,heal,R,AUG}=X,B=BALL,UP=V(0,1,0),Q=(q,v)=>qrot(q,v),yawOf=d=>Math.atan2(-d.x,-d.z),
     angD=(a,b)=>{let d=(a-b)%(2*Math.PI);return d>Math.PI?d-2*Math.PI:d<-Math.PI?d+2*Math.PI:d},
     shape=v=>{v.shp=1;v.col.setShape(new RAPIER.Ball(B.R-.12));v.col.setTranslationWrtParent(V());v.col.setFriction(0);v.col.setRestitution(0)};
