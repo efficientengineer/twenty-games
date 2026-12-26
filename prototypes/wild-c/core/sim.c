@@ -41,7 +41,9 @@ int gone_(const Match*m,float x,float z,int i){i+=tile(m,x,z);return m->gone[i>>
 // ---- sizes. Same game at each: a big one is faster over the ground but slow for its size, reaches further and weighs more
 const float NEED[5]={0,110,600,2200,12000},BASE[4]={.08f,.8f,8,64},LEAST[4]={0,1.2f,4,25},TOUGH[4]={0,140,300,500};
 static float sizeOf(const Ball*b){int k=b->st;return BASE[k]*(1+(k?.5f:1)*cl((b->mass-NEED[k])/(NEED[k+1]-NEED[k]),0,1));}
-static void setS(Ball*b,float s){b->s=s;if(s==1)b->vs=b->ls=1;else{b->vs=mpow(s,s<1?.35f:.15f);b->ls=s<1?mpow(s,.6f):mn(5,mpow(s,.4f));}}
+static void setS(Ball*b,float s){b->s=s;if(s==1)b->vs=b->ls=b->tp=1;else{
+  // the middle is the fastest, as with animals. And time runs slower for the big, as when a model is filmed to look full size
+  b->vs=mpow(s,s<1?.35f:-.32f);b->tp=s<1?1:mpow(s,-.35f);b->ls=s<1?mpow(s,.6f):mn(5,mpow(s,.4f));}}
 void m_size(Match*m,int i,int st,float mass){Ball*b=m->b+i;b->st=st;b->mass=mass;setS(b,sizeOf(b));}
 // a pit only counts for those it can swallow
 int pitB(const Ball*b,float x,float z,float o){int i=pitAt(x,z,o);return i>=0&&b->s>1.8f&&W_.pit[i].r*.95f<BR*b->s?-1:i;}
@@ -79,7 +81,7 @@ static float late(const Match*m){return 1+mx(0,m->t-300)/240;}
 static int guarded(const Match*m,const Ball*b){return m->t<b->safeT;}
 // a throw. The more damage, the further
 static void throw_(Match*m,int by,int i,V3 d){Ball*b=m->b+i;float k=(.55f+b->pct/75)*late(m),l=len(d)*k;if(l>9){b->pw=0;b->sup=-1;b->stunT=m->t+mn(.12f+l/60,1.1f);b->fly=1;b->ground=0;}b->v=V(b->v.x*.4f+d.x*k,mx(b->v.y*.4f,0)+d.y*k,b->v.z*.4f+d.z*k);b->softT=m->t+3;b->softV=8;b->thT=m->t;if(by>=0){b->by=by;b->hitT=m->t;}ev(m,E_HIT,by,i,l,b->p,d);}
-static void fling(Match*m,int by,int i,float dmg,V3 dir,float base){if(by>=0){const Ball*A=m->b+by,*B=m->b+i;float r=A->s/B->s;if(r!=1){dmg*=cl(sq(r),.18f,2);base*=r<1?mx(r,.05f):mn(A->vs/B->vs,2);}if(B->s<1)base*=1.25f*B->vs;}m->b[i].pct+=dmg*1.6f;throw_(m,by,i,mul(dir,base));}
+static void fling(Match*m,int by,int i,float dmg,V3 dir,float base){if(by>=0){const Ball*A=m->b+by,*B=m->b+i;float r=A->s/B->s;if(r!=1){dmg*=cl(sq(r),.18f,2);base*=r<1?mx(r,.05f):mn(1+.3f*mln(r),2);}if(B->s!=1)base*=B->s<1?1.25f*B->vs:B->vs;}m->b[i].pct+=dmg*1.6f;throw_(m,by,i,mul(dir,base));}
 static V3 flat(float x,float z){float l=sq(x*x+z*z);return l>0?V(x/l,0,z/l):V(1,0,0);}
 // the punch landed
 static void slug(Match*m,int i,V3 q,float l){Ball*b=m->b+i;float c=b->pc;V3 e=flat(b->v.x,b->v.z);int n=0;i16 L[256];int nl=near_(m,q.x,q.z,6*b->s,L,256);l/=b->vs;for(int k=0;k<nl;k++){int j=L[k];Ball*o=m->b+j;float x=(o->s-1)*BR;if(j==i||!o->on||guarded(m,o)||fab(o->p.y-q.y)>=4*b->s+x||dxz(o->p.x,o->p.z,q.x,q.z)>=5.2f*b->s+x)continue;V3 a=flat(wr(o->p.x-b->p.x),wr(o->p.z-b->p.z));float y=cl(b->pd.y,-.2f,.95f),h=sq(1-y*y);fling(m,i,j,7+16*c+l*.12f,V((e.x*.8f+a.x*.4f)*h,mx(.3f,.42f+y*.9f),(e.z*.8f+a.z*.4f)*h),9+13*c+l*.12f);n++;}
@@ -121,15 +123,15 @@ static void ropes(Match*m,int i){Ball*b=m->b+i;int held=b->in.k&K_HOOK&&m->t>=b-
 // ==== the punch: hold to charge, let go to fly
 static const float WIND=.08f,HIT=.2f,BACK=.45f;
 static void fist(Match*m,int i){Ball*b=m->b+i;int held=(b->in.k&K_PUNCH)!=0;V3 d=look(b->in.yaw*(2*PI/65536),b->in.pit*(PI/65536)),u=b->v;if(m->t<b->stunT){b->pw=0;return;}if(!b->pw&&held&&m->t>=b->puT){b->pw=1;b->ph=b->pc=0;b->safeT=mn(b->safeT,m->t);}
-  if(b->pw==1){float c=mn(b->ph,1);if((int)(b->pc*8)<(int)(c*8))ev(m,E_CHARGE,i,-1,c,b->p,d);b->pc=c;b->pe=d;b->ph+=DT;if(!held){b->pw=2;b->pt=b->ps=0;b->pset=0;slip(m,i);b->puD=lerp(1.5f,4,c);b->puT=m->t+b->puD;b->sup=-1;b->softT=m->t+2;b->softV=6;}}
-  else if(b->pw==2){b->pt+=DT;float c=b->pc,k=cl((b->pt-WIND)/HIT,0,1);if(b->pt<WIND)b->pe=norm(b->ground?V(d.x,mx(d.y,.12f),d.z):d);else if(b->ps<1){V3 e=b->pe;if(!b->pset){float q=dot(u,e),l=len(u);b->pw_=add(mul(e,mx(q,mn(lerp(46,72,c)*b->vs,mx(q,l*(.3f+.5f*c))+lerp(7,38,c)*b->vs))),mul(sub(u,mul(e,q)),1-.75f*c));b->punT=m->t+HIT+.4f+c;b->pd=e;b->pcap=mx(46*b->vs,len(b->pw_));b->pset=1;}
+  if(b->pw==1){float c=mn(b->ph,1);if((int)(b->pc*8)<(int)(c*8))ev(m,E_CHARGE,i,-1,c,b->p,d);b->pc=c;b->pe=d;b->ph+=DT*b->tp;if(!held){b->pw=2;b->pt=b->ps=0;b->pset=0;slip(m,i);b->puD=lerp(1.5f,4,c);b->puD/=mx(b->tp,.5f);b->puT=m->t+b->puD;b->sup=-1;b->softT=m->t+2;b->softV=6;}}
+  else if(b->pw==2){b->pt+=DT*b->tp;float c=b->pc,k=cl((b->pt-WIND)/HIT,0,1);if(b->pt<WIND)b->pe=norm(b->ground?V(d.x,mx(d.y,.12f),d.z):d);else if(b->ps<1){V3 e=b->pe;if(!b->pset){float q=dot(u,e),l=len(u);b->pw_=add(mul(e,mx(q,mn(lerp(46,72,c)*b->vs,mx(q,l*(.3f+.5f*c))+lerp(7,38,c)*b->vs))),mul(sub(u,mul(e,q)),1-.75f*c));b->punT=m->t+(HIT+.4f+c)/b->tp;b->pd=e;b->pcap=mx(46*b->vs,len(b->pw_));b->pset=1;}
       float s=k*k*(3-2*k);V3 q=add(u,mul(sub(b->pw_,u),(s-b->ps)/(1-b->ps)));if(b->ps<.5f&&s>=.5f)ev(m,E_PUNCH,i,-1,c,b->p,e);b->ps=s;b->v=q;if(b->pd.y>.05f)b->ground=0;}if(b->pt>WIND+HIT+BACK)b->pw=0;}
   if(m->t<b->punT){float l=len(u);if(m->grow&&l<=20&&b->pw==2&&b->ps>.4f){u=b->pd;l=1;}if(l>5||l==1){V3 q=add(b->p,mul(u,2.5f*b->s/l));l=mx(l,20);int hit=0;i16 L[128];int nl=near_(m,q.x,q.z,5*b->s,L,128);for(int k=0;k<nl;k++){int j=L[k];Ball*o=m->b+j;float x=(o->s-1)*BR;if(j!=i&&o->on&&!guarded(m,o)&&dxz(o->p.x,o->p.z,q.x,q.z)<4.3f*b->s+x&&fab(o->p.y-q.y)<4*b->s+x)hit=1;}if(hit){b->punT=0;slug(m,i,q,l);}}}}
 // ==== driving: half a step at a time
 static const struct{float top,boost,max,push,kick,turn,dig,brake,roll,bounce,up,down;}BL={28,37,56,15,27,42,58,24,.45f,.62f,.65f,.35f};
 static TLS_ V3 WISH[NP]; // where the keys point, once a step
 static void wish(Match*m,int i){Ball*b=m->b+i;int kk=m->t<b->stunT?0:b->in.k;float lk=b->in.yaw*(2*PI/65536);if(!(kk&15)){WISH[i]=V(0,0,0);return;}V3 F=look(lk,0),W=add(mul(F,!!(kk&K_F)-!!(kk&K_B)),mul(V(-F.z,0,F.x),!!(kk&K_R)-!!(kk&K_L)));float l=len(W);WISH[i]=l>.05f?mul(W,1/l):V(0,0,0);}
-static void face(Match*m,int i){Ball*b=m->b+i;V3 u=b->v;float lk=b->in.yaw*(2*PI/65536),mv=u.x*u.x+u.z*u.z>9?matan2(-u.x,-u.z):lk,ty=fab(ang(mv-lk))<2.1f?mv:lk;b->yaw=ang(b->yaw+cl(ang(ty-b->yaw)*11,-7,7)*DT);}
+static void face(Match*m,int i){Ball*b=m->b+i;V3 u=b->v;float lk=b->in.yaw*(2*PI/65536),mv=u.x*u.x+u.z*u.z>9?matan2(-u.x,-u.z):lk,ty=fab(ang(mv-lk))<2.1f?mv:lk;b->yaw=ang(b->yaw+cl(ang(ty-b->yaw)*11,-7,7)*b->tp*DT);}
 static void drive(Match*m,int i){Ball*b=m->b+i;const float h=HH,g=G_;int kk=m->t<b->stunT?0:b->in.k;V3 p=b->p,u=b->v,n=V(0,1,0),W=WISH[i];int k=W.x!=0||W.z!=0,hb=!!(kk&K_BRAKE),pit=pitB(b,p.x,p.z,0),ride=m->t<b->rideT;const float vs=b->vs,S_=b->s;V3 car=V(0,0,0);if(ride){car=b->rv;u=sub(u,car);}
   // super jumps: they pull you up to speed and throw everybody the same way
   u32 sm=b->ground&&S_<2&&b->speed>8&&b->speed<36?W_.supc[(int)((tw(p.x)+160)*.1f)%GN*GN+(int)((tw(p.z)+160)*.1f)%GN]:0;if(sm){V3 f=flat(u.x,u.z);float vf=sq(u.x*u.x+u.z*u.z);for(;sm;sm&=sm-1){int q=__builtin_ctz(sm);const Super*S=W_.sup+q;float X=tw(p.x-S->x);float Z=tw(p.z-S->z),s=X*S->ux+Z*S->uz+S->l;if(s>0&&s<S->l&&fab(Z*S->ux-X*S->uz)<S->w&&f.x*S->ux+f.z*S->uz>.7f){u=add(u,mul(f,mn(50*h,36-vf)));b->sup=q;}}}
@@ -140,11 +142,11 @@ static void drive(Match*m,int i){Ball*b=m->b+i;const float h=HH,g=G_;int kk=m->t
   if(b->ground){u=add(u,mul(n,(cl(-gap*230*(S_<1?1/S_:1)-vn*(S_<1?27/sq(S_):27),-1.3f*g,S_<1?150/S_:150)+g*n.y)*h));if(!was&&b->air>.25f)ev(m,E_LAND,i,-1,-vn,p,n);b->air=0;b->n=n;
     V3 T=k?norm(sub(W,mul(n,dot(W,n)))):V(0,0,0),q=sub(u,mul(n,dot(u,n)));float s=len(q);V3 f=s>.3f?mul(q,1/s):T;float al=k?dot(T,f):0,st=dot(q,T),a=0;
     if(k){if(al>-.5f&&s>2.5f&&!bn&&!sw){float an=matan2(dot(cross(f,T),n),al),e=mn((hb?BL.dig:BL.turn)*vs/mx(s,5),4)*h,th=cl(an,-e,e),si=msin(th);q=add(mul(q,sq(1-si*si)),mul(cross(n,q),si));a-=fab(th)/h*s*.05f;if(hb)a-=5;}
-      float x=mx(0,st)/top,A=al<-.2f&&s>2?BL.brake*.85f*vs:(bo?BL.kick:BL.push)*vs*mx(0,1-x*x);if(!(hb&&al>.3f))q=add(q,mul(T,A*(bn?.4f:1)*(sw&&al<0?0:1)*h));}
+      float x=mx(0,st)/top,A=al<-.2f&&s>2?BL.brake*.85f*vs:(bo?BL.kick:BL.push)*vs*mx(b->tp,.4f)*mx(0,1-x*x);if(!(hb&&al>.3f))q=add(q,mul(T,A*(bn?.4f:1)*(sw&&al<0?0:1)*h));}
     else if(hb)a-=BL.brake*vs;
-    a-=BL.roll+(W_.sf[((int)((tw(p.z)+160)*.4f)&127)*N_+((int)((tw(p.x)+160)*.4f)&127)]%4==3?.35f:0);float G=-g*f.y;if(s>1&&fab(G)>.3f)a+=G<0?k&&al>0?-G*BL.up:0:G*BL.down;
+    a-=mn(1,S_>1?vs:1)*BL.roll+(W_.sf[((int)((tw(p.z)+160)*.4f)&127)*N_+((int)((tw(p.x)+160)*.4f)&127)]%4==3?.35f:0);float G=-g*f.y;if(s>1&&fab(G)>.3f)a+=G<0?k&&al>0?-G*BL.up:0:G*BL.down;
     s=len(q);if(s>.01f)q=mul(q,mx(0,s+mx(a*h,-s))/s);u=add(q,mul(n,dot(u,n)));}
-  else{b->air+=h;if(k&&dot(u,W)<(bo?BL.boost:24)*vs)u=add(u,mul(W,(bo?13:5)*h));if(hb){float e=mexp(-1.7f*h);u.x*=e;u.z*=e;}}b->braking=hb;
+  else{b->air+=h;if(k&&dot(u,W)<(bo?BL.boost:24)*vs)u=add(u,mul(W,(bo?13:5)*b->tp*h));if(hb){float e=mexp(-1.7f*h);u.x*=e;u.z*=e;}}b->braking=hb;
   u=add(u,car);float l=len(u);u=mul(u,1-.0006f*l*h);if(l>BL.max*vs&&(S_>=1||b->ground)&&!b->fly&&m->t>=b->punT)u=mul(u,BL.max*vs/l);
   b->v=u;b->speed=l;}
 // what it ran into: low things it rolls over, walls throw it back. n: out of the wall, D: how deep

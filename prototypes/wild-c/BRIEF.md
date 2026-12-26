@@ -1,4 +1,4 @@
-# Wild smash in C: brief
+# Up the food chain, in C: brief
 
 Goal: the whole game in C. One program for the browser (WebAssembly) and Android (native), and the same rules on the server. 1024 players at 60 a second on a mid-range phone, up to 8192 on a computer.
 
@@ -45,7 +45,9 @@ Not measured: any real phone or graphics card.
 
 One looping world, four sizes, each about ten times the last: small (0.2 to 0.4 m), middle (2 to 3 m), giant (20 to 30 m), colossus (160 to 240 m, half a map tile and more). Same moves at each. Scrap makes you grow; a knockout, or too much damage (140, 300, 500%), drops you one size and scatters your scrap. Your hook pulls those up to 2.5 times your size to you; on anyone bigger it pulls you to them. A match starts with the mix bots settle at, as if it were running.
 
-The small have a layer of their own: meadows taller than they are, pebbles that stop them, mushrooms that throw them up, flowers to hook, crumbs to eat. It is a fixed table, one thing or none in each square of 5 m of the map, so it costs no memory a match and is the same for everybody. A colossus neither sees nor touches it. Everybody sees everybody; the bigger you are, the further the horizon.
+The small have a layer of their own: meadows taller than they are, pebbles that stop them, mushrooms that throw them up, flowers to hook, crumbs to eat. It is a fixed table, one thing or none in each square of 5 m of the map, so it costs no memory a match and is the same for everybody. A colossus neither sees nor touches it. Speed is hump-shaped, as with animals (Hirt et al. 2017, https://www.nature.com/articles/s41559-017-0241-4, abstract read only): flat-out 55 km/h small, 133 middle, 68 giant, 34 colossus. The clock a big one lives by (turning, winding up, punching) slows with size^.35; film models use size^.5 (https://cinematography.net/edited-pages/MiniatureFormula.htm), which left a colossus with a 5 s punch: too long to play.
+
+Everybody sees everybody; the bigger you are, the further the horizon.
 
 Why: Spore's designer blames shallow stages on "making five games at once" ([Johnson](https://www.designer-notes.com/spore-my-view-of-the-elephant/)). Katamari's director wanted big balls to crumble small again and could not ([Takahashi](https://www.gamedeveloper.com/design/postmortem-the-singular-design-of-namco-s-katamari-damacy-2004-)). In slither.io the small can kill the big, and the dead are food ([analysis](https://www.gamedeveloper.com/design/what-can-teach-us-slither-io-about-game-design-and-what-would-i-change-)).
 

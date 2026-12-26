@@ -4,7 +4,7 @@
 Client C;static u8 file[4<<20]__attribute__((aligned(16)));static u32 fr=5;static float EZ=1;static float R1(void){return rnd_u(&fr);}static float R2(void){return rnd_u(&fr)*2-1;}
 static const u8 WHITE[4]={255,255,255,255},CREAM[4]={255,242,192,255},GOLD[4]={255,177,46,255},DUST[4]={196,180,140,120},STEEL[4]={207,214,218,255},RED[4]={255,90,60,255};
 enum{KW=1,KS=2,KA=4,KD=8,KSP=16,KSH=32,KL=64,KR=128};
-void puff(V3 p,V3 v,const u8*c,float s,float l,int tile,int add_,float grow,float grav){s*=EZ;v=mul(v,sq(EZ));C.pf[C.npf++&1023]=(Puff){p,v,0,l,s,grav,grow,{c[0],c[1],c[2],c[3]},tile,add_};}
+void puff(V3 p,V3 v,const u8*c,float s,float l,int tile,int add_,float grow,float grav){s*=EZ;v=mul(v,sq(EZ));if(EZ>1)l*=sq(EZ);C.pf[C.npf++&1023]=(Puff){p,v,0,l,s,grav,grow,{c[0],c[1],c[2],c[3]},tile,add_};}
 static void burst(V3 p,const u8*c,int n,float sp,float s,float l,float gr){for(int i=0;i<n;i++)puff(p,V(R2()*sp,R1()*sp*.8f,R2()*sp),c,s*(.6f+R1()*.8f),l*(.6f+R1()*.6f),0,0,-.5f,gr);}
 static void star(V3 p,const u8*c,int n,float sp){for(int i=0;i<n;i++){float a=i*6.283f/n;puff(p,V(mcos(a)*sp,(R1()-.3f)*sp*.7f,msin(a)*sp),c,.5f,.4f,2,1,.5f,0);}}
 static float vol(V3 p){float d=len(rel(p));return d>140?0:1/(1+d*d*.0012f);}
@@ -44,7 +44,7 @@ static void step(void){if(C.scr!=S_MENU)input();m_step(&C.m);snap();events();C.s
 static void cam(float dt){Look*A=C.a+C.view,*B=C.b+C.view;Ball*b=C.m.b+C.view;V3 p=add(B->p,mul(wv(A->on?A->p:B->p,B->p),1-C.al));if(C.scr==S_MENU){C.yaw=C.spin*.08f;C.pit=-.16f;}else if(C.m.b[C.view].bot){float y=yawOf_(b);C.yaw=ang(C.yaw+ang(y-C.yaw)*mn(1,dt*2.5f));C.pit+=(-.05f-C.pit)*mn(1,dt*3);}
   float sp=b->on?b->speed/b->vs:0,k=mn(1,dt*5),Z=b->s;C.vf+=(mn(C.grow?C.m.K*TS*.5f/330:9,Z>1?1+.32f*mln(Z):Z<1?1+.16f*mln(Z):1)-C.vf)*mn(1,dt*2);
   // the ground shakes when something huge rolls by
-  for(int q=0;q<C.m.nb;q++){const Ball*o=C.m.b+C.m.bg[q];if(o->s<8*Z||o->s<5||!o->ground)continue;float d=len(rel(o->p))-o->s*BR,far=50+o->s*2;if(d<far)C.shake=mx(C.shake,mn(.85f,(1-d/far)*o->speed*.022f));}C.D+=(7+sp*.045f+(b->boosting?1.1f:0)-C.D)*k;C.fov+=(62+.5f*mn(sp,50)+(b->boosting?7:0)-C.fov)*k;if(!b->on&&C.scr!=S_MENU){C.D+=(16-C.D)*mn(1,dt*2);p.y=mx(p.y,-30);}
+  for(int q=0;q<C.m.nb;q++){const Ball*o=C.m.b+C.m.bg[q];if(o->s<8*Z||o->s<5||!o->ground)continue;float d=len(rel(o->p))-o->s*BR,far=50+o->s*2;if(d<far)C.shake=mx(C.shake,mn(.85f,(1-d/far)*o->speed/o->vs*.02f));}C.D+=(7+sp*.045f+(b->boosting?1.1f:0)-C.D)*k;C.fov+=(62+.5f*mn(sp,50)+(b->boosting?7:0)-C.fov)*k;if(!b->on&&C.scr!=S_MENU){C.D+=(16-C.D)*mn(1,dt*2);p.y=mx(p.y,-30);}
   float pi=cl(.22f-C.pit,-.1f,1.3f),D=(C.scr==S_MENU?15:C.D)*eye_(Z),hd=D*mcos(pi)*1.02f;V3 c=V(p.x+msin(C.yaw)*hd,p.y+1.7f*eye_(Z)+msin(pi)*D*.85f,p.z+mcos(C.yaw)*hd);C.shake=mn(1.3f,mx(0,C.shake-dt*1.9f));float s=C.shake*C.shake*.5f;c=add(c,V(msin(C.t*71)*s*mn(Z*1.5f,4),msin(C.t*83+1)*s*mn(Z*1.5f,4),msin(C.t*97+2)*s*mn(Z*1.5f,4)));if(pitAt(c.x,c.z,-.4f)<0){float g=hfast(c.x,c.z)+.7f*Z;if(c.y<g&&(p.y>-3||pitAt(p.x,p.z,0)<0))c.y=g;}C.cam=wrap(c);}
 EX("file_buf") void*file_buf(void){return file;}
 EX("init") int init(int n,int touch){if(!world_init(file,n))return 0;C.touch=touch;C.st=-1;C.sound=h_load(1)==1;C.wide=h_load(2)==1;C.grow=h_load(3)!=1;C.vf=1;int k=h_load(0);C.fps=k>=8&&k<=NP?k:C.grow?2048:32;C.fov=70;C.D=12;C.t=1;for(int i=0;i<8;i++)C.tc[i].id=-1;d_init();if(C.scr==S_MENU){g_start(C.grow?256:32);C.m.b[0].bot=1;}return 1;}

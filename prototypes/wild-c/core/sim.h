@@ -11,7 +11,7 @@ typedef struct{V3 p,v,pv,n;float yaw,yaw0,boost,air,pct,speed;
   u8 on,ground,latJ,fly,boosting,braking,lives,bot,out;i16 by,sup,hkby;
   u8 pw;float pt,ph,pc,ps,pcap,puD;V3 pe,pw_,pd;u8 pset;
   In in;Rope r;Bot b;u16 kos;float outT;
-  float s,vs,ls,mass,leak,rideT;V3 rn,rv;u8 st;}Ball; // s: how big, 1 is a ball of 2.5 m. vs, ls: what that does to speeds and to reach
+  float s,vs,tp,ls,mass,leak,rideT;V3 rn,rv;u8 st;}Ball; // s: how big, 1 is a ball of 2.5 m. vs, tp, ls: what that does to speeds, to the clock it lives by, and to reach
 typedef struct{float x,y,z,v,t;i16 c;}Orb; // scrap. c: whose, -1 lay there
 typedef struct{u8 k,big;i16 a,b;float v;V3 p,q;}Ev;
 enum{E_HIT=1,E_CRUNCH,E_CLANG,E_KO,E_PUNCH,E_CHARGE,E_SLAM,E_HOOK,E_UNHOOK,E_SNAP,E_YANK,E_LAND,E_JUMP,E_TREE,E_SPAWN,E_OUT,E_WIN,E_FOLD,E_EAT,E_GROW,E_BREAK};

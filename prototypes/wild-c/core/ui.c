@@ -58,7 +58,7 @@ static void hud(void){char s[64],*p;Ball*b=C.m.b+C.view,*me=C.m.b+C.me;float H=C
 static void counts(float x,float y,float w){char s[8];float g=6,k=(w-g*7)/8;for(int i=0;i<8;i++){num(s,CNT[i]);button(20+i,x+i*(k+g),y,k,40,s,C.fps==CNT[i]);}}
 void ui_frame(void){nbt=0;A_=1;C.s=cl(mn(C.w/C.dpr/(C.touch?900:1250),C.h/C.dpr/(C.touch?460:760)),.5f,1.6f)*C.dpr;C.W=C.w/C.s;C.H=C.h/C.s;float X=C.W/2,H=C.H;char s[32],*p;
   if(C.scr==S_PLAY){hud();d_ui();return;}rect(0,0,C.W,H,K,C.scr==S_MENU?.28f:.55f);float w=mn(500,C.W-40),x=X-w/2,y=mx(16,H*.5f-(C.grow||C.fps>256?232:205));const u8*c=C.scr==S_END?(C.m.win==C.me?YEL:W):W;
-  if(C.scr==S_MENU)text(X,y+58,"Wild smash",66,c,1,1,3);else if(C.scr==S_PAUSE)text(X,y+58,"Pause",56,c,1,1,2.4f);
+  if(C.scr==S_MENU)text(X,y+58,"Up the food chain",mn(66,C.W*.1f),c,1,1,3);else if(C.scr==S_PAUSE)text(X,y+58,"Pause",56,c,1,1,2.4f);
   else{if(C.m.win==C.me)text(X,y+44,"You win",56,c,1,1,2.4f);else{p=str(s,name(mx(0,C.m.win)));str(p," wins");text(X,y+44,s,46,c,1,1,2.4f);}p=num(s,C.m.b[C.me].kos);str(p," KO");text(X,y+74,s,22,YEL,1,1,1.2f);}
   y+=88;button(1,x,y,w,58,C.scr==S_MENU?"Play":C.scr==S_PAUSE?"Resume":"Again",1);y+=72;if(C.scr!=S_PAUSE){text(x,y+16,"Players",16,DIM,1,0,1);counts(x,y+24,w);y+=78;button(5,x,y,w,42,C.grow?"Mode: grow":"Mode: last one left",0);y+=54;if(!C.grow&&C.fps>256){button(4,x,y,w,42,C.wide?"Map: repeats":"Map: all in one",0);y+=54;}}else{button(2,x,y,w,42,"New match",0);y+=54;}
   button(3,x,y,w,42,C.sound?"Sound on":"Sound off",0);y+=76;how(x,y);d_ui();}
