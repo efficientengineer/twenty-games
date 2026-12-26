@@ -1,6 +1,6 @@
 # Plain balance: 4 vehicles x 5 weapons, no augments
 
-How to repeat it: `node tools/arena.mjs run 40 out.jsonl seed=80000`, then `node tools/arena.mjs show out.jsonl` (`cells=1` for every vehicle with every weapon). `node tools/botlab.mjs SEED MIN` shows what each bot does in one match: speed, distance, hits, crashes.
+How to repeat it: `node tools/arena.mjs run 40 out.jsonl seed=80000`, then `node tools/arena.mjs show out.jsonl` (`cells=1` vehicle x weapon, `pairs=1` weapon pairs, `fit=aug` augments and combinations; the model is in `tools/fit.mjs`). `node tools/botlab.mjs SEED MIN` shows what each bot does in one match: speed, distance, hits, crashes.
 
 ## How others do it
 Seen as search summaries only unless marked read; most of these sites are blocked from here.
@@ -80,3 +80,219 @@ Seven of 32 matches ended in an error in the hovercraft's bot, so matches with l
 No weapon is outside the noise. The ball levels too fast.
 
 Changes: ball's chain hits 3.4 to 2.6 a m/s, health 400 to 385. Truck health 500 to 540, mech 375 to 395, bike 270 to 285. Missiles stay at 34 (another branch had 45, set against the old bots).
+
+### Round 4: everything, 39 matches (one lost to a physics error fixed on the main branch), seeds 80500-80539
+| | win% | level | | | win% | level | units dmg/min |
+|---|---|---|---|---|---|---|---|
+| ball | 16.1 +-2.3 | +1.29 +-0.23 | | sniper | 16.1 +-1.9 | +0.02 +-0.20 | 1303 |
+| hover | 13.0 +-1.9 | -0.85 | | disc | 14.7 +-1.8 | +0.07 | 2069 |
+| heli | 13.0 +-1.9 | -0.63 | | rifle | 14.0 +-1.7 | +0.41 | 716 |
+| bike | 12.8 +-1.8 | -0.28 | | scatter | 12.9 +-1.6 | -0.38 | 713 |
+| mech | 11.9 +-1.7 | +0.75 | | launcher | 12.9 +-1.7 | +0.05 | 1240 |
+| car | 10.9 +-1.7 | -0.32 | | sticky | 12.2 +-1.5 | +0.11 | 3697 |
+| truck | 10.5 +-1.6 | +0.05 | | swarm | 10.8 +-1.4 | +0.14 | 2146 |
+| | | | | flame | 10.2 +-1.4 | -0.11 | 1004 |
+| | | | | arc | 10.0 +-1.4 | -0.31 | 942 |
+
+The coordinator's own 32 matches (seeds 2000-2031, numbers of before round 3) said the same about ball, missile pod and helicopter.
+
+Changes: ball ram 4.2 to 3.4, chain hits 2.6 to 1.9. Mech stomp 40-125 to 34-105. Health: hovercraft 280 to 310, helicopter 290 to 305, car 350 to 370. Sniper 100 to 94. Arc gun 4.8 to 5.2. Flame range 21 to 22 m.
+
+### Round 5: everything, 36 matches, seeds 80600-80635
+```
+fit, 36 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+ball                         40   17.4  2.5   2.2   1.09  0.23   4.8            4965    289
+car                          40   13.7  2.1   0.6  -0.12  0.23  -0.5            4257    189
+hover                        44   12.0  1.8  -0.2  -0.21  0.22  -1.0            4392    208
+truck                        42   12.0  1.8  -0.3   0.21  0.22   1.0            4716    219
+bike                         39   11.8  1.8  -0.4  -0.11  0.23  -0.5            4316    205
+heli                         41   11.0  1.7  -0.8  -0.88  0.22  -3.9            3864    130
+mech                         42   10.5  1.6  -1.2   0.03  0.22   0.2            4772    245
+
+fit, 36 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+launcher                     65   15.5  2.0   1.7   0.12  0.19   0.6            1849     27
+rifle                        65   13.8  1.8   0.7  -0.07  0.19  -0.4             609     57
+disc                         62   13.6  1.8   0.6   0.29  0.20   1.5            2101     55
+swarm                        63   13.5  1.8   0.6   0.10  0.20   0.5            2051    107
+flame                        63   12.9  1.7   0.3   0.32  0.20   1.6             980     57
+scatter                      68   11.4  1.5  -0.7  -0.31  0.19  -1.6             828    100
+sniper                       65   11.1  1.5  -0.9  -0.04  0.20  -0.2            1163    129
+sticky                       63   10.9  1.5  -1.0  -0.08  0.20  -0.4            3540     51
+arc                          62   10.6  1.5  -1.2  -0.34  0.20  -1.7            1121     78
+```
+Changes: ball ram against vehicles 4.6 to 3.6, health 385 to 365. It took the most rivals out, and each one is worth a lot of XP.
+
+## Cells and pairs, rounds 3 to 5 together (100 matches; the numbers moved a little between them)
+Every cell and pair is what is left after its two parts are taken out, pulled towards 0 by what the data allows (`cells=1 pairs=1`). No cell and no pair stands out: the largest |z| is 1.5, and a real spread of 0.11 to 0.16 in strength means about 1 to 2 points of win rate.
+```
+fit, 100 matches: vehicle     n   win%  +-     z     lv    +-     z   dmg/min units rivals
+ball                        112   15.7  1.6   2.1   1.20  0.18   6.7            5100    293
+heli                        114   13.3  1.4   0.6  -0.66  0.18  -3.8            3899    132
+bike                        111   13.2  1.4   0.5  -0.33  0.18  -1.9            4066    207
+hover                       116   12.6  1.4   0.1  -0.52  0.18  -3.0            4003    200
+car                         112   11.7  1.3  -0.6  -0.23  0.18  -1.3            4276    195
+truck                       121   11.1  1.2  -1.1   0.13  0.18   0.7            4813    221
+mech                        114   10.5  1.2  -1.6   0.42  0.18   2.4            5025    258
+
+fit, 100 matches: weapon      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+sniper                      179   14.2  1.4   1.3  -0.03  0.15  -0.2            1271    132
+disc                        178   13.4  1.3   0.7   0.12  0.15   0.8            2085     59
+launcher                    177   13.4  1.3   0.7   0.06  0.15   0.4            1603     25
+rifle                       181   13.3  1.3   0.6   0.16  0.15   1.0             673     62
+swarm                       178   12.3  1.2  -0.2   0.15  0.15   1.0            2090     96
+sticky                      178   12.1  1.2  -0.4   0.11  0.15   0.7            3639     59
+scatter                     185   12.0  1.2  -0.4  -0.30  0.15  -2.0             784     95
+flame                       175   11.4  1.2  -0.9   0.05  0.15   0.3             962     65
+arc                         169   10.7  1.1  -1.5  -0.31  0.15  -2.0            1021     73
+
+vehicle x weapon, parts taken out    n   win%  +-     z     lv    +-     z
+hover+disc                   26   13.4  1.2   0.8   0.06  0.16   0.4
+heli+rifle                   27   13.3  1.2   0.7   0.10  0.16   0.6
+bike+sniper                  25   13.1  1.1   0.5  -0.00  0.16  -0.0
+truck+arc                    23   13.0  1.1   0.5   0.12  0.16   0.7
+bike+launcher                28   13.0  1.1   0.4   0.08  0.16   0.5
+mech+disc                    26   12.9  1.1   0.4   0.03  0.16   0.2
+car+sniper                   17   12.8  1.1   0.3   0.04  0.17   0.2
+truck+rifle                  38   12.8  1.1   0.3   0.06  0.16   0.4
+ball+sticky                  30   12.8  1.1   0.3   0.05  0.16   0.3
+heli+scatter                 24   12.8  1.1   0.3  -0.18  0.16  -1.1
+hover+arc                    18   12.8  1.1   0.2   0.02  0.17   0.1
+ball+launcher                15   12.8  1.1   0.2   0.02  0.17   0.1
+hover+sticky                 20   12.7  1.1   0.2   0.07  0.17   0.4
+truck+disc                   26   12.7  1.1   0.2   0.03  0.16   0.2
+mech+sniper                  30   12.7  1.1   0.2   0.04  0.16   0.3
+mech+swarm                   20   12.7  1.1   0.2  -0.01  0.17  -0.1
+bike+flame                   31   12.7  1.1   0.2   0.03  0.16   0.2
+ball+swarm                   25   12.7  1.1   0.2  -0.02  0.16  -0.1
+heli+flame                   32   12.7  1.1   0.2  -0.06  0.16  -0.4
+heli+sticky                  22   12.7  1.1   0.1   0.10  0.17   0.6
+car+flame                    23   12.6  1.1   0.1  -0.08  0.16  -0.5
+mech+scatter                 35   12.6  1.1   0.1   0.07  0.16   0.5
+heli+swarm                   23   12.6  1.1   0.1   0.13  0.16   0.8
+ball+disc                    25   12.6  1.1   0.1   0.00  0.16   0.0
+car+scatter                  28   12.6  1.1   0.1   0.05  0.16   0.3
+car+swarm                    25   12.6  1.1   0.1   0.03  0.16   0.2
+heli+launcher                24   12.6  1.1   0.1   0.04  0.16   0.3
+car+launcher                 32   12.6  1.1   0.1   0.03  0.16   0.2
+ball+flame                   27   12.6  1.1   0.1   0.04  0.16   0.2
+hover+scatter                26   12.5  1.1   0.0   0.06  0.16   0.4
+bike+swarm                   28   12.5  1.1   0.0   0.01  0.16   0.1
+bike+sticky                  23   12.5  1.1   0.0   0.01  0.16   0.1
+ball+arc                     25   12.5  1.1   0.0   0.01  0.16   0.0
+truck+scatter                37   12.5  1.1   0.0  -0.02  0.16  -0.1
+mech+rifle                   20   12.4  1.1  -0.1   0.00  0.17   0.0
+car+rifle                    20   12.4  1.1  -0.1  -0.12  0.17  -0.7
+mech+launcher                30   12.4  1.1  -0.1  -0.04  0.16  -0.3
+heli+sniper                  19   12.4  1.1  -0.1   0.04  0.17   0.3
+truck+flame                  17   12.4  1.1  -0.1   0.04  0.17   0.3
+car+arc                      31   12.4  1.1  -0.1   0.02  0.16   0.1
+bike+arc                     24   12.4  1.1  -0.1  -0.10  0.16  -0.6
+hover+flame                  25   12.4  1.1  -0.1   0.07  0.16   0.4
+ball+scatter                 14   12.4  1.1  -0.1  -0.02  0.17  -0.1
+mech+arc                     22   12.4  1.1  -0.1   0.01  0.17   0.1
+car+sticky                   25   12.3  1.1  -0.2  -0.06  0.16  -0.4
+truck+sniper                 24   12.3  1.1  -0.2  -0.05  0.16  -0.3
+hover+sniper                 30   12.3  1.1  -0.2  -0.05  0.16  -0.3
+truck+sticky                 33   12.3  1.1  -0.2  -0.10  0.16  -0.6
+hover+rifle                  26   12.3  1.1  -0.2  -0.01  0.16  -0.1
+truck+swarm                  25   12.3  1.1  -0.2   0.04  0.16   0.3
+bike+disc                    21   12.3  1.1  -0.2  -0.08  0.17  -0.5
+ball+rifle                   29   12.3  1.1  -0.2  -0.07  0.16  -0.4
+truck+launcher               19   12.2  1.1  -0.3  -0.11  0.17  -0.7
+mech+sticky                  25   12.2  1.1  -0.3  -0.07  0.16  -0.4
+mech+flame                   20   12.1  1.1  -0.3  -0.03  0.17  -0.2
+car+disc                     23   12.1  1.1  -0.4   0.09  0.16   0.5
+hover+swarm                  32   12.1  1.1  -0.4  -0.20  0.16  -1.2
+bike+scatter                 21   12.1  1.1  -0.4   0.03  0.17   0.2
+bike+rifle                   21   12.0  1.1  -0.4   0.04  0.17   0.2
+heli+arc                     26   12.0  1.1  -0.4  -0.07  0.16  -0.4
+hover+launcher               29   12.0  1.1  -0.5  -0.02  0.16  -0.1
+ball+sniper                  34   11.9  1.1  -0.5  -0.02  0.16  -0.1
+heli+disc                    31   11.5  1.0  -0.9  -0.12  0.16  -0.7
+real spread between them, in strength: 0.11
+
+weapon pair, parts taken out    n   win%  +-     z     lv    +-     z
+arc+launcher                 26   13.7  1.7   0.7   0.11  0.16   0.7
+launcher+rifle               19   13.6  1.8   0.7  -0.01  0.16  -0.1
+flame+swarm                  19   13.6  1.8   0.6   0.05  0.16   0.3
+arc+rifle                    20   13.5  1.7   0.6   0.02  0.16   0.1
+flame+rifle                  29   13.2  1.7   0.4   0.18  0.16   1.2
+sticky+swarm                 30   13.2  1.7   0.4   0.07  0.16   0.4
+sniper+sticky                27   13.2  1.7   0.4   0.02  0.16   0.1
+disc+scatter                 28   13.2  1.7   0.4  -0.03  0.16  -0.2
+launcher+sticky              20   13.1  1.7   0.4  -0.02  0.16  -0.1
+disc+sticky                  22   13.1  1.7   0.3  -0.02  0.16  -0.1
+flame+scatter                19   13.0  1.7   0.3  -0.10  0.16  -0.6
+disc+sniper                  16   13.0  1.7   0.3   0.03  0.16   0.2
+arc+flame                    16   13.0  1.7   0.3  -0.10  0.16  -0.7
+sniper+swarm                 22   12.9  1.7   0.2  -0.01  0.16  -0.0
+scatter+sticky               20   12.9  1.7   0.2   0.04  0.16   0.3
+rifle+swarm                  22   12.7  1.6   0.2  -0.09  0.16  -0.5
+flame+sniper                 22   12.7  1.6   0.1  -0.05  0.16  -0.3
+arc+scatter                  20   12.7  1.6   0.1  -0.00  0.16  -0.0
+disc+swarm                   18   12.6  1.6   0.1  -0.03  0.16  -0.2
+launcher+sniper              25   12.5  1.6   0.0  -0.01  0.16  -0.1
+rifle+scatter                27   12.5  1.6  -0.0  -0.06  0.16  -0.4
+flame+sticky                 24   12.4  1.6  -0.1   0.04  0.16   0.3
+disc+rifle                   27   12.3  1.6  -0.1   0.03  0.16   0.2
+arc+disc                     26   12.3  1.6  -0.2   0.02  0.16   0.1
+arc+sticky                   21   12.2  1.6  -0.2   0.00  0.16   0.0
+launcher+scatter             22   12.2  1.6  -0.2   0.07  0.16   0.4
+rifle+sniper                 23   12.2  1.6  -0.2   0.04  0.16   0.3
+disc+launcher                19   12.2  1.6  -0.2  -0.02  0.16  -0.2
+launcher+swarm               22   12.1  1.6  -0.2  -0.07  0.16  -0.4
+scatter+swarm                24   12.0  1.5  -0.3   0.08  0.16   0.5
+arc+sniper                   19   11.9  1.6  -0.4  -0.04  0.16  -0.2
+scatter+sniper               25   11.7  1.5  -0.5   0.01  0.16   0.0
+disc+flame                   22   11.5  1.5  -0.6   0.02  0.16   0.1
+arc+swarm                    21   11.0  1.4  -1.0  -0.01  0.16  -0.1
+flame+launcher               24   10.8  1.4  -1.1  -0.05  0.16  -0.3
+rifle+sticky                 14   10.2  1.4  -1.5  -0.13  0.16  -0.8
+real spread between them, in strength: 0.16
+
+|z| over 2                    n   win%  +-     z     lv    +-     z
+v ball                      112   15.7  1.6   2.1   1.20  0.18   6.7
+v heli                      114   13.3  1.4   0.6  -0.66  0.18  -3.8
+v hover                     116   12.6  1.4   0.1  -0.52  0.18  -3.0
+g scatter                   185   12.0  1.2  -0.4  -0.30  0.15  -2.0
+g arc                       169   10.7  1.1  -1.5  -0.31  0.15  -2.0
+v mech                      114   10.5  1.2  -1.6   0.42  0.18   2.4
+of 230 numbers about 10 are this far out by chance
+```
+
+## Does a short match rank like a full one?
+12 full matches (fast=1, seeds 80700-80711, 1244 s each) against the short rounds 4 and 5 (701 s). The numbers differ slightly: the ball was lowered in between.
+- The differences between full and short are about as large as chance makes them: mean square z 1.35 for the win strength and 1.10 for the level, where 1 is pure chance. Two short rounds against each other give 0.77 and 1.11.
+- The levels correlate 0.51 (two short rounds: 0.77), the win strength 0.12 (two short rounds: 0.31). Everything is close to even, so there is little ranking left to agree on.
+- Largest differences: the rifle won less in full matches (6.1 +-1.8%, short 13 to 14), the helicopter levelled better.
+So nothing says that short matches mislead, but 12 full ones can't prove that they don't. The rifle is worth 40 full matches.
+
+### Round 6: the lowered ball, 12 matches, seeds 80800-80811
+```
+fit, 12 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+truck                        16   18.8  5.2   1.4   0.83  0.37   2.2            4813    265
+hover                        13   15.2  4.1   0.7  -0.41  0.42  -1.0            4408    200
+heli                         14   14.1  3.9   0.4  -0.75  0.40  -1.9            3901    163
+car                          14   13.8  3.6   0.4   0.26  0.38   0.7            4269    276
+bike                         12   11.7  3.2  -0.2  -0.15  0.41  -0.4            4207    219
+mech                         13    9.9  3.4  -0.7  -0.00  0.42  -0.0            4945    277
+ball                         14    7.2  2.5  -1.7   0.22  0.41   0.5            4463    265
+
+fit, 12 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+arc                          22   19.4  4.5   1.8   0.77  0.36   2.1            1248    117
+rifle                        22   14.3  3.7   0.5  -0.16  0.36  -0.4             524     59
+swarm                        23   12.6  3.1   0.0   0.64  0.34   1.9            2096    102
+scatter                      18   12.6  3.2   0.0   0.13  0.38   0.4             966    125
+launcher                     22   12.6  3.2   0.0  -0.06  0.36  -0.2            1798     37
+disc                         20   11.7  3.2  -0.2  -0.19  0.35  -0.5            1906     51
+sniper                       22   11.7  2.9  -0.3  -0.56  0.34  -1.6            1140    137
+flame                        21   11.5  3.0  -0.3  -0.11  0.35  -0.3             880     68
+sticky                       22    8.3  2.4  -1.5  -0.46  0.35  -1.3            3466     55
+```
+The ball's level went from +1.09 to +0.22. Its win rate was 7.2 +-2.5% here and 20.8 +-5.4% in the full matches with the same numbers: too few to say more.
+
+## Where it stands
+- Even within the noise: all nine weapons (100 matches, 10.7 to 14.2%), every cell, every pair.
+- Vehicles 10.5 to 13.3% besides the ball, which was lowered after that.
+- Open: the ball needs 40 matches with its last numbers. The helicopter levels slowly (-0.66) but wins its share. The arc gun, the mech and the truck are at the low end, the sniper at the high end.
+- All of it is measured on bots. They don't use cover, bait or feint, so what rewards that (sniper, sticky traps, disc catches, helicopter height) may be stronger with people.
