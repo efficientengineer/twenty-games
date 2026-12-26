@@ -149,7 +149,7 @@ const CARDS={
 // troops march down every road to the bases at its end. n: how many to each, t: seconds between two sends. Ranks 2 and 4 send more, 3 and 5 send sooner
 const TROOP={runner:{n:4,t:30},brute:{n:1,t:50},flyer:{n:3,t:36},hunter:{n:1,t:40}},troop=(k,r)=>({n:TROOP[k].n+(r>>1),t:Math.round(TROOP[k].t*[1,.72,.52][r-1>>1])});
 const WP={rifle:{dmg:13,rate:5.6,range:170,sp:.012,bot:48,n:'Rifle'},sniper:{dmg:88,rate:.85,range:230,pierce:1,sp:.001,bot:95,n:'Sniper'},scatter:{dmg:9.5,rate:1.3,range:60,sp:.2,sv:.055,pel:12,bot:26,n:'Scattergun'},flame:{dmg:10,rate:10,range:21,bot:19,n:'Flamethrower'},launcher:{dmg:85,rate:1.05,range:120,rad:6,bot:50,n:'Grenades'}};
-const QT={bike:4,car:5,truck:7,heli:7},SPT={strike:45,emp:28,mines:22,grav:26,meteor:40,nova:34};
+const QT={bike:4,car:4,truck:4,heli:4},SPT={strike:45,emp:28,mines:22,grav:26,meteor:40,nova:34};
 
 // --- small maths
 const V=(x=0,y=0,z=0)=>({x,y,z}), add=(a,b)=>V(a.x+b.x,a.y+b.y,a.z+b.z), sub=(a,b)=>V(a.x-b.x,a.y-b.y,a.z-b.z),
