@@ -300,3 +300,36 @@ The ball's level went from +1.09 to +0.22. Its win rate was 7.2 +-2.5% here and 
 ### Farm 1: all augments, 424 matches on build 28c7d10 (six machines so far)
 Vehicles 11.8 to 12.8% except the helicopter at 13.9 +-0.7. Weapons: rifle 14.2, sniper 13.5, scatter 13.0, flame 12.9, launcher 12.3, swarm 12.1, arc 11.9, sticky 11.6, disc 11.2, each +-0.5. Augments 12.0 to 13.0, combinations 12.2 to 13.3 (shrunk).
 Changes: disc damage 44 to 47, sticky 74 to 77, arc 5.2 to 5.4, helicopter health 305 to 292. The rifle waits for the full-length matches.
+
+### Round 7: full length, 48 matches (fast=1, seeds 85000-85047)
+```
+fit, 48 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+truck                        58   15.1  2.3   1.2   0.04  0.18   0.2            7918    319
+ball                         54   14.5  2.3   1.0   0.40  0.19   2.1            7722    349
+heli                         54   14.1  2.2   0.8  -0.02  0.19  -0.1            6710    175
+car                          53   13.4  2.1   0.5   0.11  0.19   0.6            6568    293
+hover                        54   10.7  1.8  -0.9  -1.18  0.20  -6.1            6144    229
+mech                         56   10.4  1.7  -1.1   0.42  0.19   2.3            7862    323
+bike                         55   10.1  1.7  -1.2   0.23  0.19   1.2            6937    288
+
+fit, 48 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+swarm                        85   14.6  1.9   1.2   0.40  0.16   2.5            3370    130
+flame                        85   13.7  1.8   0.7  -0.02  0.16  -0.1            1419     79
+disc                         90   13.7  1.7   0.7   0.02  0.16   0.2            3590     96
+sniper                       83   13.0  1.7   0.3  -0.00  0.16  -0.0            2124    170
+scatter                      87   12.6  1.6   0.1  -0.28  0.16  -1.8            1276    128
+arc                          85   12.4  1.6  -0.1  -0.07  0.16  -0.4            2007    123
+sticky                       85   12.1  1.6  -0.2   0.00  0.16   0.0            5197     68
+rifle                        86   11.8  1.6  -0.4   0.01  0.16   0.1            1620    109
+launcher                     82    9.2  1.3  -2.1  -0.07  0.16  -0.4            1911     38
+```
+Largest |z| of a win rate among cells and pairs: 1.0. With the 12 full matches from before (60 in all): ball 15.2 +-1.7, rifle 10.5 +-1.1, both within the noise. The rifle's 6.1% was chance. Clear in full matches: the hovercraft levels slowly (-1.14, z -7.8), the launcher is a little weak (10.2 +-1.1), the missile pod levels a little fast (+0.41).
+
+Changes: hovercraft health 310 to 345, crash damage 1.8 to 1.5. Launcher damage 66 to 68, rate 0.8 to 0.85, blast 5 to 5.5 m. Missiles 34 to 32.
+
+### The bots, second look
+`botlab` now also prints how long a bot stands still, has no target, and what costs it health. The three least human habits, all fixed:
+- It parked in a ring it was taking, up to 41% of its time standing still. Now it circles in the ring (that helicopter: 2%).
+- It took a pack for one unit when it chose its distance, and units cost it the most health. Now it counts them.
+- It fought units until it died, and never hid. Below 35% health it breaks off, behind a hill or a building if there is one.
+Still missing: bait, feints, catching up with where a rival will be after a turn, and short-range bots still spend much of a drive out of reach.

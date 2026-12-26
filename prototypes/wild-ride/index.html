@@ -437,8 +437,8 @@ MOD('disc',{
 // Hovercraft: floats, keeps its momentum every way, faces the crosshair while it drifts another way. Space with a direction carves (the speed turns, it doesn't go), Space alone brakes. Shift kicks where the keys point.
 // d.look: the nose follows the crosshair and the keys go as you look, for camera, stick and super jumps
 MOD('hover',{
-  veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:310,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,ramK:1,cam:[7.4,2.7],slot:1,
-    top:30,acc:18,side:.92,back:.75,grip:1.5,coast:.3,carve:3.4,brake:27,kick:7,turn:5,lift:1,crash:[5.5,1.8],tree:14,treeLoss:.5,ramD:2.4,rmD:3,dot:9,snd:[66,1.5],qt:4}},
+  veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:345,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,ramK:1,cam:[7.4,2.7],slot:1,
+    top:30,acc:18,side:.92,back:.75,grip:1.5,coast:.3,carve:3.4,brake:27,kick:7,turn:5,lift:1,crash:[5.5,1.5],tree:14,treeLoss:.5,ramD:2.4,rmD:3,dot:9,snd:[66,1.5],qt:4}},
   cards:{hover:{t:'veh',n:'Hovercraft',d:'Glides any way while you aim, also over water. Hates bumps',i:'hover'},
     sidew:{t:'va',q:'hover',n:'Sidewinder',d:'Gliding sideways: 50% more damage',i:'crit'},
     ghosts:{t:'va',q:'hover',n:'Ghost step',d:'Starting a boost: nothing hits you for a moment',i:'shield'},
@@ -942,7 +942,7 @@ MOD('sticky',{
 // ---- mods/swarm.js
 MOD('swarm',{
   // tubes: missiles in a volley, lock: seconds for each lock, cone: half the lock circle (rad), turn: sideways pull (m/s2), spd: top speed, life: seconds of fuel, see: degrees off its nose where it loses you, fuse: how near is a hit, arm: seconds before it hits at full force
-  wp:{swarm:{dmg:34,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
+  wp:{swarm:{dmg:32,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
   cards:{swarm:{t:'gun',n:'Missile pod',d:'Hold to lock on, let go to fire',i:'siege'},
     laser:{t:'wa',q:'swarm',mt:1,n:'Laser guided',d:'Keep the crosshair on them: missiles turn twice as hard',i:'crit'},
     wolf:{t:'wa',q:'swarm',mt:1,n:'Wolfpack',d:'Every hit lets three small missiles loose',i:'hunters'},
@@ -1118,7 +1118,7 @@ const CARDS={
   tesla:{t:'aug',r:2,m:3,n:'Tesla hull',d:'Lightning strikes the nearest rival without pause',i:'emp'},quake:{t:'aug',r:2,m:2,n:'Quake landing',d:'Big landings hit everything around you',i:'brute'},jugger:{t:'aug',r:2,m:3,n:'Juggernaut',d:'+45% health',i:'armor'},berserk:{t:'aug',r:2,m:3,n:'Berserker',d:'+30% damage',i:'skull'},phoenix:{t:'aug',r:2,m:1,n:'Phoenix',d:'Once a minute, survive what would kill you',i:'flame'},walkers:{t:'aug',r:2,m:9,n:'War machine',d:'A walker marches on every rival base',i:'walker'},over:{t:'aug',r:2,m:2,n:'Overcharge',d:'Your special recharges twice as fast',i:'arsenal'}},CK=Object.keys(Object.assign(CARDS,...MODS.map(m=>m.cards||{})));
 // troops march down every road to the bases at its end. n: how many to each, t: seconds between two sends. Ranks 2 and 4 send more, 3 and 5 send sooner
 const TROOP={runner:{n:4,t:30},brute:{n:1,t:50},flyer:{n:3,t:36},hunter:{n:1,t:40}},troop=(k,r)=>({n:TROOP[k].n+(r>>1),t:Math.round(TROOP[k].t*[1,.72,.52][r-1>>1])});
-const WP={rifle:{dmg:13,rate:5.6,range:170,sp:.012,bot:48,n:'Rifle'},sniper:{dmg:94,rate:.95,range:230,sp:.001,bot:95,n:'Sniper'},scatter:{dmg:11.5,rate:1.3,range:60,sp:.17,sv:.055,pel:12,bot:26,n:'Scattergun'},flame:{dmg:10,rate:10,range:22,bot:20,n:'Flamethrower'},launcher:{dmg:66,rate:.8,range:120,rad:5,bot:50,n:'Grenades'}};
+const WP={rifle:{dmg:13,rate:5.6,range:170,sp:.012,bot:48,n:'Rifle'},sniper:{dmg:94,rate:.95,range:230,sp:.001,bot:95,n:'Sniper'},scatter:{dmg:11.5,rate:1.3,range:60,sp:.17,sv:.055,pel:12,bot:26,n:'Scattergun'},flame:{dmg:10,rate:10,range:22,bot:20,n:'Flamethrower'},launcher:{dmg:68,rate:.85,range:120,rad:5.5,bot:50,n:'Grenades'}};
 // what a weapon augment does to the numbers. fat: how far beside a target still hits
 const WA={saw:s=>{s.dmg*=2.1;s.rate*=1.2;s.range=45;s.bot=30;s.fat=.5},far:s=>{s.range+=60;s.bot=110},semi:s=>{s.dmg*=.5;s.rate*=3},trick:(s,air)=>{if(air){s.dmg*=2;s.rate*=2}},rail:s=>{s.dmg*=1.15;s.pierce=9},rico:s=>{},
   slug:s=>{s.dmg*=7.5;s.pel=1;s.sv=0;s.sp=.002;s.range=170;s.bot=75},flak:s=>{s.dmg*=4.4;s.pel=1;s.sv=0;s.sp=.004;s.range=140;s.bot=65;s.fat=2.5;s.rad=7},auto:s=>{s.dmg*=.55;s.rate*=2.6},breach:s=>{},recoil:s=>{s.dmg*=1.35},dragon:s=>{}};
