@@ -1,8 +1,8 @@
 // Sticky bombs. Hold to lay them, let go and they stay, press again and all of them go off. Your own blast throws you but never hurts you
 MOD('sticky',{
   // clip: bombs loaded, max: bombs out, re: seconds to load one, also while the other gun is out, arm: seconds before it can go off, st: what each further bomb adds on one target
-  wp:{sticky:{dmg:74,rate:3.2,range:60,rad:6.5,bot:34,clip:6,max:6,re:.85,arm:.6,st:.9,n:'Sticky bombs'}},
-  cards:{sticky:{t:'gun',n:'Sticky bombs',d:'Hold to lay bombs, click again to blow them all. Your own blast throws you',i:'mines'}},
+  wp:{sticky:{dmg:74,rate:3.2,range:60,rad:6.5,bot:34,est:.35,clip:6,max:6,re:.85,arm:.6,st:.9,n:'Sticky bombs'}},
+  cards:{sticky:{t:'gun',n:'Sticky bombs',d:'Hold to lay them, click again to blow them all up',i:'sticky'}},
   sim(X){const {S,P,PL,NP,GUN,ENEMY,WP,RAPIER,world,map,rand,DT,ev,each,foes,spotOf,open,land1,gunStats,rideOf,gunOf,gunsOf,alive,exec,G,SOLID,VEHICLE,trainRay,rayGround,pCross,pMap,pVec,barrelsBy,minesBy,hurt,strikeAt}=X;
     const g=13,B=[],R=new Map(),done=new Map(),bang=[],st=PL.map(()=>({clip:6,n:0,hold:0,was:0,hot:0,k:0,val:0})),mine=i=>i===S.me||S.auth&&PL[i].bot,Q=S.sticky={B,R,st,armed:b=>S.t>=b.t+b.arm};let tk=0;
     const toi=h=>h?h.timeOfImpact??h.toi:1e9,of=i=>B.filter(b=>b.o===i),ready=i=>B.some(b=>b.o===i&&S.t>=b.t+b.arm-.12);
@@ -13,8 +13,8 @@ MOD('sticky',{
       foes(S.me,(k,e,x,z,r)=>{if(k==='c')return;const q=spotOf([k,e]);if(!q)return;const w=V(wr(q.x-o.x),q.y-o.y,wr(q.z-o.z)),l=dot(w,d);if(l>2&&l<t+r&&len(sub(w,mul(d,l)))<r*(S.ease||1))t=Math.min(t,l)});
       const q=add(o,mul(d,t));if(j){q.x+=(rand()-.5)*j;q.z+=(rand()-.5)*j}return{p:m,v:arc(m,q,36+Math.max(0,v?dot(v.vel,d):0))}};
     // one step of flight. What it hit, or 0
-    const fly=(b,own)=>{b.v.y-=g*DT;const p0=b.p,q=add(p0,mul(b.v,DT)),c=pCross(p0,q);if(c){b.p=pMap(c.F,c.G,q);b.v=pVec(c.F,c.G,b.v);return 0}
-      const L=len(b.v)*DT||1e-6,d=mul(b.v,DT/L),h=world.castRayAndGetNormal(new RAPIER.Ray(p0,d),L,true,undefined,G(0xffff,SOLID|VEHICLE),undefined,own),T=trainRay(p0,d,L),w=toi(h);
+    const fly=(b,own,h0=DT)=>{const p0=b.p,mv=V(b.v.x*h0,(b.v.y-g*h0/2)*h0,b.v.z*h0),q=add(p0,mv);b.v.y-=g*h0;const c=pCross(p0,q);if(c){b.p=pMap(c.F,c.G,q);b.v=pVec(c.F,c.G,b.v);return 0}
+      const L=len(mv)||1e-6,d=mul(mv,1/L),h=world.castRayAndGetNormal(new RAPIER.Ray(p0,d),L,true,undefined,G(0xffff,SOLID|VEHICLE),undefined,own),T=trainRay(p0,d,L),w=toi(h);
       for(const e of S.enemies){const y=q.y-e.y;if(e.o===b.o||y<-6||y>18||e.gone||e.dead)continue;const x0=q.x-e.x;if(x0>6&&x0<900||x0<-6&&x0>-900)continue;const E=ENEMY[e.type],x=wr(x0),z=wr(q.z-e.z),r=E.r+.35;if(x*x+z*z<r*r&&q.y>e.y-(E.air?E.r:.3)&&q.y<e.y+(E.air?E.r:E.h)+.3){b.p=q;return{k:'e',id:e.id,ob:e,off:V(x,q.y-e.y,z)}}}
       for(const p of PL)if(p.i!==b.o&&p.av?.on&&!p.av.vid&&!p.av.safe&&Math.hypot(wr(q.x-p.av.x),q.y-p.av.y-.9,wr(q.z-p.av.z))<1.1){b.p=q;return{k:'p',id:p.i,ob:p,off:V(wr(q.x-p.av.x),q.y-p.av.y,wr(q.z-p.av.z))}}
       if(T&&T.t<w){const c=S.tc[T.id/10|0][T.id%10],C=Math.cos(c.yaw),N=Math.sin(c.yaw);b.p=add(p0,mul(d,T.t));const x=wr(b.p.x-c.x),z=wr(b.p.z-c.z);return{k:'t',id:T.id,ob:c,off:V(x*C-z*N,b.p.y-c.y,x*N+z*C)}}
@@ -40,7 +40,7 @@ MOD('sticky',{
       down(){const q=st[S.me];if(!ready(S.me))return 0;q.q=1;return 1},label:()=>ready(S.me)?'Boom':'',
       trig(s,G,held){const q=st[S.me],e=held&&!q.was;q.was=held;if(q.q||e&&ready(S.me)){q.q=0;blow(S.me);q.hold=S.t+.35;return 0}return held&&S.t>=q.hold&&q.clip>=1},
       fire({i,s,v}){const a=aim(s,v,1.3);put(i,s,a.p,a.v,v?.body)},aid:()=>null,
-      path(s,v){const q=st[S.me];if(!S.input.fire||S.t<q.hold)return null;const a=aim(s,v),b={...a,o:S.me},L=[b.p];let n=0,h=0;while(!h&&n++<240){h=fly(b,v?.body);if(h||n%3===0)L.push(b.p)}let foe=0;reach(S.me,[{...b,r:s.rad,dmg:1,s}],()=>foe=1);return{L,r:s.rad,foe}},
+      path(s,v){const q=st[S.me];if(!S.input.fire||S.t<q.hold)return null;const a=aim(s,v),b={...a,o:S.me},L=[b.p];let n=0,h=0;while(!h&&n++<70){h=fly(b,v?.body,DT*3);L.push(b.p)}let foe=0;reach(S.me,[{...b,r:s.rad,dmg:1,s}],()=>foe=1);return{L,r:s.rad,foe}},
       // at the target, or on the ground it is about to cross
       bot({i,v,W,T,s,D}){const q=st[i];if(q.clip<1)return;const o=T[1],u=T[0]==='v'?o.vel:T[0]==='e'?V(o.vx||0,0,o.vz||0):V(),m=add(v.pos,V(0,v.d.half[1]+.6,0)),far=Math.hypot(wr(s.x-m.x),wr(s.z-m.z)),t=far/38+(T[0]==='v'&&rand()<.5?.7:0),e=.6+far*.045,c=V(s.x+u.x*t+(rand()-.5)*2*e,s.y,s.z+u.z*t+(rand()-.5)*2*e);if(t>far/38+.1&&!(T[0]==='v'&&o.d.heli))c.y=map.hfast(c.x,c.z);put(i,W,m,arc(m,c,36+Math.max(0,dot(v.vel,D))),v.body)}};
     // is player q shooting, and along which line
@@ -54,7 +54,7 @@ MOD('sticky',{
     const rec=new Uint8Array(136),dv=new DataView(rec.buffer),KS='wvept';let rot=0;
     return{step(){for(const p of PL){const q=st[p.i],k=gunsOf(p.i).includes('sticky');if(!k||!mine(p.i))continue;const s=gunStats(p.i,'sticky');q.max=s.clip;q.clip=Math.min(s.clip,q.clip+DT/s.re*s.rate/WP.sticky.rate);if(p.i===S.me){q.arm=0;if(gunOf(p.i)!=='sticky'){q.was=S.input.fire;q.q=0}}}
         for(let j=B.length-1;j>=0;j--){const b=B[j];if(!b)continue;const dead=!alive(b.o)||(b.o===S.me?!P.alive:!rideOf(b.o));if(dead||S.t-b.t>(b.k==='w'?30:10)){drop(b,1);continue}
-          if(b.fl){const h=fly(b,b.own);if(h){b.fl=0;Object.assign(b,h);ev('stuck',{p:{...b.p},k:b.k,me:b.o===S.me,you:b.k==='v'&&P.vehicle?.id===b.id})}else if(b.p.y<-20||S.t-b.t>6)drop(b);continue}
+          if(b.fl){const h=fly(b,b.own);if(h){b.fl=0;Object.assign(b,h);ev('stuck',{p:{...b.p},on:b.k,me:b.o===S.me,you:b.k==='v'&&P.vehicle?.id===b.id})}else if(b.p.y<-20||S.t-b.t>6)drop(b);continue}
           const q=at(b);if(!q){b.k='w';b.ob=b.nr=null;b.fl=1;b.v=V(0,2,0);b.own=null;continue}b.p=q;
           if(b.nr&&!((j+S.t*60|0)%40)){const n=b.nr,c=V(wr(b.p.x),b.p.y,wr(b.p.z));if(!world.castRay(new RAPIER.Ray(add(c,mul(n,.2)),mul(n,-1)),.9,true,undefined,G(0xffff,SOLID))&&c.y>map.hfast(c.x,c.z)+.3){b.nr=null;b.fl=1;b.v=V()}}}
         while(bang[0]&&S.t-bang[0].bm>.6)bang.shift();for(const [k,b] of R)if(S.t-b.seen>1.5||b.k!=='w'&&!at(b))R.delete(k);
@@ -65,8 +65,8 @@ MOD('sticky',{
           if(k==='w'){const p=V(q.getInt16(j+2)/32,q.getInt16(j+4)/32,q.getInt16(j+6)/32);b.to=p;b.p??=p;b.ob=null}else{const i=q.getUint16(j+2);b.off=V(q.getInt8(j+4)/8,(q.getUint8(j+5)-64)/8,q.getInt8(j+6)/8);b.id=i;b.ob=k==='v'?S.vehicles.find(v=>v.id===i):k==='e'?S.enemies.find(e=>e.id===i):k==='p'?PL[i]:1}
           const was=b.k;b.k=k;b.fl=f>>7;b.seen=S.t;if(k!=='w'){const p=at(b);if(!p)continue;b.p=p}
           if(f&64){done.set(id,S.t);R.delete(id);near(b.to,b.r*.8,o);ev('bang',{p:b.to,j:0,n:2,o,r:b.r});continue}
-          R.set(id,b);if(nw&&b.fl)ev('plop',{p:{...b.p}});if(!b.fl&&(nw||was!==k||b.wf))ev('stuck',{p:{...b.p},k,you:k==='v'&&P.vehicle?.id===b.id});b.wf=b.fl}}}},
-  view(Y){const {THREE,scene,cam,LOW,CNUM,puff,blast,chunk,tone,noise,distVol,rv,$,shake}=Y,N=72,NR=20,o=new THREE.Object3D(),c=new THREE.Color(),W=new THREE.Color(0xffffff),Rd=new THREE.Color(0xff2a18);
+          R.set(id,b);if(nw&&b.fl)ev('plop',{p:{...b.p}});if(!b.fl&&(nw||was!==k||b.wf))ev('stuck',{p:{...b.p},on:k,you:k==='v'&&P.vehicle?.id===b.id});b.wf=b.fl}}}},
+  view(Y){Y.ICON.sticky='M12 7a6.500 6.500 0 1 1-.01 0zM11 1.500h2V6h-2zM4.300 4.200l3.300 2.700-1.300 1.500L3 5.700zM19.700 4.200l-3.300 2.700 1.300 1.500L21 5.700zM1.500 21h21v2h-21z';const {THREE,scene,cam,LOW,CNUM,puff,blast,chunk,tone,noise,distVol,rv,$,shake}=Y,N=72,NR=20,o=new THREE.Object3D(),c=new THREE.Color(),W=new THREE.Color(0xffffff),Rd=new THREE.Color(0xff2a18);
     // one shape: a dark ball with studs and a band in the owner's colour. The light on top is part of the band
     const shape=(()=>{const P=[],C=[],put=(g,f)=>{const q=g.index?g.toNonIndexed():g,p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);P.push(x,y,z);C.push(...f(x,y,z))}};put(new THREE.IcosahedronGeometry(.3,1),(x,y)=>{const k=.09+.16*Math.max(0,y/.3);return[k,k,k*1.15]});put(new THREE.CylinderGeometry(.325,.325,.13,12,1),(x,y)=>y>.06?[.8,.8,.8]:[1,1,1]);put(new THREE.SphereGeometry(.11,7,5).translate(0,.31,0),()=>[1.5,1.5,1.5]);for(let i=0;i<4;i++)put(new THREE.BoxGeometry(.1,.34,.1).rotateZ(1.2).translate(.3,-.13,0).rotateY(i*1.571+.4),()=>[.2,.21,.24]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g})();
     const im=new THREE.InstancedMesh(shape,new THREE.MeshBasicMaterial({vertexColors:true}),N),rg=new THREE.InstancedMesh(new THREE.RingGeometry(.955,1,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({transparent:true,opacity:.6,side:2,depthWrite:false}),NR);for(const m of [im,rg]){m.frustumCulled=false;m.count=0;m.setColorAt(0,W);scene.add(m)}
@@ -74,7 +74,7 @@ MOD('sticky',{
     const boom=(e)=>{const p=e.p,v=distVol(p),k=1/Math.sqrt(e.n);if(v<.02)return;blast(p,e.r*.72,0xffa63a,.26);blast(p,e.r*.4,0xfff2c8,.16);noise(.55,1500-e.j*90,45,1.05*v*k);tone(150+e.j*14,28,.42,.95*v*k);tone(1200,200,.05,.2*v*k,'square');for(let i=0;i<(LOW?7:13);i++)puff(p,add(rv(15),V(0,5,0)),i%3?i%2?'#5a5048':'#ff8a2a':'#ffe9a0',i%3?1.5:.8,i%3?.8:.4,{grow:1.5});for(let i=0;i<3;i++)chunk(p,add(rv(13),V(0,7,0)),['#2b2f36','#'+c.set(CNUM[e.o]).getHexString(),'#555'][i],.16+Math.random()*.2,1.4);shake(.62*v*Math.sqrt(k))};
     return{remote:{sticky(){}},
       ev(e,p,vol){if(e.k==='plop'){const v=e.me?1:vol*.7;tone(210,95,.11,.42*v);noise(.07,1500,400,.32*v);if(e.me)shake(.07)}
-        else if(e.k==='stuck'){const v=e.me?Math.max(vol,.35):vol;if(e.you){tone(980,620,.16,.4,'square');noise(.1,3000,700,.5);shake(.25)}else{noise(.05,e.k2?900:2400,600,.3*v);tone(e.k==='k'?300:620,300,.06,.2*v,'triangle')}for(let i=0;i<3;i++)puff(p,rv(2.5),'#d8c9a0',.2,.25)}
+        else if(e.k==='stuck'){const v=e.me?Math.max(vol,.35):vol;if(e.you){tone(980,620,.16,.4,'square');noise(.1,3000,700,.5);shake(.25)}else{noise(.05,e.on==='w'?1300:3200,600,.32*v);tone(e.on==='w'?300:880,e.on==='w'?170:560,.07,.24*v,'triangle')}for(let i=0;i<3;i++)puff(p,rv(2.5),'#d8c9a0',.2,.25)}
         else if(e.k==='fizz'){if(vol>.02){noise(.18,5200,1600,.22*vol,'highpass');for(let i=0;i<5;i++)puff(p,rv(3),'#ffffff',.3,.3)}}
         else if(e.k==='bang')Qb.push({...e,t:e.j*.035});
         else if(e.k==='hopp'){noise(.5,260,2200,.5,'bandpass');tone(110,380,.35,.35);shake(.3);for(let i=0;i<14;i++){const a=i/14*6.283;puff(p,V(Math.cos(a)*11,1.5,Math.sin(a)*11),'#c9b68c',1.2,.6)}}},

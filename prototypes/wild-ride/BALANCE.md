@@ -58,3 +58,7 @@ Changes: launcher damage 85 to 66, rate 1.05 to 0.8, blast 6 to 5 m. Scattergun 
 The launcher is still the best against crowds (twice the damage to units) and the worst against rivals (25 a minute, others 40 to 118): its character stays.
 
 Changes: rifle damage back to 13. Sniper rate 0.85 to 0.95. Helicopter health 250 to 290, speed 21 to 23 (27 to 30 with boost; the bike does 34 to 36).
+
+From here on all 7 vehicles and 9 weapons play, so round 2 and the rounds after it can't be compared line by line.
+
+Before round 3 the bots learned the new weapons: `est` in a `WP` entry says how much of `dmg*pel*rate` really arrives (missile pod 3.2, arc gun 2, saw disc 0.65, sticky bombs 0.35, checked with botlab). The arc gun no longer deals a third too much with bots. The hovercraft follows the same fight movement as the others. Missile damage 42 to 34 beforehand: it did about 2500 damage a minute against 700 for the rifle.
