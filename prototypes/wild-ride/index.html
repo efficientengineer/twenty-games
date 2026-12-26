@@ -511,16 +511,24 @@ MOD('mech',{
     top:15,run:1.45,back:.8,leap:[13,29],full:.8,wait:.3,air:11,push:12,drop:34,st:[40,125],sr:[5,4],
     tree:2,treeLoss:.08,treeHurt:0,crash:[10,1.5],ramD:4.5,unitD:[2,.3],rmD:4,shove:.7,dot:11,snd:[40,1.6],
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> hold and let go to leap, look up to go higher, press in the air to drop <kbd>Shift</kbd> run, jets in the air <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>F</kbd> get out'}},
-  cards:{mech:{t:'veh',n:'Mech',d:'Slow, climbs anything. Leaps over valleys and lands on rivals',i:'walker'}},
-  sim(X){const {S,P,map,h,DT,ev,TUNE,VEH,ENEMY}=X,H=1.5,D=VEH.mech,FALL=1.35,A=Math.PI/180,flat=v=>V(v.x,0,v.z);
+  cards:{mech:{t:'veh',n:'Mech',d:'Slow, climbs anything. Leaps over valleys and lands on rivals',i:'walker'},
+    sprung:{t:'va',q:'mech',n:'Second leap',d:'Press Space in the air to leap once more',i:'jet'},
+    magma:{t:'va',q:'mech',mt:1,n:'Magma boots',d:'Where you land, the ground burns',i:'flame'},
+    highgr:{t:'va',q:'mech',n:'High ground',d:'The further below you a target is, the harder you hit it',i:'crown'},
+    brace:{t:'va',q:'mech',n:'Brace',d:'Crouched: you shoot 50% faster and take half damage',i:'shield'},
+    kanga:{t:'va',q:'mech',n:'Kangaroo',d:'Leap again right after landing: further and harder each time',i:'bolt'}},
+  sim(X){const {S,P,map,h,DT,ev,TUNE,VEH,ENEMY}=X,H=1.5,D=VEH.mech,FALL=1.35,A=Math.PI/180,flat=v=>V(v.x,0,v.z),has=(v,k)=>S.R(v.o,k),row=v=>has(v,'kanga')&&v.cn||0;
+    Object.assign(X.AUG,{sprung:{},magma:{},kanga:{},
+      highgr:{hit(i,s,k,o,p,D){const v=X.rideOf(i),e=v?v.pos.y-p.y-4:0;if(e>0)X.deal(i,k,o,D*Math.min(.9,e/14),'gun')}},
+      brace:{stat(i,s){if(X.rideOf(i)?.ch>.25)s.rate*=1.5},hurt(i,v,d,why){if(v.ch>.25&&why!=='crash')return d*.5}}});
     // the arc of a leap, the same sums as the flight: points every .06 s until it meets the ground
     const arc=S.mechArc=(p,u,g=TUNE.gravity)=>{const L=[p],t=.06;let q=p,w=u;for(let i=0;i<110;i++){w=V(w.x,w.y-g*(w.y<0?FALL:1)*t,w.z);q=add(q,mul(w,t));const y=Math.max(map.hfast(q.x,q.z),-.5)+H;if(q.y<y&&i>2){q.y=y;L.push(q);break}L.push(q)}return L};
     const grav=v=>TUNE.gravity*v.body.gravityScale(),keys=(v,inp)=>{const y=v.hy,F=V(-Math.sin(y),0,-Math.cos(y)),x=v.bot?v.sf||0:inp.r-inp.l,z=inp.f-inp.b,l=Math.max(1,Math.hypot(x,z));return{F,z:z/l,m:V((F.x*z-F.z*x)/l,0,(F.z*z+F.x*x)/l)}};
     // where a leap goes: along the keys, or straight ahead without any; looking up or down makes it steep or flat
-    const aim=S.mechAim=(v,inp,c)=>{const k=keys(v,inp),d=v.bl?v.bl.d:len(k.m)>.2?norm(k.m):k.F,e=v.bl?v.bl.e:clamp(38*A+(S.aim?S.aim.pitch+.04:0)*1.15,14*A,80*A),s=v.bl?v.bl.s:lerp(...D.leap,c),w=s*Math.cos(e),o=v.body.linvel();return V(d.x*Math.max(w,Math.min(o.x*d.x+o.z*d.z,34)*Math.cos(e)),s*Math.sin(e),d.z*Math.max(w,Math.min(o.x*d.x+o.z*d.z,34)*Math.cos(e)))};
-    function leap(v,inp){const c=v.ch,u=aim(v,inp,c),p=v.body.translation();v.ch=0;v.body.setLinvel(u,true);v.ground=false;v.air=.01;v.up=S.t+.2;v.lp=1;v.pk=p.y;v.latJ=1;v.tw=null;ev('mleap',{p:{...p},c,id:v.id})}
-    function land(v,p,vel,wet){const g=grav(v),fall=Math.max(0,(v.pk??p.y)-p.y),imp=Math.max(0,-vel.y),s=clamp((Math.sqrt(2*g*fall)*.5+imp*.5-6)/19,0,1);v.imp=imp;v.lcT=S.t+D.wait;v.lp=0;if(v.bot)v.ai.way=null,v.ai.kt=0,v.bl=null;
-      if(s>0&&!wet&&(v===P.vehicle||v.bot)){if(!v.bot)P.safe=0;const r=D.sr[0]+D.sr[1]*s,q=V(p.x,p.y-H+.6,p.z);X.area(v.o,q,r,(D.st[0]+D.st[1]*s)*X.atkOf(v.o)*(1+.6*S.R(v.o,'ram')));ev('stomp',{p:q,r,s,id:v.id})}else if(imp>3)ev('land',{v:imp,id:v.id,p:{...p},air:v.air,type:v.type})}
+    const aim=S.mechAim=(v,inp,c)=>{const k=keys(v,inp),d=v.bl?v.bl.d:len(k.m)>.2?norm(k.m):k.F,e=v.bl?v.bl.e:clamp(38*A+(S.aim?S.aim.pitch+.04:0)*1.15,14*A,80*A),s=v.bl?v.bl.s:lerp(...D.leap,c)*(1+.07*row(v)),w=s*Math.cos(e),o=v.body.linvel();return V(d.x*Math.max(w,Math.min(o.x*d.x+o.z*d.z,34)*Math.cos(e)),s*Math.sin(e),d.z*Math.max(w,Math.min(o.x*d.x+o.z*d.z,34)*Math.cos(e)))};
+    function leap(v,inp){const c=v.ch;v.cj=row(v);const u=aim(v,inp,c),p=v.body.translation();v.ch=0;v.body.setLinvel(u,true);v.ground=false;v.air=.01;v.up=S.t+.2;v.lp=1;v.pk=p.y;v.latJ=1;v.tw=null;ev('mleap',{p:{...p},c,id:v.id})}
+    function land(v,p,vel,wet){const g=grav(v),fall=Math.max(0,(v.pk??p.y)-p.y),imp=Math.max(0,-vel.y),s=clamp((Math.sqrt(2*g*fall)*.5+imp*.5-6)/19,0,1);v.imp=imp;v.lcT=S.t+D.wait;v.lp=v.dj=0;v.lnT=S.t;if(v.bot)v.ai.way=null,v.ai.kt=0,v.bl=null;
+      if(s>0&&!wet&&(v===P.vehicle||v.bot)){if(!v.bot)P.safe=0;const r=D.sr[0]+D.sr[1]*s,q=V(p.x,p.y-H+.6,p.z);X.area(v.o,q,r,(D.st[0]+D.st[1]*s)*(1+.22*(v.cj||0))*X.atkOf(v.o)*(1+.6*S.R(v.o,'ram')));ev('stomp',{p:q,r,s,id:v.id});if(has(v,'magma'))for(let i=0;i<9+9*s;i++){const a=i*2.4,l=r*Math.sqrt(i/18),x=wr(q.x+Math.cos(a)*l),z=wr(q.z+Math.sin(a)*l);S.fire.push({x,y:map.hfast(x,z)+.3,z,o:v.o,t:S.t+5,d:24*X.atkOf(v.o)})}}else if(imp>3)ev('land',{v:imp,id:v.id,p:{...p},air:v.air,type:v.type})}
     X.DRV.mech=(v,inp)=>{const b=v.body,edge=inp.jump&&!v.jp;v.jp=inp.jump;if(X.pre(v,inp)){v.ch=v.buf=v.lp=v.cgT=0;v.pk=-99;v.hy=v.bot?undefined:v.hy;return}
       const p=b.translation(),q=b.rotation(),vel=b.linvel(),g=grav(v),me=v===P.vehicle&&!v.bot,f0=qrot(q,V(0,0,-1)),on=v.driver&&!v.emp;v.hy??=Math.atan2(-f0.x,-f0.z);if(me&&S.aim)v.hy=S.aim.yaw;else v.hy+=clamp(inp.l-inp.r,-1,1)*3.2*h;
       if(!(v.cgT>S.t)){v.cgT=S.t+.4;v.col.setCollisionGroups(X.G(X.VEHICLE,X.STATIC|X.VEHICLE|X.TRAIN))} // the legs carry it over the ground, the box only meets solid things
@@ -530,9 +538,11 @@ MOD('mech',{
       const T=map.hfast(p.x,p.z),n=v.gy<T+.5?map.normal(p.x,p.z):V(0,1,0),st=Math.min(2.5,Math.hypot(n.x,n.z)/n.y),hy=v.gy+H+st*.15,ff=-(n.x*vel.x+n.z*vel.z)/n.y,wet=p.y<-.7?1:p.y<H-.4?(T<0?.5:0):0;v.wet=wet;
       const gnd=S.t>(v.up||0)&&p.y<hy+(v.ground?1.5:.02)&&vel.y<ff+(v.ground?9:4)&&!(loose&&vel.y>3);
       const bo=on&&inp.shift&&v.boost>.02&&(go||!gnd)&&!v.bot;v.boosting=!!bo;v.boost=clamp(v.boost+(bo?-h/(gnd?3:1.7):gnd?h/9*(1+.5*S.R(v.o,'nitro')):0),0,1);
-      if(edge)v.ch||(gnd&&S.t>=(v.lcT||0)?v.ch=.001:v.buf=gnd||p.y+vel.y*.28<hy||!v.lp&&!v.fl&&v.air<.5&&p.y<hy+4?1:0);
-      if(!inp.jump&&!v.bl)v.buf=0;if(gnd&&S.t>=(v.lcT||0)&&(v.buf&&inp.jump||v.bl&&!v.ch)){v.ch=.001;v.buf=0}
-      if(v.ch){const c=v.ch;v.ch=Math.min(1,c+h/D.full);if(me&&(c*8|0)<(v.ch*8|0))ev('charge',{c:v.ch});if(!on||!gnd&&v.air>.3)v.ch=0;else if(v.bl?v.ch>=v.bl.c:!inp.jump){leap(v,inp);v.lastV=b.linvel();return turn(v,q)}}
+      if(edge&&!gnd&&!v.ch&&!v.dj&&!v.fl&&on&&has(v,'sprung')&&p.y>hy+1.5||v.bj){v.bj=0;v.dj=1;v.ch=.62;v.fl=v.sup=0;leap(v,inp);v.lastV=b.linvel();return turn(v,q)}
+      if(gnd&&v.air===0)v.dj=0;if(edge)v.ch||(gnd&&S.t>=(v.lcT||0)?v.ch=.001:v.buf=gnd||p.y+vel.y*.28<hy||!v.lp&&!v.fl&&v.air<.5&&p.y<hy+4?1:0);
+      if(!inp.jump&&!v.bl)v.buf=0;if(gnd&&S.t>=(v.lcT||0)&&(v.buf&&inp.jump||(v.bl||v.bc)&&!v.ch)){v.ch=.001;v.buf=0}
+      if(v.ch===.001)v.cn=has(v,'kanga')&&S.t-(v.lnT??-9)<.75?Math.min(4,(v.cj||0)+1):0;
+      if(v.ch){const c=v.ch;v.ch=Math.min(1,c+h/D.full*(v.cn?1.7:1));if(me&&(c*8|0)<(v.ch*8|0))ev('charge',{c:v.ch});if(!on||!gnd&&v.air>.3)v.ch=0;else if(v.bot&&!v.bl&&!v.bc)v.ch=0;else if(v.bl?v.ch>=v.bl.c:v.bot?0:!inp.jump){leap(v,inp);v.lastV=b.linvel();return turn(v,q)}}
       if(gnd){
         if(!v.ground&&v.air>.12){const a=v.air;v.landV=-vel.y;X.trickLand(v,inp,V(0,1,0),n,f0,vel);land(v,p,vel,wet)}v.ground=true;v.air=v.landV=0;v.pk=p.y;v.latJ=inp.jump;v.airB=0;v.groundN=n;if(v.sup&&!inp.f)v.sup=0;
         let x=vel.x,y=ff,k=vel.z;if(!v.sup&&!loose){const top=D.top*(bo?D.run:1)*(v.ch?.6:1)*(wet?wet===1?.35:.7:1)*(v.flat>S.t?.6:1)*(z<0?D.back:1)*lerp(1,n.y,ff>0?.75:0),a=sub(mul(on?m:V(),top),vh),l=len(a),c=(sp>top*1.12&&go?13:go?42:v.driver?36:20)*h,s=Math.min(l*10*h,c)/(l||1);x+=a.x*s;k+=a.z*s}
@@ -553,15 +563,18 @@ MOD('mech',{
         const d=V(x/R,0,z/R),L=arc({...p},V(d.x*b*C,b*Q,d.z*b*C),g),l=L.at(-1);if(Math.hypot(wr(l.x-T.x),wr(l.z-T.z))>6)continue;return{d,e,s:b,c:clamp((b-D.leap[0])/(D.leap[1]-D.leap[0]),.15,1),t:L.length*.06}}return null}
     // bots: onto a rival or a pack, away when outgunned, to a hill with a view of the target, else along the road over what is in between
     function think(v){const a=v.ai,p=v.pos;if(!v.driver||v.emp||v.ic||v.pw){v.bl=v.pw?v.bl:null;return}
-      v.sf=!v.ch&&v.ground&&!a.f&&!v.emp&&S.t-(v.gsT||-9)<3?Math.sin(S.t*2.1+v.id)>0?1:-1:0;
-      if(v.bl&&!v.ground&&v.air>.1){const T=v.bl.k&&X.spotOf(v.bl.k)||v.bl.T,x=wr(T.x-p.x),z=wr(T.z-p.z),l=Math.hypot(x,z)||1,u=v.vel,t=l/Math.max(6,Math.hypot(u.x,u.z));v.bl.w=l>3?V(clamp(x/l-u.x/40,-1,1),0,clamp(z/l-u.z/40,-1,1)):V();v.bd=v.bl.k&&l<4.5&&p.y-(T.y||0)>4||!v.bl.k&&l<3&&p.y-(T.y||0)>6?1:v.bd&&1;return}v.bd=0;
-      if(!v.ground||v.bl||S.t<(v.bT||0))return;v.bT=S.t+.35+X.rand()*.3;const go=(T,k)=>{const L=plan(v,T);if(!L||T.y===undefined&&map.hfast(T.x,T.z)<.4)return 0;v.bl={...L,T:{...T,y:T.y??map.hfast(T.x,T.z)},k};v.bT=S.t+1.8+X.rand()*1.6;return 1};
+      if(S.t>(v.nfT||0)){v.nfT=S.t+.4;v.nf=0;X.foesNear(v.o,p.x,p.z,45,(k,o,x,z)=>{if(k!=='c'&&Math.hypot(wr(x-p.x),wr(z-p.z))<45)v.nf=1})}v.bc=has(v,'brace')&&v.nf&&!a.f&&v.ground?1:0;
+      v.sf=!v.ch&&v.ground&&!a.f&&v.nf?Math.sin(S.t*2.1+v.id)>0?1:-1:0;
+      if(v.bl&&!v.ground&&v.air>.1){
+        if(!v.dj&&has(v,'sprung')&&v.vel.y<0){let T=v.bl.T;const e=a.way?.at(-1);if(!v.bl.k&&e&&X.dxz(e,p)>70){const x=wr(e.x-p.x),z=wr(e.z-p.z),l=Math.hypot(x,z);T={x:wr(p.x+x/l*50),z:wr(p.z+z/l*50)};T.y=map.hfast(T.x,T.z)}if(X.dxz(T,p)>14&&T.y>.4){const L=plan(v,T);if(L){v.bl={...L,T,k:v.bl.k};v.bj=1;return}}}
+        const T=v.bl.k&&X.spotOf(v.bl.k)||v.bl.T,x=wr(T.x-p.x),z=wr(T.z-p.z),l=Math.hypot(x,z)||1,u=v.vel,t=l/Math.max(6,Math.hypot(u.x,u.z));v.bl.w=l>3?V(clamp(x/l-u.x/40,-1,1),0,clamp(z/l-u.z/40,-1,1)):V();v.bd=v.bl.k&&l<4.5&&p.y-(T.y||0)>4||!v.bl.k&&l<3&&p.y-(T.y||0)>6?1:v.bd&&1;return}v.bd=0;
+      if(!v.ground||v.bl||S.t<(v.bT||0))return;v.bT=S.t+.35+X.rand()*.3;const go=(T,k)=>{const L=plan(v,T);if(!L||T.y===undefined&&map.hfast(T.x,T.z)<.4)return 0;v.bl={...L,T:{...T,y:T.y??map.hfast(T.x,T.z)},k};v.bT=S.t+(has(v,'kanga')?.2:1.8+X.rand()*1.6);return 1};
       if(a.og>=200&&a.goal>=200&&a.goal<400)return;
       if(a.dg&&a.fp){const x=wr(a.fp.x-p.x),z=wr(a.fp.z-p.z),l=Math.hypot(x,z)||1;if(go({x:wr(p.x+x/l*42),z:wr(p.z+z/l*42)}))return}
-      let B=null,b=0;X.foes(v.o,(k,o,x,z,r,air)=>{if(k==='c'||k==='p'||air||k==='e'&&!ENEMY[o.type].spd)return;const R=Math.hypot(wr(x-p.x),wr(z-p.z));if(R<13||R>56)return;let s=k==='v'?o.hp<140?5:3.4:0;if(k==='e')X.foes(v.o,(K,q,X1,Z1,r,w)=>{if(K==='e'&&!w&&Math.hypot(wr(X1-x),wr(Z1-z))<6)s+=ENEMY[q.type].hp>400?1.2:.8});s*=1.3-R/90;if(s>b){b=s;B=[k,o,x,z]}});
+      let B=null,b=0;X.foesNear(v.o,p.x,p.z,56,(k,o,x,z,r,air)=>{if(k==='c'||k==='p'||air||k==='e'&&!ENEMY[o.type].spd)return;const R=Math.hypot(wr(x-p.x),wr(z-p.z));if(R<13||R>56)return;let s=k==='v'?o.hp<140?5:3.4:0;if(k==='e')X.foesNear(v.o,x,z,6,(K,q,X1,Z1,r,w)=>{if(K==='e'&&!w&&Math.hypot(wr(X1-x),wr(Z1-z))<6)s+=ENEMY[q.type].hp>400?1.2:.8});s*=1.3-R/90;if(s>b){b=s;B=[k,o,x,z]}});
       if(B&&b>2.2&&X.rand()<.75){const [k,o,x,z]=B,u=k==='v'?o.vel:V(o.vx||0,0,o.vz||0),t=D.full*.7+2.2,T={x:wr(x+u.x*t*.8),z:wr(z+u.z*t*.8)};v.safe=0;if(go({...T,y:Math.max(0,map.hfast(T.x,T.z))},[k,o]))return}
       const pr=S.vehicles.find(o=>o.o!==v.o&&o.driver&&X.dxz(o.pos,p)<70&&X.dxz(o.pos,p)>25);
-      if(pr&&X.rand()<.35){let q=null,m=p.y-H+5;for(let i=0;i<12;i++){const t=i*Math.PI/6+v.id,r=24+i%3*11,x=wr(p.x+Math.cos(t)*r),z=wr(p.z+Math.sin(t)*r),y=map.hfast(x,z);if(y>m&&X.dxz({x,z},pr.pos)<62){m=y;q={x,z}}}if(q&&go(q))return}
+      if(pr&&X.rand()<(has(v,'highgr')?.85:.35)){let q=null,m=p.y-H+5;for(let i=0;i<12;i++){const t=i*Math.PI/6+v.id,r=24+i%3*11,x=wr(p.x+Math.cos(t)*r),z=wr(p.z+Math.sin(t)*r),y=map.hfast(x,z);if(y>m&&X.dxz({x,z},pr.pos)<62){m=y;q={x,z}}}if(q&&go(q))return}
       const w=a.way;if(!w||!a.f||a.goal>=300&&a.goal<400)return;const e=w.at(-1),R=e?X.dxz(e,p):0;if(R<38)return;let q=null;for(let i=a.k;i<w.length&&i<a.k+6;i++){const r=X.dxz(w[i],p);if(r>28&&r<58)q=w[i]}
       if(!q&&w[a.k]&&X.dxz(w[a.k],p)>=58){const x=wr(w[a.k].x-p.x),z=wr(w[a.k].z-p.z),l=Math.hypot(x,z);q={x:wr(p.x+x/l*46),z:wr(p.z+z/l*46)}}if(q&&X.dxz(e,q)<R-15)go({x:q.x,z:q.z})}
     return{step(){for(const v of S.vehicles)if(v.type==='mech'&&v.bot&&!v.remote&&v.alive&&v.ai)think(v)},
