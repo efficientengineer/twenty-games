@@ -41,3 +41,20 @@ Fit columns: win% in an average field, and level against the match's mean, both 
 The launcher does five times the damage of the rest: a blast hits a whole pack.
 
 Changes: launcher damage 85 to 66, rate 1.05 to 0.8, blast 6 to 5 m. Scattergun pellet 9.5 to 11.5, spread 0.2 to 0.17. Sniper 88 to 100. Rifle 13 to 14. Helicopter health 215 to 250.
+
+### Round 2: 24 matches, same seeds as round 1
+| | win% | level | units dmg/min |
+|---|---|---|---|
+| car | 14.6 +-1.9 | +0.40 +-0.20 | |
+| truck | 12.7 +-1.6 | +0.65 | |
+| bike | 12.5 +-1.6 | -0.05 | |
+| heli | 10.5 +-1.4 | -1.00 | |
+| rifle | 14.4 +-1.8 | +0.68 +-0.19 | 950 |
+| flame | 14.4 +-1.7 | +0.13 | 894 |
+| sniper | 12.1 +-1.5 | -0.48 | 1375 |
+| scatter | 11.4 +-1.4 | -0.19 | 900 |
+| launcher | 10.5 +-1.3 | -0.14 | 2167 |
+
+The launcher is still the best against crowds (twice the damage to units) and the worst against rivals (25 a minute, others 40 to 118): its character stays.
+
+Changes: rifle damage back to 13. Sniper rate 0.85 to 0.95. Helicopter health 250 to 290, speed 21 to 23 (27 to 30 with boost; the bike does 34 to 36).
