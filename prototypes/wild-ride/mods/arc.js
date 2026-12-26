@@ -22,7 +22,7 @@ MOD('arc',{
     // one beat of the beam on q. gain: how well it is held
     const burn=(i,s,q,o,d,dmg,gain)=>{const a=A[i];if(!same(a,q.k,q.o)){if(a.o!=null&&spotOf([a.k,a.o]))a.r=Math.max(0,a.r-1);a.k=q.k;a.o=q.o}
       const was=st(a);a.on=a.hit=S.t;a.e=null;a.off=q.off;a.far=q.far;{const w=s.white&&still(i),c=w?3.6:2.6;if(a.r>c)a.r=c;a.r=Math.min(c,a.r+gain/s.rate/s.step*(w?1.8:1))}if(st(a)>was)ev('arcup',{p:q.p,i,n:st(a)});const D=dmg*s.mul[st(a)];land1(i,s,q.k,q.o,q.p,D,d,st(a)>2);a.p=q.p;a.f.length=0;
-      if(s.fork){const L=[];foesNear(i,q.p.x,q.p.z,s.fork,(k,b,x,z,r)=>{if(k==='c'||b===q.o&&k===q.k)return;const l=Math.hypot(wr(x-q.p.x),wr(z-q.p.z))-r;if(l<s.fork)L.push([l,k,b])});L.sort((x,y)=>x[0]-y[0]);for(const [,k,b] of L){if(a.f.length>1)break;const c=spotOf([k,b]);if(!c||Math.abs(c.y-q.p.y)>s.fork||!open(q.p.x,q.p.y+.8,q.p.z,c,1))continue;a.f.push([k,b]);land1(i,s,k,b,V(c.x,c.y,c.z),D*.55,d)}}
+      if(s.fork){const L=[];foesNear(i,q.p.x,q.p.z,s.fork,(k,b,x,z,r)=>{if(k==='c'||b===q.o&&k===q.k)return;const l=Math.hypot(wr(x-q.p.x),wr(z-q.p.z))-r;if(l<s.fork)L.push([l,k,b])});L.sort((x,y)=>x[0]-y[0]);for(const [,k,b] of L){if(a.f.length>1)break;const c=spotOf([k,b]);if(!c||Math.abs(c.y-q.p.y)>s.fork||!open(q.p.x,q.p.y+.8,q.p.z,c,1))continue;a.f.push([k,b]);land1(i,s,k,b,V(c.x,c.y,c.z),D*.8,d)}}
       if(s.siph){a.si=Math.min(1,a.si+gain/s.rate/3);a.siT=S.t+8}};
     const warm=(i,s,n)=>{const a=A[i],v=rideOf(i);if(s.cold)n*=airOf(i)?.15:1-.8*clamp(((v?v.speed:0)-6)/18,0,1);a.h+=n/s.heat;if(a.h>=1){a.h=1;a.oh=1;a.r=0;if(s.melt&&a.o!=null&&a.p){ev('boom',{p:a.p,r:8});area(i,a.p,10,s.dmg*46);each(i,'burst',s,a.p,10)}ev('arcout',{p:{...(rideOf(i)?.pos||P.pos)},i})}};
     const s0=W=>W.melt;
@@ -37,7 +37,7 @@ MOD('arc',{
         burn(i,W,q,m,D,W.dmg*n,n);if(W.white&&a.r>.2&&v.ground&&!v.remote){const u=v.body.linvel();v.body.setLinvel(V(u.x*.7,u.y,u.z*.7),true)}warm(i,W,n/W.rate);if(a.h>.9&&!a.oh&&!s0(W)||W.siph&&a.si>=1&&X.gunsOf(i).length>1)a.rest=1}};
     // a hot arc gun is no use to a bot: it takes its other weapon
     X.AUG.arc={stat(i,s){const a=A[i];if(s.k==='arc'){if(PL[i].bot&&(a.oh||a.rest))s.bot=1}else if(a.si&&S.t<a.siT)s.dmg*=1+.7*a.si}};
-    Object.assign(X.AUG,{fork:{stat(i,s){s.fork=13}},melt:{stat(i,s){s.melt=1;s.vent*=.6}},siphon:{stat(i,s){s.siph=1}},lockdn:{stat(i,s){s.lockd=1}},aircool:{stat(i,s){s.cold=1}},whiteh:{stat(i,s){s.white=1}}});
+    Object.assign(X.AUG,{fork:{stat(i,s){s.fork=16}},melt:{stat(i,s){s.melt=1;s.vent*=.6}},siphon:{stat(i,s){s.siph=1}},lockdn:{stat(i,s){s.lockd=1}},aircool:{stat(i,s){s.cold=1}},whiteh:{stat(i,s){s.white=1}}});
     const id=(k,o)=>k==='p'?o:o.id;
     return {step(){const W=WP.arc;for(const p of PL){const a=A[p.i],wa=S.waOf(p.i,'arc');
           // the page that drives the target stops its engine
