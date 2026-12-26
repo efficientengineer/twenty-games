@@ -127,8 +127,8 @@ MOD('hover',{
       const e=a.way?.at(-1),q=a.way?.[a.k],J=a.goal>=200&&a.goal<400,u=v.vel,sp=Math.hypot(u.x,u.z);if(!q)return;
       const to=(q,s=1)=>{const x=wr(q.x-p.x),z=wr(q.z-p.z),l=Math.hypot(x,z)||1;return{x:x/l*s,z:z/l*s,l}},E=to(e),f=B.q&&!J&&spotOf(B.q);
       let w,jump=0,shift=0;
-      if(!J&&(a.jump||a.b&&!a.f)&&E.l<42){if(!B.on){B.on=1;B.r=clamp(E.l-3,6,18)}const k=clamp((E.l-B.r)/6,-1,1);w={x:E.z*B.s+E.x*k,z:-E.x*B.s+E.z*k};const l=Math.hypot(w.x,w.z)*Math.max(1,sp/Math.max(9,B.r*.9));w.x/=l;w.z/=l;jump=sp>12?1:0}
-      else{B.on=0;if(a.b&&!a.f){a.hv={x:0,z:0,jump:1,shift:0,y:v.hy};return}const g=to(gate(p,q)),al=sp>3?(u.x*g.x+u.z*g.z)/sp:1,nx=a.way[a.k+1],n=nx&&to(nx),bend=n&&!J?g.x*n.x+g.z*n.z:1,m=sp>18&&bend<.6&&g.l<sp*1.1?.45:1;w={x:g.x*m,z:g.z*m};jump=sp>8&&al<.85||m<1&&sp>16?1:0;shift=!J&&al>.97&&g.l>45&&v.boost>.5||v.boosting&&al>.9&&v.boost>.1?1:0;if(m<1&&sp>16)w.x=w.z=0;
+      if(!J&&(a.jump||a.b&&!a.f)&&E.l<42){if(!B.on){B.on=1;B.r=clamp(E.l-3,3,18)}const k=clamp((E.l-B.r)/(B.r*.4),-1,1),c=clamp(B.r/18,.17,.55);w={x:E.z*B.s+E.x*k,z:-E.x*B.s+E.z*k};const l=Math.hypot(w.x,w.z);w.x*=c/l;w.z*=c/l;jump=sp>4?1:0;if(sp>36*c)w.x=w.z=0}
+      else{B.on=0;if(a.b&&!a.f&&map.spikes.some(k=>{const x=wr(k.x-p.x),z=wr(k.z-p.z),l=Math.hypot(x,z);return l>3&&l<15&&(x*u.x+z*u.z)/(sp||1)>l*.5})){a.hv={x:0,z:0,jump:1,shift:0,y:v.hy};return}const g=to(gate(p,q)),al=sp>3?(u.x*g.x+u.z*g.z)/sp:1,nx=a.way[a.k+1],n=nx&&to(nx),bend=n&&!J?g.x*n.x+g.z*n.z:1,m=sp>18&&bend<.6&&g.l<sp*1.1?.45:1;w={x:g.x*m,z:g.z*m};jump=sp>8&&al<.85||m<1&&sp>16?1:0;shift=!J&&al>.97&&g.l>45&&v.boost>.5||v.boosting&&al>.9&&v.boost>.1?1:0;if(m<1&&sp>16||!J&&a.k>=a.way.length-1&&sp>13&&g.l<12+sp*sp/46){w.x=w.z=0;jump=1;shift=0}
         if(f&&!jump&&g.l>18){const s=Math.sin(S.t*2.2+v.id)*.55;w={x:w.x+g.z*s,z:w.z-g.x*s}}}
       if(a.rev>0){w.x*=-1;w.z*=-1;const s=.8*B.s;w={x:w.x+w.z*s,z:w.z-w.x*s};jump=shift=0}
       const F=f&&to(f);a.hv={x:w.x,z:w.z,jump,shift,y:F?yawOf(F):Math.hypot(w.x,w.z)>.1?yawOf(w):v.hy}}
