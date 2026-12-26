@@ -1,7 +1,17 @@
 #define GEN
 #include "game.h"
 Map map;
-static int gone_(void){return 0;}
+u32 map_scratch(void){return(SGN*SGN+1+16384+36*36+1+2048)*2;}
+// 0: not our map, or not all of it
+int map_init(const void*f,u32 len,void*scr){const i32*h=f;const u8*b=f;static const u8 SZ[19]={4,1,12,28,36,104,28,20,12,8,24,8,4,16,12,12,28,24,20};if(len<160||h[0]!=843923799||h[1]!=19)return 0;h+=2;for(int i=0;i<19;i++)if(h[i*2]<0||h[i*2]>1<<20||(u32)h[i*2+1]+(u32)h[i*2]*SZ[i]!=(i<18?(u32)h[i*2+3]:len))return 0;
+#define SEC(i) (void*)(b+h[(i)*2+1])
+  map.H=SEC(0);map.sf=SEC(1);map.core=SEC(2);map.prop=SEC(3);map.st=SEC(4);map.sup=SEC(5);map.tun=SEC(6);map.site=SEC(7);map.link=SEC(8);map.node=SEC(9);map.edge=SEC(10);map.pt=SEC(11);map.misc=SEC(12);map.rail=SEC(13);map.pack=SEC(14);map.boom=SEC(15);map.spike=SEC(16);map.gate=SEC(17);map.lot=SEC(18);
+  int*n=&map.nprop,o[]={3,4,5,6,7,8,9,10,11,13,14,15,16,17,18};for(int i=0;i<15;i++)n[i]=h[o[i]*2];cpy(&map.raillen,map.misc,32);
+  // still things by 7.5 m squares, each in every square it can touch: counted first, then filled in
+  map.sg=scr;map.sn=map.sg+SGN*SGN+1;zero(scr,map_scratch());for(int pass=0;pass<2;pass++){for(int i=0;i<map.nst;i++){const Stat*c=map.st+i;float R=(c->k==1?sq(c->a*c->a+c->b*c->b):c->a)+2;int x0=ifl((c->x-R+HALF)/7.5f),x1=ifl((c->x+R+HALF)/7.5f),z0=ifl((c->z-R+HALF)/7.5f),z1=ifl((c->z+R+HALF)/7.5f);for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){int k=(x+SGN)%SGN*SGN+(z+SGN)%SGN;if(pass)map.sn[--map.sg[k]]=i;else map.sg[k]++;}}
+    if(!pass){int s=0;for(int i=0;i<=SGN*SGN;i++){s+=map.sg[i];map.sg[i]=s;}}}
+  map.pg=map.sn+16384;map.pn=map.pg+36*36+1;for(int pass=0;pass<2;pass++){for(int i=0;i<map.nprop;i++){int k=ifl((wr(map.prop[i].x)+HALF)/30)*36+ifl((wr(map.prop[i].z)+HALF)/30);if(pass)map.pn[--map.pg[k]]=i;else map.pg[k]++;}if(!pass){int s=0;for(int i=0;i<=36*36;i++){s+=map.pg[i];map.pg[i]=s;}}}crInit();
+  for(int i=0;i<36*36;i++){map.supg[i]=0;for(int k=0;k<map.nsup;k++){const Super*s=map.sup+k;float X=wr((i/36+.5f)*30-HALF-s->x),Z=wr((i%36+.5f)*30-HALF-s->z),r=sq(s->l*s->l+s->w*s->w)+22;map.supg[i]|=X*X+Z*Z<r*r;}}return 1;}
 SF_(float) crom(float a,float b,float c,float d,float t){return b+.5f*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));}
 SF_(float) crd(float a,float b,float c,float d,float t){return .5f*(c-a+t*(2*(2*a-5*b+4*c-d)+t*3*(3*(b-c)+d-a)));}
 typedef float f4 __attribute__((vector_size(16)));

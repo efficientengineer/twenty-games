@@ -1,0 +1,241 @@
+diff -ru a/core/bots.c b/core/bots.c
+--- a/core/bots.c	2026-12-26 18:00:45.413971542 +0000
++++ b/core/bots.c	2026-12-26 18:00:45.421893324 +0000
+@@ -238,8 +238,8 @@
+     float X=e.x+F.x*25,Z=e.z+F.z*25;int dn=(dxz(p.x,p.z,b->ice0.x,b->ice0.z)>b->icN||D2(e,b->iq)<50)&&hfast(X,Z)>.8f;w=cl(((dn?-6:11)-(e.y-mx(hfast(e.x,e.z),0)))/18,-.28f,.32f);if((m->n+i)%6==0)b->sho=ray(m,add(e,V(0,1.5f,0)),norm(add(F,V(0,mx(w,0),0))),26,R_STAT,0,0)<25.9f;if(b->sho)w=.55f;}
+   face(in,on?yaw:matan2(-fwd_(v->q).x,-fwd_(v->q).z),(w-.1f)/1.3f);return 1;}
+ // ---- missiles on their way to it: about when they arrive it turns off, the better it is the more often
+-static int dodge(Match*m,int i,Veh*v,int k){BotP*b=&m->p[i].b;float t=m->t,T;if((m->n+i)%3==0){int q=inbound(m,(Tgt){T_VEH,v->gen,(u16)(v-m->v)},&T);if(q&&T<=1.25f){const Miss*x=&m->g.m[q-1];if(b->swk!=q){b->swk=q;float a=rnd(m),c=rnd(m),e=rnd(m);b->swdT=a<(b->skill>1?.95f:b->skill?.65f:.3f)?t+.15f+c*(b->skill>1?.08f:.3f):1e9f;V3 f=fwd_(v->q);b->sd=(f.x*x->d.z-f.z*x->d.x>0?1:-1)*(e<.3f?-1:1);}b->sj=1;}else{b->sj=0;b->swk=0;}}
+-  if(!b->sj||t<b->swdT)return k;if(v->type>=V_ball&&v->type!=V_mech)return b->sd<0?(k&~K_R)|K_L:(k&~K_L)|K_R;return(k&~(K_L|K_R|K_B))|K_F|(b->sd<0?K_L:K_R);}
++static int dodge(Match*m,int i,Veh*v,int k){BotP*b=&m->p[i].b;float t=m->t,T;if((m->n+i)%3==0){int q=inbound(m,(Tgt){T_VEH,v->gen,(u16)(v-m->v)},&T);if(q&&T<=1.25f){const Miss*x=&m->g.m[q-1];if(b->swk!=q){b->swk=q;float a=rnd(m),c=rnd(m),e=rnd(m);b->swdT=a<(b->skill>1?.95f:b->skill?.65f:.3f)?t+.15f+c*(b->skill>1?.08f:.3f):1e9f;V3 f=fwd_(v->q);b->sd=(f.x*x->d.z-f.z*x->d.x>0?1:-1)*(e<.3f?-1:1);}b->dodg=1;}else{b->dodg=0;b->swk=0;}}
++  if(!b->dodg||t<b->swdT)return k;if(v->type>=V_ball&&v->type!=V_mech)return b->sd<0?(k&~K_R)|K_L:(k&~K_L)|K_R;return(k&~(K_L|K_R|K_B))|K_F|(b->sd<0?K_L:K_R);}
+ // cards that want it to stand still: it does for a few seconds when it has a target and isn't under fire
+ static int still(Match*m,int i,Veh*v,int k){BotP*b=&m->p[i].b;float t=m->t,r;V3 s;static const u8 H[4]={C_fort,C_gship,C_siegem,C_battery};int c=0;if(!b->T.k||onIce(v))return k;for(int j=0;j<4;j++)if(C(H[j])&&(CD[H[j]].t!=CT_va||CD[H[j]].q==v->type)&&(CD[H[j]].t!=CT_wa||WC[gunOf(m,i)]==CD[H[j]].q||CD[H[j]].q==gunOf(m,i)))c=1;if(!c||!spot(m,b->T,&s,&r))return k;
+   int at=m->p[i].g.gs&&b->ng>1,near=dxz(s.x,s.z,v->p.x,v->p.z)<b->g[at].bot,hot=t-b->dmT<.6f&&!C(C_fort)&&!C(C_gship);if(t>b->nsT&&near&&!hot&&(v->ground||VD[v->type].heli)){float a=rnd(m);b->nsT=t+7+a*3;b->stlT=t+4;}if(t<b->stlT&&near&&!hot){b->ktT=b->stT=t;return(k&~(K_F|K_L|K_R|K_B|K_BOOST|K_JUMP))|(!VD[v->type].heli&&v->fwd>1?K_B:0);}return k;}
+diff -ru a/core/bots.h b/core/bots.h
+--- a/core/bots.h	2026-12-26 18:00:45.413863917 +0000
++++ b/core/bots.h	2026-12-26 18:00:45.421802604 +0000
+@@ -8,5 +8,5 @@
+   float fd,qr,cap,ay,loY,trTo,ex,ey,ew,hp0,val,lpY,lpP,lpC,dz,ds,ex2; // fd: the distance it fights at. qr: how wide round q. cap: not faster than this. ay: fly this high. ex ey ew: how far off its hand is
+   float dmT,pkT,qT,otT,ctT,cnT,tnT,dkT,gkT,hkT,hcT,hnT,dfT,fnT,feT,flT,fcT,odT,ktT,stT,revT,stuT,upT,icT,icB,icN,fiT,fiB,fiC,grT,ropeT,aqT,iqT,nsT,stlT,TT,gwT,atT,shT,mnT,iT,dtT,stiT,stiE,swkT,swdT,goT,pyT,hbT,dgT,prT,nfT,lpT,dcT,dcD,dueT,restT,swB,hopT,pilT,arT,spiT;
+   i16 og,k,goal,wn,cw,sb;u16 swk;                      // og: what it wants, goal: where it goes now. 0 to 7 a base, 100+ a place, 200+ a crate over a jump, 300 the train, 400 hu, 500 away to fp. k: the point of the way it is at, wn: so many of them on roads. sb: the base its strike is for
+-  i8 od,hd,trD,hs,sd,sf;u8 ng,ne,Tn,skill,tl,tc,sj,way,mv,dg,sg,isF,qo,nxOn,hi,lo,sh,bs,rm,sk,hon,trI,pun,rope,dk,dh,swL,ride,lpS,lpD,nf,rest,sho,spin,lay,dout,one,spw;}BotP; // way: it has one. mv: MV_. isF: q comes from the fight. nxOn: there is an nx. en: where the way ends. hi: 1 fly at ay, 2 it is right there. lo: over something at height loY it stays low. qo: go round q
++  i8 od,hd,trD,hs,sd,sf;u8 ng,ne,Tn,skill,tl,tc,sj,way,mv,dg,sg,isF,qo,nxOn,hi,lo,sh,bs,rm,sk,hon,trI,pun,rope,dk,dh,swL,ride,lpS,lpD,nf,rest,sho,spin,lay,dout,one,spw,dodg;}BotP; // way: it has one. mv: MV_. isF: q comes from the fight. nxOn: there is an nx. en: where the way ends. hi: 1 fly at ay, 2 it is right there. lo: over something at height loY it stays low. qo: go round q
+ enum{MV_NO,MV_GO,MV_STOP,MV_BRAKE,MV_ON,MV_CHASE};     // STOP: until it stands, then Space. BRAKE: Space. ON: gas, straight on
+diff -ru a/core/darts.c b/core/darts.c
+--- a/core/darts.c	2026-12-26 18:00:45.413769344 +0000
++++ b/core/darts.c	2026-12-26 18:00:45.421708837 +0000
+@@ -83,13 +83,13 @@
+ SF_(int) footIn(const Match*m,const Strike*s,int i){const Player*p=&m->p[i];return footOn(m,i)&&m->t>p->safe&&!(s->t.k==T_FOOT&&s->t.i==i)&&!(s->spare>>i&1)&&(!m->pred||m->me==i);}
+ SF_(int) wide(const Veh*v){return VD[v->type].mass>3000;}
+ SF_(void) unpark(Veh*v){if(v->parked){v->parked=0;v->still=0;}}
+-static void moveU(Unit*e,float x,float z){e->x=wr(e->x+x);e->z=wr(e->z+z);}
++static void moveU(Match*m,Unit*e,float x,float z){offRail(m,e-m->u);e->w.slp=0;e->x=wr(e->x+x);e->z=wr(e->z+z);}
+ static void vortex(Match*m,Strike*s){int me=s->k==I_METEOR;float end=me?4.2f:3.4f,Xr=me?24:38,T=m->t-s->at,Q=SAREA[s->k];V3 C=s->p;
+ #define TIED(K,I) (s->t.k==K&&s->t.i==(I))
+   if(T<end){for(int n=0;n<NV;n++){Veh*v=&m->v[n];if(!moves(m,v)||TIED(T_VEH,n)||fab(v->p.y-C.y)>=45||guarded(m,v))continue;Rel q=rel(C,v->p.x,v->p.z);if(q.D>Q)continue;unpark(v);float w=mn(lerp(26,15,q.D/Q)*(wide(v)?.75f:1)*DT,mx(0,q.D-3)),t=q.D>4?6*DT:0,a=v->p.x+q.x*w-q.z*t,b=v->p.z+q.z*w+q.x*t,dg=hfast(a,b)-hfast(v->p.x,v->p.z);
+       v->p=V(wr(a),v->p.y+(VD[v->type].heli?cl(C.y+5-v->p.y,-14,14)*DT:mx(0,dg)),wr(b));loose(m,v,2,6);v->fl=0;}
+     for(int i=0;i<NP;i++)if(footIn(m,s,i)){Player*p=&m->p[i];if(fab(p->p.y-C.y)>=30)continue;Rel q=rel(C,p->p.x,p->p.z);if(q.D<Q){float k=mn(q.D*3,lerp(16,6.5f,q.D/Q));p->pull=V(q.x*k-q.z*3,0,q.z*k+q.x*3);}}
+-    if(m->pred)return;NEARU(m,C.x,C.z,Q,j){Unit*e=&m->u[j];if(!UD[e->type].spd||TIED(T_UNIT,j)||fab(e->y-C.y)>35)continue;Rel q=rel(C,ux(m,e),uz(m,e));if(q.D>Q||q.D<2.5f)continue;float w=(e->type==U_boss?4:e->type==U_brute?11:18)*DT;moveU(e,q.x*w-q.z*w*.3f,q.z*w+q.x*w*.3f);}
++    if(m->pred)return;NEARU(m,C.x,C.z,Q,j){Unit*e=&m->u[j];if(!UD[e->type].spd||TIED(T_UNIT,j)||fab(e->y-C.y)>35)continue;Rel q=rel(C,ux(m,e),uz(m,e));if(q.D>Q||q.D<2.5f)continue;float w=(e->type==U_boss?4:e->type==U_brute?11:18)*DT;moveU(m,e,q.x*w-q.z*w*.3f,q.z*w+q.x*w*.3f);}
+     if(!me&&m->t>=s->c){s->c=m->t+.5f;Tgt L[256];int n=foes(m,s->ob.o,C.x,C.z,Q,F_ALL,L,256);for(int a=0;a<n;a++){V3 p=feet(m,L[a]);if(dxz(p.x,p.z,C.x,C.z)<Q&&fab(p.y-C.y)<35)hurt(m,L[a],L[a].k==T_FOOT?4:L[a].k==T_VEH?8:40,s->ob.o,SR_DART);}}
+     return;}
+   if(s->c<0)return;s->c=-1;int o=s->ob.o;EV(m,E_puff,o,.b=me?I_METEOR:I_NOVA,.c=up_(s),.p=C);float reach=me?Xr+8:Q;
+@@ -101,7 +101,7 @@
+     if(me)hurt(m,t,(t.k==T_CORE?1500:t.k==T_FOOT?400:t.k==T_VEH?950:1900)*(1.1f-.7f*D/Xr),o,SR_DART);else if(t.k!=T_CORE&&m->d.nf<NFLUNG)m->d.f[m->d.nf++]=(Flung){t,o,m->t,D<2?mcos(D*9):wr(p.x-C.x)/D,D<2?msin(D*9):wr(p.z-C.z)/D};}}
+ // out of the vortex and down again: only landing hurts
+ static void flungStep(Match*m){for(int i=m->d.nf;i--;){Flung*f=&m->d.f[i];float t=m->t-f->t0,r;V3 s;int hit=t>4.5f,go=f->t.k==T_FOOT?!footOn(m,f->t.i):f->t.k==T_VEH?!m->v[f->t.i].ob.on||m->v[f->t.i].gen!=f->t.g:!spot(m,f->t,&s,&r);if(go){*f=m->d.f[--m->d.nf];continue;}
+-    int ty=f->t.k==T_UNIT?m->u[f->t.i].type:0;if(f->t.k==T_UNIT){if(UD[ty].spd&&ty!=U_boss&&t<1.2f){float w=(ty==U_brute?16:27)*DT;moveU(&m->u[f->t.i],f->x*w,f->z*w);}else hit=1;}
++    int ty=f->t.k==T_UNIT?m->u[f->t.i].type:0;if(f->t.k==T_UNIT){if(UD[ty].spd&&ty!=U_boss&&t<1.2f){float w=(ty==U_brute?16:27)*DT;moveU(m,&m->u[f->t.i],f->x*w,f->z*w);}else hit=1;}
+     else if(t>.4f){V3 q=feet(m,f->t);if(q.y-(q.y>map.SKY-6&&onSky(q.x,q.z)?map.SKY:flat_(q.x,q.z))<(f->t.k==T_FOOT?.5f:1.6f))hit=1;}
+     if(hit){Flung g=*f;*f=m->d.f[--m->d.nf];V3 q=feet(m,g.t);hurt(m,g.t,g.t.k==T_FOOT?40:g.t.k==T_VEH?110:ty==U_boss?500:650,g.by,SR_DART);EV(m,E_thud,g.by,.p=q);}}}
+ // ---- gravity dart: ten seconds of pull toward the marker for everyone, you too. In the outer band (the last 40%) it is weak and speeds you up along the edge instead; leave the band fast and it throws you
+@@ -121,7 +121,7 @@
+   for(int i=0;i<NP;i++)if(footIn(m,s,i)){Player*p=&m->p[i];DartP*g=&p->dp;if(!g->g.t&&fab(wr(p->p.x-C.x))>Q)continue;V3 tot=add(p->v,p->pull);Ride q=ride(m,&g->g,C,p->p,V(p->v.x+g->gp.x,0,p->v.z+g->gp.z),9,2.5f);g->gp=V(0,0,0);
+     if(q.fling){float l=sq(tot.x*tot.x+tot.z*tot.z);if(l<=0)l=1;p->v=V(-q.n.x*8+tot.x/l*20,15,-q.n.z*8+tot.z/l*20);p->ground=0;p->glide=m->t+6;EV(m,E_fling,i,.p=p->p);}
+     else if(!q.no){if(q.on)g->gp=mul(q.e,mn(12,q.k*4+g->g.t*14));p->pull=add(g->gp,mul(q.n,q.k>BAND?2.2f:mn(q.D*3,lerp(11,8.5f,q.k/BAND))));}}
+-  if(m->pred)return;NEARU(m,C.x,C.z,Q,j){Unit*e=&m->u[j];if(!UD[e->type].spd||(s->t.k==T_UNIT&&s->t.i==j)||fab(e->y-C.y)>18)continue;Rel q=rel(C,ux(m,e),uz(m,e));if(q.D>Q||q.D<1.5f)continue;float w=(e->type==U_boss?2:e->type==U_brute?6:10)*DT;moveU(e,q.x*w,q.z*w);}
++  if(m->pred)return;NEARU(m,C.x,C.z,Q,j){Unit*e=&m->u[j];if(!UD[e->type].spd||(s->t.k==T_UNIT&&s->t.i==j)||fab(e->y-C.y)>18)continue;Rel q=rel(C,ux(m,e),uz(m,e));if(q.D>Q||q.D<1.5f)continue;float w=(e->type==U_boss?2:e->type==U_brute?6:10)*DT;moveU(m,e,q.x*w,q.z*w);}
+   barrelPull(m,s,C,Q);}
+ // ---- air strike and shock marker: bombs follow it, a little behind, for ten seconds
+ static void bombs(Match*m,Strike*s){if(m->pred||m->t<s->at+2||m->t<s->c)return;s->c=m->t+.5f;int o=s->ob.o,u=up_(s);V3 C=s->p;for(int j=0;j<NBM;j++){const Boom*b=&m->w.bm[j];if(b->ob.on&&dxz(b->p.x,b->p.z,C.x,C.z)<17)lightBarrel(m,j,o,.1f);}
+diff -ru a/core/game.h b/core/game.h
+--- a/core/game.h	2026-12-26 18:00:45.413892642 +0000
++++ b/core/game.h	2026-12-26 18:00:45.421829859 +0000
+@@ -93,6 +93,7 @@
+ Tok tokOf(const Match*m,int i);int cardFits(const Match*m,int i,int k,Tok T);int cardMore(const Match*m,int i,int k);int rerollOk(const Match*m,int i);void cardTake(Match*m,int i,int k);void cardSkip(Match*m,int i);void owe(Match*m,int i,int r);void cardsNew(Match*m,int i); // owe: an augment of rarity r. hand: p->off
+ void order(Match*m,int i,int act,int arg);void award(Match*m,int i,int c); // award: gives a card, for tests and starts
+ void m_init(Match*m,u32 seed);void m_step(Match*m);void m_input(Match*m,int p,u32 step,In in);void p_step(Match*m,int i,In in); // p_step: all of one player that their own machine guesses ahead
++static inline int handNo(const Player*p){return(p->pn*2+(p->rrU==p->pn+1))&15;} // A_PICK: arg is the place in the hand + 16 * this
+ void setAim(Match*m,int i,In in);                              // where the crosshair looks from and to: the same sum on the page
+ // ---- map.c
+ float groundRay(V3 o,V3 d,float max,float from);float ray(Match*m,V3 o,V3 d,float max,int mask,V3*n,Tgt*hit);int statNear(Match*m,V3 p,float R);int balls(Match*m,V3 p,float r,int mask,Bump*B,int cap);float groundAt(Match*m,float x,float z,float y);int open_(Match*m,V3 a,V3 b,int hard);
+diff -ru a/core/guns.c b/core/guns.c
+--- a/core/guns.c	2026-12-26 18:00:45.413939791 +0000
++++ b/core/guns.c	2026-12-26 18:00:45.421859992 +0000
+@@ -227,7 +227,7 @@
+ static int reach(Match*m,int i,Bomb**L,int nb,Reach*O,int cap){V3 a=L[0]->p,c;float R_=0,r;int no=0;for(int j=0;j<nb;j++)R_=mx(R_,dxz(L[j]->p.x,L[j]->p.z,a.x,a.z)+L[j]->r+3);Tgt K[256];int k=foes(m,i,a.x,a.z,R_,F_ALL,K,256);for(int q=0;q<k&&no<cap;q++){if(!spot(m,K[q],&c,&r))continue;r=sizeOf(m,K[q]);float D[NBOMB],mi=1e9f;int n=0;Bomb*N=0;
+     for(int j=0;j<nb;j++){Bomb*b=L[j];const Veh*h=b->hull&&b->on.k==T_VEH?m->v+b->on.i:0;V3 w=wv(c,h?h->p:b->p);if(fab(w.x)+fab(w.z)>b->r*3+r)continue;float d=same(b->on,K[q])?0:mx(0,len(w)-r-(h?VD[h->type].half[2]*.9f:0));if(d<b->r){float x=b->dmg*(1-.6f*d/b->r);int e=n++;while(e&&D[e-1]<x){D[e]=D[e-1];e--;}D[e]=x;if(d<mi){mi=d;N=b;}}}
+     if(!n)continue;float s=0,f=1;for(int j=0;j<n;j++,f*=ST_)s+=D[j]*f;O[no++]=(Reach){K[q],c,s,n,N};}return no;}
+-static int boom(Match*m,int i,Bomb**L,int n,float fly1){if(!n)return 0;Bomb B[NBOMB],*Q[NBOMB];for(int j=0;j<n;j++){B[j]=*L[j];Q[j]=B+j;bombDrop(m,L[j],0);}GunS s=bombS(B);Veh*v=rideP(m,i);Player*P=m->p+i;V3 at=v?v->p:P->p;
++static int boom(Match*m,int i,Bomb**L,int n,float fly1){if(!n)return 0;Bomb B[NBOMB],*Q[NBOMB];for(int j=0;j<n;j++){B[j]=*L[j];Q[j]=B+j;if(!m->pred)bombDrop(m,L[j],0);}GunS s=bombS(B);Veh*v=rideP(m,i);Player*P=m->p+i;V3 at=v?v->p:P->p;
+   if(!m->pred){Reach O[128];int k=reach(m,i,Q,n,O,128),left=5;for(int j=0;j<k;j++){V3 w=wv(O[j].c,O[j].b->p);float l=hz(w);if(l<=0)l=1;land1(m,i,&s,O[j].t,O[j].c,O[j].d,V(w.x/l,.3f,w.z/l),0);}
+     for(int g=0;g<2;g++)for(int j=0;j<k&&left;j++)if(O[j].t.k==(g?T_UNIT:T_VEH)){V3 w=wv(O[j].c,O[j].b->p),c;float l=hz(w),f=(5+3*O[j].n)*(s.a==C_domino?.5f:1),r;if(l<=0)l=1;left--;if(spot(m,O[j].t,&c,&r))shv(m,O[j].t,w.x/l*f,w.z/l*f);}}
+   // your own ride: away from the blast and up
+diff -ru a/core/match.c b/core/match.c
+--- a/core/match.c	2026-12-26 18:00:45.413679965 +0000
++++ b/core/match.c	2026-12-26 18:00:45.421642183 +0000
+@@ -97,7 +97,7 @@
+ // ---- orders
+ static int hop(Match*m,int i){int c=canBoard(m,i);if(c)board(m,i,c-1);return c;}
+ void order(Match*m,int i,int a,int arg){Player*P=m->p+i;if(!a||!alive(m,i))return;
+-  if(a==A_PICK){if(arg<P->offN)cardTake(m,i,P->off[arg]);}else if(a==A_REROLL){if(rerollOk(m,i)&&!m->pred){P->rrU=P->pn+1;P->offK=0;}}else if(a==A_SWAP)swapGun(m,i);else if(a==A_RIDE)nextRide(m,i);
++  if(a==A_PICK){if(arg>>4==handNo(P)&&(arg&15)<P->offN)cardTake(m,i,P->off[arg&15]);}else if(a==A_REROLL){if(rerollOk(m,i)&&!m->pred){P->rrU=P->pn+1;P->offK=0;}}else if(a==A_SWAP)swapGun(m,i);else if(a==A_RIDE)nextRide(m,i);
+   else if(a==A_USE){if(m->pred||!P->alive||P->out)return;if(P->veh>=0){if(!hop(m,i))leave(m,i,0);}else if(m->t>P->exitT){int b=-1;float bd=5;for(int k=0;k<NV;k++){Veh*v=m->v+k;if(!v->ob.on||v->o!=i)continue;float D=dxz(v->p.x,v->p.z,P->p.x,P->p.z)-VD[v->type].half[2]*.6f;if(D<bd&&fab(v->p.y-P->p.y)<5)bd=D,b=k;}if(b>=0)enter(m,i,b);else hop(m,i);}}
+   else if(a==A_PORT)moveOrder(m,i,a,arg);else dartOrder(m,i,a,arg);}
+ // ---- where the crosshair looks from and to: the camera hangs behind the ride and looks past it. Looking through the sights the eye is over the roof
+@@ -110,7 +110,7 @@
+ // everything of one player that moves him or his guns. His own machine runs the same ahead of the server
+ void p_step(Match*m,int i,In in){Player*P=m->p+i;setAim(m,i,in);if(m->pred){order(m,i,in.act,in.arg);Veh*v=rideOf(m,i);if(v)vehStep(m,v,&P->in);footStep(m,i,&P->in);vehPairs(m);setAim(m,i,in);}if(!P->alive||P->out)return;moveStep(m,i,&P->in);hazards(m,i);cardTick(m,i);gunStep(m,i,&P->in);}
+ void m_step(Match*m){m->n++;m->t=m->n*DT;TM(0)if(m->n%4==0)grid(m);TM(1)int play=!m->phase;
+-  for(int i=0;i<NP;i++){Player*P=m->p+i;In in=P->human?take(m,i):play&&alive(m,i)?bot(m,i):(In){0};setAim(m,i,in);if(P->out)continue;offers(m,i);if(P->bot&&play)botPick(m,i);if(in.act)order(m,i,in.act,in.arg);if(P->rideWant!=vehOf(m,i)){P->rideWant=vehOf(m,i);if(P->veh>=0){P->bikeAt=0;nextRide(m,i);}}}
++  for(int i=0;i<NP;i++){Player*P=m->p+i;In in=P->human?take(m,i):play&&alive(m,i)?bot(m,i):(In){0};setAim(m,i,in);if(P->out)continue;offers(m,i);if(P->bot&&play)botPick(m,i);if(in.act)order(m,i,in.act,in.arg);if(P->rideWant!=vehOf(m,i)){P->rideWant=vehOf(m,i);if(P->alive){P->bikeAt=0;nextRide(m,i);}}}
+   TM(2)if(play)warWorld(m);TM(3)dartWorld(m);TM(4)for(int k=0;k<NV;k++){Veh*v=m->v+k;if(v->ob.on)vehStep(m,v,v->driver?&m->p[v->o].in:0);}TM(5)for(int i=0;i<NP;i++)footStep(m,i,&m->p[i].in);TM(6)vehPairs(m);TM(7)
+   for(int i=0;i<NP;i++)p_step(m,i,m->p[i].in);TM(8)moveWorld(m);TM(9)rideWorld(m);TM(10)gunWorld(m);TM(11)for(int k=0;k<NV;k++)if(m->v[k].ob.on)turretStep(m,m->v+k);TM(12)unitsStep(m);TM(13)
+   for(int i=0;i<NP;i++){Player*P=m->p+i;for(int j=0;j<P->ndl;j++)EV(m,E_dealt,i,.b=P->dl[j].t.k,.c=P->dl[j].dead,.v=(u16)mn(P->dl[j].d*10,65535),.w=P->dl[j].t.i,.p=P->dl[j].p);P->ndl=0;}}
+diff -ru a/core/move.c b/core/move.c
+--- a/core/move.c	2026-12-26 18:00:45.413836316 +0000
++++ b/core/move.c	2026-12-26 18:00:45.421773981 +0000
+@@ -77,7 +77,7 @@
+ static void iceKill(Match*m,int k){Ice*s=m->mv.ice+k;s->ob.on=0;touch(s);if(m->nice)m->nice--;for(int i=0;i<NP;i++)if(m->p[i].mp.lay==k+1)m->p[i].mp.lay=0;for(int i=0;i<NV;i++)if(m->v[i].mv.si==k+1)m->v[i].mv.si=0;}
+ static int oldest(Match*m,int not){int b=-1;for(int i=0;i<NICE;i++)if(m->mv.ice[i].ob.on&&i!=not&&!liveS(m,i)&&(b<0||m->mv.ice[i].last<m->mv.ice[b].last))b=i;if(b>=0)iceKill(m,b);return b;}
+ // a new strip in a free place. Is there none, the oldest one goes
+-static int iceNew(Match*m,int o,float yaw,float pit,int up){int k=0;while(k<NICE&&m->mv.ice[k].ob.on)k++;if(k==NICE)k=oldest(m,-1);if(k<0)return -1;Ice*s=m->mv.ice+k;u16 v=s->ob.ver+1;u8 n=s->n+1;zero(s,sizeof*s);s->ob=(Obj){v,1,o};s->n=n;s->yaw=yaw;s->pit=pit;s->fl=up;m->nice++;return k;}
++static int iceNew(Match*m,int o,float yaw,float pit,int up){int k=0;while(k<NICE&&m->mv.ice[k].ob.on)k++;if(k==NICE)k=oldest(m,-1);if(k<0)return -1;Ice*s=m->mv.ice+k;u16 v=s->ob.ver+1;u8 n=s->n+1;zero(s,sizeof*s);s->ob=(Obj){v,m->pred?2:1,o};s->n=n;s->yaw=yaw;s->pit=pit;s->fl=up;m->nice++;return k;}
+ static int icePush(Match*m,int k,V3 p){Ice*s=m->mv.ice+k;int i=s->np;if(i>=64)return 0;if(!(i&7)){int b=-1;do{u8 U[NBLK]={0};for(int j=0;j<NICE;j++)if(m->mv.ice[j].ob.on)for(int q=0;q*8<m->mv.ice[j].np;q++)U[m->mv.ice[j].blk[q]]=1;for(int j=0;j<NBLK&&b<0;j++)if(!U[j])b=j;}while(b<0&&oldest(m,k)>=0);if(b<0)return 0;s->blk[i>>3]=b;}
+   p=wrap(p);IceP*P=m->mv.pt+ipi(s,i);*P=(IceP){(i16)rnd_(p.x*60),(i16)rnd_(p.y*60),(i16)rnd_(p.z*60)};IceQ*q=m->mv.q+ipi(s,i);q->hp[0]=q->hp[1]=60*256;s->np++;s->last=m->t;s->fl|=8;touch(s);EV(m,E_frost,s->ob.o,.p=p);
+   if(!i){s->bx=(i16)p.x;s->bz=(i16)p.z;s->r=3;for(int j=0;j<NICE;j++){const Ice*t=m->mv.ice+j;if(j!=k&&t->ob.on&&t->ob.o==s->ob.o&&t->np&&len(wv(ip(m,t,t->np-1),p))<.6f)s->fl|=4;}
+diff -ru a/core/net.c b/core/net.c
+--- a/core/net.c	2026-12-26 18:00:45.414007753 +0000
++++ b/core/net.c	2026-12-26 18:00:45.421575161 +0000
+@@ -56,7 +56,7 @@
+ #define OF_(f) (u32)__builtin_offsetof(Match,f)
+ #define FAR 0xffff
+ static const Lt OL[]={LT(w.c,Core,NP,FAR,6,"pggggb"),LT(w.lv,Live,NLV,FAR,3,"bbggggggggg"),LT(w.tr,Cargo,1,FAR,3,"bbggggggggggb"),LT(w.cr,Crate,NCR,FAR,1,"w"),LT(w.tl,Tele,NTL,OF(Tele,p),6,"bbppgw"),LT(w.bm,Boom,NBM,OF(Boom,p),2,"pvggb"),
+- LT(d.s,Strike,NSTRIKE,OF(Strike,p),6,"bbpppgggpppppppp"),LT(d.mi,Mine,NMINE,OF(Mine,x),2,"bppggggggggg"),LT(d.tu,Turret,NV,FAR,1,"bgggg"),LT(mv.po,Port,NP,FAR,4,"ppggb"),LT(mv.r,Rope,NP,FAR,4,"bpwggwb"),LT(mv.ice,Ice,NICE,FAR,5,"bbbwwwwggggggwwb"),
++ LT(d.s,Strike,NSTRIKE,OF(Strike,p),6,"bbpppgggpppppppp"),LT(d.mi,Mine,NMINE,OF(Mine,x),2,"bpggggggggggg"),LT(d.tu,Turret,NV,FAR,1,"bgggg"),LT(mv.po,Port,NP,FAR,4,"ppggb"),LT(mv.r,Rope,NP,FAR,4,"bpwggwb"),LT(mv.ice,Ice,NICE,FAR,5,"bbbbwwwwwggggggwb"),
+  LT(g.s,Shot,NSHOT,OF(Shot,p),5,"pvgbggggg"),LT(g.d,Disc,NP,OF(Disc,p),6,"pppgggggggggggbbbb"),LT(g.b,Bomb,NP*NBOMB,OF(Bomb,p),4,"pvgggggggggbbbb"),LT(g.m,Miss,NMISS,OF(Miss,p),4,"pppggggggggbbbbb"),LT(g.f,Fire,NFIRE,OF(Fire,p),2,"pggb")};
+ #define NOL NR_(OL)
+ #define FARO 260 // shots, bombs, missiles and fires further off than this are told when they come closer
+@@ -68,7 +68,7 @@
+ static void wobj(BW*w,Match*m,int k,KnownO*K,u16 seq,u8*sv){int q=olOf(&k);const Lt*L=OL+q;u32*o=at_(m,L->at+L->step*k);Obj*h=(Obj*)o;wb(w,h->on>0,1);wb(w,h->ver,8);if(!h->on)return;int e=h->on==1&&h->o<16;wb(w,e,1);wb(w,e?h->o:o[0]>>16,e?4:16);float now=m->n*DT;u32 i=1,W_=L->step/4u;
+   for(const char*c=L->s;*c&&i<W_;c++){if(*c=='p'&&i+2<W_){wp(w,*(V3*)(o+i));i+=3;}else if(*c=='v'){wv3(w,*(V3*)(o+i));i+=3;}else if(*c=='g')wg(w,o[i++],now);else if(*c=='b')w4(w,o[i++]);else ww(w,o[i++]);}
+   if(q==11){Ice*s=(Ice*)o;if(K->n!=s->n){K->n=s->n;K->cnp=0;K->ids=seq;}int f=mn(K->cnp,s->np);*sv=s->np;wb(w,f,7);IceP a={0};for(int j=f;j<s->np;j++){IceP p=m->mv.pt[s->blk[j>>3]*8+(j&7)];i16 d[3]={(i16)(p.x-a.x),(i16)(p.y-a.y),(i16)(p.z-a.z)};int n=j>f&&d[0]>-512&&d[0]<512&&d[1]>-512&&d[1]<512&&d[2]>-512&&d[2]<512;wb(w,n,1);for(int z=0;z<3;z++)wb(w,n?d[z]:(u16[]){p.x,p.y,p.z}[z],n?10:16);a=p;}}} // a strip brings its points along, each from the one before, and only those that page has not confirmed
+-static void robj(BR*r,Match*m,int k,int old,u32 tick){int q=olOf(&k);const Lt*L=OL+q;u32*o=at_(m,L->at+L->step*k),t[80]={0};int on=rb(r,1),ver=rb(r,8);if(!on){if(!old&&!r->bad)((Obj*)o)->on=0,((Obj*)o)->ver=ver;return;}t[0]=(rb(r,1)?1|rb(r,4)<<8:rb(r,16))<<16|ver;float now=tick*DT;u32 i=1,W_=L->step/4u;
++static void robj(BR*r,Match*m,int k,int old,u32 tick){int q=olOf(&k);const Lt*L=OL+q;u32*o=at_(m,L->at+L->step*k),t[80]={0};int on=rb(r,1),ver=rb(r,8);if(!on){if(!old&&!r->bad){((Obj*)o)->on=0,((Obj*)o)->ver=ver;if(!q)m->w.rel=1;}return;}t[0]=(rb(r,1)?1|rb(r,4)<<8:rb(r,16))<<16|ver;float now=tick*DT;u32 i=1,W_=L->step/4u;
+   for(const char*c=L->s;*c&&i<W_;c++){if(*c=='p'&&i+2<W_){*(V3*)(t+i)=rp(r);i+=3;}else if(*c=='v'){*(V3*)(t+i)=rv3(r);i+=3;}else if(*c=='g')t[i++]=rg(r,now);else if(*c=='b')t[i++]=r4_(r);else t[i++]=rw(r);}
+   if(q==11){Ice*s=(Ice*)t;int n=s->np>64?64:s->np;u16 p[3]={0};for(int j=rb(r,7);j<n;j++){int e=rb(r,1);for(int z=0;z<3;z++)p[z]=e?p[z]+((i32)(rb(r,10)<<22)>>22):rb(r,16);int b=s->blk[j>>3&7]*8+(j&7);if(!old&&!r->bad&&b<NIP){m->mv.pt[b].x=p[0];m->mv.pt[b].y=p[1];m->mv.pt[b].z=p[2];}}}if(old||r->bad)return;cpy(o,t,L->step);if(q==11)iceDerive(m,k);
+   if(!q)m->w.rel=1;if(q==12&&k>=m->g.ns)m->g.ns=k+1;if(q==15&&k>=m->g.nm)m->g.nm=k+1;if(q==16&&k>=m->g.nf)m->g.nf=k+1;}
+@@ -85,11 +85,11 @@
+   if(R_){wb(w,e->edge,7);wb(w,e->wp,6);wb(w,e->from,3);wb(w,e->to,3);wb(w,(int)(e->off*8)+32,6);wb(w,k,8);return;}
+   float ax=L?T->vx[i]:far?0:e->vx,az=L?T->vz[i]:far?0:e->vz,sp=sq(ax*ax+az*az);int v=mn(rnd_(sp*4),127);wb(w,v>0,1);if(v){wb(w,v,7);wb(w,rnd_(matan2(az,ax)*(128/(2*PI)))&127,7);}
+   wb(w,e->held,1);int up=fab(e->y-hfast(fx,fz))>.6f;wb(w,up,1);if(up)wf(w,e->y,-10,246,11);int cs=e->type==U_brute||e->type==U_boss||e->type==U_titan||e->type==U_beast?e->w.cs:0;wb(w,cs>0,1);if(cs)wb(w,cs,2);}
+-static void runit(BR*r,Match*m,int i,u32 tick,u16 X0,u16 Z0){Unit u,*b=m->u+i;zero(&u,sizeof u);u32 te=~0u;int fresh=(i32)(tick-b->sln)>=0||!b->used;u.used=rb(r,1);if(u.used&&rb(r,1)){int h=rb(r,5);if(!r->bad&&b->used)b->hp=h*b->maxHp/31;return;}
++static void runit(BR*r,Match*m,int i,u32 tick,u16 X0,u16 Z0){Unit u,*b=m->u+i;zero(&u,sizeof u);u32 te=~0u;int fresh=(i32)(tick-m->tk.n[i])>=0||!b->used;u.used=rb(r,1);if(u.used&&rb(r,1)){int h=rb(r,5);if(!r->bad&&b->used)b->hp=h*b->maxHp/31;return;}
+   if(u.used){u16 X=0,Z=0;int R_=rb(r,1),im=R_&&rb(r,1);if(im);else if(rb(r,1)){X=X0+rb(r,11)*4-4096;Z=Z0+rb(r,11)*4-4096;}else{X=rb(r,13)<<3;Z=rb(r,13)<<3;}u.x=up_(X);u.z=up_(Z);u.hp=rb(r,1)?rb(r,5):31;if(rb(r,1)){u.type=b->type;u.gen=b->gen;u.o=b->o;u.to=b->to;}else{u.type=rb(r,4);u.gen=rb(r,8);u.o=rb(r,4);if(u.type==U_gunner)u.to=rb(r,1);}if(u.type>=U_N){r->bad=1;return;}u.maxHp=UD[u.type].hp;u.hp*=u.maxHp/31;
+     if(R_){u.edge=rb(r,7);u.wp=rb(r,6);u.from=rb(r,3);u.to=rb(r,3);u.off=((int)rb(r,6)-32)*.125f;int k=rb(r,8)*2;if(u.edge>=map.nedge*2||u.wp>=(int)map.edge[u.edge>>1].n){r->bad=1;return;}if(k<2)k=2;if(im){V3 p=onLeg(u.edge,u.wp,u.off,k,u.type);u.x=p.x;u.z=p.z;}P2 q=railQ(u.edge,u.wp,u.off);u.rail=1;te=tick+k;u.vx=wr(q.x-u.x)*60/k;u.vz=wr(q.z-u.z)*60/k;u.y=UD[u.type].air?mx(hfast(u.x,u.z),0)+11:mx(hfast(u.x,u.z),-1);}
+     else{u.y=mx(hfast(u.x,u.z),-1);if(rb(r,1)){float v=rb(r,7)*.25f,a=rb(r,7)*(2*PI/128);u.vx=mcos(a)*v;u.vz=msin(a)*v;}u.held=rb(r,1);if(rb(r,1))u.y=rf(r,-10,246,11);if(rb(r,1))u.w.cs=rb(r,2);}}
+-  u.sln=tick;if(!r->bad&&fresh){m->u[i]=u;m->tend[i]=te;}}
++  u.sln=tick;if(!r->bad&&fresh){m->u[i]=u;m->tend[i]=te;m->tk.n[i]=tick;}}
+ static void wveh(BW*w,Match*m,Known*k,int i,u16 seq){Veh*v=m->v+i;wb(w,v->ob.on,1);if(!v->ob.on){k->meta=0;k->id=k->conf=0;return;}Player*P=m->p+v->o;k->meta=1+(v->gen&31)*4+v->driver;k->x=qp(v->p.x);k->z=qp(v->p.z);k->hp=hp31(v->hp,v->maxHp);k->vx=rnd_(cl(v->v.x*2,-127,127));k->vz=rnd_(cl(v->v.z*2,-127,127));
+   wb(w,k->x,16);wb(w,k->z,16);wf(w,v->p.y,-10,246,14);wq(w,v->q,9);u16 id=1+v->type+v->o*7+v->gen*59+rnd_(v->maxHp/8)*5449;if(id!=k->id){k->id=id;k->ids=seq;k->conf=0;}wb(w,k->conf,1);if(!k->conf){wb(w,v->type,3);wb(w,v->gen,8);wb(w,v->o,3);wf(w,v->maxHp,0,2040,8);}wb(w,v->driver,1);wf(w,v->hp/v->maxHp,0,1,8);wb(w,v->safe>m->t,1);wb(w,v->empT>m->t,1);int mv=!v->parked;wb(w,mv,1);if(mv){for(int j=0;j<3;j++)wf(w,(&v->v.x)[j],-128,128,11);for(int j=0;j<3;j++)wf(w,(&v->w.x)[j],-14,14,7);}
+   if(v->driver){wb(w,P->in.yaw>>7,9);wb(w,(P->in.pit>>8)+128,8);wb(w,v->boosting,1);wb(w,v->ground>0,1);wf(w,v->steer,-1,1,4);wb(w,P->in.k&K_FIRE?1:0,1);wb(w,v->mv.pw,2);}}
+@@ -106,7 +106,7 @@
+ static void wev(BW*w,const Ev*e,u32 id,u32*pr){u32 g=id-*pr-1;wb(w,g<16,1);wb(w,g<16?g:id,g<16?4:16);*pr=id;wb(w,e->k,7);wb(w,e->a,8);wb(w,e->b,8);int c=e->c>0,v=e->v||e->w,p=e->p.x||e->p.y||e->p.z,q=e->q.x||e->q.y||e->q.z;wb(w,c|v<<1|p<<2|q<<3,4);if(c)wb(w,e->c,8);if(v){wb(w,e->v,16);wb(w,e->w,16);}if(p)w3(w,e->p);if(q)w3(w,e->q);}
+ static Ev rev_(BR*r,u32*id,u32*pr){Ev e;zero(&e,sizeof e);*id=rb(r,1)?(*pr+1+rb(r,4))&0xffff:rb(r,16);*pr=*id;e.k=rb(r,7);e.a=rb(r,8);e.b=rb(r,8);int f=rb(r,4);if(f&1)e.c=rb(r,8);if(f&2){e.v=rb(r,16);e.w=rb(r,16);}if(f&4)e.p=r3(r);if(f&8)e.q=r3(r);return e;}
+ void l_init(Link*l){zero(l,sizeof*l);}
+-static void lose(Link*l,Sent*s){for(int i=0;i<s->n;i++){int j=s->s[i];if(j<MAXU){if(l->u.seq[j]==s->seq||l->u.fseq[j]==s->seq)l->u.ver[j]=0;}else if(j<K_OBJ){if(l->k[j-MAXU].seq==s->seq)l->k[j-MAXU].known=2;}else if(l->o[j-K_OBJ].seq==s->seq)l->ov[j-K_OBJ]|=0x10000;}for(int i=0;i<s->ne;i++)if(l->nrel<32)l->rel[l->nrel++]=s->e[i];s->used=0;l->lost++;}
++static void lose(Link*l,Sent*s){for(int i=0;i<s->n;i++){int j=s->s[i];if(j<MAXU){if(l->u.seq[j]==s->seq||l->u.fseq[j]==s->seq)l->u.ver[j]=0,l->u.has[j]=1;}else if(j<K_OBJ){if(l->k[j-MAXU].seq==s->seq)l->k[j-MAXU].known=2;}else if(l->o[j-K_OBJ].seq==s->seq)l->ov[j-K_OBJ]|=0x10000;}for(int i=0;i<s->ne;i++)if(l->nrel<32)l->rel[l->nrel++]=s->e[i];s->used=0;l->lost++;}
+ typedef struct{float s;u16 i;}Qe;
+ // what all eight packets of a tick look at, side by side. Made once for the match
+ typedef struct{const Match*m;u32 n,nev;u32 ov[NKO+7];float ox[NKO],oz[NKO];u8 od[NKO],on[NKO];u16 pv[NP];}View;
+@@ -115,9 +115,9 @@
+   int j=0;for(int q=0;q<NOL;q++){const Lt*L=OL+q;u8*b=(u8*)m+L->at;for(int i=0;i<L->n;i++,j++,b+=L->step){v->ov[j]=((Obj*)b)->ver;v->on[j]=((Obj*)b)->on>0;if(L->pos==FAR||!((Obj*)b)->on)v->od[j]=0;else{float*f=(float*)(b+L->pos);v->od[j]=1;v->ox[j]=f[0];v->oz[j]=q==7?f[1]:f[2];}}}for(int i=0;i<NP;i++)v->pv[i]=pubV(m->p+i);return v;}
+ int l_write(Match*m,Link*l,int p,u8*buf,int cap){BW w={buf,0,cap*8};Player*P=m->p+p;Veh*me=rideOf(m,p);u16 seq=++l->out;Sent*s=l->r+seq%RING;if(s->used)lose(l,s);s->seq=seq;s->used=1;s->n=s->ne=0;
+   int fu=!l->anyAck;wb(&w,seq,16);wb(&w,fu,1);wb(&w,m->n,fu?24:12);wb(&w,P->last>0,1);if(P->last)wb(&w,P->last,12);wb(&w,mn(P->ready,15),4);wb(&w,m->phase>0,1);if(m->phase){wb(&w,m->phase,2);wb(&w,m->winner,4);}wb(&w,me!=0,1);
+-  if(me)settle(me);u32 im[OWN];int k0=row(P,RP,NR_(RP),im,0,0),k1=row(m,RM,NR_(RM),im,k0,0),k2=me?row(me,RV_,NR_(RV_),im,k1,0):k1;if(me&&l->k[P->veh].known)l->k[P->veh].known=0;
++  if(me)settle(me);u32 im[OWN];int k0=row(P,RP,NR_(RP),im,0,0),k1=row(m,RM,NR_(RM),im,k0,0),k2=me?row(me,RV_,NR_(RV_),im,k1,0):k1;if(me)l->k[P->veh].known=2;
+   if(me){int at=w.n;wbody(&w,me);BR r={buf,at,w.n,0};rbody(&r,me);P->p=me->p;}else{u32*f=(u32*)&P->p;for(int i=0;i<3;i++)f[i]&=~0x1fu;f=(u32*)&P->v;for(int i=0;i<3;i++)f[i]&=~0x3ffu;for(int i=0;i<3;i++)wb(&w,*at_(&P->p,i*4)>>5,27);for(int i=0;i<3;i++)wb(&w,*at_(&P->v,i*4)>>10,22);}
+-  for(int b=0;b<k2;b+=8){u32 z=0;for(int i=b;i<b+8;i++)z|=im[i]^l->img[i];if(z)for(int i=b;i<b+8&&i<k2;i++)if(im[i]!=l->img[i]){l->img[i]=im[i];l->chg[i]=seq;}}{int a=w.n;wown(&w,l->img,l->chg,k2,l);ST(1,w.n-a);ST(0,a);}V3 at=P->p;int a0=w.n;
++  for(int b=0;b<k2;b+=8){u32 z=0;for(int i=b;i<b+8;i++)z|=im[i]^l->img[i];if(z)for(int i=b;i<b+8&&i<k2;i++)if(im[i]!=l->img[i]){l->img[i]=im[i];l->chg[i]=seq;}}{if(l->anyAck)for(int i=0;i<OWN;i++)if((i16)(l->chg[i]-l->ackd)<=0)l->chg[i]=l->ackd;int a=w.n;wown(&w,l->img,l->chg,k2,l);ST(1,w.n-a);ST(0,a);}V3 at=P->p;int a0=w.n;
+   // events: first what must arrive
+   if(m->nev-l->evAt>NEV-16)l->evAt=m->nev-(NEV-16);int room=w.n+(w.cap-w.n)/2;u32 pr=1u<<20;for(;l->nrel&&s->ne<8&&w.n<room;){u32 id=l->rel[0];for(int i=1;i<l->nrel;i++)l->rel[i-1]=l->rel[i];l->nrel--;if(m->nev-id>NEV)continue;int n=w.n;wb(&w,1,1);u32 p0=pr;wev(&w,m->ev+(id&(NEV-1)),id,&pr);if(w.n>w.cap){back(&w,n);pr=p0;l->rel[l->nrel++]=id;break;}s->e[s->ne++]=id;}
+   for(;l->evAt!=m->nev;l->evAt++){Ev*e=m->ev+(l->evAt&(NEV-1));if(!mine(m,e,p,at))continue;int M=must(e->k);if(w.n>=room||(M&&s->ne>=8)){if(M&&l->nrel<32)l->rel[l->nrel++]=l->evAt;continue;}wb(&w,1,1);wev(&w,e,l->evAt,&pr);if(M)s->e[s->ne++]=l->evAt;}wb(&w,0,1);ST(2,w.n-a0);
+@@ -142,7 +142,7 @@
+     ST(j<MAXU?3:j<K_FOOT?4:j<K_OBJ?5:6+({int k=j-K_OBJ;olOf(&k);}),w.n-a);if(j>=MAXU&&j<K_OBJ){Known*k=l->k+j-MAXU;k->seq=seq;k->at=m->n;k->known=1;}l->pri[j]=0;s->s[s->n++]=j;}
+   if(miss)l->full++;wb(&w,0,1);l->sent++;int by=(w.n+7)/8;l->bytes+=by;return by;}
+ static void acks(Link*l,u16 a,u32 bits){Sent*z=l->r+a%RING;if(z->seq==a&&z->used&&(!l->anyAck||newer(a,l->ackd))){l->ackd=a;l->anyAck=1;}for(int d=0;d<=32;d++){u16 q=a-d;Sent*s=l->r+q%RING;if(!s->used||s->seq!=q)continue;if(!d||bits>>(d-1)&1){s->used=0;for(int i=0;i<s->n;i++){int j=s->s[i];if(j<MAXU){if(l->u.meta[j]&&(i16)(s->seq-l->u.ids[j])>=0)l->u.conf[j]=1;}else if(j<K_FOOT){Known*k=l->k+j-MAXU;if(k->id&&(i16)(s->seq-k->ids)>=0)k->conf=1;}else if(j>=K_OBJ){KnownO*o=l->o+j-K_OBJ;if(o->seq==s->seq&&o->off)o->on=0;if((i16)(s->seq-o->ids)>=0&&s->v[i]>o->cnp)o->cnp=s->v[i];}}}else if(d>=3)lose(l,s);}}
+-int l_read(Match*m,Link*l,int p,const u8*b,int len){BR r={b,0,len*8,0};u16 seq=rb(&r,16),a=rb(&r,16);u32 bits=rb(&r,32),st=rb(&r,24);int n=rb(&r,5);if(r.bad)return 0;In L[32];In in={0};for(int i=0;i<n;i++){if(!rb(&r,1)||!i){in.k=rb(&r,13);in.yaw=rb(&r,14)<<2;in.pit=(i16)(rb(&r,13)<<3);in.lag=rb(&r,6);}in.act=in.arg=0;if(rb(&r,1)){in.act=rb(&r,4);in.arg=rb(&r,5);}L[i]=in;}if(r.bad)return 0;
++int l_read(Match*m,Link*l,int p,const u8*b,int len){BR r={b,0,len*8,0};u16 seq=rb(&r,16),a=rb(&r,16);u32 bits=rb(&r,32),st=rb(&r,24);int n=rb(&r,5);if(r.bad)return 0;In L[32];In in={0};for(int i=0;i<n;i++){if(!rb(&r,1)||!i){in.k=rb(&r,13);in.yaw=rb(&r,14)<<2;in.pit=(i16)(rb(&r,13)<<3);in.lag=rb(&r,6);}in.act=in.arg=0;if(rb(&r,1)){in.act=rb(&r,4);in.arg=rb(&r,8);}L[i]=in;}if(r.bad)return 0;
+   got(&l->in,&l->inBits,&l->any,seq);acks(l,a,bits);for(int i=n-1;i>=0;i--)if(st>(u32)i)m_input(m,p,st-i,L[i]);return 1;}
+ // ===== the player's side
+ void c_init(Client*c,int seat){zero(c,sizeof*c);c->seat=seat;Match*m=&c->m;m->pred=1;m->me=seat;for(int i=0;i<NP;i++){m->p[i].veh=-1;m->p[i].gun[0]=m->p[i].gun[1]=0xff;}for(int i=0;i<GN*GN;i++)m->gr[i]=-1;for(int i=0;i<MAXU;i++)m->tend[i]=~0u;for(int i=0;i<64;i++)c->seen[i]=~0u;}
+@@ -153,13 +153,13 @@
+   for(int i=0;i<NP;i++)if(i!=c->seat&&m->p[i].veh<0&&m->p[i].alive)m->p[i].p=wrap(add(m->p[i].p,mul(m->p[i].v,DT)));if(m->n%2==0)for(int i=0;i<MAXU;i++)while(m->n>=m->tend[i])railNext(m,i);
+   if(m->n%4==0){int n=m->nu>MAXU?MAXU:m->nu;for(int i=0;i<n;i++){Unit*e=m->u+i;if(!e->used||(!e->vx&&!e->vz&&e->type!=U_drone&&e->type!=U_gunner))continue;if(e->type==U_drone){V3 q=dronePos(m->t,&e->yaw,0);e->x=q.x;e->y=q.y;e->z=q.z;e->vx=-msin(e->yaw)*22;e->vz=-mcos(e->yaw)*22;e->sln=m->n;continue;}if(e->type==U_gunner){Car c=carNow(m,e->to?3:1);e->x=c.x;e->z=c.z;e->y=c.y+2.9f;e->vx=-msin(c.yaw)*13;e->vz=-mcos(c.yaw)*13;e->sln=m->n;continue;}float h=mx(hfast(ux(m,e),uz(m,e)),UD[e->type].air?0:-1);e->y=UD[e->type].air?lerp(e->y,h+11,mn(1,DT*8)):h;}grid(m);}
+   warWorld(m);dartWorld(m);moveWorld(m);rideWorld(m);gunWorld(m);}
+-void c_step(Client*c,In in){in.yaw&=~3;in.pit&=~7;c->step++;c->own++;int lag=(int)(c->own-c->world);in.lag=lag<0?0:lag>63?63:lag;c->h[c->step&127]=in;Match*m=&c->m;if(!c->snaps)return;int d=c->over>0;if(d)c->over--;else world(c);clock_(m,c->own);p_step(m,c->seat,in);c->hp[c->step&127]=whereMe(c);c->err=mul(c->err,len(c->err)>1?.85f:.95f);}
+-int c_write(Client*c,u8*buf){BW w={buf,0,0};wb(&w,++c->out,16);wb(&w,c->in,16);wb(&w,c->inBits,32);wb(&w,c->step,24);int n=c->step-c->last;n=n>24?24:n<1?1:n;if((u32)n>c->step)n=c->step;wb(&w,n,5);for(int i=0;i<n;i++){In a=c->h[(c->step-i)&127],b=c->h[(c->step-i+1)&127];int same=i&&a.k==b.k&&a.yaw==b.yaw&&a.pit==b.pit&&a.lag==b.lag;if(i)wb(&w,same,1);else wb(&w,0,1);if(!same){wb(&w,a.k,13);wb(&w,a.yaw>>2,14);wb(&w,(u16)a.pit>>3,13);wb(&w,a.lag,6);}wb(&w,a.act>0,1);if(a.act){wb(&w,a.act,4);wb(&w,a.arg,5);}}return(w.n+7)/8;}
++void c_step(Client*c,In in){in.yaw&=~3;in.pit&=~7;if(in.act==A_PICK)in.arg=(in.arg&15)|handNo(c->m.p+c->seat)<<4;c->step++;c->own++;int lag=(int)(c->own-c->world);in.lag=lag<0?0:lag>63?63:lag;c->h[c->step&127]=in;Match*m=&c->m;if(!c->snaps)return;int d=c->over>0;if(d)c->over--;else world(c);clock_(m,c->own);p_step(m,c->seat,in);c->hp[c->step&127]=whereMe(c);c->err=mul(c->err,len(c->err)>1?.85f:.95f);}
++int c_write(Client*c,u8*buf){BW w={buf,0,0};wb(&w,++c->out,16);wb(&w,c->in,16);wb(&w,c->inBits,32);wb(&w,c->step,24);int n=c->step-c->last;n=n>24?24:n<1?1:n;if((u32)n>c->step)n=c->step;wb(&w,n,5);for(int i=0;i<n;i++){In a=c->h[(c->step-i)&127],b=c->h[(c->step-i+1)&127];int same=i&&a.k==b.k&&a.yaw==b.yaw&&a.pit==b.pit&&a.lag==b.lag;if(i)wb(&w,same,1);else wb(&w,0,1);if(!same){wb(&w,a.k,13);wb(&w,a.yaw>>2,14);wb(&w,(u16)a.pit>>3,13);wb(&w,a.lag,6);}wb(&w,a.act>0,1);if(a.act){wb(&w,a.act,4);wb(&w,a.arg,8);}}return(w.n+7)/8;}
+ void c_read(Client*c,const u8*b,int bl){BR r={b,0,bl*8,0};Match*m=&c->m;u16 seq=rb(&r,16);int old=c->any&&!newer(seq,c->in);u32 tick,last=0;if(rb(&r,1))tick=rb(&r,24);else tick=c->world+((i32)((rb(&r,12)-c->world)<<20)>>20);if(rb(&r,1))last=c->step-((c->step-rb(&r,12))&4095);int depth=rb(&r,4),ph=0,wi=c->m.winner,ride;if(rb(&r,1)){ph=rb(&r,2);wi=rb(&r,4);}ride=rb(&r,1);if(r.bad)return;
+   Veh B;zero(&B,sizeof B);u32 F[6];if(ride)rbody(&r,&B);else{for(int i=0;i<3;i++)F[i]=rb(&r,27)<<5;for(int i=0;i<3;i++)F[3+i]=rb(&r,22)<<10;}
+   u32 im[OWN];cpy(im,c->img,sizeof im);int k2=row(0,RP,NR_(RP),0,0,2);k2=row(0,RM,NR_(RM),0,k2,2);if(ride)k2=row(0,RV_,NR_(RV_),0,k2,2);rown(&r,im,k2);if(r.bad)return;
+-  got(&c->in,&c->inBits,&c->any,seq);int me=c->seat;Player*P=m->p+me;V3 before=whereMe(c);int first=!c->snaps,had=P->alive;
+-  if(!old){if(first)c->world=tick;while((i32)(tick-c->world)>0&&tick-c->world<20)world(c);if((i32)(tick-c->world)>0)c->world=tick;else c->over=c->world-tick>2?c->world-tick-1:0;c->snaps++;c->depth=depth;c->last=last;m->phase=ph;m->winner=wi;cpy(c->img,im,sizeof im);
++  if(!old)got(&c->in,&c->inBits,&c->any,seq);int me=c->seat;Player*P=m->p+me;V3 before=whereMe(c);int first=!c->snaps,had=P->alive;
++  if(!old){for(int k=0;k<NICE;k++)if(m->mv.ice[k].ob.on==2)m->mv.ice[k].ob.on=0;if(first)c->world=tick;while((i32)(tick-c->world)>0&&tick-c->world<20)world(c);if((i32)(tick-c->world)>0)c->world=tick;else c->over=c->world-tick>2?c->world-tick-1:0;c->snaps++;c->depth=depth;c->last=last;m->phase=ph;m->winner=wi;cpy(c->img,im,sizeof im);
+     clock_(m,tick);u8 cw[C_N];cpy(cw,P->ca,C_N);int k=row(P,RP,NR_(RP),im,0,1);k=row(m,RM,NR_(RM),im,k,1);for(int i=0;i<C_N;i++)if(cw[i]!=P->ca[i]){cardsNew(m,me);break;}
+     if(ride&&P->veh>=0&&P->veh<NV){Veh*v=m->v+P->veh;row(v,RV_,NR_(RV_),im,k,1);v->p=B.p;v->q=B.q;v->v=B.v;v->w=B.w;v->mv.pp=v->p;v->speed=len(v->v);v->fwd=dot(v->v,fwd_(v->q));v->upY=qrot(v->q,V(0,1,0)).y;v->ob.on=1;P->p=v->p;P->v=V(0,0,0);}else{cpy(&P->p,F,12);cpy(&P->v,F+3,12);P->veh=-1;}P->mp.pp=P->p;}
+   u32 pr=1u<<20;while(rb(&r,1)){u32 id;Ev e=rev_(&r,&id,&pr);if(r.bad)return;if(c->seen[id&63]==id)continue;c->seen[id&63]=id;c->ev[c->nEv++&63]=e;}
+diff -ru a/core/phys.c b/core/phys.c
+--- a/core/phys.c	2026-12-26 18:00:45.413788057 +0000
++++ b/core/phys.c	2026-12-26 18:00:45.421722913 +0000
+@@ -100,7 +100,7 @@
+ static void hull(Match*m,Veh*v,int cg){const VehT*d=VD+v->type;Rb R_=rb_(v);V3 p=v->p;float hx=d->half[0],hy=d->half[1],hz=d->half[2],oy=d->heli?0:d->lean?.18f:.1f,fr=d->heli?.7f:.32f;int open=v->hangs&&qrot(v->q,V(0,1,0)).y>=.3f;if(v->mv.ic&8||v->type==V_mech)cg=1;int mask=open?0:(v->mv.near&2?R_STAT:0)|(v->mv.ic||!(v->mv.near&1)?0:R_ICE);Bump B[6];
+   if(v->type==V_ball){V3 n;const float r=1.13f;if(cg!=1&&!open){float D=ground(p.x,p.z,&n)-(p.y-r*n.y);if(D>0)bump(v,&R_,add(p,mul(n,-r)),n,D*n.y,.11f);}int c=balls(m,v->p,r,mask,B,6);for(int i=0;i<c;i++)bump(v,&R_,add(v->p,mul(B[i].n,-r)),B[i].n,B[i].d,.11f);}
+   else{if(cg!=1&&!open&&p.y-hfast(p.x,p.z)<hz+3){float e=mn(hx,hy)*.12f;for(int i=0;i<8;i++){V3 at=add(p,qrot(v->q,V(i&1?hx-e:e-hx,oy+(i&2?hy-e:e-hy),i&4?hz-e:e-hz))),n;if(v->hangs&&portGap(m,at))continue;float D=hfast(at.x,at.z)-at.y;if(D>-.3f){D=ground(at.x,at.z,&n)-at.y;if(D>0)bump(v,&R_,at,n,D*n.y,fr);}}}
+-  float r=mn(hx,hy)<hx*.6f?mx(hy,hx*.6f):hx;int N=!mask?0:hz>r*1.9f?3:hz>r*1.3f?2:1;for(int s=0;s<N;s++)for(int e=hx>r*1.2f?-1:0;e<(hx>r*1.2f?2:1);e+=2){V3 at=add(v->p,qrot(v->q,V(e*(hx-r),oy,N==1?0:(hz-r)*(2.f*s/(N-1)-1))));int c=balls(m,at,r,mask,B,6);for(int i=0;i<c;i++)bump(v,&R_,sub(at,mul(B[i].n,r)),B[i].n,B[i].d,B[i].n.y>.7f?fr:.3f);}}
++  float r=mn(hx,hy)<hx*.6f?mx(hy,hx*.6f):hx;int N=!mask?0:hz>r*1.9f?3:hz>r*1.3f?2:1;for(int s=0;s<N;s++)for(int e=hx>r*1.2f?-1:0;e<(hx>r*1.2f?2:1);e+=2){V3 at=add(v->p,qrot(v->q,V(e*(hx-r),oy,N==1?0:(hz-r)*(2.f*s/(N-1)-1))));int c=balls(m,at,r,mask,B,6);for(int i=0;i<c;i++){const Stat*e_=map.st+B[i].t.i;if(N>1&&B[i].t.k==T_STAT&&B[i].t.i<0xfffe&&!e_->k&&e_->a<1&&B[i].n.y<.5f){V3 f=fwd_(v->q);float w=cl(wr(e_->x-at.x)*f.x+wr(e_->z-at.z)*f.z+(hz-r)*(1-2.f*s/(N-1)),-(hz-r),hz-r)-(hz-r)*(1-2.f*s/(N-1));V3 A=add(at,mul(f,w));float X=wr(A.x-e_->x),Z=wr(A.z-e_->z),l=sq(X*X+Z*Z),D=r+e_->a-l;if(D>0&&l>1e-3f){V3 n=V(X/l,0,Z/l);bump(v,&R_,sub(A,mul(n,r)),n,D,.3f);}continue;}bump(v,&R_,sub(at,mul(B[i].n,r)),B[i].n,B[i].d,B[i].n.y>.7f?fr:.3f);}}}
+   V3 l;for(int i=0;i<4;i++){Car c=carNow(m,i);float X=wr(p.x-c.x),Z=wr(p.z-c.z);if(X*X+Z*Z>(c.L/2+6)*(c.L/2+6)||fab(p.y-c.y-1.9f)>4)continue;float cs=mcos(c.yaw),sn=msin(c.yaw);for(int s=-1;s<2;s++){V3 at=add(v->p,qrot(v->q,V(0,oy,s*mx(hz-hx,0))));X=wr(at.x-c.x);Z=wr(at.z-c.z);l=V(X*cs-Z*sn,at.y-c.y-1.9f,X*sn+Z*cs);V3 q=V(cl(l.x,-1.6f,1.6f),cl(l.y,-1.5f,1.5f),cl(l.z,-c.L/2,c.L/2)),e=sub(l,q);float D=len(e);if(D>=hx||D<1e-3f)continue;V3 n=mul(V(e.x*cs+e.z*sn,e.y,-e.x*sn+e.z*cs),1/D),tv=V(-sn*13,0,-cs*13);v->v=sub(v->v,tv);bump(v,&R_,sub(at,mul(n,hx)),n,hx-D,.3f);v->v=add(v->v,tv);}}}
+ static void integrate(Match*m,Veh*v,int cg){v->v.y-=GR*HH*(R(m,v->o,C_moon)?.6f:1);hull(m,v,cg);float l=len(v->w);if(l>14)v->w=mul(v->w,14/l);V3 c=V(0,VD[v->type].com,0),com=add(add(v->p,qrot(v->q,c)),mul(v->v,HH));v->q=qturn(v->q,v->w,HH);v->p=sub(com,qrot(v->q,c));}
+ // ---- damage to a ride
+diff -ru a/core/war.c b/core/war.c
+--- a/core/war.c	2026-12-26 18:00:45.413871689 +0000
++++ b/core/war.c	2026-12-26 18:00:45.421810841 +0000
+@@ -270,7 +270,7 @@
+   for(int i=0;i<CHN;i++)C.ch[i]=-1;for(int i=m->nu-1;i>=0;i--){Unit*e=m->u+i;if(!ONU(e))continue;float x=C.x[i]=wr(ux(m,e)),z=C.z[i]=wr(uz(m,e));int k=c3(x)*1000+c3(z),c=chk(k);C.ck[i]=k;C.r[i]=UD[e->type].air?-UD[e->type].r:UD[e->type].r;C.cn[i]=C.ch[c];C.ch[c]=i;m->tk.hp[i]=HP31(e);if(e->rail&&!UD[e->type].air&&C.near[gc(x)]>>gc(z)&1)e->y=mx(hfast(x,z),-1);}
+   for(int i=0;i<m->nu;i++){Unit*e=m->u+i;if(!ONU(e)||m->n<UW.slp)continue;int lazy=!(C.near[gc(C.x[i])]>>gc(C.z[i])&1);if(lazy&&((m->n>>2)+i&1)&&UW.cs!=2)continue;think(m,i,&C,lazy);tell(m,i,lazy);W.dash|=UW.cs==2;}}
+ // ---- everything else, once a step
+-void warInit(Match*m){zero(&W,sizeof W);for(int i=0;i<MAXU;i++)m->tend[i]=~0u;m->nfree=0;m->nu=0;for(int i=MAXU-1;i>=0;i--)m->u[i].used=0,m->fr[m->nfree++]=i;W.tcn=~0u;for(int i=0;i<NP;i++)W.c[i]=(Core){.ob={1,1,i},.p=map.core[i],.hp=8000,.maxHp=8000,.hit=-9,.by=255};for(int i=0;i<NBM;i++){Boom*b=W.bm+i;b->ob.o=NEU;b->by=255;if(i>=NBM-KBM)b->kb=1,b->at=1e9f,b->p.y=-99;else if(i<map.nboom)b->p=map.boom[i],b->ob.on=1;}
++void warInit(Match*m){zero(&W,sizeof W);for(int i=0;i<MAXU;i++)m->tend[i]=~0u;m->nfree=0;m->nu=0;for(int i=MAXU-1;i>=0;i--)m->u[i].used=0,m->fr[m->nfree++]=i;W.tcn=~0u;for(int i=0;i<NP;i++)W.c[i]=(Core){.ob={1,1,i},.p=map.core[i],.hp=8000,.maxHp=8000,.hit=-9,.by=255};for(int i=0;i<NBM;i++){Boom*b=W.bm+i;b->ob.o=NEU;b->by=255;if(i>=NBM-KBM)b->kb=1,b->at=1e9f,b->p.y=-99;else if(i<map.nboom)b->p=map.boom[i],b->ob.on=1,b->ob.ver=1;}
+   for(int i=0;i<map.npack;i++)W.pk[i]=2+rnd(m)*3;for(int k=0;k<map.nsup;k++)W.ncr+=map.sup[k].ab0>=0&&!map.sup[k].rev;W.ncr+=5+map.ntun;for(int i=0;i<W.ncr;i++)W.cr[i].n=-1;W.tr.at=60;W.tr.who=W.tr.by=255;W.dr.n=-1;W.dr.by=255;for(int i=0;i<NLV;i++)W.lv[i].s=i;relink(m);grid(m);}
+ void warWorld(Match*m){teles(m);if(m->pred)return;crush(m);if(!m->phase){packs(m);troops(m);if(m->n%6==0)objectives(m);crates(m);raids(m);}barrels(m);
+   // rolling on with nobody at the wheel
+diff -ru a/server.c b/server.c
+--- a/server.c	2026-12-26 18:00:45.417575114 +0000
++++ b/server.c	2026-12-26 18:00:45.426046701 +0000
+@@ -35,11 +35,11 @@
+   // a running server has matches at every age
+   for(int i=0;i<n;i++){if(i>7){m[i]=m[i%8];m[i].rs+=i*7919;continue;}m_init(m+i,t->id*1000+i+1);for(int j=0;j<60*100*i;j++)m_step(m+i);}
+   double t0=now(),c0=cpu(),end=t0+secs;long*st=calloc(n,sizeof*st);bat(w,0);
+-  while(now()<end){bat(r,1300);int k;double at=now();while((k=recvmmsg(s,r->h,BAT,0,0))>0){for(int i=0;i<k;i++){int len=r->h[i].msg_len;u8*b=r->b[i];int q=b[0]|b[1]<<8,p=b[2];u32 conn=r4(b+3);t->in++;t->bin+=len+28;if(len<UP+12||q>=n||p>=NP){t->bad++;continue;}Seat*z=S+q*8+p;
++  while(now()<end){bat(r,1300);int k;double at=now();int lap=0;while(lap++<16&&(k=recvmmsg(s,r->h,BAT,0,0))>0){for(int i=0;i<k;i++){int len=r->h[i].msg_len;u8*b=r->b[i];int q=b[0]|b[1]<<8,p=b[2];u32 conn=r4(b+3);t->in++;t->bin+=len+28;if(len<UP+12||q>=n||p>=NP){t->bad++;continue;}Seat*z=S+q*8+p;
+         int mine=z->on&&z->conn==conn&&z->a.sin_addr.s_addr==r->a[i].sin_addr.s_addr&&z->a.sin_port==r->a[i].sin_port;
+         if(!mine){int say=-1;u32 k_=token(r->a+i,conn);if(r4(b+7)!=k_)say=0;else if(z->on&&z->conn!=conn&&at-z->heard<3)say=2;
+           if(say>=0){int j=w->n;u8*o=w->b[j];o[0]=say;o[1]=conn;o[2]=conn>>8;p4(o+3,k_);p4(o+7,net_version());w->v[j].iov_len=say?3:11;w->a[j]=r->a[i];if(++w->n==BAT)flush(s,w);continue;}
+-          if(!z->on||z->conn!=conn){Player*P=m[q].p+p;P->human=1;P->bot=0;P->last=0;P->miss=0;memset(P->qs,0,sizeof P->qs);l_init(l+q*8+p);}z->a=r->a[i];z->conn=conn;z->on=1;} // the same page from a new address goes on where it was
++          Player*P=m[q].p+p;P->human=1;P->bot=0;if(z->conn!=conn){P->last=0;P->miss=0;memset(P->qs,0,sizeof P->qs);l_init(l+q*8+p);}else if(!z->on)l[q*8+p].anyAck=0;z->a=r->a[i];z->conn=conn;z->on=1;} // the same page from a new address goes on where it was
+         if(l_read(m+q,l+q*8+p,p,b+UP,len-UP))z->heard=at;else t->bad++;}bat(r,1300);if(k<BAT)break;}
+     at=now();double next=at+1;
+     for(int i=0;i<n;i++){double due=t0+(st[i]+(double)i/n)/60;if(at>=due){double lt=at-due;t->late+=lt;if(lt>t->worst)t->worst=lt;if(lt>1/60.)t->over++;m_step(m+i);st[i]++;t->steps++;due+=1/60.;

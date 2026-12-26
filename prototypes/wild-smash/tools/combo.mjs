@@ -1,0 +1,9 @@
+// Lets a bot with the parts of a combination fight 14 dummies, with and without it. node combo.mjs 0|1|2 (a third of them each). Rough: it shows that they work, matches show how strong they are
+const {RAPIER,g}=await import('./load.mjs');const C=g.CARDS;
+for(const k of Object.keys(C).filter(k=>C[k].t==='co').filter((_,i)=>i%3==process.argv[2])){const S=g.createSim(RAPIER,{map:g.buildMap(),seed:7});for(let i=0;i<20;i++)S.step();S.packs.length=0;for(const p of S.players)if(p.i!==1)p.think=1e9;
+ // give a bot the parts and let it fight dummies round it
+ const go=(on)=>{const p=S.players[1];const L=C[k].need.map(n=>n.split('|').find(a=>!C[a].q||true)),ca={grapple:1};let veh='car';const used={};for(const n of C[k].need){const a=n.split('|').find(a=>C[a].t==='va'?!used.va:!used[C[a].q]);used[C[a].t==='va'?'va':C[a].q]=1;ca[a]=1;if(C[a].t==='va')veh=C[a].q;else ca[C[a].q]=1}ca[veh]=1;if(on)ca[k]=1;p.ca=ca;p.ln=20;p.gs=0;return ca};
+ const ca=go(1);const t0=S.t;let D=0,seen=new Set();const v0=()=>S.rideOf(1);for(const e of S.enemies)e.gone=1;S.enemies.length=0;const E=[];for(let i=0;i<14;i++){const e=S.spawn('runner',3,4);e.maxHp=e.hp=1e6;E.push(e)}
+ for(let i=0;i<60*20;i++){const v=v0();if(v){v.hp=v.maxHp;S.vd[v.id]=v.vds=0;E.forEach((e,j)=>{const a=j*.45;e.x=g.wr(v.pos.x+Math.cos(a)*9);e.z=g.wr(v.pos.z+Math.sin(a)*9);e.y=v.pos.y})}S.step();for(const e of S.events)seen.add(e.k);S.events.length=0}
+ const a=E.reduce((a,e)=>a+1e6-e.hp,0);go(0);for(let i=0;i<60*20;i++){const v=v0();if(v){v.hp=v.maxHp;S.vd[v.id]=v.vds=0;E.forEach((e,j)=>{const a=j*.45;e.x=g.wr(v.pos.x+Math.cos(a)*9);e.z=g.wr(v.pos.z+Math.sin(a)*9);e.y=v.pos.y})}S.step();S.events.length=0}
+ const b=E.reduce((a,e)=>a+1e6-e.hp,0)-a;console.log(k.padEnd(9),'met',S.met(C[k],ca),'dealt with',Math.round(a),'without',Math.round(b),Object.keys(ca).join())}

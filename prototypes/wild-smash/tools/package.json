@@ -1,0 +1,1 @@
+{ "name": "proto-tools", "private": true, "type": "module", "dependencies": { "three": "0.180.0", "@dimforge/rapier3d-compat": "0.19.3", "playwright": "^1.50.0" } }
