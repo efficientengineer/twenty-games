@@ -269,7 +269,7 @@ MOD('ball',{
     const say=(i,c)=>i===S.me?S.cmd(c):exec(i,c),r1=x=>Math.round(x*10)/10;
     const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),ahead=v=>{const y=v===P.vehicle&&S.aim?S.aim.yaw:v.goT>S.t?yawOf(v.go):yawOf(Q(v.q,V(0,0,-1)));return V(-Math.sin(y),0,-Math.cos(y))},
       close=(i,at,r,ground)=>{let n=0;foesNear(i,at.x,at.z,r,(k,o,x,z,q,air)=>{if(k!=='c'&&!(ground&&air)&&Math.hypot(wr(x-at.x),wr(z-at.z))<r+q)n++});return n};
-    function blast(v,d){if(S.t<(v.sbT||0))return;v.sbT=S.t+.5;const p={...v.body.translation()};ev('pulse',{p,r:9,o:v.o});area(v.o,p,9,d*atkOf(v.o))}
+    function blast(v,d){if(S.t<(v.sbT||0))return;v.sbT=S.t+.5;const p={...v.body.translation()};ev('pulse',{p,r:9,o:v.o});area(v.o,p,9,d*atkOf(v.o));if(R(v.o,'pinball')){let n=3;const L=[];foesNear(v.o,p.x,p.z,30,(k,o,x,z)=>{if(k!=='c')L.push([Math.hypot(wr(x-p.x),wr(z-p.z)),k,o,x,z])});for(const [l,k,o,x,z] of L.sort((a,b)=>a[0]-b[0])){if(l<9||l>30||!n)continue;n--;ev('zap',{o:{x:p.x,y:p.y+1,z:p.z},e:{x,y:(o.pos?.y??o.y??p.y)+1,z},t:v.o});deal(v.o,k,o,d*.6*atkOf(v.o),'gun')}}}
     Object.assign(AUG,{
       piled:{tick(i,v,mine,at){if(!mine||!v)return;const h=H(i,'pil'),j=v.bot?0:S.input.jump,u=v.body.linvel();
           if(h.on){if(v.ground||v.ic||S.t>h.t){h.on=0;if(v.ground){const f=clamp(h.y-at.y,1,45),r=9+f*.25;ev('slam',{p:{...at},r});area(i,at,r,(100+f*6)*atkOf(i));v.body.setLinvel(V(u.x,9,u.z),true);v.air=.2;h.w=S.t+.25}}else{v.soft=0;v.fl=0;v.body.setLinvel(V(u.x*.96,Math.min(u.y,-38),u.z*.96),true)}h.j=j;return}
@@ -971,14 +971,14 @@ MOD('zcombo',{
   cards:{
     acrobat:{t:'co',need:['showoff|rocketb|hang|piled|superb|sprung|kanga','trick|airst|recoil|rjump|skyh'],n:'Acrobat',d:'Half damage taken in the air. Landing sets off a blast',i:'bike'},
     ignite:{t:'co',need:['drift|topg|train|shockb|buzz|spind|sidew|magma','napalm|fball|dragon|after|pyre|blue|whiteh'],n:'Hell on wheels',d:'At top speed everything near you burns',i:'flame'},
-    broad:{t:'co',need:['gunner','semi|auto|spin|hard|tracer|fork|wolf'],n:'Broadside',d:'Your rear gunner hits 70% harder and never stops',i:'turret'},
+    broad:{t:'co',need:['gunner','semi|auto|spin|hard|tracer|fork|wolf|juggle|hair|barrage|blastr|laser'],n:'Broadside',d:'Your rear gunner hits 70% harder and never stops',i:'turret'},
     airraid:{t:'co',need:['bay|diveb|gship','direct|barrage|bouncer|prox|flak|fball|wolf|tnt'],n:'Air raid',d:'Every blast of yours calls a second one',i:'strike'},
     siegem:{t:'co',need:['fort|gship|depot|press|brace|highgr','far|rail|slug|direct|tracer|battery|whiteh|javelin'],n:'Siege mode',d:'Still for 1.5 s: shots go through everything, +50% damage',i:'siege'},
     driveb:{t:'co',need:['jink|escape|buzz|topg|ghosts|sidew|spind','saw|breach|backb|auto|driveby|bite|orbit|juggle'],n:'Hit and run',d:'Racing past a rival makes your next shot hit three times as hard',i:'bolt'},
     thunder:{t:'co',need:['react|gust|wedge|plow|shockb|press|layer|superb|piled|magma|kanga|sprung','domino|fence|breach|flak|blastr|barrage|bouncer|tnt|melt|sleeper'],n:'Thunderclap',d:'Your blasts throw vehicles around',i:'nova'},
     keg:{t:'co',need:['napalm|pyre|dragon|fball|whiteh','flak|blastr|barrage|bouncer|prox|tnt|sleeper|wolf|javelin|domino|field'],n:'Powder keg',d:'What burns explodes when you hit it with the other weapon',i:'mines'},
     draw:{t:'co',need:['far|rail|slug|direct|semi|javelin|guided','saw|auto|backb|after|blue|recoil|breach|bite|orbit|siphon|batter|hair'],n:'Quick draw',d:'After a swap your next shot does double damage',i:'crit'},
-    pinball:{t:'co',need:['rico|hard','bouncer|semi|flak|blastr|spin'],n:'Pinball',d:'Bounces go twice as far and get stronger',i:'emp'},
+    pinball:{t:'co',need:['rico|hard|superb','bouncer|semi|flak|blastr|spin|juggle|tnt|fork'],n:'Pinball',d:'Bounces go further and hit more rivals',i:'emp'},
     storm:{t:'co',need:['fork|hard|rico|lockdn|siphon','wolf|laser|guided|juggle|tracer|spin|semi|halt'],n:'Thunderstorm',d:'Every 10th hit calls lightning down on the target',i:'emp'},
     above:{t:'co',need:['hang|trick|skyh|sprung|kanga|showoff|rocketb','airst|rjump|flak|prox|direct|javelin'],n:'Death from above',d:'In the air you fire 60% faster',i:'heli'},
     wrecker:{t:'co',need:['scrap|superb|wedge|plow|piled|thick|react|train|brace','batter|weight|bite|orbit|saw|breach|auto|halt|melt|recoil'],n:'Wrecking crew',d:'Ramming repairs you and reloads your weapon',i:'siege'},
