@@ -4,7 +4,7 @@ A copy of `../eight-bases` turned into a card game on wheels: Vampire Survivors 
 
 ## What is different
 - Eight players, eight bases, everyone for themselves. No owned squads, no vehicles or upgrades lying on the map.
-- **Levels** (`LV`, `CARDS`): each level is one pick of three cards. 1 how you move, 2 what you drive, 3 what you shoot, 5 a special on G, the rest mixed. `ca` = card and rank, `ln` = level picks made, `pn` = all picks made, `au` = augments owed (rarity). `tok` what is owed, `S.offer` the cards shown, `take` the host's check. Order `pk`.
+- **Levels** (`LV`, `CARDS`): each level is one pick of three cards. 1 how you move, 2 what you drive, 3 what you shoot, 5 a special on the middle mouse button, the rest mixed. `ca` = card and rank, `ln` = level picks made, `pn` = all picks made, `au` = augments owed (rarity). `tok` what is owed, `S.offer` the cards shown, `take` the host's check. Order `pk`.
 - **Weapons** (`WP`, `gunStats`): fired with the mouse from every vehicle. Rank 3 plus the matching kit card (`e`) evolves it.
 - **Raiders** (`PACKS`): neutral packs over the whole map, the steady XP. They grow with the clock.
 - **Catch-up**: behind the average level gives faster XP, a fourth card and one reroll.
