@@ -491,3 +491,9 @@ Win% and mean place by base. G3 (120 matches, before, +-3.0 and +-.21), G4 (40 m
 | G4 place | 4.58 | 4.50 | 4.03 | 4.58 | 4.50 | 4.97 | 4.10 | 4.75 |
 
 Spread of the places against chance (chi square on 7, over 14.1 is unlikely by chance): 36.6 before, 4.6 after. The wins: 15.2 and 7.2. With 40 matches a base can still be off by half a place without showing.
+
+### Picks between the augments
+
+Level-up hands with only small percents and ranks: 24 of 65 in 8 matches of 8 minutes (`tools/picks.mjs`, seeds 41-48, a player who takes what changes most), 14 of 32 at levels 11-14, up to 180 s without anything new. Since then a mixed hand always holds one of the ten cards that give you something new to do or see (`FRESH` in `S.offer`), as long as you're missing one. Same seeds after it: 0 of 62 hands without, at most 75 s. Bots choose at random, so for them little changes: new picks 35 to 46% of their mixed hands, three or more small ones in a row in 21 of 56 seats before and after.
+
+- Open: from about level 17 those cards run out, and hands are small percents and ranks again. Ranks you can see, as the roof gun's second one has (anti-air), would help there. Left as it is for now.
