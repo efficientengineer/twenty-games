@@ -1,13 +1,13 @@
 MOD('swarm',{
   // tubes: missiles in a volley, lock: seconds for each lock, cone: half the lock circle (rad), turn: sideways pull (m/s2), spd: top speed, life: seconds of fuel, see: degrees off its nose where it loses you, fuse: how near is a hit, arm: seconds before it hits at full force
-  wp:{swarm:{dmg:34,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
-  cards:{swarm:{t:'gun',n:'Missile pod',d:'Hold to lock on, let go to fire',i:'siege'},
-    laser:{t:'wa',q:'swarm',mt:1,n:'Laser guided',d:'Keep the crosshair on them: missiles turn twice as hard',i:'crit'},
-    wolf:{t:'wa',q:'swarm',mt:1,n:'Wolfpack',d:'Every hit lets three small missiles loose',i:'hunters'},
-    javelin:{t:'wa',q:'swarm',n:'Javelin',d:'All locks make one huge missile. Your speed adds to the hit',i:'pierce'},
-    sleeper:{t:'wa',q:'swarm',n:'Sleepers',d:'Misses, and two from every volley, lie in wait for who comes near',i:'mines'},
-    battery:{t:'wa',q:'swarm',n:'Battery',d:'Stand still a moment: ten missiles and faster locks for 4 s',i:'arsenal'},
-    skyh:{t:'wa',q:'swarm',n:'Sky hunter',d:'In the air and just after: locks at once, reloads twice as fast',i:'jet'}},
+  wp:{swarm:{dmg:32,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
+  cards:{swarm:{t:'gun',n:'Missile pod',d:'Hold to lock on, let go to fire missiles',i:'siege'},
+    laser:{t:'wa',q:'swarm',mt:1,n:'Laser guided',d:'Aim at a rival: missiles turn twice as hard towards it',i:'crit'},
+    wolf:{t:'wa',q:'swarm',mt:1,n:'Wolfpack',d:'Each hit releases three small missiles',i:'hunters'},
+    javelin:{t:'wa',q:'swarm',n:'Javelin',d:'One huge missile for all locks. Going fast adds damage',i:'pierce'},
+    sleeper:{t:'wa',q:'swarm',n:'Sleepers',d:'Missed missiles, and two extra, wait on the ground as mines',i:'mines'},
+    battery:{t:'wa',q:'swarm',n:'Battery',d:'Stand still for a moment: ten missiles, faster locks for 4 s',i:'arsenal'},
+    skyh:{t:'wa',q:'swarm',n:'Sky hunter',d:'In the air: locks at once and reloads twice as fast',i:'jet'}},
   sim(X){const {S,P,PL,GUN,WP,ENEMY,DT,map,world,RAPIER,G,SOLID,rand,ev,AUG,airOf,area,each,foesNear,spotOf,open,land1,rideOf,trainRay,rayGround,pCross,pMap,pVec}=X,MS=[],REC=[],SEEN=new Map(),PT=[];let VN=0;
     const id=(k,o)=>k+(k==='p'?o:o.id),find=q=>{const k=q[0],n=+q.slice(1),o=k==='p'?n:k==='e'?S.enemies.find(e=>e.id===n):S.vehicles.find(v=>v.id===n);return o==null?null:[k,o]},mine=i=>i===S.me||S.auth&&PL[i].bot,rel=(a,b)=>V(wr(a.x-b.x),a.y-b.y,wr(a.z-b.z));
     const velOf=([k,o])=>k==='e'?V(o.vx||0,0,o.vz||0):k==='v'?o.vel||V():o===S.me?P.vel:V();
@@ -19,11 +19,11 @@ MOD('swarm',{
     const launch=(i,s,e,L0,n)=>{let L=L0,c=Math.max(2,L.length);
       if(s.jav){const v=rideOf(i),N=new Map();for(const t of L)N.set(t.id,(N.get(t.id)||0)+1);const b=L.slice().sort((a,b)=>N.get(b.id)-N.get(a.id))[0];s={...s,dmg:s.dmg*Math.max(2,L.length)*(1+Math.min(.6,(v?.speed||0)/60))};L=b?[b]:[];c=1}
       for(let j=0;j<c;j++)MS.push({i,s,e,j,c,T:L[j]?[L[j].k,L[j].o]:null,w:j*.065,t:0,p:null,d:null,v:0,lost:0,see:0,n,mine:mine(i)});if(s.sleep){const f=from(i);if(f)for(const j of [0,1]){const u=norm(V(f[1].x,0,f[1].z)),m={i,s,e,j,c:2,T:null,w:0,t:1,p:V(f[0].x-u.x*3+(j?2:-2)*(u.z||1),0,f[0].z-u.z*3-(j?2:-2)*u.x),d:V(0,1,0),v:20,lost:0,see:0,n,mine:mine(i)};if(sleep(m))MS.push(m)}}if(mine(i)){REC.push({t:S.t,r:[n,i,Math.round(e.x*10)/10,Math.round(e.y*10)/10,Math.round(e.z*10)/10,[...L0.reduce((M,t)=>M.set(t.id,(M.get(t.id)||0)+1),new Map())].map(([k,n])=>n>1?k+'*'+n:k).join()]});if(REC.length>12)REC.shift()}};
-    const start=m=>{const f=from(m.i);if(!f)return false;const E=rel(m.T&&spotOf(m.T)||m.e,f[0]),D=norm(E),F=clamp(len(E)/45,.12,1),h=Math.hypot(D.x,D.z)||1,R=V(-D.z/h,0,D.x/h),sd=m.j%2?1:-1;m.p=add(f[0],mul(R,sd*.55));m.d=m.T?norm(add(D,add(mul(R,sd*(.14+.1*(m.j>>1))*F),V(0,(.3+.06*(m.j%3))*F,0)))):norm(rel(m.e,m.p));m.v=Math.max(24,24+dot(f[1],m.d));m.o={...m.p};ev('swgo',{p:m.p,d:m.d,own:m.i===S.me,j:m.j});return true};
+    const start=m=>{const f=from(m.i);if(!f)return false;const E=rel(m.T&&spotOf(m.T)||m.e,f[0]),D=norm(E),u0=clamp(24+dot(f[1],D),24,44),F=clamp(len(E)/45,.12,1)*24/u0,h=Math.hypot(D.x,D.z)||1,R=V(-D.z/h,0,D.x/h),sd=m.j%2?1:-1;m.p=add(f[0],mul(R,sd*.55));m.d=m.T?norm(add(D,add(mul(R,sd*(.14+.1*(m.j>>1))*F),V(0,(.3+.06*(m.j%3))*F,0)))):norm(rel(m.e,m.p));m.v=u0;m.o={...m.p};ev('swgo',{p:m.p,d:m.d,own:m.i===S.me,j:m.j});return true};
     // whether player i keeps the crosshair near p. Bots do most of the time
     const eyes=(m,p)=>{const i=m.i;if(PL[i].bot)return(m.n*7+m.j)%10<7;const f=from(i);if(!f)return false;const d=i===S.me?P.vehicle&&S.aim?S.aim.d:S.look():S.look(PL[i].av.yaw,PL[i].av.pitch),o=i===S.me&&P.vehicle&&S.aim?S.aim.o:f[0];return dot(norm(rel(p,o)),d)>.985};
     const sleep=m=>{const y=map.hfast(m.p.x,m.p.z);if(!m.s.sleep||m.wk||m.s.mini||y<.3)return false;m.p=V(m.p.x,y+.25,m.p.z);m.z=14;m.zt=.6;m.T=null;const Z=MS.filter(q=>q.i===m.i&&q.z>0);if(Z.length>10)Z.sort((a,b)=>a.z-b.z)[0].z=.01;return true};
-    const pack=(m,k0,o0)=>{const C=[];foesNear(m.i,m.p.x,m.p.z,26,(k,o,x,z)=>{if(k==='c')return;const l=Math.hypot(wr(x-m.p.x),wr(z-m.p.z));if(l<26)C.push([l+(o===o0?30:0),k,o])});C.sort((a,b)=>a[0]-b[0]);if(!C.length)return;const s={...m.s,mini:1,wolf:0,jav:0,dmg:m.s.dmg*.3,arm:0,life:1.6,spd:44};for(let j=0;j<3;j++){const [,k,o]=C[j%C.length],a=j*2.1+m.j;MS.push({i:m.i,s,e:m.p,j,c:3,T:[k,o],w:0,t:.15,p:add(m.p,V(0,.6,0)),d:norm(V(Math.cos(a),1.1,Math.sin(a))),v:20,lost:0,see:0,n:m.n,mine:m.mine})}};
+    const pack=(m,k0,o0)=>{const C=[];foesNear(m.i,m.p.x,m.p.z,26,(k,o,x,z)=>{if(k==='c')return;const l=Math.hypot(wr(x-m.p.x),wr(z-m.p.z));if(l<26)C.push([l+(o===o0?30:0),k,o])});C.sort((a,b)=>a[0]-b[0]);if(!C.length)return;const s={...m.s,mini:1,wolf:0,jav:0,dmg:m.s.dmg*.24,arm:0,life:2.6,spd:44,turn:70,see:180};for(let j=0;j<3;j++){const [,k,o]=C[j%C.length],a=j*2.1+m.j;MS.push({i:m.i,s,e:m.p,j,c:3,T:[k,o],w:0,t:.15,p:add(m.p,V(0,.6,0)),d:norm(V(Math.cos(a),1.1,Math.sin(a))),v:20,lost:0,see:0,n:m.n,mine:m.mine})}};
     const lose=m=>{if(m.T&&toMe(m))ev('swmiss',{p:m.p});m.T=null;m.lost=1},toMe=m=>m.T&&(m.T[0]==='p'?m.T[1]===S.me:m.T[0]==='v'&&m.T[1]===P.vehicle);
     // one tick of a missile. True when it is gone
     const fly=m=>{const s=m.s;
@@ -85,7 +85,7 @@ MOD('swarm',{
         if(B){const p=B.m.p,x=wr(p.x-pc.x),z=wr(p.z-pc.z),e=cam.matrixWorld.elements,a=Math.atan2(x*e[0]+z*e[2],-(x*e[8]+z*e[10]));ar.style.display='';ar.style.transform='rotate('+a+'rad) scale('+clamp(1.5-B.t*.35,.7,1.5)+')';hw.style.color='#ff5a48';if(wt.s!=='Missile')wt.textContent=wt.s='Missile';if(bt<=0){bt=clamp(B.t*.16,.055,.4);tone(1450,1450,.045,.22,'triangle')}}
         else if(pt){ar.style.display='none';hw.style.color='#ffb13a';if(wt.s!=='Locking on you')wt.textContent=wt.s='Locking on you';if(bt<=0){bt=.32;tone(760,760,.05,.14,'triangle')}}},
       ev(e,p,vol){switch(e.k){case'swlock':tone(620+e.n*110,620+e.n*110,.05,.16,'triangle');if(e.full){tone(1500,1500,.09,.16,'triangle',.06);tone(1500,1500,.09,.16,'triangle',.18)}break;
-        case'swgo':{const v=e.own?.8:vol*.6;if(v<.02)break;noise(.42,700+e.j*90,3800,.34*v,'bandpass',.8);tone(150,60,.12,.24*v);for(let i=0;i<(LOW?2:4);i++)puff(p,add(mul(e.d,-7),Y.rv(4)),i?'#d9dde0':'#ffc46a',.6,.5,{a:.7,grav:-1});if(e.own)Y.shake(.1);break}
+        case'swgo':{const v=e.own?.8:vol*.6;if(v<.02)break;Y.gunS('swarm',(e.j?.55:1)*v);for(let i=0;i<(LOW?2:4);i++)puff(p,add(mul(e.d,-7),Y.rv(4)),i?'#d9dde0':'#ffc46a',.6,.5,{a:.7,grav:-1});if(e.own)Y.shake(.1);break}
         case'swhit':{if(vol<.02)break;blast(p,e.miss?1.6:2.4,0xff9a3c,.2);noise(.3,1300,70,(e.me?.8:.42)*vol);tone(130,40,.2,.34*vol);for(let i=0;i<(LOW?3:6);i++)puff(p,Y.rv(9),i%2?'#5a5a5a':'#ffab3d',.8,.5);if(e.me)Y.shake(.4);break}
         case'swmiss':noise(.3,3200,500,.45*Math.max(vol,.2),'bandpass',1.5);break;case'swout':if(vol>.02)puff(p,V(0,1,0),'#9aa0a5',.7,.6);break}}};
     function spot(S,t){if(t.k==='p'){const a=S.players[t.o].av;return a&&a.on?{x:a.x,y:a.y+1.1,z:a.z,r:.4}:null}if(t.k==='v'){const p=t.o.rp||t.o.pos;return{x:p.x,y:p.y+.2,z:p.z,r:t.o.d.half[2]*.7}}return t.o.hp>0?{x:t.o.x,y:t.o.y+(t.o.type==='flyer'||t.o.type==='drone'?0:1),z:t.o.z,r:.8}:null}}

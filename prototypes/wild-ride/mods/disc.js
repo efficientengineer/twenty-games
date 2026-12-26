@@ -1,14 +1,14 @@
 // Saw disc. Hold shows the way, let go throws: it runs along the ground, cuts through what it meets, bounces off walls, and flies home to wherever you are by then.
 // A press while it is out calls it back. Let go just as it lands in your hand and the next throw is hot.
 MOD('disc',{
-  wp:{disc:{dmg:44,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
-  cards:{disc:{t:'gun',n:'Saw disc',d:'Cuts through all, bounces, comes back to you',i:'disc'},
-    guided:{t:'wa',q:'disc',n:'On a wire',d:'The saw flies where you look, twice as far',i:'crit'},
-    bite:{t:'wa',q:'disc',n:'Chainsaw',d:'Stays stuck in vehicles and big units and keeps cutting',i:'skull'},
-    juggle:{t:'wa',q:'disc',n:'Juggler',d:'Every well-timed catch in a row makes it faster and stronger',i:'crown'},
-    orbit:{t:'wa',q:'disc',n:'Satellite',d:'Circles around you until you throw it again',i:'shield'},
-    halt:{t:'wa',q:'disc',mt:1,n:'Blender',d:'Press again: it stops there and shreds. Once more: it comes home',i:'nova'},
-    tnt:{t:'wa',q:'disc',mt:1,n:'Powder saw',d:'Bursts at every bounce and when you call it back',i:'mines'}},
+  wp:{disc:{dmg:47,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
+  cards:{disc:{t:'gun',n:'Saw disc',d:'Cuts through everything, bounces and comes back',i:'disc'},
+    guided:{t:'wa',q:'disc',n:'On a wire',d:'The saw flies where you look, and twice as far',i:'crit'},
+    bite:{t:'wa',q:'disc',n:'Chainsaw',d:'Sticks in vehicles and big units and keeps cutting',i:'skull'},
+    juggle:{t:'wa',q:'disc',n:'Juggler',d:'Each well-timed catch in a row: more damage, faster throws',i:'crown'},
+    orbit:{t:'wa',q:'disc',n:'Satellite',d:'The saw circles you until you throw it again',i:'shield'},
+    halt:{t:'wa',q:'disc',mt:1,n:'Blender',d:'Click again: it stops and shreds. Once more: it returns',i:'nova'},
+    tnt:{t:'wa',q:'disc',mt:1,n:'Powder saw',d:'Blasts at every bounce and when you call it back',i:'mines'}},
   sim(X){const {S,P,PL,GUN,WP,RAPIER,world,map,ENEMY,DT,rand,ev,foes,foesNear,AUG,each,area,spotOf,open,land1,rideOf,gunStats,gunOf,groundAt,rayGround,trainRay,pCross,pMap,pVec,strikeAt,G,SOLID}=X,W=WP.disc,H=.65,
     D=S.discs=[],st=S.discMe={h:0,lt:-9,dn:0,tap:0,q:0,cd:0,hotT:0,wait:0,hot:0},
     home=i=>{const v=rideOf(i);if(v)return v.alive===false?null:V(v.pos.x,v.pos.y+v.d.half[1]*.6,v.pos.z);if(i===S.me)return P.alive&&!P.out?V(P.pos.x,P.pos.y+1.1,P.pos.z):null;const a=PL[i].av;return a?.on?V(a.x,a.y+1.1,a.z):null},
@@ -50,7 +50,7 @@ MOD('disc',{
     foes(S.me,(k,e,x,z,r)=>{if(k==='c'||(wr(x-o.x)*d.z-wr(z-o.z)*d.x)**2>60)return;const p=spotOf([k,e]);if(!p)return;const X=wr(x-o.x),Y=p.y-o.y,Z=wr(z-o.z),l=X*d.x+Y*d.y+Z*d.z;if(l>4&&l<t&&(X-d.x*l)**2+(Y-d.y*l)**2+(Z-d.z*l)**2<(r+.5)**2)t=l});
     const e=add(o,mul(d,t)),q=V(wr(e.x-m.x),e.y-m.y,wr(e.z-m.z));return[m,len(q)>2?norm(q):d]};
   const throwIt=(i,s,o,d,v,hot,far)=>{if(s.a==='juggle')PL[i].jug=hot?Math.min(5,(PL[i].jug||0)+1):0;D[i]=make(i,s,o,d,v,hot,far);ev('dthrow',{p:o,hot,own:i===S.me})};
-  GUN.disc={
+  GUN.disc={label:()=>{const q=D[S.me];return q&&q.md!==2?q.ret?'Catch':q.s.a==='halt'&&!q.g&&!q.hu?'Stop':'Recall':''},
     aid:()=>null,
     trig(s,g,held){const q=D[S.me],T=S.t,on=T-st.lt<.1,dn=held&&!(on&&st.h),up=on&&st.h&&!held;st.lt=T;st.h=held;if(!on)st.wait=st.q=0;if(dn){st.dn=T;st.tap=0}
       if(q&&q.md!==2){if(dn&&!q.ret){q.rc=q.hu?2:1;st.tap=1}if(up&&!(st.tap&&T-st.dn<.22)){const h=home(S.me),l=h?Math.hypot(wr(h.x-q.p.x),h.y-q.p.y,wr(h.z-q.p.z)):99;if(q.ret&&l/q.sp<.13)st.q=T+.4;else st.wait=1}return false}
@@ -102,8 +102,8 @@ MOD('disc',{
           for(const p of [...A.B,...A.hit.map(h=>h[0])]){if(k>=N*TR+PN)break;const q=Math.hypot(wr(p.x-cam.position.x),wr(p.z-cam.position.z));O.position.set(p.x,p.y+(A.B.includes(p)?0:2.4),p.z);O.rotation.set(.78,spin*.1,.62);O.scale.setScalar(.35+.012*q);put(t,k++,A.B.includes(p)?GOLD:RED)}}
         m.count=n;t.count=k;m.instanceMatrix.needsUpdate=t.instanceMatrix.needsUpdate=true;m.instanceColor&&(m.instanceColor.needsUpdate=true);t.instanceColor&&(t.instanceColor.needsUpdate=true)},
       ev(e,p,vol){const r=()=>Y.rv(9);switch(e.k){
-        case'dthrow':noise(.22,5200,500,.4*vol,'bandpass',1.2);tone(e.hot?820:560,150,.2,.4*vol,'square');tone(e.hot?2100:1500,1100,.3,.14*vol);if(e.own){Y.shake(e.hot?.28:.16);if(!told){told=1;Y.msg('Press again to call the saw back. Let go as you catch it for a stronger throw')}}if(e.hot)for(let i=0;i<8;i++)puff(p,r(),'#ff9a3c',.35,.3,{a:1,grav:0});break;
-        case'dbounce':tone(2600+e.n*300,1500,.22,.32*vol);tone(1180+e.n*160,700,.12,.3*vol,'square');noise(.06,7000,2500,.35*vol,'highpass');for(let i=0;i<10;i++)puff(p,Y.rv(14),'#ffe2a0',.2,.3,{a:1,grav:12,grow:-.1});break;
+        case'dthrow':Y.gunS('disc',(e.hot?1.25:1)*(e.own?1:.6)*vol);if(e.hot)tone(820,1240,.16,.25*vol);if(e.own){Y.shake(e.hot?.28:.16);if(!told){told=1;Y.msg('Press again to call the saw back. Let go as you catch it for a stronger throw')}}if(e.hot)for(let i=0;i<8;i++)puff(p,r(),'#ff9a3c',.35,.3,{a:1,grav:0});break;
+        case'dbounce':tone(2100+e.n*220,1700,.2,.2*vol);tone(1180+e.n*160,800,.1,.18*vol,'square');for(let i=0;i<10;i++)puff(p,Y.rv(14),'#ffe2a0',.2,.3,{a:1,grav:12,grow:-.1});break;
         case'dskim':noise(.16,2600,600,.25*vol,'bandpass',2);for(let i=0;i<6;i++)puff(p,Y.add(r(),Y.V(0,4,0)),'#c9b28a',.5,.4);break;
         case'dcut':noise(.13,e.big?3800:2400,300,.42*vol,'bandpass',3);tone(e.big?330:210,70,.14,.42*vol,'sawtooth');for(let i=0;i<(e.big?10:6);i++)puff(p,Y.rv(11),e.big?'#ffd27a':'#c33',.22,.35,{a:1,grav:12});break;
         case'dgrind':noise(.16,3400,1500,.2*vol,'bandpass',4);tone(170,140,.14,.16*vol,'sawtooth');for(let i=0;i<3;i++)puff(p,Y.rv(10),'#ffd27a',.18,.3,{a:1,grav:12});break;

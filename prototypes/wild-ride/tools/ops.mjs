@@ -1,0 +1,13 @@
+// What a shader costs, from the folder pixels.mjs wrote with SRC: node tools/ops.mjs FOLDER. Needs glslangValidator and spirv-opt (apt install glslang-tools spirv-tools)
+// Counts numbers worked out (a vec3 sum is 3), slow functions (pow, exp, roots, divisions) and texture reads after optimizing. Both sides of an if are counted
+import fs from 'fs';import {execFileSync as X} from 'child_process';const D=process.argv[2],t=D+'/t.spv';
+export function ops(f){const s=fs.readFileSync(f,'utf8').replace(/^#version.*/,'#version 310 es').replace(/\baverage\b/g,'averagE').replace(/^#extension.*multi_draw.*/gm,'').replace(/gl_DrawID/g,'0');fs.writeFileSync(D+'/t.'+f.split('.').pop(),(/^#version/.test(s)?'':'#version 310 es\n')+s);
+  X('glslangValidator',['-G','--aml','--amb','-o',t,D+'/t.'+f.split('.').pop()],{stdio:'pipe'});X('spirv-opt',['-O',t,'-o',t]);const d=X('spirv-dis',['--raw-id',t],{maxBuffer:1e8}).toString().split('\n');
+  const w={},r={alu:0,slow:0,tex:0,varying:0};for(const l of d){let m;if(m=l.match(/(%\d+) = OpTypeVector %\d+ (\d)/))w[m[1]]=+m[2];if(m=l.match(/(%\d+) = OpTypeMatrix (%\d+) (\d)/))w[m[1]]=w[m[2]]*+m[3];
+    m=l.match(/= (Op\w+)(?: (%\d+))?(?: %\d+ (\w+))?/);if(!m)continue;const [,o,ty,fn]=m,n=w[ty]||1;
+    if(/OpImage(Sample|Fetch)/.test(o))r.tex++;else if(/MatrixTimes|TimesMatrix/.test(o))r.alu+=n*3;else if(o==='OpDot')r.alu+=3;else if(o==='OpFDiv'||o==='OpFMod')r.slow+=n;
+    else if(o==='OpExtInst'){if(/Pow|Exp|Log|Sqrt|Sin|Cos|Tan|Normalize|Length|Distance|Inverse/i.test(fn))r.slow+=/Normalize|Length|Distance/.test(fn)?1:n;r.alu+=n}else if(/^Op(F(Add|Sub|Mul|Neg|Ord|Unord)|VectorTimes|Select|I(Add|Sub|Mul)|Convert|S(Less|Greater))/.test(o))r.alu+=n}
+  return r}
+if(D){const {A,rows}=JSON.parse(fs.readFileSync(D+'/rows.json')),O={},P={};let T=[0,0,0];for(const q of rows){const c=P[q.pn]??={px:0,k:q.k,b:0};if(q.px>c.b){c.b=q.px;c.k=q.k}c.px+=q.px}
+  console.log('x screen  sums  slow reads  share  shader and its largest drawing');const L=Object.entries(P).filter(([,c])=>c.px).map(([n,c])=>{let o;try{o=ops(D+'/'+n.replace(/\W+/g,'_')+'.frag')}catch(e){console.log(n,String(e.stdout||e).slice(0,300));o={alu:0,slow:0,tex:0}}return{n,c,o,w:c.px/A*(o.alu+o.slow*4+o.tex*16)}}).sort((a,b)=>b.w-a.w),W=L.reduce((s,l)=>s+l.w,0);
+  for(const {c,o,w} of L.slice(0,18))console.log((c.px/A).toFixed(3).padStart(8),String(o.alu).padStart(5),String(o.slow).padStart(5),String(o.tex).padStart(5),(w/W*100).toFixed(1).padStart(6)+'%',c.k);console.log('all together, sums + 4 x slow + 16 x reads, for a dot of the screen:',W.toFixed(0),' reads',L.reduce((s,l)=>s+l.c.px/A*l.o.tex,0).toFixed(1))}

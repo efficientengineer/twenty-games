@@ -1,21 +1,21 @@
 // combinations: they come by themselves once you hold one part of each group. need: 'a|b' takes either
 MOD('zcombo',{
   cards:{
-    acrobat:{t:'co',need:['showoff|rocketb|hang|piled|superb|sprung|kanga','trick|airst|recoil|rjump|skyh'],n:'Acrobat',d:'Half damage taken in the air. Landing sets off a blast',i:'bike'},
-    ignite:{t:'co',need:['drift|topg|train|shockb|buzz|spind|sidew|magma','napalm|fball|dragon|after|pyre|blue|whiteh'],n:'Hell on wheels',d:'At top speed everything near you burns',i:'flame'},
-    broad:{t:'co',need:['gunner','semi|auto|spin|hard|tracer|fork|wolf|juggle|hair|barrage|blastr|laser'],n:'Broadside',d:'Your rear gunner hits 70% harder and never stops',i:'turret'},
-    airraid:{t:'co',need:['bay|diveb|gship','direct|barrage|bouncer|prox|flak|fball|wolf|tnt|hair|domino'],n:'Air raid',d:'Every blast of yours calls a second one',i:'strike'},
-    siegem:{t:'co',need:['fort|gship|depot|press|brace|highgr','far|rail|slug|direct|tracer|battery|whiteh|javelin|field|fence'],n:'Siege mode',d:'Still for 1.5 s: shots go through everything, +50% damage',i:'siege'},
-    driveb:{t:'co',need:['jink|escape|buzz|topg|ghosts|sidew|spind','saw|breach|backb|auto|driveby|bite|orbit|juggle|weight|batter'],n:'Hit and run',d:'Racing past a rival makes your next shot hit three times as hard',i:'bolt'},
+    acrobat:{t:'co',need:['showoff|rocketb|hang|piled|superb|sprung|kanga','trick|airst|recoil|rjump|skyh'],n:'Acrobat',d:'In the air you take half damage. Landing sets off a blast',i:'bike'},
+    ignite:{t:'co',need:['drift|topg|train|shockb|buzz|spind|sidew|magma','napalm|fball|dragon|after|pyre|blue|whiteh'],n:'Hell on wheels',d:'Going fast sets everything near you on fire',i:'flame'},
+    broad:{t:'co',need:['gunner','semi|auto|spin|hard|tracer|fork|wolf|juggle|hair|barrage|blastr|laser'],n:'Broadside',d:'Your rear gunner does 70% more damage',i:'turret'},
+    airraid:{t:'co',need:['bay|diveb|gship','direct|barrage|bouncer|prox|flak|fball|wolf|tnt|hair|domino'],n:'Air raid',d:'Each of your blasts is followed by a second one',i:'strike'},
+    siegem:{t:'co',need:['fort|gship|depot|press|brace|highgr','far|rail|slug|direct|tracer|battery|whiteh|javelin|field|fence'],n:'Siege mode',d:'Still for 1.5 s: +50% damage, shots go through everything',i:'siege'},
+    driveb:{t:'co',need:['jink|escape|buzz|topg|ghosts|sidew|spind','saw|breach|backb|auto|driveby|bite|orbit|juggle|weight|batter'],n:'Hit and run',d:'Race past a rival: your next shot does up to triple damage',i:'bolt'},
     thunder:{t:'co',need:['react|gust|wedge|plow|shockb|press|layer|superb|piled|magma|kanga|sprung','domino|fence|breach|flak|blastr|barrage|bouncer|tnt|melt|sleeper'],n:'Thunderclap',d:'Your blasts throw vehicles around',i:'nova'},
-    keg:{t:'co',need:['napalm|pyre|dragon|fball|whiteh','flak|blastr|barrage|bouncer|prox|tnt|sleeper|wolf|javelin|domino|field'],n:'Powder keg',d:'What burns explodes when you hit it with the other weapon',i:'mines'},
-    draw:{t:'co',need:['far|rail|slug|direct|semi|javelin|guided','saw|auto|backb|after|blue|recoil|breach|bite|orbit|siphon|batter|hair'],n:'Quick draw',d:'After a swap your next shot does double damage',i:'crit'},
+    keg:{t:'co',need:['napalm|pyre|dragon|fball|whiteh','flak|blastr|barrage|bouncer|prox|tnt|sleeper|wolf|javelin|domino|field'],n:'Powder keg',d:'Hit what burns with the other weapon: it explodes',i:'mines'},
+    draw:{t:'co',need:['far|rail|slug|direct|semi|javelin|guided','saw|auto|backb|after|blue|recoil|breach|bite|orbit|siphon|batter|hair'],n:'Quick draw',d:'Swap weapons: your next shot does up to double damage',i:'crit'},
     pinball:{t:'co',need:['rico|hard|superb','bouncer|semi|flak|blastr|spin|juggle|tnt|fork'],n:'Pinball',d:'Bounces go further and hit more rivals',i:'emp'},
-    storm:{t:'co',need:['fork|hard|rico|lockdn|siphon','wolf|laser|guided|juggle|tracer|spin|semi|halt'],n:'Thunderstorm',d:'Every 10th hit calls lightning down on the target',i:'emp'},
+    storm:{t:'co',need:['fork|hard|rico|lockdn|siphon','wolf|laser|guided|juggle|tracer|spin|semi|halt'],n:'Thunderstorm',d:'Every 10 hits call lightning. Fast weapons need 20',i:'emp'},
     above:{t:'co',need:['hang|trick|skyh|sprung|kanga|showoff|rocketb','airst|rjump|flak|prox|direct|javelin'],n:'Death from above',d:'In the air you fire 60% faster',i:'heli'},
     wrecker:{t:'co',need:['scrap|superb|wedge|plow|piled|thick|react|train|brace','batter|weight|bite|orbit|saw|breach|auto|halt|melt|recoil'],n:'Wrecking crew',d:'Ramming repairs you and reloads your weapon',i:'siege'},
-    ghostr:{t:'co',need:['ghosts|escape|jink|flares|hang|diveb|highgr|sprung','field|weight|sleeper|guided|laser|aircool|far|trick|driveby|adren'],n:'Ghost rider',d:'Not hit for 4 s: you do 60% more damage',i:'skull'},
-    army:{t:'co',need:['gunner|bay|buzz|plow|gust|shockb|layer|scrap|superb|press|magma|kanga|brace','field|domino|fence|hard|blastr|napalm|pyre|barrage|bouncer|flak|rail|rico|dragon|laser|wolf|fork|melt|halt|tnt','spin|tracer|semi|saw|auto|direct|fball|blue|slug|airst|backb|javelin|battery|skyh|siphon|aircool|bite|juggle|orbit|hair|batter|weight'],n:'One-man army',d:'25% faster reload. All your damage repairs you a little',i:'crown'}},
+    ghostr:{t:'co',need:['ghosts|escape|jink|flares|hang|diveb|highgr|sprung','field|weight|sleeper|guided|laser|aircool|far|trick|driveby|adren'],n:'Ghost rider',d:'Not hit for 4 s: +60% damage',i:'skull'},
+    army:{t:'co',need:['gunner|bay|buzz|plow|gust|shockb|layer|scrap|superb|press|magma|kanga|brace','field|domino|fence|hard|blastr|napalm|pyre|barrage|bouncer|flak|rail|rico|dragon|laser|wolf|fork|melt|halt|tnt','spin|tracer|semi|saw|auto|direct|fball|blue|slug|airst|backb|javelin|battery|skyh|siphon|aircool|bite|juggle|orbit|hair|batter|weight'],n:'One-man army',d:'Reloads 25% faster. Your damage repairs you a little',i:'crown'}},
   sim({S,P,PL,R,AUG,foes,foesNear,spotOf,deal,area,heal,rideOf,atkOf,ev,exec,airOf,map,DT}){
     const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),jolt=(i,o,x,z)=>{const c=['kn','v',o.id,+x.toFixed(1),+z.toFixed(1)];i===S.me?S.cmd(c):exec(i,c)};let deep=0;
     Object.assign(AUG,{

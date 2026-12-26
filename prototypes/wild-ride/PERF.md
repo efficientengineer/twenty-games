@@ -60,12 +60,12 @@ Script time a picture on the phone page, seven minutes into a match, drawing cal
 
 | | First version | Start of this pass | Now |
 |---|---|---|---|
-| Processor 4 times slower | 50.6 / 60 ms | 22 to 24 / 29 to 31 | 17 to 20 / 22 to 25 |
+| Processor 4 times slower | 50.6 / 60 ms | 22 to 24 / 29 to 31 | 17 to 21 / 22 to 32 |
 | Same, in a fight | | 26 to 37 / 37 to 48 | 20 to 21 / 28 to 29 |
 | Server speed | | 5.1 / 7.5 | 3.7 / 5.3 |
 | Slowest picture, server speed | | 11 to 17 | 7 to 9 |
 
-The aim was under 16 at 4 times slower. It is not reached. Runs differ by about 15%, the ranges are two to four runs. What is left is flat: rules 7 to 8, three.js 6 to 6.5, the rest 5.
+The aim was under 16 at 4 times slower. It is not reached. Runs differ by about 15%, the ranges are a few runs each. What is left is flat: rules 7 to 8.5, three.js 6 to 7, the rest 5 to 5.5, and no function of ours above 4%.
 
 | What it was | Before | After | How |
 |---|---|---|---|
@@ -79,6 +79,8 @@ The aim was under 16 at 4 times slower. It is not reached. Runs differ by about 
 | Page laid out for a size nobody changed, in every picture with a ping | | gone | `HUDW` |
 
 Memory stays at 25 MB of scripts through 8 minutes and 5 matches.
+
+Units waking only near a special weapon changes single matches, so 22 old against 22 new bot matches (seeds 91000 to 91021, all cards): length 699 +-3 s against 700 +-3, level 20.9 +-0.2 against 21.0 +-0.2, kills 6.2 +-0.2 against 6.5 +-0.2, crates 3.1 both. No difference beyond chance. 2.9 ms a step against 2.0. `arena.mjs run` always takes the current page: to compare versions use `GAME=<folder> NOBUILD=1 node tools/arena.mjs one <seed> aug=1`.
 
 Script time a second: playing 401 ms at first, 176 now. Saver 152 (the rules still run 60 times). Start screen 119, now 33. Paused 24. Muted sound is switched off, not just silent.
 
