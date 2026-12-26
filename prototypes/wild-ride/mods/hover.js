@@ -1,7 +1,7 @@
 // Hovercraft: floats, keeps its momentum every way, faces the crosshair while it drifts another way. Space with a direction carves (the speed turns, it doesn't go), Space alone brakes. Shift kicks where the keys point.
 // d.look: the nose follows the crosshair and the keys go as you look, for camera, stick and super jumps
 MOD('hover',{
-  veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:300,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,ramK:1,cam:[7.4,2.7],slot:1,
+  veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:280,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,ramK:1,cam:[7.4,2.7],slot:1,
     top:30,acc:18,side:.92,back:.75,grip:1.5,coast:.3,carve:3.4,brake:27,kick:7,turn:5,lift:1,crash:[5.5,1.8],tree:14,treeLoss:.5,ramD:2.4,rmD:3,dot:9,snd:[66,1.5],qt:4}},
   cards:{hover:{t:'veh',n:'Hovercraft',d:'Glides any way while you aim, also over water. Hates bumps',i:'hover'},
     sidew:{t:'va',q:'hover',n:'Sidewinder',d:'Gliding sideways: 50% more damage',i:'crit'},
