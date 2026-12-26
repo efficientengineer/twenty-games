@@ -8,7 +8,7 @@ typedef struct{float x,z,ux,uz,l,h,w,vh,vy,T,cx,cy,cz,soft,far,sky,isle,wild,rev
 typedef struct{float x,y,z,ux,uz,l,r;}Tunnel;typedef struct{float x,y,z,k,e;}Site; // k: 0 m 1 c 2 x 3 k 4 f. e: bits of the bases it belongs to
 typedef struct{float a,b,lane,len,at,n;}Edge;typedef struct{float x,y,z,s;}RailP;typedef struct{float x,y,z,ux,uz,w,ph;}Spike;typedef struct{float x,z;}P2;typedef struct{float x,z,k;}Pack;
 typedef struct{const float*H;const u8*sf;const V3*core;const Prop*prop;const Stat*st;const Super*sup;const Tunnel*tun;const Site*site;const i32*link;const P2*node;const Edge*edge;const P2*pt;const float*misc;const RailP*rail;const Pack*pack;const V3*boom;const Spike*spike;const float*gate;const float*lot;
-  int nprop,nst,nsup,ntun,nsite,nlink,nnode,nedge,npt,nrail,npack,nboom,nspike,ngate,nlot;float raillen,railoff,skx,skz,SKY,SKR,ringR,s0;u16*sg,*sn;}Map; // sg: where the list of a 7.5 m square starts in sn
+  int nprop,nst,nsup,ntun,nsite,nlink,nnode,nedge,npt,nrail,npack,nboom,nspike,ngate,nlot;float raillen,railoff,skx,skz,SKY,SKR,ringR,s0;u16*sg,*sn,*pg,*pn;}Map; // pg, pn: the same for props, 30 m squares. sg: where the list of a 7.5 m square starts in sn
 extern Map map;
 void map_init(const void*file,void*scratch);u32 map_scratch(void);
 SF_(float) hat(int i,int j){return map.H[(j+NW)%NW*NW+(i+NW)%NW];}

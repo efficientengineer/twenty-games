@@ -54,3 +54,4 @@ SF_(V3) wv(V3 a,V3 b){return V(wr(a.x-b.x),a.y-b.y,wr(a.z-b.z));} // from b to a
 SF_(V3) look(float y,float p){float c=mcos(p);return V(-msin(y)*c,msin(p),-mcos(y)*c);}
 SF_(V3) fwd_(Q4 q){return qrot(q,V(0,0,-1));}
 SF_(V3) wrap(V3 p){return V(wr(p.x),p.y,wr(p.z));}
+SF_(int) rnd_(float x){return ifl(x+.5f);}

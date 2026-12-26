@@ -105,7 +105,7 @@ W_K int inField(Match*m,V3 p,int o){return 0;}
 W_K void warInit(Match*m){}
 W_K void warWorld(Match*m){}
 W_K void unitsStep(Match*m){}
-W_K void grid(Match*m){}
+W_K void grid(Match*m){for(int i=0;i<GN*GN;i++)m->gr[i]=-1;}
 W_K int spawn(Match*m,int type,int o,int to,float x,float z){return -1;}
 W_K int monster(Match*m,int type,float x,float z,float hp){return -1;}
 W_K void dropUnit(Match*m,int i){}
@@ -123,3 +123,16 @@ W_K int laneAt(Match*m,int from,int to,int k,float*x,float*z){return 0;}
 W_K In bot(Match*m,int i){return(In){0};}
 W_K void botPick(Match*m,int i){}
 W_K void botInit(Match*m,int i){}
+W_K int wheelAt(Match*m,Veh*v,V3 hub,V3 up,float maxT,V3*n,float*t,int*surf){return 0;}
+W_K int roped(Match*m,int i){return 0;}
+W_K int portZone(Match*m,V3 p){return 0;}
+W_K V3 portFoot(Match*m,V3 p){return p;}
+W_K void died(Match*m,int victim,int by,V3 p){}
+W_K void unitHurt(Match*m,int k,float d,int by,int src){}
+W_K void unitDead(Match*m,int k,int by,int src){}
+W_K void clash(Match*m,int by,int victim,V3 p){}
+W_K int canBoard(Match*m,int i){return 0;}
+W_K void board(Match*m,int i,int car){}
+W_K float worth(Match*m,int by,int o,int sq,V3 p){return 1;}
+W_K void burnAdd(Match*m,int i,Tgt t,float d,float time,int src){}
+W_K void fireAt(Match*m,int i,V3 p,float d,float time,int src){}

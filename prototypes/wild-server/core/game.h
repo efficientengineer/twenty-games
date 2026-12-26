@@ -31,18 +31,20 @@ typedef struct{u8 k,a,b,c;u16 v,w;V3 p,q;}Ev; // k: E_. a: whose. p, q: where, a
 // ---- a vehicle. Times are the moment something ends, on the clock m->t, never a count down: what does not change costs nothing to send
 struct Veh{Obj ob;u8 type,gen,o,driver;V3 p;Q4 q;V3 v,w; // p: middle, v w: speed and turning about the centre of mass. o: whose
   float hp,maxHp,boost,steer,grip,drift,air,landV,fwd,speed,beta,upY,spinT,spinW,spinA,whl,bs,roll,tw[2],hitAcc,flipT,rot,hy,tp,tr,power,alt; // spin*: a handbrake turn. tw: turns made in this jump. hy tp tr power alt: aircraft
-  float hitCool,offT,softT,softV,safe,punT,flat,emp,gdT,crT,crS,looseT,sink,still,trkT,flT,lastR,ramT,empT,lastV3;
-  u8 ground,wet,boosting,fallen,parked,latF,latB,latJ,airB,hop,spin,sup,fl,trk,plan,hangs; // sup, fl: 1 + which super jump it runs up, flies. ground: wheels that touch
+  float hitCool,offT,softT,softV,safe,punT,flat,emp,gdT,crT,crS,looseT,sink,still,trkT,flT,lastR,ramT,empT,topK;
+  u8 ground,wet,boosting,fallen,parked,ghost,latF,latB,latJ,airB,hop,spin,sup,fl,trk,plan,hangs; // fallen: 1 lies there, 2 something hard to stand on is near, 4 a bike that glides over the ground. hangs: over a portal in the ground, 1 right in its opening. plan: 1 bots may do a trick now, upper half the last trick. sup, fl: 1 + which super jump it runs up, flies. ground: wheels that touch
   i8 thr;u8 why,by,bySq;float byT;V3 lastV,gn,dry[2];float dryYaw[2],planTo;i8 planD;u8 pad3[3];
   V3 past[16]; // where it was in the last 16 steps
   RideV r;MoveV mv;GunV gv;};
-struct Player{u8 alive,out,bot,human,ground,jumped,name,pad;i16 veh;u16 nextGen;V3 p,v;float yaw,pitch,hp,max,deadT,safe,glide,hurtT,exitT,flT,bikeAt;u8 fl,onTrain,rideWant,why;float av; // p: also inside a vehicle. fl: super jump on foot
+struct Player{u8 alive,out,bot,human,ground,jumped,name,pad;i16 veh;u16 nextGen;V3 p,v;float yaw,pitch,hp,max,deadT,safe,glide,hurtT,exitT,flT,bikeAt,tkT,phx,trT;V3 pull;u8 fl,onTrain,rideWant,why;float av; // p: also inside a vehicle. fl: super jump on foot
   In in;struct{V3 o,d;}aim;
-  u32 xp;u16 kills,deaths,lvl,pn,ln;u8 ca[C_N],hook[24],nhook,au[24],nau,rrU,offN,off[6],offK;u32 offAt;u8 inv[8];float spT;float dsT[4];u8 hitBy,hitSq,got,pad2;float hitT;
+  u32 xp;u16 kills,deaths,lvl,pn,ln;u8 ca[C_N],hook[24],nhook,au[24],nau,offN,off[12],offK;u16 rrU;u8 gun[2],ngun,mvc,spc,vhc,vac,wac[W_N]; // au: rarities of augments owed. off: the hand on offer. gun..: looked up from ca by cardsNew
+  u8 inv[8];float spT;float dsT[4];u8 hitBy,hitSq,got,pad2;float hitT;
   GunP g;MoveP mp;DartP dp;WarP wp;BotP b;
-  In q[16];u32 qs[16];u32 last;u8 miss,ready;};
-struct Unit{float x,z,y,vx,vz,hp,maxHp,look,atk,losT,off,hx,hz,yaw;u32 sln;Tgt tg;u16 wp;u8 type,o,to,from,held,los,home,used,gen,helpO,edge,by;float helpT;UnitW w;};
-struct Match{u32 n,rs,nev;float t;u8 phase,winner,pred,me;u16 nu,nice;i16 nfree;u32 gone[32];Player p[NP];Veh v[NV];Ev ev[NEV];GunW g;MoveW mv;DartW d;WarW w;
+  In q[16];u32 qs[16];u32 last;u8 miss,ready,ndl;struct{Tgt t;float d;V3 p;u8 dead;}dl[8];};
+#define touchP(p) (void)(p)
+struct Unit{float x,z,y,vx,vz,hp,maxHp,look,atk,losT,off,hx,hz,yaw;u32 sln;Tgt tg;u16 wp;u8 type,o,to,from,held,los,home,used,gen,helpO,edge,by;float helpT,ramT;UnitW w;};
+struct Match{u32 n,rs,nev,seed;float t;u8 phase,winner,pred,me;u16 nu,nice;i16 nfree;u32 gone[32];Player p[NP];Veh v[NV];Ev ev[NEV];GunW g;MoveW mv;DartW d;WarW w;RideW r;
   i16 gr[GN*GN],nx[MAXU],fr[MAXU];Unit u[MAXU];}; // pred: this is a player's own machine guessing ahead for player me: nothing is hurt, born or told
 // ---- cards. What a card does when something happens. All get the match, whose card, and last how often it is held
 typedef struct{void(*stat)(Match*,int i,GunS*s,int n);void(*hit)(Match*,int i,GunS*s,Tgt t,V3 p,float D,V3 d,int n);void(*burst)(Match*,int i,GunS*s,V3 p,float r,float d,int n);void(*shot)(Match*,int i,GunS*s,V3 o,V3 d,Veh*v,int n);
@@ -54,6 +56,8 @@ SF_(const Aug*) augOf(int c,int k){const void*const*g=(const void*const*)&AUG_G[
 #define HK_(f) (int)(__builtin_offsetof(Aug,f)/sizeof(void*))
 // a vehicle's augment only works in that vehicle, a weapon's hit, shot and burst only on that weapon's shots
 #define EACH(m,i,f,...) for(int _j=0;_j<(m)->p[i].nhook;_j++){int _c=(m)->p[i].hook[_j];const Aug*_a=augOf(_c,HK_(f));if(_a->f&&(CD[_c].t!=CT_va||CD[_c].q==rideType(m,i)))_a->f(m,i,__VA_ARGS__,(m)->p[i].ca[_c]);}
+// a hook with nothing after its vehicle
+#define EACH0(m,i,f,v_) EACH(m,i,f,v_)
 #define EACHG(m,i,s,f,...) for(int _j=0;_j<(m)->p[i].nhook;_j++){int _c=(m)->p[i].hook[_j];const Aug*_a=augOf(_c,HK_(f));if(_a->f&&(CD[_c].t!=CT_va||CD[_c].q==rideType(m,i))&&(CD[_c].t!=CT_wa||CD[_c].q==(s)->k))_a->f(m,i,s,__VA_ARGS__,(m)->p[i].ca[_c]);}
 SF_(int) R(const Match*m,int i,int c){return i<NP?m->p[i].ca[c]:0;}
 SF_(Veh*) rideOf(Match*m,int i){return i<NP&&m->p[i].veh>=0?&m->v[m->p[i].veh]:0;}
@@ -82,6 +86,8 @@ void gain(Match*m,int i,float xp,int from);int level(const Match*m,int i);float 
 float atkOf(const Match*m,int i),hpOf(const Match*m,int i),cdOf(const Match*m,int i),crit(Match*m,int i);
 int vehOf(const Match*m,int i),mvOf(const Match*m,int i),spOf(const Match*m,int i),gunsOf(const Match*m,int i,int*L),gunOf(const Match*m,int i),waOf(const Match*m,int i,int w),vaOf(const Match*m,int i);
 int alive(const Match*m,int i);int guarded(const Match*m,const Veh*v);int here(Match*m,float x,float z,float r,int sky);  // bits of the seats within r
+typedef struct{u8 k,r,q;}Tok; // what a player may choose now: CT_, CT_kit a mixed hand, 0xff nothing. r: rarity
+Tok tokOf(const Match*m,int i);int cardFits(const Match*m,int i,int k,Tok T);int cardMore(const Match*m,int i,int k);int rerollOk(const Match*m,int i);void cardTake(Match*m,int i,int k);void cardSkip(Match*m,int i);void owe(Match*m,int i,int r);void cardsNew(Match*m,int i); // owe: an augment of rarity r. hand: p->off
 void order(Match*m,int i,int act,int arg);void award(Match*m,int i,int c); // award: gives a card, for tests and starts
 void m_init(Match*m,u32 seed);void m_step(Match*m);void m_input(Match*m,int p,u32 step,In in);void p_step(Match*m,int i,In in); // p_step: all of one player that their own machine guesses ahead
 void setAim(Match*m,int i,In in);                              // where the crosshair looks from and to: the same sum on the page
@@ -91,7 +97,7 @@ float groundRay(V3 o,V3 d,float max,float from);float ray(Match*m,V3 o,V3 d,floa
 typedef struct{V3 com,Ii;float im;Q4 q,qi;}Rb;Rb rb_(const Veh*v);V3 invI(const Rb*r,V3 t);void impAt(Veh*v,const Rb*r,V3 j,V3 at);void push(Veh*v,V3 j); // j over the mass is the change in speed
 void torque(Veh*v,const Rb*r,V3 j);V3 inertia(const Veh*v);
 void drive(Match*m,Veh*v,const In*in);void fly(Match*m,Veh*v,const In*in);int pre(Match*m,Veh*v,const In*in); // pre: ice, super jumps, soft landings, what every ground vehicle shares. 1: that took over
-void trickLand(Match*m,Veh*v,V3 up,V3 n,V3 fwd);float rideH(int type);void rightUp(Match*m,Veh*v,float lift);
+int wheelAt(Match*m,Veh*v,V3 hub,V3 up,float maxT,V3*n,float*t,int*surf);void trickLand(Match*m,Veh*v,V3 up,V3 n,V3 fwd);float rideH(int type);void rightUp(Match*m,Veh*v,float lift);
 int makeVeh(Match*m,int type,float x,float y,float z,float yaw,int o);void dropVeh(Match*m,Veh*v);int dropRide(Match*m,int i,int type);void enter(Match*m,int i,int v);void leave(Match*m,int i,int silent);void nextRide(Match*m,int i);
 void hurtVeh(Match*m,Veh*v,float d,int why,int by);void crashHurt(Match*m,Veh*v,float d);void explode(Match*m,Veh*v,int why);void hurtFoot(Match*m,int i,float d,int why,int by);void breakProp(Match*m,int k,V3 v);
 void vehStep(Match*m,Veh*v,const In*in);void vehPairs(Match*m);void footStep(Match*m,int i,const In*in);void props(Match*m,Veh*v);void kick(Match*m,int i,V3 d);
