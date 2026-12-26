@@ -24,7 +24,7 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
     c.sum=()=>c.D.reduce((a,b)=>a+b,0);c.zero=()=>{c.D.fill(0);c.n={};c.ev.length=0;return c};return c};
   // good hands for every trigger
   const hand={launcher:c=>c.t%4<2?1:0,swarm:(c,s)=>c.S.gun.sw?.L.length>=s.tubes||c.S.gun.sw?.L.length&&!c.S.gun.sw.c&&c.S.gun.sw.t===0&&(c.sw=(c.sw||0)+1)>40?(c.sw=0,0):1,sticky:c=>c.t%(c.hold||240)<(c.hold||240)*.7?1:0,arc:c=>c.hot?1:(c.rest=c.S.arc[0].h>.93?1:c.S.arc[0].h<.1?0:c.rest)?0:1,
-    disc:(c,s)=>{const q=c.S.discs[0],h=c.v.pos;if(!q||q.md===2)return c.t%3?1:0;if(q.ret){const l=Math.hypot(wr(q.p.x-h.x),q.p.y-h.y,wr(q.p.z-h.z));return l/Math.max(q.sp,1)<.11?0:1}if(c.back&&!'halt guided bite'.includes(s.a||'-'))return q.path>c.back?(c.pr=!c.pr)?1:0:0;if(s.a==='halt'&&!q.hu)return c.halt?.(q)?(c.pr=!c.pr)?1:0:0;return 0}};
+    disc:(c,s)=>{const q=c.S.discs[0],h=c.v.pos;if(!q||q.md===2)return c.t%3?1:0;if(q.ret){const l=Math.hypot(wr(q.p.x-h.x),q.p.y-h.y,wr(q.p.z-h.z));return l/Math.max(q.sp,1)<.11?0:1}if(c.back&&!'halt bite'.includes(s.a||'-'))return q.path>c.back?(c.pr=!c.pr)?1:0:0;if(s.a==='halt'&&!q.hu)return c.halt?.(q)?(c.pr=!c.pr)?1:0:0;return 0}};
   const R1=x=>Math.abs(x)>=100?Math.round(x):Math.round(x*100)/100,AIR={y:60},near=(x,a,b)=>x>=a&&x<=b;
   // damage a second with this gun: at D metres, standing or moving, in the air or on the ground
   const dps=(c,{D=20,sec=6,air=1,vel,type='flyer',warm=0,others=[]}={})=>{c.pin=air?{...AIR,vel}:{vel};const t=g.VEH[type]?c.car(type,0,D):c.unit(type,0,D);for(const [r,a,ty] of others)c.unit(ty||type,r,a);c.T=t;c.tick(20);c.fire=1;if(warm)c.tick(warm*60);c.zero();c.tick(sec*60);return c.D.map(d=>d/sec)};
