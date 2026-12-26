@@ -13,6 +13,8 @@
 Raiders hit at 50% until 1:30, 100% at 6:00, then 14 points more every minute (212% at 14:00). `heat()` in index.html, the same for bots and people. Keepers, troops and players are not touched.
 
 ## Before and after: 24 bot matches each, same seeds, real length
+**Not valid, being measured again:** these bot matches ran on a build where bots stopped shooting for a long time after a trick.
+
 | minute | deaths a minute before | after | by raiders after | by rivals after |
 |---|---|---|---|---|
 | 0-2 | 1.92 | 1.64 | 0.84 | 0.52 |
