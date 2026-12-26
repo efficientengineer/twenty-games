@@ -62,3 +62,21 @@ Changes: rifle damage back to 13. Sniper rate 0.85 to 0.95. Helicopter health 25
 From here on all 7 vehicles and 9 weapons play, so round 2 and the rounds after it can't be compared line by line.
 
 Before round 3 the bots learned the new weapons: `est` in a `WP` entry says how much of `dmg*pel*rate` really arrives (missile pod 3.2, arc gun 2, saw disc 0.65, sticky bombs 0.35, checked with botlab). The arc gun no longer deals a third too much with bots. The hovercraft follows the same fight movement as the others. Missile damage 42 to 34 beforehand: it did about 2500 damage a minute against 700 for the rifle.
+
+### Round 3: everything, 25 matches, seeds 80400-80431
+Seven of 32 matches ended in an error in the hovercraft's bot, so matches with long hovercraft fights are missing. Fixed after.
+| | win% | level | | | win% | level | units dmg/min |
+|---|---|---|---|---|---|---|---|
+| heli | 17.5 +-3.0 | -0.40 +-0.28 | | sniper | 16.1 +-2.5 | -0.16 +-0.25 | 1379 |
+| bike | 14.6 +-2.6 | -0.68 | | sticky | 13.1 +-2.1 | +0.42 | 3687 |
+| ball | 14.0 +-2.6 | +1.25 | | swarm | 12.8 +-2.0 | +0.20 | 2058 |
+| hover | 11.9 +-2.4 | -0.54 | | arc | 12.5 +-2.1 | -0.31 | 996 |
+| car | 11.4 +-2.1 | -0.22 | | launcher | 12.2 +-2.1 | -0.04 | 1825 |
+| truck | 10.1 +-1.8 | +0.11 | | rifle | 12.2 +-1.9 | +0.20 | 699 |
+| mech | 9.5 +-1.9 | +0.49 | | scatter | 11.7 +-1.9 | -0.09 | 823 |
+| | | | | flame | 11.3 +-1.8 | -0.23 | 882 |
+| | | | | disc | 11.2 +-1.8 | +0.01 | 2088 |
+
+No weapon is outside the noise. The ball levels too fast.
+
+Changes: ball's chain hits 3.4 to 2.6 a m/s, health 400 to 385. Truck health 500 to 540, mech 375 to 395, bike 270 to 285. Missiles stay at 34 (another branch had 45, set against the old bots).

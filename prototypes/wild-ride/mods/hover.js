@@ -14,7 +14,7 @@ MOD('hover',{
     // bots: along their way, round what they fight or hold, nose on the nearest rival
     function think(v){const a=v.ai,p=v.pos,B=v.hb??={s:rand()<.5?1:-1,t:0,q:null,r:20};a.hv=0;if(!a)return;
       if((B.t-=DT)<=0){B.t=.3;let d=gunStats(v.o).bot+6;B.q=PL[v.o].T||null;if(!B.q)foesNear(v.o,p.x,p.z,d+4,(k,o,x,z)=>{if(k==='c')return;const l=Math.hypot(wr(x-p.x),wr(z-p.z));if(l<d){d=l;B.q=[k,o]}});if(rand()<.05)B.s=-B.s}
-      const e=a.way?.at(-1),q=a.ft||a.way?.[a.k],J=a.goal>=200&&a.goal<400,u=v.vel,sp=Math.hypot(u.x,u.z);if(!q)return;
+      const e=a.way?.at(-1)||a.ft,q=a.ft||a.way?.[a.k],J=a.goal>=200&&a.goal<400,u=v.vel,sp=Math.hypot(u.x,u.z);if(!q)return;
       const to=(q,s=1)=>{const x=wr(q.x-p.x),z=wr(q.z-p.z),l=Math.hypot(x,z)||1;return{x:x/l*s,z:z/l*s,l}},E=to(e),f=B.q&&!J&&spotOf(B.q);
       let w,jump=0,shift=0;
       if(!J&&(a.jump||a.b&&!a.f)&&E.l<42){if(!B.on){B.on=1;B.r=clamp(E.l-3,3,18)}const k=clamp((E.l-B.r)/(B.r*.4),-1,1),c=clamp(B.r/18,.17,.55);w={x:E.z*B.s+E.x*k,z:-E.x*B.s+E.z*k};const l=Math.hypot(w.x,w.z);w.x*=c/l;w.z*=c/l;jump=sp>4?1:0;if(sp>36*c)w.x=w.z=0}

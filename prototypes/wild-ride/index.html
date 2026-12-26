@@ -40,9 +40,9 @@ button{font:inherit;font-weight:700;font-size:26px;border:0;border-radius:6px;pa
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:28px;color:#10232f}
 #bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto}#bar .it{display:flex;align-items:center;gap:4px;padding:4px 10px!important;background:#10181fd9;color:#fff}#bar .it svg{width:36px;height:36px}#bar:has(.it:nth-child(n+2 of .it:not([style*=none])):nth-child(n+6 of :not([style*=none]))){gap:5px;zoom:.72}#bar button{font-size:20px;padding:9px 18px;margin:0;white-space:nowrap}#paused .box{font-size:20px;font-weight:500;text-align:left;margin-top:22px;padding:18px 24px;cursor:default;background:#10181ff2}#paused .box p{margin:0 0 12px}#paused button{font-size:20px;padding:9px 18px}
 #paused.rep .box p,#paused.rep .set{display:none}#mt{display:none;font:15px/1.35 ui-monospace,Menlo,Consolas,monospace;text-align:left;background:#10181ff2;border-radius:8px;padding:14px 18px;margin:12px auto 0;width:max-content;max-width:94vw;overflow:auto;user-select:text;white-space:pre-wrap;cursor:text}.touch #mt{font-size:12px;white-space:pre}
-.set{display:flex;align-items:center;gap:14px;font-size:20px}.set input{width:260px;accent-color:#ffc33d}.how{line-height:1.8}#how{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);width:max-content;max-width:min(92vw,1080px);text-align:center;line-height:1.5;font-size:19px;padding:7px 14px}@media(max-width:1400px){#how{bottom:132px}}
+.set{display:flex;align-items:center;gap:14px;font-size:20px}.set input{width:260px;accent-color:#ffc33d}.how{line-height:1.8}#how{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);width:max-content;max-width:min(92vw,1080px);text-align:center;line-height:1.45;font-size:15px;padding:5px 12px}@media(max-width:1400px){#how{bottom:132px}}
 @media(max-width:820px){#start h1{font-size:52px}}
-body:has(#paused[style*=grid]) #cards,body:has(#start[style*=grid]) #cards{display:none!important}
+#start,#end,#paused,#fail{z-index:6}
 #touch{position:fixed;inset:0;display:none;touch-action:none;-webkit-touch-callout:none}
 #touch button{position:absolute;margin:0;padding:0;width:62px;height:62px;border-radius:50%;font-size:14px;line-height:1;background:#10181f99;color:#fff;border:2px solid #fff9;touch-action:none;filter:none}
 #touch button.on{background:#ffc33d;color:#1a1504}#touch button[hidden]{display:none}
@@ -104,9 +104,9 @@ const TUNE_RANGE = {
   camDist:[.6,1.8], camFov:[.7,1.4], enemyHp:[.3,3], enemyCount:[.3,3], killPay:[.3,3]
 };
 const VEH = {
-  bike:  { name:'Motorbike', mass:240, half:[.22,.38,.85], hub:.02, com:-.22, r:.34, rest:.42, track:0, axles:[-.72,.72], drive:[0,1], force:2800, power:62000, hp:270, mountPos:[[0,.54,.75]], lean:true, seat:[0,.75,.15], surf:{asphalt:1,dirt:.95,trail:.95,grass:.92}, drag:{asphalt:0,dirt:.004,trail:.004,grass:.015}, grip:1.4, steer:26, ramK:1, hz:1.2, cam:[4.8,1.9] },
+  bike:  { name:'Motorbike', mass:240, half:[.22,.38,.85], hub:.02, com:-.22, r:.34, rest:.42, track:0, axles:[-.72,.72], drive:[0,1], force:2800, power:62000, hp:285, mountPos:[[0,.54,.75]], lean:true, seat:[0,.75,.15], surf:{asphalt:1,dirt:.95,trail:.95,grass:.92}, drag:{asphalt:0,dirt:.004,trail:.004,grass:.015}, grip:1.4, steer:26, ramK:1, hz:1.2, cam:[4.8,1.9] },
   car:   { name:'Car', mass:1200, half:[.95,.34,2.1], hub:-.05, com:-.32, r:.36, rest:.36, track:.86, axles:[-1.35,1.3], drive:[.25,.75], force:11500, power:330000, hp:350, mountPos:[[0,.77,.5],[0,.4,-1.3]], seat:[-.4,.4,0], surf:{asphalt:1,dirt:.92,trail:.9,grass:.86}, drag:{asphalt:0,dirt:.008,trail:.012,grass:.025}, grip:1, steer:38, ramK:1, hz:1, cam:[6.6,2.3] },
-  truck: { name:'Armored truck', mass:5200, half:[1.35,.75,3.1], hub:-.3, com:-.85, r:.62, rest:.55, track:1.2, axles:[-2.1,.6,2.1], drive:[.34,.33,.33], force:29000, power:560000, hp:500, mountPos:[[0,1.44,-1.5],[0,.82,.7],[0,.82,2.3]], seat:[-.6,1,-1.6], surf:{asphalt:.95,dirt:.93,trail:.9,grass:.88}, drag:{asphalt:0,dirt:.003,trail:.005,grass:.01}, grip:.78, steer:38, ramK:1, hz:.85, cam:[10.5,4] },
+  truck: { name:'Armored truck', mass:5200, half:[1.35,.75,3.1], hub:-.3, com:-.85, r:.62, rest:.55, track:1.2, axles:[-2.1,.6,2.1], drive:[.34,.33,.33], force:29000, power:560000, hp:540, mountPos:[[0,1.44,-1.5],[0,.82,.7],[0,.82,2.3]], seat:[-.6,1,-1.6], surf:{asphalt:.95,dirt:.93,trail:.9,grass:.88}, drag:{asphalt:0,dirt:.003,trail:.005,grass:.01}, grip:.78, steer:38, ramK:1, hz:.85, cam:[10.5,4] },
   heli:  { name:'Helicopter', mass:1800, half:[.95,.8,1.9], hp:290, mountPos:[[-1.25,-.75,0],[1.25,-.75,0]], seat:[-.4,.2,-.8], heli:true, com:-.3, cam:[11,3.6] },
   jet:   { name:'Jetpack', mass:140, half:[.35,.7,.35], hp:140, mountPos:[], seat:[0,.6,0], heli:true, jet:true, com:0, cam:[6,1.8] } // counts as a helicopter wherever that means no wheels
 };
@@ -213,7 +213,7 @@ MOD('arc',{
 // Rolling after Marble Blast (a push toward a top speed, weak in the air, restitution .5) and Sonic (little friction, a hill costs less than its other side gives)
 const BALL={R:1.25,top:32,boost:40,max:56,push:9.5,kick:27,turn:18,dig:34,brake:24,roll:.45,hot:20,bounce:.62,up:.65,down:.35};
 MOD('ball',{
-  veh:{ball:{name:'Ball',mass:3000,half:[1.1,1.1,1.1],hub:-.65,com:0,hp:400,mountPos:[[0,1.62,.55]],seat:[0,1.3,.1],grip:1,cam:[7,3],
+  veh:{ball:{name:'Ball',mass:3000,half:[1.1,1.1,1.1],hub:-.65,com:0,hp:385,mountPos:[[0,1.62,.55]],seat:[0,1.3,.1],grip:1,cam:[7,3],
     tree:13,treeLoss:.1,treeHurt:0,crash:[99,0],ramD:4.2,plow:.25,unitD:[1.2,.12],rmD:4.6,shove:.6,dot:11,skid:.3,snd:[38,2.4],qt:4,slot:1,look:1,
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll where you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> brake, hard turn <kbd>Shift</kbd> boost <kbd>F</kbd> get out'}},
   cards:{ball:{t:'veh',n:'Ball',d:'Slow to start, hard to stop. Bowls over what it hits',i:'ball'},
@@ -288,7 +288,7 @@ MOD('ball',{
     // pins: what it hits flies into what stands behind it
     function bowl(v){const s=len(v.vel),i=v.o;if(s<8)return;const f=norm(V(v.vel.x,0,v.vel.z));let N=0;
       unitsNear(v.pos.x,v.pos.z,9,e=>{if(e.ramT!==S.t||dxz(e,v.pos)>9)return;const E=ENEMY[e.type];if(E.mass>50){v.body.setLinvel(add(mul(f,-s*.6),V(0,3,0)),true);v.bn=.4;return}N++;const c=['kn','e',e.id,r1(f.x*s*.5),r1(f.z*s*.5)];say(i,c);
-        if(s>=16)unitsNear(e.x,e.z,7,q=>{const Q=ENEMY[q.type];if(N>7||q===e||q.o===i||q.gone||q.hp<=0||Q.mass>50||S.t-(q.ramT||-9)<.35)return;const x=wr(q.x-e.x),z=wr(q.z-e.z),D=Math.hypot(x,z);if(D>6.5||x*f.x+z*f.z<-1||Math.abs(q.y-e.y)>3)return;q.ramT=S.t-.1;N++;hitEnemy(q,s*3.4*atkOf(i),'ram','ram',mul(f,s*.7),i);say(i,['kn','e',q.id,r1(f.x*s*.3),r1(f.z*s*.3)])})});
+        if(s>=16)unitsNear(e.x,e.z,7,q=>{const Q=ENEMY[q.type];if(N>7||q===e||q.o===i||q.gone||q.hp<=0||Q.mass>50||S.t-(q.ramT||-9)<.35)return;const x=wr(q.x-e.x),z=wr(q.z-e.z),D=Math.hypot(x,z);if(D>6.5||x*f.x+z*f.z<-1||Math.abs(q.y-e.y)>3)return;q.ramT=S.t-.1;N++;hitEnemy(q,s*2.6*atkOf(i),'ram','ram',mul(f,s*.7),i);say(i,['kn','e',q.id,r1(f.x*s*.3),r1(f.z*s*.3)])})});
       if(N)ev('bowl',{p:{...v.pos},n:N});
       if((v.rmT||0)!==(v.rm0||0)){v.rm0=v.rmT;let T=null,b=9;for(const q of S.vehicles)if(q!==v&&q.o!==i&&dxz(q.pos,v.pos)<b){b=dxz(q.pos,v.pos);T=q}if(T){const k=Math.min(s,34)*.4;say(i,['kn','v',T.id,r1(f.x*k),r1(f.z*k)]);ev('clang',{v:s,p:{...T.pos},n:f,big:1})}}}
     // a bot goes for what stands in the open ahead: a rival, or the thick of a pack. It rolls through, turns wide and comes again
@@ -449,7 +449,7 @@ MOD('hover',{
     // bots: along their way, round what they fight or hold, nose on the nearest rival
     function think(v){const a=v.ai,p=v.pos,B=v.hb??={s:rand()<.5?1:-1,t:0,q:null,r:20};a.hv=0;if(!a)return;
       if((B.t-=DT)<=0){B.t=.3;let d=gunStats(v.o).bot+6;B.q=PL[v.o].T||null;if(!B.q)foesNear(v.o,p.x,p.z,d+4,(k,o,x,z)=>{if(k==='c')return;const l=Math.hypot(wr(x-p.x),wr(z-p.z));if(l<d){d=l;B.q=[k,o]}});if(rand()<.05)B.s=-B.s}
-      const e=a.way?.at(-1),q=a.ft||a.way?.[a.k],J=a.goal>=200&&a.goal<400,u=v.vel,sp=Math.hypot(u.x,u.z);if(!q)return;
+      const e=a.way?.at(-1)||a.ft,q=a.ft||a.way?.[a.k],J=a.goal>=200&&a.goal<400,u=v.vel,sp=Math.hypot(u.x,u.z);if(!q)return;
       const to=(q,s=1)=>{const x=wr(q.x-p.x),z=wr(q.z-p.z),l=Math.hypot(x,z)||1;return{x:x/l*s,z:z/l*s,l}},E=to(e),f=B.q&&!J&&spotOf(B.q);
       let w,jump=0,shift=0;
       if(!J&&(a.jump||a.b&&!a.f)&&E.l<42){if(!B.on){B.on=1;B.r=clamp(E.l-3,3,18)}const k=clamp((E.l-B.r)/(B.r*.4),-1,1),c=clamp(B.r/18,.17,.55);w={x:E.z*B.s+E.x*k,z:-E.x*B.s+E.z*k};const l=Math.hypot(w.x,w.z);w.x*=c/l;w.z*=c/l;jump=sp>4?1:0;if(sp>36*c)w.x=w.z=0}
@@ -538,7 +538,7 @@ MOD('hover',{
 // ---- mods/mech.js
 // The mech: walks and strafes slowly up anything, crouches on Space and leaps where you look, drops with Space in the air and stomps
 MOD('mech',{
-  veh:{mech:{name:'Mech',mass:2900,half:[.9,1.1,.9],hub:-.9,com:-.5,r:.3,rest:.4,hp:375,mountPos:[[0,2.02,.1]],seat:[0,1,0],cam:[10.5,6],look:1,brk:'Leap',slot:1,
+  veh:{mech:{name:'Mech',mass:2900,half:[.9,1.1,.9],hub:-.9,com:-.5,r:.3,rest:.4,hp:395,mountPos:[[0,2.02,.1]],seat:[0,1,0],cam:[10.5,6],look:1,brk:'Leap',slot:1,
     top:15,run:1.45,back:.8,leap:[13,29],full:.8,wait:.3,air:11,push:12,drop:34,st:[40,125],sr:[5,4],
     tree:2,treeLoss:.08,treeHurt:0,crash:[10,1.5],ramD:4.5,unitD:[2,.3],rmD:4,shove:.7,dot:11,snd:[40,1.6],
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> hold and let go to leap, look up to go higher, press in the air to drop <kbd>Shift</kbd> run, jets in the air <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>F</kbd> get out'}},
@@ -938,17 +938,20 @@ MOD('swarm',{
 // combinations: they come by themselves once you hold one part of each group. need: 'a|b' takes either
 MOD('zcombo',{
   cards:{
-    acrobat:{t:'co',need:['showoff|rocketb','trick|airst|recoil|rjump'],n:'Acrobat',d:'Half damage taken in the air. Landing sets off a blast',i:'bike'},
-    ignite:{t:'co',need:['drift|topg|train|shockb|buzz','napalm|fball|dragon|after|pyre|blue'],n:'Hell on wheels',d:'At top speed everything near you burns',i:'flame'},
-    broad:{t:'co',need:['gunner','semi|auto|spin|hard|tracer'],n:'Broadside',d:'Your rear gunner hits 70% harder and never stops',i:'turret'},
-    airraid:{t:'co',need:['bay|diveb|gship','direct|barrage|bouncer|prox|flak|fball'],n:'Air raid',d:'Every blast of yours calls a second one',i:'strike'},
-    siegem:{t:'co',need:['fort|gship|depot','far|rail|slug|direct|tracer'],n:'Siege mode',d:'Still for 1.5 s: shots go through everything, +50% damage',i:'siege'},
-    driveb:{t:'co',need:['jink|escape|buzz|topg','saw|breach|backb|auto|driveby'],n:'Hit and run',d:'Racing past a rival makes your next shot hit three times as hard',i:'bolt'},
-    thunder:{t:'co',need:['react|gust|wedge|plow|shockb','breach|flak|blastr|barrage|bouncer'],n:'Thunderclap',d:'Your blasts throw vehicles around',i:'nova'},
-    keg:{t:'co',need:['napalm|pyre|dragon|fball','flak|blastr|barrage|bouncer|prox'],n:'Powder keg',d:'What burns explodes when you hit it with the other weapon',i:'mines'},
-    draw:{t:'co',need:['far|rail|slug|direct|semi','saw|auto|backb|after|blue|recoil|breach'],n:'Quick draw',d:'After a swap your next shot does double damage',i:'crit'},
+    acrobat:{t:'co',need:['showoff|rocketb|hang|piled|superb','trick|airst|recoil|rjump|skyh'],n:'Acrobat',d:'Half damage taken in the air. Landing sets off a blast',i:'bike'},
+    ignite:{t:'co',need:['drift|topg|train|shockb|buzz|spind|sidew','napalm|fball|dragon|after|pyre|blue|whiteh'],n:'Hell on wheels',d:'At top speed everything near you burns',i:'flame'},
+    broad:{t:'co',need:['gunner','semi|auto|spin|hard|tracer|fork|wolf'],n:'Broadside',d:'Your rear gunner hits 70% harder and never stops',i:'turret'},
+    airraid:{t:'co',need:['bay|diveb|gship','direct|barrage|bouncer|prox|flak|fball|wolf|tnt'],n:'Air raid',d:'Every blast of yours calls a second one',i:'strike'},
+    siegem:{t:'co',need:['fort|gship|depot|press','far|rail|slug|direct|tracer|battery|whiteh|javelin'],n:'Siege mode',d:'Still for 1.5 s: shots go through everything, +50% damage',i:'siege'},
+    driveb:{t:'co',need:['jink|escape|buzz|topg|ghosts|sidew|spind','saw|breach|backb|auto|driveby|bite|orbit|juggle'],n:'Hit and run',d:'Racing past a rival makes your next shot hit three times as hard',i:'bolt'},
+    thunder:{t:'co',need:['react|gust|wedge|plow|shockb|press|layer|superb|piled','breach|flak|blastr|barrage|bouncer|tnt|melt|sleeper'],n:'Thunderclap',d:'Your blasts throw vehicles around',i:'nova'},
+    keg:{t:'co',need:['napalm|pyre|dragon|fball|whiteh','flak|blastr|barrage|bouncer|prox|tnt|sleeper|wolf|javelin'],n:'Powder keg',d:'What burns explodes when you hit it with the other weapon',i:'mines'},
+    draw:{t:'co',need:['far|rail|slug|direct|semi|javelin|guided','saw|auto|backb|after|blue|recoil|breach|bite|orbit|siphon'],n:'Quick draw',d:'After a swap your next shot does double damage',i:'crit'},
     pinball:{t:'co',need:['rico|hard','bouncer|semi|flak|blastr|spin'],n:'Pinball',d:'Bounces go twice as far and get stronger',i:'emp'},
-    army:{t:'co',need:['gunner|bay|buzz|plow|gust|shockb','hard|blastr|napalm|pyre|barrage|bouncer|flak|rail|rico|dragon','spin|tracer|semi|saw|auto|direct|fball|blue|slug|airst|backb'],n:'One-man army',d:'25% faster reload. All your damage repairs you a little',i:'crown'}},
+    storm:{t:'co',need:['fork|hard|rico|lockdn|siphon','wolf|laser|guided|juggle|tracer|spin|semi|halt'],n:'Thunderstorm',d:'Every 10th hit calls lightning down on the target',i:'emp'},
+    wrecker:{t:'co',need:['scrap|superb|wedge|plow|piled|thick|react|train','bite|orbit|saw|breach|auto|halt|melt|recoil'],n:'Wrecking crew',d:'Ramming repairs you and reloads your weapon',i:'siege'},
+    ghostr:{t:'co',need:['ghosts|escape|jink|flares|hang|diveb','sleeper|guided|laser|aircool|far|trick|driveby|adren'],n:'Ghost rider',d:'Not hit for 4 s: you do 60% more damage',i:'skull'},
+    army:{t:'co',need:['gunner|bay|buzz|plow|gust|shockb|layer|scrap|superb|press','hard|blastr|napalm|pyre|barrage|bouncer|flak|rail|rico|dragon|laser|wolf|fork|melt|halt|tnt','spin|tracer|semi|saw|auto|direct|fball|blue|slug|airst|backb|javelin|battery|skyh|siphon|aircool|bite|juggle|orbit'],n:'One-man army',d:'25% faster reload. All your damage repairs you a little',i:'crown'}},
   sim({S,P,PL,R,AUG,foes,foesNear,spotOf,deal,area,heal,rideOf,atkOf,ev,exec,airOf,map,DT}){
     const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),jolt=(i,o,x,z)=>{const c=['kn','v',o.id,+x.toFixed(1),+z.toFixed(1)];i===S.me?S.cmd(c):exec(i,c)};let deep=0;
     Object.assign(AUG,{
@@ -962,6 +965,9 @@ MOD('zcombo',{
       keg:{hit(i,s,k,o,p,D){const id=k+(k==='p'?o:o.id)+'_'+i,b=S.burn.get(id),h=H(i,'keg');if(!b||S.t>b.t||s.k===h.w||S.t<h.t)return;h.t=S.t+.25;S.burn.delete(id);ev('boom',{p,r:5});area(i,p,7,70*atkOf(i))},stat(){}},
       draw:{stat(i,s){const p=PL[i];if(p.swT&&S.t-p.swT<3&&p.swU!==p.swT)s.dmg*=s.rate>3?1.7:2},shot(i,s){const p=PL[i];if(!p.swT||p.swU===p.swT)return;if(s.rate<=3||S.t-p.swT>1.5)p.swU=p.swT}},
       pinball:{},
+      storm:{hit(i,s,k,o,p,D){const h=H(i,'sto');h.n+=s.rate>5?.5:1;if(h.n<10||S.t<h.t)return;h.n=0;h.t=S.t+.4;ev('zap',{o:{x:p.x+2,y:p.y+40,z:p.z},e:p,t:i,big:1});ev('boom',{p,r:4});area(i,p,7,120*atkOf(i))}},
+      wrecker:{ram(i,v){const h=H(i,'wre');if(S.t<h.t)return;h.t=S.t+.5;heal(i,v.maxHp*.05);if(i===S.me)S.gun.cool=0;else v.gt=0}},
+      ghostr:{hurt(i){H(i,'gho').t=S.t},stat(i,s){if(S.t-H(i,'gho').t>4)s.dmg*=1.6}},
       army:{stat(i,s){s.rate*=1.25},hit(i,s,k,o,p,D){heal(i,D*.06)}}});
     // the fire weapon itself doesn't set off its own flames
     const F=['flame'];AUG.keg.hit=(f=>(i,s,k,o,p,D)=>{if(F.includes(s.k)||s.a==='dragon')return;f(i,s,k,o,p,D)})(AUG.keg.hit)}
@@ -1243,7 +1249,7 @@ function createSim(RAPIER,opt={}){
     const col=world.createCollider(RAPIER.ColliderDesc.roundCuboid(a-rr,b-rr,c-rr,rr).setTranslation(0,up,0).setDensity(0).setFriction(d.jet?.05:d.heli?.7:.32).setRestitution(.12).setCollisionGroups(G(VEHICLE,SOLID|TERRAIN|VEHICLE|TRAIN)),body);
     const wheels=[];
     if(!d.heli)d.axles.forEach((z,ai)=>{for(const s of d.track?[-1,1]:[0])wheels.push({x:s*d.track,y:d.hub,z,front:ai===0,ai,drive:d.drive[ai]/(d.track?2:1),steerMul:ai===0?1:0,x0:0,len:d.rest,spin:0,rot:0,slip:0,ground:false,surf:'grass',steer:0})});
-    const own=o.o??S.me,v={id:o.id??own*5000+(S.vid=(S.vid||(Math.random()*4000|0))%4998+1),o:own,bot:!!o.bot,remote:!!o.remote,type,d,body,col,wheels,hp:d.hp,maxHp:d.hp,mounts:d.mountPos.map(pos=>({pos,tower:null})),steer:0,thr:0,boost:1,rearGrip:1,drift:0,air:0,airY:0,beta:0,speed:0,fwd:0,parked:false,still:0,flipT:0,alive:true,driver:false,
+    const own=o.o??S.me,v={id:o.id??own*5000+(S.vid=(S.vid||(opt.seed!=null?opt.seed%4000:Math.random()*4000|0))%4998+1),o:own,bot:!!o.bot,remote:!!o.remote,type,d,body,col,wheels,hp:d.hp,maxHp:d.hp,mounts:d.mountPos.map(pos=>({pos,tower:null})),steer:0,thr:0,boost:1,rearGrip:1,drift:0,air:0,airY:0,beta:0,speed:0,fwd:0,parked:false,still:0,flipT:0,alive:true,driver:false,
       tp:0,tr:0,power:0,wob:0,exitT:0,lastV:V(),hitCool:0,wet:0,prev:null,cur:null,rpm:0,landV:0,falls:0};
     body.recomputeMassPropertiesFromColliders();const I0=d.mass/3*1.15;v.I=V(I0*(b*b*1.6+c*c),I0*(a*a+c*c),I0*(a*a*1.25+b*b*1.6));if(o.remote){v.parked=true;body.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased,true)}v.pos=body.translation();v.q=body.rotation();v.vel=V();v.prev=v.cur={p:v.pos,q:v.q};S.vehicles.push(v);return v}
   S.makeVehicle=makeVehicle;
@@ -1811,8 +1817,9 @@ function createSim(RAPIER,opt={}){
   function flame(i,o,d,s,m=1){foes(i,(k,e,x,z,r)=>{const p=k==='c'?V(x,e.y+2.5,z):spotOf([k,e]);if(!p)return;const X=wr(x-o.x),Y=p.y-o.y,Z=wr(z-o.z),l=Math.hypot(X,Y,Z)||1;if(l-r>s.range||(X*d.x+Y*d.y+Z*d.z)/l<Math.cos(Math.min(1.2,FLA*(s.thin||1)+r/l))||!open(o.x,o.y,o.z,p,1))return;const D=s.dmg*m*crit(i)*(k==='p'?.75:k==='c'?.5:k==='v'?.75:1);deal(i,k,e,D,'gun');proc(i,k,e,p,D,1);waHit(i,s,k,e,p,D,d)});iceBy(add(o,mul(d,s.range*.6)),4)}
   // one step of a grenade. True when it hit something: ice, walls, vehicles, the train, the ground or a unit
   const rebound=s=>{s.bn--;const f=s.v,l=Math.hypot(f.x,f.z)||1;s.v=V(f.x*.75,11,f.z*.75);s.p=add(s.p,V(-f.x/l*.4,.7,-f.z/l*.4));s.t=0};
-  function nadeStep(s){s.v.y-=(s.s?.g??13)*DT;const PX=s.s?.prox;if(PX&&s.t>.15){let q=0;foes(s.o??S.me,(k,o,x,z,r)=>{if(q||k==='c')return;const c=spotOf([k,o]);if(c&&Math.hypot(wr(x-s.p.x),c.y-s.p.y,wr(z-s.p.z))<PX+r)q=1});if(q)return 1}const p0=s.p;s.p=add(p0,mul(s.v,DT));s.t+=DT;const q=pCross(p0,s.p);if(q){s.p=pMap(q.F,q.G,s.p);s.v=pVec(q.F,q.G,s.v);return 0}
-    const sl=len(s.v)*DT,sd=mul(s.v,DT/sl),wh=world.castRay(new RAPIER.Ray(p0,sd),sl,true,undefined,G(0xffff,SOLID|VEHICLE),undefined,s.o!=null?s.vb:P.vehicle?.body),W=Math.min(wh?wh.timeOfImpact??wh.toi:1e9,trainRay(p0,sd,sl)?.t??1e9);if(W<1e9)s.p=add(p0,mul(sd,Math.max(0,W-.3)));return W<1e9||s.p.y<map.hfast(s.p.x,s.p.z)||s.t>5||S.enemies.some(e=>e.o!==(s.o??S.me)&&s.t>5.3/(s.s?.v0||44)&&Math.hypot(wr(e.x-s.p.x),e.y+ENEMY[e.type].h/2-s.p.y,wr(e.z-s.p.z))<ENEMY[e.type].r+.8)}
+  function nadeStep(s){s.v.y-=(s.s?.g??13)*DT;const PX=s.s?.prox;if(PX&&s.t>.15){let q=0;foesNear(s.o??S.me,s.p.x,s.p.z,PX,(k,o,x,z,r)=>{if(q||k==='c')return;const c=spotOf([k,o]);if(c&&Math.hypot(wr(x-s.p.x),c.y-s.p.y,wr(z-s.p.z))<PX+r)q=1});if(q)return 1}const p0=s.p;s.p=add(p0,mul(s.v,DT));s.t+=DT;const q=pCross(p0,s.p);if(q){s.p=pMap(q.F,q.G,s.p);s.v=pVec(q.F,q.G,s.v);return 0}
+    const sl=len(s.v)*DT,sd=mul(s.v,DT/sl),wh=world.castRay(new RAPIER.Ray(p0,sd),sl,true,undefined,G(0xffff,SOLID|VEHICLE),undefined,s.o!=null?s.vb:P.vehicle?.body),W=Math.min(wh?wh.timeOfImpact??wh.toi:1e9,trainRay(p0,sd,sl)?.t??1e9);if(W<1e9)s.p=add(p0,mul(sd,Math.max(0,W-.3)));return W<1e9||s.p.y<map.hfast(s.p.x,s.p.z)||s.t>5||s.t>5.3/(s.s?.v0||44)&&unitHit(s)}
+  const unitHit=s=>{let q=false;unitsNear(s.p.x,s.p.z,7,e=>{if(!q&&e.o!==(s.o??S.me)&&Math.hypot(wr(e.x-s.p.x),e.y+e.E.h/2-s.p.y,wr(e.z-s.p.z))<e.E.r+.8)q=true});return q};
   function shotsStep(){for(let i=S.shots.length-1;i>=0;i--){const s=S.shots[i];if(nadeStep(s)){if(s.o!=null){botBurst(s);S.src='';if(s.bn>0)rebound(s);else S.shots.splice(i,1);continue}splash(s.p,s.r,s.dmg*crit(S.me),'boom','launcher');ev('boom',{p:s.p,r:s.r});foes(S.me,(k,o,x,z,r)=>{if(k==='e'||k==='c')return;const D=Math.hypot(wr(x-s.p.x),wr(z-s.p.z))-r,q=s.dmg*(k==='p'?.5:.8)*(1.1-D/(s.r+3));if(D<s.r){strikeAt(k,o,q);proc(S.me,k,o,s.p,q);if(s.s)waHit(S.me,s.s,k,o,s.p,q,norm(s.v))}});if(s.s){for(const e of S.enemies)if(e.o!==S.me&&Math.hypot(wr(e.x-s.p.x),e.y-s.p.y,wr(e.z-s.p.z))<s.r)waHit(S.me,s.s,'e',e,{x:e.x,y:e.y+1,z:e.z},s.dmg,norm(s.v));each(S.me,'burst',s.s,s.p,s.r)}if(s.bn>0){rebound(s);continue}if(s.c)for(let j=0;j<5;j++){const a=j*1.257+rand();S.shots.push({p:add(s.p,V(0,1,0)),v:V(Math.cos(a)*9,8,Math.sin(a)*9),dmg:s.dmg*.45,r:s.r*.75,t:0})}S.shots.splice(i,1)}}}
   function splash(p,r,dmg,kind,src,airOnly){barrelsBy(p,r+1);minesBy(p,r+1,S.me,id=>strikeAt('m',id,200));for(const e of [...S.enemies]){const E=ENEMY[e.type];if(e.o===S.me||airOnly&&!E.air)continue;const D=Math.hypot(wr(e.x-p.x),e.y+(E.air?0:E.h/2)-p.y,wr(e.z-p.z))-E.r;if(D<r){const q=dmg*clamp(1.25-D/r,.3,1);hitEnemy(e,q,kind,src);if(src==='launcher')proc(S.me,'e',e,p,q)}}}
   // ---- the four-way war. One page (S.auth) runs units, prizes and levels; the others show what it sends.
@@ -2677,7 +2684,7 @@ function newGame(seat,auth){
   if(S)S.world.free();S=window.S=createSim(RAPIER,{map,setup:SETUP,me:seat,auth});S.ease=TOUCH?1.8:1;S.players[seat].bot=false;buildProps();ended=false;setPlacing(null);idle.g.forEach(g=>scene.remove(g));
   for(const c of S.cores){const g=new Group();g.position.set(c.x,c.y,c.z);const col=c.o.color;B(5,.8,5,0x73787d,0,.4,0,g);const b=B(3.2,4.4,3.2,mat(col,{emissive:col,emissiveIntensity:.25}),0,3,0,g);C(.12,.12,16,0xe8e8e2,0,10,0,g);const f=B(3.4,1.8,.08,mat(col,{emissive:col,emissiveIntensity:.35}),1.75,17,0,g);g.b=b;g.f=f;scene.add(g);coreM.push(g)}
   const P=S.player,o=map.outposts[seat],w=S.lane(seat,S.rivals(seat)[0]),q=w[3];P.pos=V(lerp(o.x,w[2].x,.55),0,lerp(o.z,w[2].z,.55));P.pos.y=map.height(P.pos.x,P.pos.z);P.yaw=Math.atan2(-(wr(q.x-P.pos.x)),-(wr(q.z-P.pos.z)));S.enter(S.makeVehicle('bike',P.pos.x,P.pos.z,P.yaw));
-  P.curp=P.prev=null;CP=null;S.step();camYaw=P.yaw;seen={};hush();names();$('hud').style.display='block';$('start').style.display=$('end').style.display='none';running=true;last=0;acc=0;held=false;tick(performance.now());navigator.userActivation?.isActive===false?pause():lock()}
+  P.curp=P.prev=null;CP=null;S.step();camYaw=P.yaw;seen={};hush();names();$('hud').style.display='block';$('cards').style.visibility='';$('start').style.display=$('end').style.display='none';running=true;last=0;acc=0;held=false;tick(performance.now());navigator.userActivation?.isActive===false?pause():lock()}
 // ---- input
 const K={};const cv=$('view');
 function lock(){if(dragMode)return;try{const r=cv.requestPointerLock();r?.catch?.(noLock)}catch{noLock()}}
@@ -3370,7 +3377,7 @@ function netStep(){if(!NET.on||!S)return;NET.f=(NET.f||0)+1;const L=inGame(),me=
   if(NET.f%(NET.host?4:3)===0){const out={m:S.avatar()};if(NET.host){const s=S.pack();s.n=++NET.n;s.seats=NET.seats;out.s=s;out.c=null;s.U=S.packUnits(Math.floor((3880-JSON.stringify(out).length)/10.67))}else{out.s=null;out.c=S.pend.slice(0,8).map(p=>[p.n,p.c])}
     NET.size=JSON.stringify(out).length;NET.room.presence(out).catch(()=>{NET.fail=(NET.fail||0)+1})}}
 setInterval(()=>{if(document.hidden&&NET.on&&running&&S){const now=performance.now();let n=Math.min(90,Math.round((now-last)/1000*60));last=now;while(n-->0){S.step();netStep();while(S.events.length)handle(S.events.shift())}}},200);
-function leaveMatch(){hush();running=false;ended=false;$('hud').style.display=$('end').style.display=$('paused').style.display='none';held=false;document.exitPointerLock?.();if(NET.on){NET.host=false;NET.seats=Array(NP).fill(0);NET.j=Date.now();NET.room.presence({s:null,m:null,c:null,j:NET.j})}$('start').style.display='grid'}
+function leaveMatch(){hush();$('cards').style.visibility='hidden';running=false;ended=false;$('hud').style.display=$('end').style.display=$('paused').style.display='none';held=false;document.exitPointerLock?.();if(NET.on){NET.host=false;NET.seats=Array(NP).fill(0);NET.j=Date.now();NET.room.presence({s:null,m:null,c:null,j:NET.j})}$('start').style.display='grid'}
 $('online').onclick=goOnline;$('solo').onclick=()=>{audio();NET.on=false;newGame(0,true)};$('lback').onclick=()=>{NET.on=false;NET.room?.presence({in:null});$('lobby').style.display='none';$('modes').style.display='block'};
 $('again').onclick=()=>NET.on?leaveMatch():newGame(0,true);$('endfree').onclick=()=>{leaveMatch()};
 // ---- start screen: a slow look over the valley
