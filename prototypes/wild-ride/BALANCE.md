@@ -291,16 +291,6 @@ sticky                       22    8.3  2.4  -1.5  -0.46  0.35  -1.3            
 ```
 The ball's level went from +1.09 to +0.22. Its win rate was 7.2 +-2.5% here and 20.8 +-5.4% in the full matches with the same numbers: too few to say more.
 
-## Where it stands
-- Even within the noise: all nine weapons (100 matches, 10.7 to 14.2%), every cell, every pair.
-- Vehicles 10.5 to 13.3% besides the ball, which was lowered after that.
-- Open: the ball needs 40 matches with its last numbers. The helicopter levels slowly (-0.66) but wins its share. The arc gun, the mech and the truck are at the low end, the sniper at the high end.
-- All of it is measured on bots. They don't use cover, bait or feint, so what rewards that (sniper, sticky traps, disc catches, helicopter height) may be stronger with people.
-
-### Farm 1: all augments, 424 matches on build 28c7d10 (six machines so far)
-Vehicles 11.8 to 12.8% except the helicopter at 13.9 +-0.7. Weapons: rifle 14.2, sniper 13.5, scatter 13.0, flame 12.9, launcher 12.3, swarm 12.1, arc 11.9, sticky 11.6, disc 11.2, each +-0.5. Augments 12.0 to 13.0, combinations 12.2 to 13.3 (shrunk).
-Changes: disc damage 44 to 47, sticky 74 to 77, arc 5.2 to 5.4, helicopter health 305 to 292. The rifle waits for the full-length matches.
-
 ### Round 7: full length, 48 matches (fast=1, seeds 85000-85047)
 ```
 fit, 48 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
@@ -333,3 +323,34 @@ Changes: hovercraft health 310 to 345, crash damage 1.8 to 1.5. Launcher damage 
 - It took a pack for one unit when it chose its distance, and units cost it the most health. Now it counts them.
 - It fought units until it died, and never hid. Below 35% health it breaks off, behind a hill or a building if there is one.
 Still missing: bait, feints, catching up with where a rival will be after a turn, and short-range bots still spend much of a drive out of reach.
+
+### Round 8: full length, new bots and numbers, 32 matches (fast=1, seeds 85100-85131)
+```
+fit, 32 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+mech                         39   16.2  3.1   1.3   0.55  0.31   1.8            8093    372
+heli                         34   14.7  3.0   0.8   0.13  0.32   0.4            7505    160
+ball                         38   14.1  2.7   0.6   0.56  0.31   1.8            7817    361
+truck                        35   13.1  2.7   0.2  -0.42  0.32  -1.3            7700    320
+bike                         38   12.3  2.5  -0.1   0.36  0.31   1.2            6831    283
+hover                        35   10.3  2.2  -0.9  -1.18  0.31  -3.7            5923    245
+car                          37    8.3  1.9  -1.8   0.00  0.32   0.0            6986    272
+
+fit, 32 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+rifle                        55   14.9  2.7   0.9  -0.05  0.26  -0.2            1466    100
+arc                          58   14.7  2.6   0.9  -0.18  0.25  -0.7            1894    133
+disc                         55   14.5  2.6   0.8   0.11  0.26   0.4            3800    104
+scatter                      56   13.3  2.4   0.3  -0.13  0.26  -0.5            1454    148
+sniper                       57   12.8  2.3   0.2   0.12  0.25   0.5            2224    169
+sticky                       58   12.4  2.3  -0.1  -0.31  0.26  -1.2            5818     73
+swarm                        57   12.0  2.2  -0.2   0.50  0.26   2.0            2903    120
+flame                        61    9.7  1.8  -1.4  -0.43  0.25  -1.7            1307     85
+launcher                     55    9.4  1.8  -1.5   0.37  0.26   1.4            2647     43
+```
+Largest |z| of a win rate among cells and pairs: 1.0. The table stands with the better bots: no win rate is outside the noise.
+
+The hovercraft still levels slowly (-1.18), so health was not the reason. In full matches it does about a fifth less gun damage than the others and dies most. Tried: its bot circles at 60% speed in a fight. 12 short matches each way against bikes only, same seeds: level -0.04 to +0.19 +-0.2, gun damage +6%, so not proven; kept. Against bikes in short matches it is even.
+
+## Where it stands
+- Win rates: all nine weapons, all seven vehicles, every cell and every pair within the noise in 32 full matches (vehicles +-2 to 3 points, weapons +-2 to 3).
+- Open: the hovercraft's level. The car (8.3 +-1.9), the launcher (9.4) and the flamethrower (9.7) are at the low end; the launcher was low twice.
+- Measured on bots only. They don't bait or feint, so the sniper, disc catches, sticky traps and helicopter height may be stronger with people.
