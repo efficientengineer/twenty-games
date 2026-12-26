@@ -33,6 +33,8 @@ Damage: `X.land1(i,s,k,o,p,D,dir)` for a hit from your weapon (it does crits, bu
 The world is a wrapped square: every difference in x or z goes through `wr()`.
 Your page runs your own shots and vehicle and sends damage to the host; bots run on the host. Everything must work for both `i===S.me` and bots, and on a page that is not the host (`S.auth` false).
 
+Speed: a phone runs all of this. Looking for targets within a reach: `X.foesNear(i,x,z,R,f)` instead of `X.foes(i,f)`, `X.unitsNear(x,z,R,e=>{})` instead of a loop over `S.enemies` (both can bring some from further away: check the distance). New units only through `S.spawn` or `S.mon`. `bake:1` beside `model` turns the plain boxes and tubes right in the group `g` into one drawing; parts that move must then be held by name (`g.saw=...`) or sit in a group of their own. Many equal things: one `InstancedMesh`. Measure with `tools/bench.mjs` and `tools/frame.mjs`, see PERF.md.
+
 ## Rules for cards
 - A weapon has a gap (crowds, range, armor, aircraft). Six augments per weapon; two of them, not more, close the gap. The others make it more of what it is or turn it into something else.
 - An augment changes how you play, not only a number. A good one makes you do something new.
