@@ -9,7 +9,7 @@ A copy of `../eight-bases` turned into a card game on wheels: Vampire Survivors 
 - **Raiders** (`PACKS`): neutral packs over the whole map, the steady XP. They grow with the clock.
 - **Catch-up**: behind the average level gives faster XP, a fourth card and one reroll.
 - **Vehicles**: health in `VEH`, recharge of Q after losing one in `QT`. Q carries damage over, so it is no free repair.
-- **Portals are orbs**: only the centre counts. In from any side, out of the other one the same way; two on one spot turn you about (`pPair` makes a disc facing the viewer or the mover, so the old plane code still does the rest). They stand 9 m off a wall. A dive that comes out near the ground turns into speed along it (`pFling`).
+- **Portals are domes on a shaft** down to the ground (`pDep`), or whole orbs more than 7 m up: only the middle line counts. In from any side, out of the other one the same way; two on one spot turn you about (`pPair` makes a disc facing the viewer or the mover, so the old plane code still does the rest). They stand 9 m off a wall. A dive that comes out near the ground turns into speed along it (`pFling`).
 - **Grapple punch** (`PUNCH`, `punchStep`, `S.strike`): left click, hold to charge (1 s is full), let go to be thrown where you look, with or without a rope. It has its own cooldown of 1.5 to 4 s by charge; while that runs the left button fires the gun, and a button held down keeps firing. The bar under the crosshair shows it. State in `v.pw`, drawn by `fist()`; other players do not see the fist yet.
 - **Pick order** (`S.tok`): weapon at level 1 for free, then movement, vehicle, mixed, special, mixed. Weapon, movement and vehicle always show every option.
 - **What a hook takes** (`S.gAim`): only what is at the crosshair and in reach, the ground included; out of reach the click does nothing. Never add a fallback to a spot nobody looked at. `S.ease` widens it on touch screens. With the grapple the aim stays where the mouse put it in the air, on the rope and while charging; on the ground the camera comes back behind you after 4 s.
@@ -22,12 +22,14 @@ A copy of `../eight-bases` turned into a card game on wheels: Vampire Survivors 
 - **Next ride** is always a fresh vehicle; swapping a damaged one costs the full wait.
 - **Train hits** go through `trainRay` (bullets, grenades, darts, hook, bots' sight): the physics boxes only stop vehicles.
 - **Grenades**: held trigger shows the way (`S.nadePath`, `drawNade`), let go throws. `nadeStep` is both the flight and the preview.
-- **Aim aids** while the trigger is held (`S.aimAid`, `drawAid`): a cone for flame and pellets, a line with the distance for rifle and sniper. `boxes` are the hit boxes for both the shot and the aid.
-- **Handbrake turn** (`v.spin` in `drive`): Space and a side without gas slides straight on and brings the nose round by 180 degrees as the speed goes. With gas, Space still drifts. The bike has grip 1.4 and turns in faster than the car; hops under 0.2 s don't spin a vehicle.
+- **Aim aids** while the trigger is held (`S.aimAid`, `drawAid`): the space flame and pellets fill (`L`: where it meets the world, `T`: who is in it), a ball for the grenade, a beam with the distance for rifle and sniper. `boxes` are the hit boxes for both the shot and the aid.
+- Nobody is thrown off a bike: it takes crash damage like a car.
+- **Handbrake turn** (`v.spin` in `drive`): Space and a side without gas slides straight on and brings the nose round by 180 degrees as the speed goes. With gas, Space still drifts. The bike has grip 1.4; when it isn't drifting (`tight`) its turn follows the key and its lean follows the turn, so it can't wobble; hops under 0.2 s don't spin a vehicle.
 - **Rifle** is a card like the other guns; without a pick you hold it at rank 1. Chain shot evolves it (60% faster).
 - **Zoom**: R toggles it for every weapon (`mouse.z`), right click keeps the movement power. The sniper looks through a scope from the roof (`scoped`, `SFOV`), narrower with each rank of the Long scope card (`scope`). T turns a vehicle upright.
 - **Top speeds** in m/s, plain and boosted: car 40/41, bike 34/36, helicopter 21/27 (9 back, 14 sideways), truck 24/27. The helicopter must stay below the bike.
-- **Portal button**: nothing is drawn until the right button is down; letting go places it. The left button while holding places the one that turns you back.
+- **Portal button**: both portals go where the mouse points (`mouseAim`: ground, roof, off a wall, or open air at full reach). A tap under .2 s puts the second one right ahead on your way (`aim0`, `airAim`). Nothing is drawn until the right button is down; letting go places it.
+- **Aim shapes** are 3D: `glass` (bright at the edges), `hoop`, `solid`. The scattergun is a flat fan (`sp` wide, `sv` high). The left button while holding places the one that turns you back.
 - **Bots** never go home to wait. They shoot what attacks their base, bring darts to a rival one after minute 7, else look for objectives and raiders. `gate()` steers them through the gaps in base walls (`map.gates`).
 - Effects that work by themselves (trail, pulse, tesla, quake, rams) run in `autoStep`: every page plays them, only the page that controls the player deals the damage.
 
