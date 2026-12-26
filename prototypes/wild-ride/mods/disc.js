@@ -58,11 +58,11 @@ MOD('disc',{
       const go=hot=>{st.hot=hot;st.wait=st.q=st.hotT=0;g.cool=Math.min(g.cool,0);return true};
       if(st.q>T)return go(1);if(up){if(T<st.hotT)return go(1);st.wait=1}if(st.wait&&T>=st.cd&&g.cool<=0)return go(0);return false},
     fire({i,s,o,d,v,g}){const [m,e]=aimed(s,o,d,v);throwIt(i,s,m,e,v,st.hot,0);g.cool=0},
-    bot({i,p,v,W:s,T,s:at,o,far}){if(D[i]&&D[i].md!==2||S.t<(p.dcT||0))return;const t=far/W.spd,u=T[0]==='v'?T[1].vel:T[0]==='e'?{x:T[1].vx||0,z:T[1].vz||0}:{x:0,z:0},e=.045*far,q=V(wr(at.x-o.x)+u.x*t+(rand()-.5)*e,at.y-o.y,wr(at.z-o.z)+u.z*t+(rand()-.5)*e);throwIt(i,s,o,norm(q),v,p.dhot&&S.t<p.dcT+W.hotT?1:0,far);D[i].one=T[0]!=='e'||!(T.n>1);if(s.a==='guided'||s.a==='halt')D[i].tg=T}};
+    bot({i,p,v,W:s,T,s:at,o,far}){if(D[i]&&D[i].md!==2||S.t<(p.dcT||0))return;const t=far/W.spd,u=T[0]==='v'?T[1].vel:T[0]==='e'?{x:T[1].vx||0,z:T[1].vz||0}:{x:0,z:0},e=[.08,.045,.008][S.skill(i)]*far,q=V(wr(at.x-o.x)+u.x*t+(rand()-.5)*e,at.y-o.y,wr(at.z-o.z)+u.z*t+(rand()-.5)*e);throwIt(i,s,o,norm(q),v,p.dhot&&S.t<p.dcT+W.hotT?1:0,far);D[i].one=T[0]!=='e'||!(T.n>1);if(s.a==='guided'||s.a==='halt')D[i].tg=T}};
   // where a throw would go now
   S.discPath=()=>{const v=P.vehicle;if(!S.input.fire||!P.alive||P.out||v&&(!S.aim||v.d.jet)||gunOf(S.me)!=='disc')return null;const s=gunStats(),[m,e]=aimed(s,v?S.aim.o:S.eye(),v?S.aim.d:S.look(),v),q=make(S.me,s,m,e,v,0,0),L=[q.p],B=[],hit=[];
     while(q.path<q.max-1&&q.n<=W.bn&&L.length<90){const a=q.p,r=fly(q,2*DT);if(r==='b'){B.push(q.p);if(q.n>W.bn)break}L.push(q.p);if(r==='p')break;touch(S.me,a,q.p,(k,o,p)=>{if(hit.length<12&&!hit.some(h=>h[1]===o))hit.push([p,o,k==='v'?o.d.half[2]:k==='e'?ENEMY[o.type].r+.5:1])})}return{L,B,hit}};
-  const caught=q=>{if(q.s.a==='orbit'&&!q.g){q.md=2;q.ht=0;q.hot=0}else D[q.i]=null;if(q.g)return;if(q.i===S.me){st.cd=S.t+W.re/(q.s.rate/W.rate);st.hotT=S.t+W.hotT;if(gunOf(S.me)==='disc'&&st.q>S.t)st.cd=0}else{const p=PL[q.i],v=rideOf(q.i),w=rand()<(q.s.a==='juggle'?.8:.65)?0:W.re/(q.s.rate/W.rate);p.dhot=!w;p.dcT=S.t+w;if(v&&gunOf(q.i)==='disc')v.gt=w}ev('dcatch',{p:q.p,own:q.i===S.me})};
+  const caught=q=>{if(q.s.a==='orbit'&&!q.g){q.md=2;q.ht=0;q.hot=0}else D[q.i]=null;if(q.g)return;if(q.i===S.me){st.cd=S.t+W.re/(q.s.rate/W.rate);st.hotT=S.t+W.hotT;if(gunOf(S.me)==='disc'&&st.q>S.t)st.cd=0}else{const p=PL[q.i],v=rideOf(q.i),sk=S.skill(q.i),w=rand()<(sk>1?.95:sk?q.s.a==='juggle'?.8:.65:.2)?0:W.re/(q.s.rate/W.rate);p.dhot=!w;p.dcT=S.t+w;if(v&&gunOf(q.i)==='disc')v.gt=w}ev('dcatch',{p:q.p,own:q.i===S.me})};
   Object.assign(AUG,{
     guided:{stat(i,s){s.dmg*=1.1;s.range=150;s.bot=70}},
     bite:{stat(i,s){s.dmg*=.9}},
