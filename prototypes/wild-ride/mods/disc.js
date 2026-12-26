@@ -1,7 +1,7 @@
 // Saw disc. Hold shows the way, let go throws: it runs along the ground, cuts through what it meets, bounces off walls, and flies home to wherever you are by then.
 // A press while it is out calls it back. Let go just as it lands in your hand and the next throw is hot.
 MOD('disc',{
-  wp:{disc:{vs:[1.5,.5],dmg:47,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
+  wp:{disc:{vs:[1.4,.5],dmg:47,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
   cards:{disc:{t:'gun',n:'Saw disc',d:'Cuts through everything, bounces and comes back. Called back early: half damage',i:'disc'},
     guided:{t:'wa',q:'disc',n:'On a wire',d:'The saw flies where you look, and twice as far',i:'crit'},
     bite:{t:'wa',q:'disc',n:'Chainsaw',d:'Sticks in what survives the first cut, then flies on',i:'skull'},

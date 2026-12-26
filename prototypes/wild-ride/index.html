@@ -339,7 +339,7 @@ MOD('ball',{
 // Saw disc. Hold shows the way, let go throws: it runs along the ground, cuts through what it meets, bounces off walls, and flies home to wherever you are by then.
 // A press while it is out calls it back. Let go just as it lands in your hand and the next throw is hot.
 MOD('disc',{
-  wp:{disc:{vs:[1.5,.5],dmg:47,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
+  wp:{disc:{vs:[1.4,.5],dmg:47,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
   cards:{disc:{t:'gun',n:'Saw disc',d:'Cuts through everything, bounces and comes back. Called back early: half damage',i:'disc'},
     guided:{t:'wa',q:'disc',n:'On a wire',d:'The saw flies where you look, and twice as far',i:'crit'},
     bite:{t:'wa',q:'disc',n:'Chainsaw',d:'Sticks in what survives the first cut, then flies on',i:'skull'},
@@ -707,7 +707,7 @@ MOD('old',{
     airst:{t:'wa',q:'launcher',no:['heli'],n:'Sky barrage',d:'In the air: fires twice as fast',i:'strike'},
     rjump:{t:'wa',q:'launcher',n:'Blast jump',d:'+25% damage. Your own blasts throw you up',i:'jet'},
     prox:{t:'wa',q:'launcher',n:'Proximity fuse',d:'Explodes near rivals, aircraft too. +30% damage',i:'flak'},
-    bouncer:{t:'wa',q:'launcher',mt:1,n:'Bouncer',d:'Bounces twice and explodes each time. Blasts 28% weaker',i:'mines'},
+    bouncer:{t:'wa',q:'launcher',mt:1,n:'Bouncer',d:'Bounces twice and explodes each time. Blasts 12% weaker',i:'mines'},
     barrage:{t:'wa',q:'launcher',mt:1,n:'Carpet',d:'Throws five grenades side by side, each 30% weaker. Reloads slower',i:'arsenal'},
     showoff:{t:'va',q:'bike',n:'Show-off',d:'Land a trick: +60% damage for 8 s',i:'crown'},
     jink:{t:'va',q:'bike',n:'Hard to hit',d:'Going fast, shots do 40% less to you',i:'shield'},
@@ -733,18 +733,19 @@ MOD('old',{
     const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),own=i=>i===S.me||PL[i].bot,near=(i,p,r,air)=>{let q=null,D=r;foesNear(i,p.x,p.z,r,(k,o,x,z,_,a)=>{if(k==='c'||a&&!air)return;const l=Math.hypot(wr(x-p.x),wr(z-p.z));if(l<D){const s=spotOf([k,o]);if(s){D=l;q=[k,o,s]}}});return q},
       jolt=(i,o,x,z)=>{const c=['kn','v',o.id,+x.toFixed(1),+z.toFixed(1)];i===S.me?S.cmd(c):exec(i,c)};
     Object.assign(AUG,{
+      breach:{hit(i,s,k,o,p,D){area(i,p,3.5,D*.4,0)}},
       // rifle
       spin:{stat(i,s){const h=H(i,'spin'),n=clamp(h.n-Math.max(0,S.t-h.t-.35)*1.2,0,1);s.rate*=.75+1.15*n},shot(i,s){const h=H(i,'spin');h.n=clamp(h.n-Math.max(0,S.t-h.t-.35)*1.2,0,1)+.42/s.rate;h.t=S.t}},
       tracer:{hit(i,s,k,o,p,D){const h=H(i,'tr');if(h.o!==o||S.t-h.t>2.5){h.o=o;h.n=0}h.t=S.t;h.n=Math.min(h.n+1,20);if(h.n>1)deal(i,k,o,D/(s.pw||1)*.05*h.n,'gun')}},
       driveby:{stat(i,s){const v=rideOf(i);if(v)s.up+=.75*clamp((v.speed-6)/28,0,1)}},
       adren:{hit(i,s,k,o,p,D){const v=rideOf(i);heal(i,D*.12);if(v&&!v.remote)v.boost=Math.min(1,v.boost+.035)}},
-      hard:{hit(i,s,k,o,p,D){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?5:2;n--;){let q=null,M=26;foesNear(i,at.x,at.z,26,(k,e,x,z)=>{if(k==='c'||see.has(e))return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<M){const c=spotOf([k,e]);if(c&&open(at.x,at.y+.6,at.z,c,1)){M=l;q=[k,e,c]}}});if(!q)return;see.add(q[1]);ev('zap',{o:at,e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});deal(i,q[0],q[1],D*.6,'gun');at=q[2]}}},
+      hard:{hit(i,s,k,o,p,D){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?5:2;n--;){let q=null,M=26;foesNear(i,at.x,at.z,26,(k,e,x,z)=>{if(k==='c'||see.has(e))return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<M){const c=spotOf([k,e]);if(c&&open(at.x,at.y+.6,at.z,c,1)){M=l;q=[k,e,c]}}});if(!q)return;see.add(q[1]);ev('zap',{o:at,e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});deal(i,q[0],q[1],D*.5,'gun');at=q[2]}}},
       blastr:{stat(i,s){s.dmg*=.72},hit(i,s,k,o,p,D){ev('boom',{p,r:1.6});area(i,p,4.5,D*.65,s)}},
       // flamethrower
-      fball:{stat(i,s){s.dmg*=4.3;s.rate*=.16;s.range=75;s.bot=48;s.vs=[.8,.5];s.rad=4;s.v0=70;s.lift=1;s.g=5;s.lob=1},
+      fball:{stat(i,s){s.dmg*=3.3;s.rate*=.16;s.range=75;s.bot=48;s.vs=[.8,.5];s.rad=4;s.v0=70;s.lift=1;s.g=5;s.lob=1},
         fire({s,o,d}){S.shots.push({...lob(o,d,s),dmg:s.dmg,r:s.rad,s,fb:1});ev('thump')},aid:()=>null,
         hit(i,s,k,o,p,D){if(!'evp'.includes(k))return;const id=k+(k==='p'?o:o.id)+'_'+i;if(S.burn.has(id))deal(i,k,o,D*.8);lit(i,k,o,9*atkOf(i),4,s.k)}},
-      blue:{stat(i,s){s.range*=2.2;s.bot*=2.1;s.thin=.4;s.dmg*=1.1}},
+      blue:{stat(i,s){s.range*=2;s.bot*=2.1;s.thin=.4;s.dmg*=.75}},
       after:{stat(i,s){s.dmg*=1.3},shot(i,s,o,d,v){if(i===S.me&&v)kick(v,mul(d,.16))}},
       backb:{hit(i,s,k,o,p,D){const v=rideOf(i),a=v?v.pos:P.pos;let f;if(k==='v')f=qrot(o.q,V(0,0,-1));else if(k==='e'&&o.vx!=null&&Math.hypot(o.vx,o.vz)>.5)f=V(o.vx,0,o.vz);if(f&&f.x*wr(p.x-a.x)+f.z*wr(p.z-a.z)>.35*Math.hypot(f.x,f.z)*dxz(p,a)){deal(i,k,o,D/(s.pw||1));S.sig(i,'backb',p)}}},
       napalm:{shot(i,s,o,d){const h=H(i,'nap');if(S.t<h.t)return;h.t=S.t+.22;const r=s.range*(.45+rand()*.5),x=wr(o.x+d.x*r+rand()*3-1.5),z=wr(o.z+d.z*r+rand()*3-1.5),y=map.hfast(x,z);if(o.y-y<14)S.fire.push({x,y:y+.3,z,o:i,t:S.t+4,d:15*atkOf(i)})}},
@@ -754,7 +755,7 @@ MOD('old',{
       airst:{stat(i,s){if(airOf(i))s.fast+=1}},
       rjump:{stat(i,s){s.dmg*=1.25},burst(i,s,p,r){const v=rideOf(i);if(i!==S.me||!v)return;const X=wr(v.pos.x-p.x),Y=v.pos.y+1-p.y,Z=wr(v.pos.z-p.z),l=Math.hypot(X,Y,Z)||1;if(l<r+3)kick(v,mul(V(X/l*.7,-0+Math.max(.8,Y/l),Z/l*.7),-1.7*(1.2-l/(r+3)*.6)/v.d.shove))}},
       prox:{stat(i,s){s.prox=5;s.rad*=1.15;s.dmg*=1.3}},
-      bouncer:{stat(i,s){s.bn=2;s.vs=[2.4,.4];s.dmg*=.72},shot(i,s,o,d,v){}},
+      bouncer:{stat(i,s){s.bn=2;s.vs=[2.2,.75];s.dmg*=.88},shot(i,s,o,d,v){}},
       barrage:{stat(i,s){s.shots=5;s.dmg*=.7;s.rate*=.75;s.bw=2.6}},
       // bike
       showoff:{trick(i){H(i,'sho').t=S.t+8},stat(i,s){if(H(i,'sho').t>S.t)s.dmg*=1.6}},
@@ -1158,8 +1159,8 @@ const CARDS={
   bike:{t:'veh',n:'Motorbike',d:'Small and quick. Recharges everything in 30% less time',i:'bike'},car:{t:'veh',n:'Car',d:'Fastest on roads. Hits hard when it rams',i:'car'},truck:{t:'veh',n:'Truck',d:'Slow and tough. Crushes what it rams',i:'truck'},heli:{t:'veh',n:'Helicopter',d:'Flies. Little health, and slow to replace',i:'heli'},
   rifle:{t:'gun',n:'Rifle',d:'Fires fast and reaches far',i:'rapid',e:'cd',en:'Storm rifle',ed:'Fires 60% faster'},sniper:{t:'gun',n:'Sniper',d:'One heavy shot. R opens the scope',i:'pierce'},scatter:{t:'gun',n:'Scattergun',d:'A wide blast. Strong up close',i:'arsenal'},flame:{t:'gun',n:'Flamethrower',d:'Sprays fire at what is right in front of you',i:'flame',e:'trail',en:'Dragon',ed:'Reaches 60% further'},launcher:{t:'gun',n:'Grenade launcher',d:'Hold to see where it lands, let go to lob it',i:'launcher',e:'pow',en:'Cluster bombs',ed:'Every grenade splits in five'},
   // weapon augments: one per weapon, q says whose. mt: good against crowds
-  saw:{t:'wa',q:'sniper',n:'Sawn-off',d:'Reaches only 45 m, but does 60% more damage',i:'cannon'},far:{t:'wa',q:'sniper',n:'Long shot',d:'More damage the further it flies, less up close',i:'crit'},semi:{t:'wa',q:'sniper',n:'Semi-auto',d:'Fires three times as fast for half the damage',i:'rapid'},trick:{t:'wa',q:'sniper',no:['heli'],n:'Trick shot',d:'In the air: double damage',i:'bike'},rail:{t:'wa',q:'sniper',mt:1,n:'Railgun',d:'Shoots through everything in line',i:'pierce'},rico:{t:'wa',q:'sniper',mt:1,n:'Ricochet',d:'After a kill the bullet jumps to the next rival',i:'emp'},
-  slug:{t:'wa',q:'scatter',n:'Slug',d:'One heavy bullet that reaches 170 m',i:'pierce'},flak:{t:'wa',q:'scatter',mt:1,n:'Flak shells',d:'Shells burst near aircraft and where they hit, up to 140 m',i:'flak'},auto:{t:'wa',q:'scatter',n:'Full auto',d:'Fires 2.6 times as fast for 55% of the damage',i:'rapid'},breach:{t:'wa',q:'scatter',n:'Breacher',d:'Knocks back everything it hits, vehicles too',i:'siege'},recoil:{t:'wa',q:'scatter',nb:1,n:'Recoil',d:'+35% damage. Each shot kicks your ride backwards',i:'bolt'},dragon:{t:'wa',q:'scatter',mt:1,n:"Dragon's breath",d:'Sets rivals and the ground on fire',i:'flame'},
+  saw:{t:'wa',q:'sniper',n:'Sawn-off',d:'Reaches only 45 m, but 25% more damage and a wider bullet',i:'cannon'},far:{t:'wa',q:'sniper',n:'Long shot',d:'More damage the further it flies, less up close',i:'crit'},semi:{t:'wa',q:'sniper',n:'Semi-auto',d:'Fires three times as fast for half the damage',i:'rapid'},trick:{t:'wa',q:'sniper',no:['heli'],n:'Trick shot',d:'In the air: double damage',i:'bike'},rail:{t:'wa',q:'sniper',mt:1,n:'Railgun',d:'Shoots through everything in line',i:'pierce'},rico:{t:'wa',q:'sniper',mt:1,n:'Ricochet',d:'After a kill the bullet jumps to the next rival',i:'emp'},
+  slug:{t:'wa',q:'scatter',n:'Slug',d:'One heavy bullet that reaches 170 m',i:'pierce'},flak:{t:'wa',q:'scatter',mt:1,n:'Flak shells',d:'Shells burst near aircraft and where they hit, up to 140 m',i:'flak'},auto:{t:'wa',q:'scatter',n:'Full auto',d:'Fires 2.6 times as fast for 55% of the damage',i:'rapid'},breach:{t:'wa',q:'scatter',n:'Breacher',d:'Knocks what it hits into the others, vehicles too',i:'siege'},recoil:{t:'wa',q:'scatter',nb:1,n:'Recoil',d:'+35% damage. Each shot kicks your ride backwards',i:'bolt'},dragon:{t:'wa',q:'scatter',mt:1,n:"Dragon's breath",d:'Sets rivals and the ground on fire',i:'flame'},
   strike:{t:'sp',n:'Air strike',d:'Middle click: bombs fall on what you mark',i:'strike'},emp:{t:'sp',n:'Shock marker',d:'Middle click: stops engines for 7 s',i:'emp'},mines:{t:'sp',n:'Mine strip',d:'Middle click: lay five mines that rearm',i:'mines'},grav:{t:'sp',n:'Gravity dart',d:'Middle click: a dart that pulls everything in',i:'grav'},meteor:{t:'sp',n:'Meteor dart',d:'Middle click: pulls rivals in, then a meteor lands',i:'meteor'},nova:{t:'sp',n:'Vortex bomb',d:'Middle click: pulls rivals in, then throws them out',i:'nova'},
   pow:{t:'kit',m:5,n:'Power',d:'+12% damage',i:'bolt',st:1},hp:{t:'kit',m:5,n:'Plating',d:'+15% health',i:'shield',st:1},crit:{t:'kit',m:4,n:'Sharp eye',d:'+15% chance to do double damage',i:'crown',st:1},cd:{t:'kit',m:4,n:'Quick hands',d:'Everything recharges 20% faster',i:'bolt',st:1},
   multi:{t:'kit',m:0,n:'Extra barrel',d:'One more shot beside each shot',i:'turret'},scope:{t:'kit',m:3,q:'sniper',n:'Long scope',d:'+50 m range, more zoom, +15% damage while zoomed in',i:'crit'},chain:{t:'kit',m:0,n:'Chain shot',d:'Hits jump to one more enemy',i:'emp'},burn:{t:'kit',m:3,n:'Hot rounds',d:'Your hits set rivals on fire',i:'flame'},boom:{t:'kit',m:0,n:'Volatile',d:'What you kill explodes',i:'nova'},turret:{t:'kit',m:2,n:'Roof gun',d:'A gun on your roof fires by itself. Rank 2: anti-air flak',i:'turret'},trail:{t:'kit',m:3,no:['heli'],n:'Fire trail',d:'Going fast leaves fire behind you',i:'flame'},ram:{t:'kit',m:3,n:'Ram plate',d:'Your rams do more damage, crashes hurt you less',i:'siege'},pulse:{t:'kit',m:3,n:'Pulse',d:'Every 4 s a blast goes off around you',i:'nova'},mag:{t:'kit',m:3,q:'portal',n:'Long reach',d:'Your portals reach 35% further',i:'arsenal'},
@@ -1173,8 +1174,8 @@ const CARDS={
 const TROOP={runner:{n:4,t:30},brute:{n:1,t:50},flyer:{n:3,t:36},hunter:{n:1,t:40}},troop=(k,r)=>({n:TROOP[k].n+(r>>1),t:Math.round(TROOP[k].t*[1,.72,.52][r-1>>1])});
 const WP={rifle:{vs:[1.4,1],dmg:13,rate:5.6,range:170,sp:.012,bot:48,n:'Rifle'},sniper:{vs:[1.6,1.2],dmg:94,rate:.95,range:230,sp:.001,bot:95,n:'Sniper'},scatter:{vs:[.8,.65],dmg:11.5,rate:1.3,range:60,sp:.17,sv:.055,pel:12,bot:26,n:'Scattergun'},flame:{vs:[1.5,.8],dmg:10,rate:10,range:22,bot:20,n:'Flamethrower'},launcher:{vs:[1.9,.35],dmg:68,rate:.85,range:120,rad:5.5,bot:50,n:'Grenades'}};
 // what a weapon augment does to the numbers. fat: how far beside a target still hits
-const WA={saw:s=>{s.dmg*=1.6;s.rate*=1.05;s.range=45;s.bot=30;s.fat=.5},far:s=>{s.range+=60;s.bot=110},semi:s=>{s.dmg*=.5;s.rate*=3},trick:(s,air)=>{if(air)s.up+=1},rail:s=>{s.dmg*=1.15;s.pierce=9},rico:s=>{},
-  slug:s=>{s.dmg*=7.5;s.pel=1;s.sv=0;s.sp=.002;s.range=170;s.bot=75},flak:s=>{s.dmg*=4.4;s.pel=1;s.sv=0;s.sp=.004;s.range=140;s.bot=65;s.fat=2.5;s.rad=7},auto:s=>{s.dmg*=.55;s.rate*=2.6},breach:s=>{},recoil:s=>{s.dmg*=1.35},dragon:s=>{}};
+const WA={saw:s=>{s.dmg*=1.25;s.rate*=1.05;s.range=45;s.bot=30;s.fat=.35},far:s=>{s.range+=60;s.bot=110},semi:s=>{s.dmg*=.5;s.rate*=3},trick:(s,air)=>{if(air)s.up+=1},rail:s=>{s.dmg*=1.15;s.pierce=9},rico:s=>{},
+  slug:s=>{s.dmg*=5.5;s.pel=1;s.sv=0;s.sp=.002;s.range=170;s.bot=75},flak:s=>{s.dmg*=2.3;s.pel=1;s.sv=0;s.sp=.004;s.range=140;s.bot=65;s.fat=2.5;s.rad=5.5},auto:s=>{s.dmg*=.55;s.rate*=2.6},breach:s=>{},recoil:s=>{s.dmg*=1.35},dragon:s=>{}};
 for(const m of MODS){Object.assign(WP,m.wp);for(const k in m.wa||{})WA[k]=m.wa[k]}
 const QT=Object.fromEntries(Object.keys(VEH).map(k=>[k,VEH[k].qt])),SPT={strike:45,emp:28,mines:22,grav:26,meteor:40,nova:34};
 
@@ -1975,7 +1976,7 @@ function createSim(RAPIER,opt={}){
     BM.forEach((b,i)=>{if(b.up)add1('b',i,b.x,b.y+.65,b.z,1.05,.85)});minesBy(o,max,me,(id,q)=>add1('m',id,q.x,q.y+.3,q.z,1,.7));
     const IQ=sr&&IH.get(sr.collider.handle),it=IQ&&(sr.timeOfImpact??sr.toi);if(IQ&&it<=lx&&it<=lim+.01)hs.push([it,iceId(...IQ,o.y+d.y*it),0,'i']);
     hs.sort((a,b)=>a[0]-b[0]);const n=1+pierce;let end=lim;
-    for(let i=0;i<Math.min(n,hs.length);i++){const [t,e,head,k]=hs[i],cr=crit(me),D=dmg*(head?1.6:1)*(i?.7:1)*cr*(S.zm&&me===S.me?1+.15*S.R(me,'scope'):1)*(segs.length?1+.6*S.R(me,'pboost'):1)*(s.a==='far'?clamp(.6+(s.range-max+t)/105,.6,2.5):1)*(k==='p'?.75:k==='c'?.5:k==='v'?.75:1);if(k==='c'){if(!S.gb&&me===S.me)ev('deny',{t:'Guns do nothing to bases'});S.gb=1;ev('puff',{p:add(o,mul(d,t))});end=t;break}if(k==='e')hitEnemy(e,D,'gun',src,undefined,me);else me===S.me?strikeAt(k,e,D):hurt(k,e,D,me);waHit(me,s,k,e,add(o,mul(d,t)),D,d);proc(me,k,e,add(o,mul(d,t)),D,s.a==='dragon');if(k!=='b'&&k!=='i'&&me===S.me)ev('hit',{p:add(o,mul(d,t)),type:k==='e'?e.type:'x',armor:0,head:head||cr>1,dead:k==='e'&&e.hp<=0,by:src});if(k==='i')ev('puff',{p:add(o,mul(d,t))});if(i===n-1)end=t}
+    for(let i=0;i<Math.min(n,hs.length);i++){const [t,e,head,k]=hs[i],cr=crit(me),D=dmg*(head?1.6:1)*(i?.7:1)*cr*(S.zm&&me===S.me?1+.15*S.R(me,'scope'):1)*(segs.length?1+.6*S.R(me,'pboost'):1)*(s.a==='far'?clamp(.75+(s.range-max+t)/90,.75,2.5):1)*(k==='p'?.75:k==='c'?.5:k==='v'?.75:1);if(k==='c'){if(!S.gb&&me===S.me)ev('deny',{t:'Guns do nothing to bases'});S.gb=1;ev('puff',{p:add(o,mul(d,t))});end=t;break}if(k==='e')hitEnemy(e,D,'gun',src,undefined,me);else me===S.me?strikeAt(k,e,D):hurt(k,e,D,me);waHit(me,s,k,e,add(o,mul(d,t)),D,d);proc(me,k,e,add(o,mul(d,t)),D,s.a==='dragon');if(k!=='b'&&k!=='i'&&me===S.me)ev('hit',{p:add(o,mul(d,t)),type:k==='e'?e.type:'x',armor:0,head:head||cr>1,dead:k==='e'&&e.hp<=0,by:src});if(k==='i')ev('puff',{p:add(o,mul(d,t))});if(i===n-1)end=t}
     segs.push([o,add(o,mul(d,end))]);if(po&&hs.length<n){const g=pGo(po,o,d);return fireRay(g.o,g.d,max-po.t,dmg,n-1-hs.length,src,segs,s,me)}
     if(!hs.length&&lim<max)ev('puff',{p:add(o,mul(d,lim))});
     return segs}
@@ -1990,7 +1991,7 @@ function createSim(RAPIER,opt={}){
   // damage from a mod's weapon: k 'e' unit, 'v' vehicle, 'p' player, 'c' base
   const land1=S.land1=(i,s,k,o,p,D,d=V(0,0,0),burn=0)=>{if(k==='c')return;D*=crit(i)*(k==='e'?1:.75);S.src=s.k;deal(i,k,o,D,'gun');waHit(i,s,k,o,p,D,d);proc(i,k,o,p,D,burn||s.a==='dragon');if(i===S.me&&(k==='e'||k==='v'||k==='p'))ev('hit',{p,type:k==='e'?o.type:'x',armor:0,dead:k==='e'&&o.hp<=1,by:'gun'});return D};
   function shove(i,s){if(s.kn)for(const {k,o,n,d} of s.kn.values()){const f=n/s.pel*17+3,c=['kn',k,o.id,r1(d.x*f),r1(d.z*f)];i===S.me?S.cmd(c):exec(i,c)}s.kn=null}
-  function bounce(i,o,p,d){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?9:5;n--;){let q=null,D=42;foesNear(i,at.x,at.z,D,(k,e,x,z)=>{if(k!=='e'&&k!=='v'||see.has(e)||e.hp<=0)return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<D){const s=spotOf([k,e]);if(s&&open(at.x,at.y+.8,at.z,s,1)){D=l;q=[k,e,s]}}});if(!q)return;const [k,e,s]=q;see.add(e);ev('zap',{o:at,e:V(s.x,s.y,s.z),t:i,w:'sniper'});d*=R(i,'pinball')?1.1:.85;deal(i,k,e,d*(k==='v'?.75:1),'gun');if(k!=='e'||e.hp>1)return;at=V(s.x,s.y,s.z)}}
+  function bounce(i,o,p,d){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?6:3;n--;){let q=null,D=42;foesNear(i,at.x,at.z,D,(k,e,x,z)=>{if(k!=='e'&&k!=='v'||see.has(e)||e.hp<=0)return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<D){const s=spotOf([k,e]);if(s&&open(at.x,at.y+.8,at.z,s,1)){D=l;q=[k,e,s]}}});if(!q)return;const [k,e,s]=q;see.add(e);ev('zap',{o:at,e:V(s.x,s.y,s.z),t:i,w:'sniper'});d*=R(i,'pinball')?1.1:.8;deal(i,k,e,d*(k==='v'?.75:1),'gun');if(k!=='e'||e.hp>1)return;at=V(s.x,s.y,s.z)}}
   const kick=(v,d)=>{if(!v){P.vel=add(P.vel,mul(d,-9));if(d.y<-.2)P.onGround=false;return}const u=add(v.body.linvel(),mul(d,-11*v.d.shove)),l=len(u);v.body.setLinvel(l>52?mul(u,52/l):u,true);v.lastV=u;v.soft=S.t+1.2;v.softV=6};
   const sides=d=>{const l=Math.hypot(d.x,d.z)||1,R=V(-d.z/l,0,d.x/l);return[R,cross(R,d)]};
   const FLA=.3,muzzle=s=>{const v=P.vehicle,bk=v&&S.aim;let o=bk?bk.o:eye(),d=bk?bk.d:look();if(v&&(s.k==='flame'||s.k==='launcher')){const m=add(v.pos,V(0,v.d.half[1]+.6,0)),t=add(o,mul(d,Math.min(rayGround(o,d,90),90)));d=norm(V(wr(t.x-m.x),t.y-m.y,wr(t.z-m.z)));o=add(m,mul(d,v.d.half[2]*.8))}return[o,d]},
@@ -2659,7 +2660,7 @@ function createSim(RAPIER,opt={}){
   // what a weapon does a second, about, at a distance to something r wide: how bots choose their weapon, their range and their fights. err: how far off their aim is
   // how well a bot plays: 0 sloppy, 1 as in the game, 2 like someone very good. Only the tools set it
   const skill=S.skill=i=>opt.skill?.[i]??1,AX=[1.8,1,.22];
-  const FD=[8,13,18,26,36,48,62,80,100,125,150],dps=S.dps=(s,D,r=1.5,k)=>{if(D>s.range+1)return 0;const q=s.dmg*s.pel*s.rate*(s.est||1)*(s.vs&&k?s.vs[k==='e'?0:1]:1)*(1+.6*(s.shots-1)),far=s.a==='far'?clamp(.6+D/105,.6,2.5):1;if(AUG[s.a]?.bot||GUN[s.k]?.bot)return q*(D<=s.bot?1:clamp(2-D/s.bot,0,1));if(s.k==='flame')return D>s.range*.92?0:q*1.3;const e=(.6+.017*D)*(s.ax||1)+(s.fat?-s.fat*.5:0);
+  const FD=[8,13,18,26,36,48,62,80,100,125,150],dps=S.dps=(s,D,r=1.5,k)=>{if(D>s.range+1)return 0;const q=s.dmg*s.pel*s.rate*(s.est||1)*(s.vs&&k?s.vs[k==='e'?0:1]:1)*(1+.6*(s.shots-1)),far=s.a==='far'?clamp(.75+D/90,.75,2.5):1;if(AUG[s.a]?.bot||GUN[s.k]?.bot)return q*(D<=s.bot?1:clamp(2-D/s.bot,0,1));if(s.k==='flame')return D>s.range*.92?0:q*1.3;const e=(.6+.017*D)*(s.ax||1)+(s.fat?-s.fat*.5:0);
     if(s.rad){const R=s.rad+r,w=s.k==='launcher'?(.8+D*3.3/(s.v0||44))*(s.ax?Math.max(.6,s.ax):1):e;return q*.8*(1-Math.exp(-R*R/(2*w*w)))}if(s.sv)return q*Math.min(1,r/(s.sp*D+.3))*Math.min(1,1.3/(s.sv*D+.1));return q*far*(1-Math.exp(-((r+s.fat)**2)/(2*Math.max(.1,e)**2)))},
     seenAt=T=>T[0]==='v'?{p:T[1].pos,u:T[1].vel,r:T[1].d.half[2]*.75,hp:T[1].hp}:T[0]==='e'?{p:T[1],u:V(T[1].vx||0,0,T[1].vz||0),r:ENEMY[T[1].type].r*1.15,hp:T[1].hp}:{p:PL[T[1]].av,u:V(),r:.6,hp:60},
     best=(G,D,r,k)=>{let b=0;for(const s of G)b=Math.max(b,dps(s,D,r,k));return b},
