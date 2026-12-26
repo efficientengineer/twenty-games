@@ -1,7 +1,7 @@
 // Hovercraft: floats, keeps its momentum every way, faces the crosshair while it drifts another way. Space with a direction carves (the speed turns, it doesn't go), Space alone brakes. Shift kicks where the keys point.
 // d.look: the nose follows the crosshair and the keys go as you look, for camera, stick and super jumps
 MOD('hover',{
-  veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:345,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,lab:(v,S)=>S.R(v.o,'hang')&&!v.ground&&v.air>.2?'Hang':'Brake',ramK:1,cam:[7.4,2.7],slot:1,
+  veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:320,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,lab:(v,S)=>S.R(v.o,'hang')&&!v.ground&&v.air>.2?'Hang':'Brake',ramK:1,cam:[7.4,2.7],slot:1,
     top:30,acc:18,side:.92,back:.75,grip:1.5,coast:.3,carve:3.4,brake:27,kick:7,turn:5,lift:1,crash:[5.5,1.5],tree:14,treeLoss:.5,ramD:2.4,rmD:3,dot:9,snd:[66,1.5],qt:4}},
   cards:{hover:{t:'veh',n:'Hovercraft',d:'Glides any way while you aim, over water too',i:'hover'},
     sidew:{t:'va',q:'hover',n:'Sidewinder',d:'Gliding sideways: +50% damage',i:'crit'},
@@ -24,7 +24,7 @@ MOD('hover',{
       if(f&&!J&&v.boost>.35&&v.ground&&!v.shL&&(S.t-(v.dmgT||-9)<.2||RK(v.o,'layer')&&E.l<30||RK(v.o,'hang')&&dxz2(f,p)<45)&&S.t>(v.dgT||0)){v.dgT=S.t+(RK(v.o,'ghosts')||RK(v.o,'layer')||RK(v.o,'hang')?2.2:6);const l=to(f);w={x:-l.z*B.s,z:l.x*B.s};shift=1;jump=0;B.s=-B.s}
       if(f&&RK(v.o,'press')&&!(a.rev>0)){const l=to(f).l,n=PL[v.o].h?.press?.n||0;if(l<13&&n<2.5&&S.t>(v.prT||0)){w={x:0,z:0};jump=1;shift=0}else if(n>=2.5)v.prT=S.t+4}
       const F=f&&to(f);a.hv={x:w.x,z:w.z,jump,shift,y:F?yawOf(F):Math.hypot(w.x,w.z)>.1?yawOf(w):v.hy}}
-    const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),kick=(i,k,v,cd)=>{const h=H(i,k);if(!v?.kT||v.kT===h.k||S.t<h.t)return 0;h.k=v.kT;h.t=S.t+cd;return h};
+    const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),kick=(i,k,v,cd)=>{const h=H(i,k);if(!v?.kT||v.kT===h.k)return 0;h.k=v.kT;if(S.t<h.t)return 0;h.t=S.t+cd;return h};
     Object.assign(AUG,{
       sidew:{stat(i,s){const v=X.rideOf(i);if(!v||v.speed<12)return;const r=qrot(v.q,V(1,0,0));if(Math.abs(dot(v.vel,r))>v.speed*.75)s.dmg*=1.5}},
       ghosts:{tick(i,v,mine,at){const h=mine&&kick(i,'ghosts',v,2.5);if(h)h.u=S.t+.9},hurt(i,v,d,why){if(why!=='crash'&&S.t<H(i,'ghosts').u)return 0}},
