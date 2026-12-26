@@ -47,6 +47,8 @@ MOD('mech',{
           else if(on){const w=v.bot&&v.bl?v.bl.w||V():m;if(len(w)>.1&&dot(vh,w)<(loose?0:19))a=add(a,mul(w,D.air));if(bo){const d=go?m:F;if(dot(vh,d)<28)a=add(a,mul(d,D.push));if(vel.y<3)a.y+=g*(vel.y<-4?1.5:.9)}}
           b.setLinvel(add(vel,mul(a,h)),true)}}
       if(wet===1)b.setLinvel(mul(b.linvel(),1-h*1.5),true);
+      // no faster into a cliff than the legs can lift it up there
+      {const u=b.linvel(),t=.07,r=map.hfast(p.x+u.x*t,p.z+u.z*t)-(p.y-H);if(r>1.6){const k=Math.max(.06,1.6/r);b.setLinvel(V(u.x*k,Math.max(u.y,v.ground?20:u.y),u.z*k),true)}}
       v.fwd=dot(vel,F);v.speed=len(vel);v.beta=v.drift=v.slip=0;v.rt=0;v.thr=go?1:0;v.nGround=gnd?2:0;v.rpm=lerp(v.rpm||0,v.ch?.5+v.ch*1.6:bo?1.1:gnd?sp/40+.1:.3,h*9);turn(v,q)};
     function turn(v,q){const y=qyaw(v.hy),e=qmul(y,{x:-q.x,y:-q.y,z:-q.z,w:q.w}),o=e.w<0?-2:2;let w=mul(V(e.x,e.y,e.z),o*16);const l=len(w);if(l>11)w=mul(w,11/l);v.body.setAngvel(w,true)}
     const qyaw=y=>({x:0,y:Math.sin(y/2),z:0,w:Math.cos(y/2)}),qmul=(a,b)=>({x:a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,y:a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,z:a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w,w:a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z});
