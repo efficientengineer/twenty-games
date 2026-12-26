@@ -378,3 +378,8 @@ These bot changes are held back (commit b0328e9) until the combined table of the
 
 ### Do bots keep shooting after tricks?
 Share of its time a living bot has a target, same match before and after the fix (one match each, 14 minutes, rifle and scattergun for all): hovercraft 87 to 87%, car 79 to 90, bike 79 to 84, truck 58 to 83, helicopter 88 to 89, ball 83 to 85, mech 85 to 86. Which vehicle was hit is chance in a single match (in another the hovercraft had 32%, the car 51%); after the fix all are at 83 to 90%.
+
+### The two BLIND seats of G1, and the level cap
+- Both were helicopters over a guarded place. Bots leave a fixed guard alone when it is more than 13 m above or below them, and they circled about 15 m up, so they flew round it for up to 116 s without a shot. Over a guard they now stay 7 to 10 m above it. Same two seeds and two more on the new build: the longest time without a target is 26 s (32 seats).
+- Four full matches on that build: level 10 at minute 3.5, 20 at 10.2, 30 at 17.3 (first seat 15.8, last 18.9; 31 of 32 get there). The match lasts 20.8 minutes, so 16% of it, the last three and a half minutes, is played without a new card from levels.
+- `arena.mjs` now records total XP and these times; with them the fit uses XP against the match's mean instead of the level.
