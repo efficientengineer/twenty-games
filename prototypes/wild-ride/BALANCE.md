@@ -80,3 +80,20 @@ Seven of 32 matches ended in an error in the hovercraft's bot, so matches with l
 No weapon is outside the noise. The ball levels too fast.
 
 Changes: ball's chain hits 3.4 to 2.6 a m/s, health 400 to 385. Truck health 500 to 540, mech 375 to 395, bike 270 to 285. Missiles stay at 34 (another branch had 45, set against the old bots).
+
+### Round 4: everything, 39 matches (one lost to a physics error fixed on the main branch), seeds 80500-80539
+| | win% | level | | | win% | level | units dmg/min |
+|---|---|---|---|---|---|---|---|
+| ball | 16.1 +-2.3 | +1.29 +-0.23 | | sniper | 16.1 +-1.9 | +0.02 +-0.20 | 1303 |
+| hover | 13.0 +-1.9 | -0.85 | | disc | 14.7 +-1.8 | +0.07 | 2069 |
+| heli | 13.0 +-1.9 | -0.63 | | rifle | 14.0 +-1.7 | +0.41 | 716 |
+| bike | 12.8 +-1.8 | -0.28 | | scatter | 12.9 +-1.6 | -0.38 | 713 |
+| mech | 11.9 +-1.7 | +0.75 | | launcher | 12.9 +-1.7 | +0.05 | 1240 |
+| car | 10.9 +-1.7 | -0.32 | | sticky | 12.2 +-1.5 | +0.11 | 3697 |
+| truck | 10.5 +-1.6 | +0.05 | | swarm | 10.8 +-1.4 | +0.14 | 2146 |
+| | | | | flame | 10.2 +-1.4 | -0.11 | 1004 |
+| | | | | arc | 10.0 +-1.4 | -0.31 | 942 |
+
+The coordinator's own 32 matches (seeds 2000-2031, numbers of before round 3) said the same about ball, missile pod and helicopter.
+
+Changes: ball ram 4.2 to 3.4, chain hits 2.6 to 1.9. Mech stomp 40-125 to 34-105. Health: hovercraft 280 to 310, helicopter 290 to 305, car 350 to 370. Sniper 100 to 94. Arc gun 4.8 to 5.2. Flame range 21 to 22 m.
