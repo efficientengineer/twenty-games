@@ -43,11 +43,13 @@ Not measured: any real phone or graphics card.
 
 ## Growing (`Match.grow`), an experiment
 
-One looping world, three sizes: 1, 4 and 16 times (a ball of 2.5, 10 and 40 to 55 m). Same moves at each. Scrap makes you grow, a knockout or 250% drops you one size and scatters your scrap. Your hook pulls those up to 1.7 times your size to you; on anyone bigger it pulls you to them. Everybody sees everybody; the bigger you are, the further the horizon.
+One looping world, three sizes: small (0.6 to 1.3 m), middle (5.5 to 8 m), colossus (50 to 75 m). Same moves at each. Scrap makes you grow; a knockout, or 200% damage (400% for a colossus), drops you one size and scatters your scrap. Your hook pulls those up to 2.5 times your size to you; on anyone bigger it pulls you to them. A match starts with the mix bots settle at, as if it were running.
+
+The small have a layer of their own: meadows taller than they are, pebbles that stop them, mushrooms that throw them up, flowers to hook, crumbs to eat. It is a fixed table, one thing or none in each square of 5 m of the map, so it costs no memory a match and is the same for everybody. A colossus neither sees nor touches it. Everybody sees everybody; the bigger you are, the further the horizon.
 
 Why: Spore's designer blames shallow stages on "making five games at once" ([Johnson](https://www.designer-notes.com/spore-my-view-of-the-elephant/)). Katamari's director wanted big balls to crumble small again and could not ([Takahashi](https://www.gamedeveloper.com/design/postmortem-the-singular-design-of-namco-s-katamari-damacy-2004-)). In slither.io the small can kill the big, and the dead are food ([analysis](https://www.gamedeveloper.com/design/what-can-teach-us-slither-io-about-game-design-and-what-would-i-change-)).
 
-Bots only, 1024 players, after 5 minutes: 718 small, 268 middle, 38 giants. No ending yet, and no reward at the top.
+Bots only, 2048 players, after 2 minutes: 1600 small, 432 middle, 16 colossi. No ending yet, and no reward at the top.
 
 ## Files
 

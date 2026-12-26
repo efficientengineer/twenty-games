@@ -20,14 +20,16 @@ enum{E_HIT=1,E_CRUNCH,E_CLANG,E_KO,E_PUNCH,E_CHARGE,E_SLAM,E_HOOK,E_UNHOOK,E_SNA
 #define GMAX (GN*KMAX)
 #define MAXPAIR 131072
 #define NHIT 4096
-#define NORB 16384
-#define NWORB 8192
+#define NORB 32768
+#define NWORB 24576
 typedef struct{u32 n,rs,nev;float t;i16 np,alive,win;u8 phase;int K,gn;float foldT;u8 grow;int nw,od,nb;i16 bg[NP],bc[576],bx[NP],og[GMAX*GMAX],onx[NORB];Orb orb[NORB];u32 gone[KMAX*KMAX*2];i16 g[GMAX*GMAX],nx[NP];float last[NHIT];u16 lastA[NHIT],lastB[NHIT];Ball b[NP];Ev ev[NEV];}Match;
 // ---- the world, the same for every match
 typedef struct{float x,z,r,k,s;}Pit;typedef struct{float t,x,y,z,r,h;}Still;typedef struct{float x,z,ux,uz,l,w,vh,vy,soft;}Super;typedef struct{i32 v,nv,i,ni,ox,oz,y0,y1;}Part;
-typedef struct{const i16*H;const u8*sf;const Pit*pit;const Still*st;const V3*ring;const Super*sup;const u8*col;const char*name;const Part*part;const u8*vtx;const u16*idx;const float*adv;const u8*font;int npit,nst,nring,nsup,npart,nvtx,nidx;float roof;i8 pitc[GN*GN];u32 supc[GN*GN];float ps[16][4];i16 sg[GN*GN+1],sn[512];}World;
+typedef struct{const i16*H;const u8*sf;const Pit*pit;const Still*st;const V3*ring;const Super*sup;const u8*col;const char*name;const Part*part;const u8*vtx;const u16*idx;const float*adv;const u8*font;int npit,nst,nring,nsup,npart,nvtx,nidx;float roof;i8 pitc[GN*GN];u32 supc[GN*GN];float ps[16][4];i16 sg[GN*GN+1],sn[512];struct{float x,y,z,r,h;u8 t,c;}det[4096];}World; // det: small things for small players, one or none in a square of 5 m
+enum{T_PEBBLE=1,T_SHROOM,T_FLOWER};
+#define TINY .9f // who is smaller sees and touches them
 extern World W_;
-#define BREAK 250.f
+#define BREAK(st) ((st)>1?400.f:200.f)
 extern const float NEED[4],BASE[3];
 #define LOW (-85.f)
 #define BR 1.25f
@@ -36,7 +38,7 @@ float ground(float x,float z,V3*n);float hfast(float x,float z);int pitAt(float 
 void m_init(Match*m,u32 seed,int np,int tiles,int grow);void m_step(Match*m);void m_in(Match*m,int i,In in);
 void aimRay(const Ball*b,V3*o,V3*d);int hookAim(Match*m,int i,int*ball,V3*p);int hooker(const Match*m,int i);
 void bot_think(Match*m,int i);int rayWorld(V3 o,V3 d,float max,const Match*m,float*t);int seen(const Match*m,V3 a,V3 b);
-int near_(Match*m,float x,float z,float R,i16*L,int cap);int pitB(const Ball*b,float x,float z,float o);void m_size(Match*m,int i,int st,float mass);float rnd(Match*m);int gone_(const Match*m,float x,float z,int i);void hookAt(Match*m,int i,int ball,V3 p);
+int near_(Match*m,float x,float z,float R,i16*L,int cap);int pitB(const Ball*b,float x,float z,float o);int eats(const Ball*b,float v);void m_size(Match*m,int i,int st,float mass);float rnd(Match*m);int gone_(const Match*m,float x,float z,int i);void hookAt(Match*m,int i,int ball,V3 p);
 // the big ones have a grid of their own, squares of 80 m
-#define FORBIG(m,X,Z,R,q) for(int _n=(m)->gn/8,_r=1+(int)(((R)+36)*.0125f),_a=-_r;_a<=_r;_a++)for(int _b=-_r;_b<=_r;_b++)for(int q=(m)->bc[((int)((wr(X)+HALF)*.0125f)+_a+_n)%_n*_n+((int)((wr(Z)+HALF)*.0125f)+_b+_n)%_n];q>=0;q=(m)->bx[q])
+#define FORBIG(m,X,Z,R,q) for(int _n=(m)->gn/8,_r=1+(int)(((R)+46)*.0125f),_a=-_r;_a<=_r;_a++)for(int _b=-_r;_b<=_r;_b++)for(int q=(m)->bc[((int)((wr(X)+HALF)*.0125f)+_a+_n)%_n*_n+((int)((wr(Z)+HALF)*.0125f)+_b+_n)%_n];q>=0;q=(m)->bx[q])
 #define FORNEAR(m,X,Z,R,q) for(int _r=1+(int)((R)/10),_a=-_r;_a<=_r;_a++)for(int _b=-_r;_b<=_r;_b++)for(int q=(m)->g[((int)((wr(X)+HALF)*.1f)+_a+(m)->gn)%(m)->gn*(m)->gn+((int)((wr(Z)+HALF)*.1f)+_b+(m)->gn)%(m)->gn];q>=0;q=(m)->nx[q])

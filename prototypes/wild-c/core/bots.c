@@ -1,11 +1,11 @@
 // Bots: they fill in the same In as a person, nothing else. They think 6 times a second, spread over the steps
 #include "sim.h"
-static int clear_(const Ball*b,float y,float far){far+=(b->s-1)*4;for(float r=3;r<far;r+=2.5f)if(pitB(b,b->p.x-msin(y)*r,b->p.z-mcos(y)*r,2)>=0)return 0;return 1;}
+static int clear_(const Ball*b,float y,float far){far=mx(2,far*mn(1,b->ls)+mx(0,(b->s-1)*4));for(float r=3;r<far;r+=2.5f)if(pitB(b,b->p.x-msin(y)*r,b->p.z-mcos(y)*r,2)>=0)return 0;return 1;}
 static float yawTo(V3 d){return matan2(-d.x,-d.z);}
 // with sizes: someone about as big, sometimes someone far bigger
 static void pickG(Match*m,int i){Ball*b=m->b+i;static i16 L[2048];float R=48*b->ls,B=1e9f;int T=-1,brave=(i+(int)(m->t*.05f))%4==0,n=near_(m,b->p.x,b->p.z,R,L,2048);for(int k=0;k<n;k++){int j=L[k];Ball*o=m->b+j;if(j==i||!o->on||m->t<o->safeT||o->p.y<-4)continue;float r=o->s/b->s,D=dxz(o->p.x,o->p.z,b->p.x,b->p.z)-o->s*BR;if(D>R||(r>2&&!brave)||(r<.4f&&b->st>1&&(j+i)%3))continue;D=mx(D,1)*(1.3f-mn(o->pct,150)*.004f)*(b->b.tgt==j?.75f:1)*(r>2?.7f:r<.4f?2:1);if(D<B){B=D;T=j;}}b->b.tgt=T;}
 // the nearest scrap that is worth it
-static int scrap(Match*m,int i,V3*P){Ball*b=m->b+i;int G=m->gn,r=b->st>1?5:b->st?3:2,X=(int)((b->p.x+HALF)*.1f)+G,Z=(int)((b->p.z+HALF)*.1f)+G,f=0;float B=1e9f,yv=yawTo(b->v);for(int a=-r;a<=r;a++)for(int c=-r;c<=r;c++)for(int k=m->og[(X+a)%G*G+(Z+c)%G];k>=0;k=m->onx[k]){Orb*o=m->orb+k;if(o->v<=0||(o->c==i&&m->t<o->t-33))continue;V3 d=wv(V(o->x,o->y,o->z),b->p);float D=(sq(d.x*d.x+d.z*d.z)+4)*(1+.5f*fab(ang(yawTo(d)-yv)))/sq(o->v);if(D<B){B=D;f=1;*P=V(o->x,b->p.y,o->z);}}return f;}
+static int scrap(Match*m,int i,V3*P){Ball*b=m->b+i;int G=m->gn,r=b->st>1?5:b->st?3:2,X=(int)((b->p.x+HALF)*.1f)+G,Z=(int)((b->p.z+HALF)*.1f)+G,f=0;float B=1e9f,yv=yawTo(b->v);for(int a=-r;a<=r;a++)for(int c=-r;c<=r;c++)for(int k=m->og[(X+a)%G*G+(Z+c)%G];k>=0;k=m->onx[k]){Orb*o=m->orb+k;if(!eats(b,o->v)||(o->c==i&&m->t<o->t-33))continue;V3 d=wv(V(o->x,o->y,o->z),b->p);float D=(sq(d.x*d.x+d.z*d.z)+4)*(1+.5f*fab(ang(yawTo(d)-yv)))/sq(o->v);if(D<B){B=D;f=1;*P=V(o->x,b->p.y,o->z);}}return f;}
 static void pick(Match*m,int i){if(m->grow){pickG(m,i);return;}Ball*b=m->b+i;float B=1e9f;int T=-1;for(int R=20;T<0&&R<200;R=R<40?40:R<80?80:200)FORNEAR(m,b->p.x,b->p.z,mn(R,140),j){Ball*o=m->b+j;if(j==i||!o->on||m->t<o->safeT||o->p.y<-4)continue;float D=dxz(o->p.x,o->p.z,b->p.x,b->p.z);if(D>R)continue;D=D*(1.3f-mn(o->pct,150)*.004f)*(b->b.tgt==j?.75f:1);if(D<B){B=D;T=j;}}b->b.tgt=T;}
 void bot_think(Match*m,int i){Ball*b=m->b+i;Bot*a=&b->b;int k=a->k,due=(m->n+i)%10==0;V3 p=b->p;
   // holding a punch: aim every step, let go when it is charged and they are in reach

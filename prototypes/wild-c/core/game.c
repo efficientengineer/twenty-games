@@ -1,17 +1,17 @@
 // Ties it together: fixed steps, the camera, what the keys mean, and what an event looks and sounds like
 #include "client.h"
 #define EX(n) __attribute__((export_name(n)))
-Client C;static u8 file[4<<20]__attribute__((aligned(16)));static u32 fr=5;static float R1(void){return rnd_u(&fr);}static float R2(void){return rnd_u(&fr)*2-1;}
+Client C;static u8 file[4<<20]__attribute__((aligned(16)));static u32 fr=5;static float EZ=1;static float R1(void){return rnd_u(&fr);}static float R2(void){return rnd_u(&fr)*2-1;}
 static const u8 WHITE[4]={255,255,255,255},CREAM[4]={255,242,192,255},GOLD[4]={255,177,46,255},DUST[4]={196,180,140,120},STEEL[4]={207,214,218,255},RED[4]={255,90,60,255};
 enum{KW=1,KS=2,KA=4,KD=8,KSP=16,KSH=32,KL=64,KR=128};
-void puff(V3 p,V3 v,const u8*c,float s,float l,int tile,int add_,float grow,float grav){C.pf[C.npf++&1023]=(Puff){p,v,0,l,s,grav,grow,{c[0],c[1],c[2],c[3]},tile,add_};}
+void puff(V3 p,V3 v,const u8*c,float s,float l,int tile,int add_,float grow,float grav){s*=EZ;v=mul(v,sq(EZ));C.pf[C.npf++&1023]=(Puff){p,v,0,l,s,grav,grow,{c[0],c[1],c[2],c[3]},tile,add_};}
 static void burst(V3 p,const u8*c,int n,float sp,float s,float l,float gr){for(int i=0;i<n;i++)puff(p,V(R2()*sp,R1()*sp*.8f,R2()*sp),c,s*(.6f+R1()*.8f),l*(.6f+R1()*.6f),0,0,-.5f,gr);}
 static void star(V3 p,const u8*c,int n,float sp){for(int i=0;i<n;i++){float a=i*6.283f/n;puff(p,V(mcos(a)*sp,(R1()-.3f)*sp*.7f,msin(a)*sp),c,.5f,.4f,2,1,.5f,0);}}
 static float vol(V3 p){float d=len(rel(p));return d>140?0:1/(1+d*d*.0012f);}
 static void snap(void){for(int i=0;i<C.np;i++){Ball*b=C.m.b+i;Look*l=C.b+i;C.a[i]=*l;if(b->on&&!l->on){l->q=(Q4){0,0,0,1};C.a[i].on=0;}if(b->on&&len(rel(b->p))<340*C.vf+b->s*20){V3 u=b->v;if(b->ground)l->w=mul(cross(b->n,u),1/(BR*b->s));else l->w=mul(l->w,.995f);l->q=qturn(l->q,l->w,DT);}l->p=b->p;l->yaw=b->yaw;l->on=b->on;l->fl=mx(0,l->fl-DT*5);}}
-static void events(void){for(;C.seen<C.m.nev;C.seen++){Ev*e=C.m.ev+C.seen%NEV;int me=e->a==C.view||e->b==C.view;float v=vol(e->p);V3 p=e->p;if(v<=0&&!me&&e->k!=E_KO&&e->k!=E_WIN&&e->k!=E_FOLD&&e->k!=E_OUT)continue;switch(e->k){
+static void events(void){for(;C.seen<C.m.nev;C.seen++){Ev*e=C.m.ev+C.seen%NEV;int me=e->a==C.view||e->b==C.view;float v=vol(e->p);V3 p=e->p;if(v<=0&&!me&&e->k!=E_KO&&e->k!=E_WIN&&e->k!=E_FOLD&&e->k!=E_OUT)continue;{int q=e->b>=0&&e->k!=E_TREE&&e->k!=E_SLAM&&e->k!=E_GROW?e->b:e->a;EZ=C.grow&&q>=0&&e->k!=E_GROW&&e->k!=E_BREAK&&e->k!=E_TREE&&e->k!=E_EAT?mx(e->k==E_KO?.5f:.2f,C.m.b[q].s>2?2*mpow(C.m.b[q].s*.5f,.55f):C.m.b[q].s):1;}switch(e->k){
   case E_HIT:{float k=mn(1.6f,e->v/30);C.b[e->b].fl=1;puff(p,V(0,0,0),WHITE,1.6f+2.6f*k,.14f,0,1,.6f,0);star(p,k>1?GOLD:CREAM,6+7*k,9+9*k);burst(p,colr(e->b),5*k,16,.2f,.6f,14);s_noise(.12f+.12f*k,900,120,(.5f+.5f*k)*v);s_tone(190-50*k,45,.18f+.14f*k,(.4f+.3f*k)*v,1);if(me)C.shake=mx(C.shake,.25f+.4f*k);if(e->b==C.view)C.hitT=C.t;
-    if(me||v>.3f){Num*n=C.nm+C.nnm++%24;const u8*c=e->b==C.view?RED:e->a==C.view?GOLD:WHITE;*n=(Num){add(p,V(0,2,0)),0,C.m.b[e->b].pct,{c[0],c[1],c[2],255}};}break;}
+    if(me||v>.3f){Num*n=C.nm+C.nnm++%24;const u8*c=e->b==C.view?RED:e->a==C.view?GOLD:WHITE;*n=(Num){add(p,V(0,2*C.m.b[e->b].s,0)),0,C.m.b[e->b].pct,{c[0],c[1],c[2],255}};}break;}
   case E_CRUNCH:star(p,CREAM,5,8);s_tone(120,60,.12f,.3f*v,1);break;
   case E_CLANG:star(p,CREAM,7,10);s_tone(1150,820,.2f,.18f*v*mn(1,e->v/20),1);s_noise(.08f,4000,2200,.25f*v);if(e->a==C.view)C.shake=mx(C.shake,mn(.5f,e->v*.015f));break;
   case E_PUNCH:for(int i=0;i<6;i++)puff(add(p,V(R2(),R2()*.6f,R2())),mul(e->q,-6-6*R1()),WHITE,.5f,.3f,2,0,1,0);s_noise(.16f,500+900*e->v,200,(.3f+.4f*e->v)*v);s_tone(90+60*e->v,220,.12f,.25f*v,1);if(e->a==C.view)C.shake=mx(C.shake,.12f+.2f*e->v);break;
@@ -27,10 +27,10 @@ static void events(void){for(;C.seen<C.m.nev;C.seen++){Ev*e=C.m.ev+C.seen%NEV;in
     else{float y=hfast(p.x,p.z);for(int i=0;i<26;i++){float a=R1()*6.28f;puff(V(p.x+mcos(a)*2,y-8+R1()*6,p.z+msin(a)*2),V(mcos(a)*5,22+R1()*22,msin(a)*5),i%3?c:WHITE,1.6f,1.1f,2,0,.6f,0);}s_noise(.8f,300,50,.8f*v);s_tone(260,40,.7f,.5f*v,1);}
     if(e->a==C.me){C.koT=C.t;C.koBy=e->b;s_tone(520,1040,.25f,.3f,1);}if(me)C.shake=mx(C.shake,.7f);if(e->b==C.view)C.pick=e->a>=0&&e->a!=C.me?e->a:-1;break;}
   case E_FOLD:for(int i=0;i<C.np;i++){C.b[i].p=C.a[i].p=C.m.b[i].p;}C.cam=wrap(C.cam);s_tone(90,500,.7f,.4f,1);C.shake=.6f;break;
-  case E_EAT:if(e->a==C.view){s_tone(500+e->v*20,900,.05f,.1f,1);puff(p,mul(wv(e->q,p),4),GOLD,.35f*C.m.b[C.view].s,.2f,0,1,-.6f,0);}break;
+  case E_EAT:if(e->a==C.view){s_tone(500+e->v*20,900,.05f,.1f,1);puff(p,mul(wv(e->q,p),4),GOLD,.35f*mx(.3f,C.m.b[C.view].s),.2f,0,1,-.6f,0);}break;
   case E_GROW:{float z=BASE[e->b];puff(p,V(0,0,0),GOLD,5*z,.6f,1,1,3,0);star(p,colr(e->a),16,14*z);if(e->a==C.view){C.koT=C.t;C.koBy=-2-e->b;C.shake=.8f;s_tone(140,700,.8f,.5f,1);}break;}
   case E_BREAK:{float z=BASE[(int)e->v+1];puff(p,V(0,0,0),WHITE,5*z,.5f,2,1,1.6f,0);burst(p,colr(e->b),40,14*z,.5f*z,1.3f,14);star(p,GOLD,20,16*z);s_noise(.7f,600,50,.7f*v);s_tone(120,30,.7f,.6f*v,1);if(e->b==C.view){C.shake=1;C.koT=C.t;C.koBy=-10;}else if(e->a==C.me){C.koT=C.t;C.koBy=e->b;}break;}
-  case E_WIN:C.endT=C.t;break;}}}
+  case E_WIN:C.endT=C.t;break;}}EZ=1;}
 static void input(void){Ball*b=C.m.b+C.me;In i={0};u32 k=C.keys;if(k&KW)i.k|=K_F;if(k&KS)i.k|=K_B;if(k&KA)i.k|=K_L;if(k&KD)i.k|=K_R;if(k&KSP)i.k|=K_BRAKE;if(k&KSH)i.k|=K_BOOST;if(k&KL)i.k|=K_PUNCH;if(k&KR)i.k|=K_HOOK;
   if(C.st>=0){if(C.sy>.35f)i.k|=K_F;if(C.sy<-.35f)i.k|=K_B;if(C.sx>.38f)i.k|=K_R;if(C.sx<-.38f)i.k|=K_L;}
   i.yaw=(int)(ang(C.yaw)*(65536/(2*PI)))&65535;i.pit=C.pit*(65536/PI);if(!b->bot)m_in(&C.m,C.me,i);}
@@ -40,12 +40,14 @@ static void step(void){if(C.scr!=S_MENU)input();m_step(&C.m);snap();events();C.s
   // out for good: watch who did it, then whoever is left
   if(C.scr!=S_MENU&&C.m.b[C.me].out&&C.t-C.m.b[C.me].outT>2&&(C.view==C.me||!C.m.b[C.view].lives)){int q=C.pick;if(q<0||C.m.b[q].out)for(q=0;q<C.np&&C.m.b[q].out;)q++;if(q<C.np)C.view=q;}
   C.aimK=0;if(C.scr==S_PLAY&&b->on&&!b->bot&&!b->r.k){C.aimB=-1;C.aimK=hookAim(&C.m,C.view,&C.aimB,&C.aimP);}
-  for(int i=0;i<C.np;i++){Ball*o=C.m.b+i;if(!o->on)continue;V3 r=rel(o->p);if(r.x*r.x+r.z*r.z>90*90||dot(r,C.fw)<-6)continue;Look*l=C.b+i;l->dust+=DT*(o->ground?mx(0,o->speed-9)*.5f:o->fly?45:0);while(l->dust>1){l->dust-=1;if(o->fly)puff(o->p,mul(o->v,.1f),o->pct>120?RED:STEEL,.7f,.5f,2,0,.4f,0);else puff(add(o->p,V(R2()*.6f,-1,R2()*.6f)),V(R2(),1.4f,R2()),DUST,.5f,.6f,2,0,1.6f,0);}}}
+  for(int i=0;i<C.np;i++){Ball*o=C.m.b+i;if(!o->on)continue;V3 r=rel(o->p);if(r.x*r.x+r.z*r.z>90*90*mx(1,o->s*o->s*.1f)||dot(r,C.fw)<-6)continue;Look*l=C.b+i;EZ=C.grow?cl(o->s*.7f,.25f,4):1;l->dust+=DT*(o->ground?mx(0,o->speed-9)*.5f:o->fly?45:0);while(l->dust>1){l->dust-=1;if(o->fly)puff(o->p,mul(o->v,.1f),o->pct>120?RED:STEEL,.7f,.5f,2,0,.4f,0);else puff(add(o->p,V(R2()*.6f*o->s,-o->s*1.1f,R2()*.6f*o->s)),V(R2(),1.4f,R2()),DUST,.5f,.6f,2,0,1.6f,0);}}EZ=1;}
 static void cam(float dt){Look*A=C.a+C.view,*B=C.b+C.view;Ball*b=C.m.b+C.view;V3 p=add(B->p,mul(wv(A->on?A->p:B->p,B->p),1-C.al));if(C.scr==S_MENU){C.yaw=C.spin*.08f;C.pit=-.16f;}else if(C.m.b[C.view].bot){float y=yawOf_(b);C.yaw=ang(C.yaw+ang(y-C.yaw)*mn(1,dt*2.5f));C.pit+=(-.05f-C.pit)*mn(1,dt*3);}
-  float sp=b->on?b->speed/b->vs:0,k=mn(1,dt*5),Z=b->s;C.vf+=((Z>1?1+.32f*mln(Z):1)-C.vf)*mn(1,dt*2);C.D+=(7+sp*.045f+(b->boosting?1.1f:0)-C.D)*k;C.fov+=(62+.5f*mn(sp,50)+(b->boosting?7:0)-C.fov)*k;if(!b->on&&C.scr!=S_MENU){C.D+=(16-C.D)*mn(1,dt*2);p.y=mx(p.y,-30);}
-  float pi=cl(.22f-C.pit,-.1f,1.3f),D=(C.scr==S_MENU?15:C.D)*Z,hd=D*mcos(pi)*1.02f;V3 c=V(p.x+msin(C.yaw)*hd,p.y+1.7f*Z+msin(pi)*D*.85f,p.z+mcos(C.yaw)*hd);C.shake=mn(1.3f,mx(0,C.shake-dt*1.9f));float s=C.shake*C.shake*.5f;c=add(c,V(msin(C.t*71)*s,msin(C.t*83+1)*s,msin(C.t*97+2)*s));if(pitAt(c.x,c.z,-.4f)<0){float g=hfast(c.x,c.z)+.7f*Z;if(c.y<g&&(p.y>-3||pitAt(p.x,p.z,0)<0))c.y=g;}C.cam=wrap(c);}
+  float sp=b->on?b->speed/b->vs:0,k=mn(1,dt*5),Z=b->s;C.vf+=(mn(C.m.K>1||C.grow?C.m.K*TS*.5f/330:9,Z>1?1+.32f*mln(Z):Z<1?1+.24f*mln(Z):1)-C.vf)*mn(1,dt*2);
+  // the ground shakes when something huge rolls by
+  for(int q=0;q<C.m.nb;q++){const Ball*o=C.m.b+C.m.bg[q];if(o->s<8*Z||!o->ground)continue;float d=len(rel(o->p))-o->s*BR;if(d<90)C.shake=mx(C.shake,mn(.85f,(1-d/90)*o->speed*.022f));}C.D+=(7+sp*.045f+(b->boosting?1.1f:0)-C.D)*k;C.fov+=(62+.5f*mn(sp,50)+(b->boosting?7:0)-C.fov)*k;if(!b->on&&C.scr!=S_MENU){C.D+=(16-C.D)*mn(1,dt*2);p.y=mx(p.y,-30);}
+  float pi=cl(.22f-C.pit,-.1f,1.3f),D=(C.scr==S_MENU?15:C.D)*Z,hd=D*mcos(pi)*1.02f;V3 c=V(p.x+msin(C.yaw)*hd,p.y+1.7f*Z+msin(pi)*D*.85f,p.z+mcos(C.yaw)*hd);C.shake=mn(1.3f,mx(0,C.shake-dt*1.9f));float s=C.shake*C.shake*.5f;c=add(c,V(msin(C.t*71)*s*mn(Z,4),msin(C.t*83+1)*s*mn(Z,4),msin(C.t*97+2)*s*mn(Z,4)));if(pitAt(c.x,c.z,-.4f)<0){float g=hfast(c.x,c.z)+.7f*Z;if(c.y<g&&(p.y>-3||pitAt(p.x,p.z,0)<0))c.y=g;}C.cam=wrap(c);}
 EX("file_buf") void*file_buf(void){return file;}
-EX("init") int init(int n,int touch){if(!world_init(file,n))return 0;C.touch=touch;C.st=-1;C.sound=h_load(1)==1;C.wide=h_load(2)==1;C.grow=h_load(3)!=1;C.vf=1;int k=h_load(0);C.fps=k>=8&&k<=NP?k:C.grow?1024:32;C.fov=70;C.D=12;C.t=1;for(int i=0;i<8;i++)C.tc[i].id=-1;d_init();if(C.scr==S_MENU){g_start(C.grow?256:32);C.m.b[0].bot=1;}return 1;}
+EX("init") int init(int n,int touch){if(!world_init(file,n))return 0;C.touch=touch;C.st=-1;C.sound=h_load(1)==1;C.wide=h_load(2)==1;C.grow=h_load(3)!=1;C.vf=1;int k=h_load(0);C.fps=k>=8&&k<=NP?k:C.grow?2048:32;C.fov=70;C.D=12;C.t=1;for(int i=0;i<8;i++)C.tc[i].id=-1;d_init();if(C.scr==S_MENU){g_start(C.grow?256:32);C.m.b[0].bot=1;}return 1;}
 EX("gl_init") void gl_init(void){d_init();}
 EX("frame") void frame(float dt,float w,float h,float dpr){C.w=w;C.h=h;C.dpr=dpr;dt=cl(dt,0,.1f);C.t+=dt;C.slow+=(dt-C.slow)*.05f;
   if(C.scr!=S_PAUSE){C.acc+=dt;int n=0;while(C.acc>=DT&&n<4){C.acc-=DT;step();n++;}if(C.acc>DT)C.acc=0;C.al=C.acc/DT;for(int i=0;i<1024;i++){Puff*q=C.pf+i;if(q->t<q->l){q->t+=dt;q->v.y-=q->g*dt;q->p=wrap(add(q->p,mul(q->v,dt)));}}for(int i=0;i<24;i++)C.nm[i].t+=dt;}
