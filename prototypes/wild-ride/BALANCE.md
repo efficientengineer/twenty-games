@@ -398,18 +398,19 @@ Strongest of ~146,000 builds against its plain weapon x24.2 to x7.4, builds over
 - `SOLO=arc node tools/calib.mjs SEED MIN` measures a weapon that is never swapped, so its row in `vs` doesn't depend on how often bots pick it. Damage a second at levels 1 to 10, units / rivals: flame 203 / 116, sticky 125 / 21, arc 76 / 67, launcher 57 / 21, sniper 53 / 49, swarm 44 / 25, scatter 40 / 41, rifle 38 / 33 (disc: another agent). Arc's row was right within 10%. It is starved only next to sticky bombs and the disc, which do more to units at the same range; against rivals only the flamethrower beats it.
 - Rows set again: arc .7/.6, sticky 1.65/.25, sniper 1.6/1.2, rifle 1.4/1, scatter .8/.65. The lob's error is on the landing spot again (lost when bots and people got one `shoot()`).
 
-## G2: without augments, 160 full-length matches on 0a6f5f1 (bots fixed)
-Fitted win rate, even is 12.5, about +-0.9. Times 1,280 seats.
+## G2: without augments, 210 full-length matches on 0a6f5f1 (bots fixed)
+Fitted win rate, even is 12.5, about +-0.8.
 
 | vehicle | win% | weapon | win% |
 |---|---|---|---|
-| truck | 13.9 | flame | 13.6 |
-| ball | 13.4 | scatter | 13.5 |
-| hover | 13.3 | sniper | 13.3 |
-| bike | 13.2 | disc | 12.3 |
-| car | 12.8 | rifle | 12.2 |
-| mech | 12.0 | launcher | 12.1 |
-| heli | 9.5 (z -3.7) | arc, swarm | 12.0 |
-| | | sticky | 11.6 |
+| truck | 14.6 (z 2.5) | flame | 14.0 (z 2.1) |
+| ball | 13.5 | scatter | 13.6 |
+| hover | 13.1 | arc | 12.6 |
+| car | 13.0 | sniper | 12.5 |
+| bike | 12.7 | disc | 12.3 |
+| mech | 11.2 | rifle | 12.2 |
+| heli | 9.9 (z -3.6) | swarm | 12.0 |
+| | | launcher | 11.8 |
+| | | sticky | 11.7 |
 
-Vehicle with weapon: the lowest 11.5. Two weapons together: 10.1 (scatter+sniper) to 16.3 (flame+rifle, z 1.9). 230 numbers, 10 beyond z 2, as many as chance gives. So the only thing left to fix is the helicopter; it does little damage, and that may be how bots fly it (plain-balance agent). Base 0: place 5.56, base 3: 3.88 (ball agent).
+Vehicle with weapon and pairs of weapons (first 160 matches): as spread as chance gives. Left to fix: the helicopter, little damage, maybe how bots fly it (plain-balance agent). Places by base: 3.91 (base 3) to 5.62 (base 0) (ball agent).
