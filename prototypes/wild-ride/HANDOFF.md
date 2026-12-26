@@ -50,6 +50,7 @@ Looks: `look.mjs`, `unlocks.mjs`, `touchcards.mjs`, or a few lines of your own t
 - Never measured on a real phone: frame rate, heat, battery (the Speed test in the pause menu shows them), loudness of the sounds.
 - Online only tried with several pages in one browser, not on the real platform with several people.
 - Balance is measured with bots only, at two levels of skill.
+- The sniper wins about 25 to 29% for expert bots, whatever its fire rate (`BALANCE.md`, end). The last two numbers (car health 400, arc dmg 5.8) are not measured.
 - For bots most vehicle augments are hardly felt (`balance/vaugbench.txt`); the next thing to work on.
 - From about level 17 the new cards run out, hands are small percents and ranks again.
 - Three drives of the physics test still go wrong: `node tools/soak.mjs one car aug 157` (stuck), `one hover aug 87` (spins), `one ball aug 166` (put back 80 m away in the middle of a landing).

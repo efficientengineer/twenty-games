@@ -537,3 +537,9 @@ Normal, win% (+-0.7 to 1.2): mech 17.2 (z 4.5), heli 13.0, ball 12.5, bike 12.0,
 Experts: sniper 24.6 (z 5.6), rifle 15.9, scatter 13.1, swarm 12.8, disc 12.6, flame 11.1, sticky 11.0, arc 9.1, launcher 7.7 (z -3.8); mech 15.7. The expert hand aims with a fifth of the normal error and no reaction time, which overstates the sniper.
 Early leaders (`tools/snowball.mjs`, 40 matches): XP against place .01 at minute 5, .16 at 8, .34 at 12; the leader at 8:00 wins 18% +-6 (chance 12.5). The .8 with the final level is players who are out no longer levelling.
 **Last step (e5b2174):** mech health 365 -> 300, stomp 34-105 -> 30-90; swarm dmg 32 -> 30; sniper rate .8 -> .74; launcher dmg 68 -> 73.
+
+### G8: the last check, build e5b2174, eight machines, 149 full matches of normal bots, 20 of experts
+Normal, win% (+-0.8 to 1.1): hover 14.0, truck 14.0, mech 13.3, heli 13.1, ball 12.9, bike 11.5, car 9.4 (z -3.4) | flame 14.4, sniper 13.6, swarm 13.5, launcher 13.3, scatter 12.1, disc 11.9, rifle 11.9, sticky 11.8, arc 10.4 (z -2.5).
+Experts (+-2 to 5): sniper 28.7 (z 4.4), rifle 17.9, scatter 13.6, swarm 13.4, arc 13.3, launcher 9.4, disc 8.9, flame 8.1, sticky 7.8; mech 9.7.
+After it, not measured any more: car health 370 -> 400, arc dmg 5.4 -> 5.8 (arc was 11.4, 11.2, 10.4 in the three rounds).
+**Open: the sniper in expert hands.** 29.6, 24.6, 28.7% at rates .95, .8, .74, although its damage on units fell by 45%: slower fire is not the lever. Range, or damage on players far away, is the next thing to try, best against real people.
