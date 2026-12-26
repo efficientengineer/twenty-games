@@ -43,3 +43,10 @@ Fetch and merge `origin/claude/funny-darwin-s34iqf` first; your round 1 is in it
 
 ## Brief, round 3: the plain balance of everything together
 From the merged branch. Every machine plays the same build with its own seeds: `node tools/arena.mjs run 60 out.jsonl seed=<yours>`, sends the file on its branch as `balance/<round>-<name>.jsonl` (use `git add -f`), and reports only the fit table. The coordinator adds the files up, changes numbers, and starts the next round. Target: every vehicle and weapon within |z| < 2 of 12.5% over all matches, and no pair under 6% or over 20%.
+
+## Brief, the farm: every augment and combination, one frozen build
+About 85 augments, each in roughly one seat of every three matches: telling 9% from 16% needs over 500 matches. So all machines play the same build at once.
+1. Commit or push your own work first. `git fetch && git checkout <commit given in the message>` in a second folder (`git worktree add ../farm <commit>`), so your own work stays as it is.
+2. `node tools/arena.mjs run 70 <name>.jsonl seed=<your seed base + 5000> aug=1` there (about 30 minutes with 4 cores; nothing else heavy next to it). Note every `LOST match`, find its cause.
+3. `git add -f` the file as `prototypes/wild-ride/balance/F1-<name>.jsonl` on your own branch, push, and report one line: matches, lost ones, causes of crashes.
+4. Change no numbers in this round. The numbers are changed once, for all, from all files together.
