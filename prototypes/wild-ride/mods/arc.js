@@ -2,13 +2,13 @@
 MOD('arc',{
   // lock, keep: how far off the aim (radians) it takes hold and lets go. hold: how much further than range it stretches. step: seconds to the next stage. heat: seconds until too hot, vent: until it works again
   wp:{arc:{dmg:5.4,rate:10,range:36,bot:32,est:2,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3,4.2],heat:4.6,vent:2.4,n:'Arc gun'}},
-  cards:{arc:{t:'gun',n:'Arc gun',d:'A beam that grabs a target and burns hotter the longer you hold on',i:'emp'},
-    fork:{t:'wa',q:'arc',mt:1,n:'Forked',d:'The beam splits off to two more targets close by',i:'emp'},
-    melt:{t:'wa',q:'arc',mt:1,n:'Meltdown',d:'Overheating blows up what you hold and all around it',i:'nova'},
-    siphon:{t:'wa',q:'arc',n:'Siphon',d:'Holding a target charges your other weapon: up to 70% more damage',i:'heart'},
-    lockdn:{t:'wa',q:'arc',n:'Lockdown',d:'The second stage kills its engine for 2 s and hurts more',i:'mines'},
-    aircool:{t:'wa',q:'arc',n:'Air-cooled',d:'Going fast or flying, it hardly gets hot',i:'jet'},
-    whiteh:{t:'wa',q:'arc',n:'White heat',d:'While you stand still: a fourth stage that sets things on fire',i:'flame'}},
+  cards:{arc:{t:'gun',n:'Arc gun',d:'Hold it on a rival: the beam gets stronger, then overheats',i:'emp'},
+    fork:{t:'wa',q:'arc',mt:1,n:'Forked',d:'The beam also hits two more rivals close by',i:'emp'},
+    melt:{t:'wa',q:'arc',mt:1,n:'Meltdown',d:'When it overheats, the rival you hold explodes',i:'nova'},
+    siphon:{t:'wa',q:'arc',n:'Siphon',d:'Hold a rival: your other weapon does up to 70% more damage',i:'heart'},
+    lockdn:{t:'wa',q:'arc',n:'Lockdown',d:'Hold a rival: its engine stops for 2 s and it hurts more',i:'mines'},
+    aircool:{t:'wa',q:'arc',n:'Air-cooled',d:'Going fast or in the air it hardly heats up',i:'jet'},
+    whiteh:{t:'wa',q:'arc',n:'White heat',d:'Standing still: the beam gets even stronger and burns',i:'flame'}},
   sim(X){const {S,P,PL,GUN,DT,ev,ENEMY,foesNear,area,deal,each,airOf,spotOf,open,land1,fireRay,gunStats,gunOf,rideOf,R}=X;
     // k,o: what it holds. e: where a loose beam ends. on: when it last fired. r: 0 to 3, whole numbers are stages. h: heat. oh: too hot. off: how far the aim is from the target, 0 to 1. far: 1 at the end of its reach
     const A=S.arc=PL.map(()=>({k:'',o:null,e:null,on:-9,hit:-9,r:0,h:0,oh:0,rest:0,off:0,far:0,f:[],si:0,siT:0})),st=S.arcSt=a=>Math.min(3,a.r|0),still=i=>{const v=rideOf(i);return v?v.speed<5:Math.hypot(P.vel.x,P.vel.z)<2},
@@ -64,9 +64,9 @@ MOD('arc',{
     el.innerHTML='<svg viewBox="0 0 92 92" fill="none">'+seg+'<path d="'+arc(-40,40)+'" stroke="#0007" stroke-width="8"/><path class="h" d="'+arc(-40,40)+'" pathLength="1" stroke-width="5"/></svg><b style="position:absolute;left:0;right:0;top:78px;text-align:center;font-size:13px;color:#ff6a5a;text-shadow:0 1px 3px #000"></b>';$('cross').after(el);const C1=document.createElement('b');C1.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,34px);font-size:13px;color:#7fd0ff;text-shadow:0 1px 3px #000;pointer-events:none';$('cross').after(C1);const S1=[...el.querySelectorAll('.s')],H1=el.querySelector('.h'),T1=el.querySelector('b');
     const lk=new THREE.Group(),lm=Y.solid({depthTest:false});for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.RingGeometry(.92,1.08,8,1,i*Math.PI/2+.4,.78),lm);s.renderOrder=9;lk.add(s)}lk.visible=false;scene.add(lk);
     // one steady voice for the loudest beam: it climbs with the stage and with the heat
-    let snd=null;const voice=(vol,r,h)=>{const A=Y.A;if(!A?.on)return;const c=A.c;if(!snd){if(!vol)return;const f=c.createBiquadFilter(),g=c.createGain(),s=c.createBufferSource(),nf=c.createBiquadFilter(),ng=c.createGain(),am=c.createGain(),lf=c.createOscillator(),lg=c.createGain();g.gain.value=0;f.type='lowpass';f.Q.value=5;s.buffer=A.nb;s.loop=true;nf.type='bandpass';nf.Q.value=1.5;ng.gain.value=.5;am.gain.value=.75;lf.type='square';lf.frequency.value=24;lg.gain.value=.25;lf.connect(lg).connect(am.gain);
-        const o=[1,1.505,2.01].map((k,i)=>{const q=c.createOscillator(),w=c.createGain();q.type='sawtooth';w.gain.value=[.5,.3,.18][i];q.connect(w).connect(f);q.start();return[q.frequency,k]});f.connect(am);s.connect(nf).connect(ng).connect(am);am.connect(g).connect(A.out);s.start();lf.start();snd={g:g.gain,f:f.frequency,nf:nf.frequency,lf:lf.frequency,o}}
-      const t=c.currentTime,F=78*2**(r*.42+h*h*.3);if(A.mute)vol=0;snd.g.setTargetAtTime(vol*.3,t,vol?.02:.05);if(!vol)return;for(const [f,k] of snd.o)f.setTargetAtTime(F*k,t,.05);snd.f.setTargetAtTime(500+r*600,t,.05);snd.nf.setTargetAtTime(1300+r*500,t,.05);snd.lf.setTargetAtTime(20+r*9,t,.05)};
+    let snd=null;const voice=(vol,r,h)=>{const A=Y.A;if(!A?.on)return;const c=A.c;if(snd&&snd.c!==c)snd=null;if(!snd){if(!vol)return;const f=c.createBiquadFilter(),g=c.createGain(),s=c.createBufferSource(),nf=c.createBiquadFilter(),ng=c.createGain(),am=c.createGain(),lf=c.createOscillator(),lg=c.createGain();g.gain.value=0;f.type='lowpass';f.Q.value=5;s.buffer=A.nb;s.loop=true;nf.type='bandpass';nf.Q.value=1.5;ng.gain.value=.5;am.gain.value=.75;lf.type='square';lf.frequency.value=24;lg.gain.value=.25;lf.connect(lg).connect(am.gain);
+        const o=[1,1.505,2.01].map((k,i)=>{const q=c.createOscillator(),w=c.createGain();q.type='sawtooth';w.gain.value=[.5,.3,.18][i];q.connect(w).connect(f);q.start();return[q.frequency,k]});f.connect(am);s.connect(nf).connect(ng).connect(am);am.connect(g).connect(A.out);s.start();lf.start();snd={c,g:g.gain,f:f.frequency,nf:nf.frequency,lf:lf.frequency,o}}
+      const t=c.currentTime,F=104*2**(r*.42+h*h*.3);if(A.mute)vol=0;snd.g.setTargetAtTime(vol*.4,t,vol?.02:.05);if(!vol)return;for(const [f,k] of snd.o)f.setTargetAtTime(F*k,t,.05);snd.f.setTargetAtTime(500+r*600,t,.05);snd.nf.setTargetAtTime(1300+r*500,t,.05);snd.lf.setTargetAtTime(20+r*9,t,.05)};
     const hush=()=>{mesh.visible=lk.visible=false;el.style.display='none';voice(0,0,0)};let last=0;
     setInterval(()=>{if(performance.now()-last>250)hush()},300);
     return {remote:{arc(){}},
@@ -80,7 +80,7 @@ MOD('arc',{
           strip(pts(0,am*.35),(.24+n0*.1)*(loose?.6:1),C,(loose?.7:1)*weak);strip(pts(1,am*2.4),.09,C,.85*weak);if(n0||loose)strip(pts(2,am*3.6),.075,C,.75*weak);
           const fl=.85+Math.random()*.3;glow(o,(.35+n0*.1)*fl,C,.8);glow(e,(loose?.4:1+n0*.4)*fl,C,.75);if(!loose)a.f.forEach(([k,b2],j)=>{const t=place(k,b2);if(!t)return;const q=near(t),R=[];for(let h=0;h<=SEG;h+=2){const u=h/SEG,f=Math.sin(u*Math.PI)*.5,z=b.j[j][h];R.push(V(lerp(e.x,q.x,u)+(rt.x*z[0]+uu.x*z[1])*f,lerp(e.y,q.y,u)+(rt.y*z[0]+uu.y*z[1])*f+Math.sin(u*Math.PI)*.8,lerp(e.z,q.z,u)+(rt.z*z[0]+uu.z*z[1])*f))}strip(R,.16+n0*.05,C,.9);glow(q,.6*fl,C,.8)});
           if(!loose&&Math.random()<dt*(10+n0*10)*(LOW?.5:1))puff(e,V((Math.random()-.5)*7,Math.random()*5,(Math.random()-.5)*7),n0>1?'#ffd0f2':HEX[n0],.16+n0*.04,.3,{grav:9,a:1});
-          const vo=(me?1:.7)*distVol(o)*(loose?.45:1);if(vo>vol){vol=vo;vr=loose?0:Math.min(3.3,a.r);vh=me?a.h:0}}
+          const vo=(me?1:1.2)*distVol(o)*(loose?.45:1);if(vo>vol){vol=vo;vr=loose?0:Math.min(3.3,a.r);vh=me?a.h:0}}
         voice(vol,vr,vh);mesh.visible=n>0;if(n){g.setDrawRange(0,n/4*6);for(const k of ['position','q','c']){const q=g.attributes[k];q.clearUpdateRanges();q.addUpdateRange(0,n*q.itemSize);q.needsUpdate=true}}
         {const a=A[S.me],g=P.alive&&!P.out&&a.si>0&&S.gunOf(S.me)!=='arc'?'Charged +'+Math.round(a.si*70)+'%':'';if(C1.x!==g)C1.textContent=C1.x=g}
         const a=A[S.me],on=P.alive&&!P.out&&S.gunOf(S.me)==='arc'&&(!P.vehicle||!P.vehicle.d.jet)&&$('cross').style.display!=='none',q=on&&S.arcQ;el.style.display=on?'':'none';
