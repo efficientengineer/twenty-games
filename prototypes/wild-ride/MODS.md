@@ -22,7 +22,7 @@ MOD('disc',{                                   // the name of the file
                 tick(i,v,mine,at){},           // 60 times a second on every page. Deal damage only if mine
                 land(i,v,air,speed){}, ram(i,v,k,o,speed){}, wreck(i,v,why){}, hurt(i,v,dmg,why){return dmg},
                 kill(i,k,o,p){} };             // runs on the host only: use X.area or X.deal, or exec
-    return { step(){}, out(){return null}, in(seat,data){} } }, // step: every tick on every page. out: a short array other pages get in in() (under 200 characters), only while there is something to show
+    return { step(){}, drive(p,v){}, out(){return null}, in(seat,data){} } }, // step: every tick on every page. drive: after a bot chose its keys, change v.ai to dodge and the like. out: a short array other pages get in in() (under 200 characters), only while there is something to show
   view(Y){ return { model:{hover(g,d,tc){}}, // builds the vehicle into group g, tc: team colour. Y: B box, C cylinder, M material, THREE, scene, S, puff, tone, noise ...
       pose:{hover(v,m,dt,paused){}}, vfx:{hover(v,dt){}}, remote:{disc(i,o,d,W){}}, // remote: another player firing it, seen by you
       draw(dt){}, ev(e,p,vol){} } }           // draw: every frame. ev: your own events, sent in the rules with X.ev('name',{p,...})
