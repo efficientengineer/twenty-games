@@ -1,9 +1,10 @@
 // The shape of a match: how the pressure, the levels and the lead run over time.
 //   node shape.mjs run N OUT.jsonl [seed=36000] [fast=1]   N whole bot matches with augments
 //   node shape.mjs new N OUT.jsonl [seed=36000]            the first five minutes of a scripted newcomer: takes card 1, drives at the nearest raider, stops beside it and shoots, clicks anew every 2.5 s (with the grapple a click is a punch), ignores everything else. move=1: keeps driving past instead
+//   page=FILE: another build of the page, to compare two
 //   node shape.mjs show FILE...                            the curves. Several files (a bots file and a newcomer file, or more machines) are added up
 import {spawn} from 'child_process';import fs from 'fs';import os from 'os';import {fileURLToPath} from 'url';const [,,cmd,...A]=process.argv,opts=Object.fromEntries(A.filter(a=>/^\w+=/.test(a)).map(a=>a.split('='))),F=A.filter(a=>!/^\w+=/.test(a));
-if(cmd==='run'||cmd==='new'){const N=+F[0],OUT=F[1],q=[...Array(N)].map((_,i)=>+(opts.seed||36000)+i);await import('./build.mjs');const snap=os.tmpdir()+'/shape'+process.pid+'.html';fs.copyFileSync(fileURLToPath(new URL('../index.html',import.meta.url)),snap);const t0=Date.now();let n=0;
+if(cmd==='run'||cmd==='new'){const N=+F[0],OUT=F[1],q=[...Array(N)].map((_,i)=>+(opts.seed||36000)+i);await import('./build.mjs');const snap=os.tmpdir()+'/shape'+process.pid+'.html';fs.copyFileSync(opts.page||fileURLToPath(new URL('../index.html',import.meta.url)),snap);const t0=Date.now();let n=0;
   const run=()=>new Promise(r=>{if(!q.length)return r();const s=q.shift(),c=spawn(process.execPath,[fileURLToPath(import.meta.url),'one',cmd,String(s),...A.filter(a=>/=/.test(a))],{stdio:['ignore','pipe','inherit'],env:{...process.env,NOBUILD:1,SNAP:snap}});let o='';c.stdout.on('data',d=>o+=d);c.on('exit',()=>{if(o)fs.appendFileSync(OUT,o);else console.log('LOST match '+s);n++;if(n%4===0||n===N)console.log(n+'/'+N,((Date.now()-t0)/60000).toFixed(1)+' min');run().then(r)})});
   await Promise.all(Array.from({length:Math.min(+(opts.j||9),os.cpus().length)},run))}
 if(cmd==='one'){const {RAPIER,g}=await import('./load.mjs'),who=F[0],s=+F[1],nw=who==='new',{wr,CARDS,VEH,WP}=g,fast=+(opts.fast||1),NEU=8,sh=(L,a=s*7919)=>{L=[...L];for(let i=L.length-1;i>0;i--){a=a*1103515245+12345&0x7fffffff;const j=a%(i+1);[L[i],L[j]]=[L[j],L[i]]}return L};
