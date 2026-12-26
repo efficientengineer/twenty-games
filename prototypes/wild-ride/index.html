@@ -1234,13 +1234,13 @@ function createSim(RAPIER,opt={}){
   // Your own rope lives on your own page from the click on, so it never waits for the war page. Every page pulls only what it moves itself
   S.ropes=[];let GR=S.GR=95;const endAt=S.endAt=E=>{const [k,i,x,y,z]=E;if(k==='p'&&i===S.me)return P.alive?V(P.pos.x,P.pos.y+(P.vehicle?.3:1.1),P.pos.z):null;if(k==='b'){const b=BM[i];return b?.up?V(b.x,b.y+.7,b.z):null}if(k==='v'){const v=S.vehicles.find(v=>v.id===i);return v&&v.alive?v.pos:null}return k&&k!=='s'?tagged(k,i):V(x,y,z)};
   S.myRope=()=>S.ropes.find(r=>r.o===S.me);
-  // only what is under the crosshair or right beside it, and in reach. Nothing there: no hook. Open ground counts only where it stands above you, like a hillside
+  // only what is under the crosshair or right beside it, and in reach. Nothing there: no hook
   S.gAim=()=>{const v=P.vehicle,c=S.cam;if(!v?.gra||v.lp||!c||S.t<(S.grT||0))return null;const a=S.tagAim(2,GR+15,c),D=p=>Math.hypot(wr(p.x-v.pos.x),p.y-v.pos.y,wr(p.z-v.pos.z)),ez=S.ease||1;
     // the rings on the masts first
     if(!a||!a.k){let T=null,m=1;const yw=Math.atan2(c.d.x,c.d.z),pt=Math.asin(clamp(c.d.y,-1,1));for(const M of map.masts)if(dxz(M,v.pos)<GR+20)for(const q of M.nodes){const X=wr(q.x-c.o.x),Y=q.y-c.o.y,Z=wr(q.z-c.o.z),h=Math.hypot(X,Z),l=D(q);if(l<11||l>GR)continue;const e=Math.hypot(angDiff(Math.atan2(X,Z),yw),Math.atan2(Y,h)-pt)/(.05+1.5/h)/ez;if(e<m&&sight(c.o,norm(V(X,Y,Z)),l-3)>=l-3){m=e;T=q}}if(T)return{p:{...T},D:D(T),k:'',id:0}}
     // a tree near the crosshair counts as hit: it is the post you turn around
     if(!a||!a.k){const h=Math.hypot(c.d.x,c.d.z)||1,ux=c.d.x/h,uz=c.d.z/h;let T=null,m=1;for(const p of S.props)if(p.t==='tree'&&!p.gone&&p.alive!==false){const X=wr(p.x-c.o.x),Z=wr(p.z-c.o.z),t=X*ux+Z*uz;if(t<4||t>GR||a&&t>a.D+6)continue;const q=Math.abs(X*uz-Z*ux)/(1+t*.03)/ez,g=map.hfast(p.x,p.z),y=c.o.y+c.d.y/h*t-g,l=dxz(p,v.pos);if(q<m&&y>-1&&y<p.h+1+t*.02*ez&&l>6&&l<GR-5){m=q;T=V(p.x,g+2.5,p.z)}}if(T)return{p:T,D:D(T),k:'',id:0}}
-    if(!a||D(a.p)>=GR||D(a.p)<(a.k?4:13))return null;return a.k&&a.k!=='s'||a.p.y>v.pos.y+3||a.p.y-(a.k==='s'?map.SKY:Math.max(map.hfast(a.p.x,a.p.z),0))>1?a:null};
+    return a&&D(a.p)<GR&&D(a.p)>(a.k&&a.k!=='s'?4:7)?a:null};
   S.grapple=()=>{const a=S.gAim();if(!a||S.myRope())return null;P.safe=0;S.pwQ=1;const v=P.vehicle,E=[a.k,a.id||0,r1(wr(a.p.x)),r1(a.p.y),r1(wr(a.p.z))];S.cmd(['hp',...E]);if(!S.auth)hook(S.me,E,1);if(v.ground&&!v.d.heli&&a.p.y-v.pos.y>7)v.body.setLinvel(add(v.body.linvel(),V(0,5.5,0)),true);return a};
   S.letGo=()=>{const i=S.ropes.findIndex(r=>r.o===S.me);if(i<0)return;const r=S.ropes[i],v=P.vehicle,u=v?.body.linvel();if(u&&r.hop&&v.ground&&!v.d.heli)v.body.setLinvel(V(u.x,Math.max(u.y,6),u.z),true);S.ropes.splice(i,1);S.cmd(['hx']);S.grT=S.t+.4;ev('unhook')};
   function hook(o,E,own){const p=PL[o],v=S.vehicles.find(v=>v.o===o&&(p.bot?v.bot:v.id===(o===S.me?P.vehicle?.id:p.av?.vid)));if(!v||upOf(o,v.type)!=='grapple'||!['','s','e','v','p','c','t'].includes(E[0])||!E.slice(2).every(isFinite))return;
@@ -1273,7 +1273,7 @@ function createSim(RAPIER,opt={}){
   function ropeStep(){punchStep();for(const r of [...S.ropes]){const cap=r.o===S.me&&S.t<(P.vehicle?.pun||0)?P.vehicle.pcap||46:46;const me=r.o===S.me,bot=PL[r.o].bot,off=()=>me?S.letGo():S.auth&&S.ropes.splice(S.ropes.indexOf(r),1),A=endAt(r.a),B=endAt(r.b);r.t+=DT;if(!A||!B||!alive(r.o)||bot&&r.t>1.5||me&&P.vehicle?.id!==r.a[1]){off();continue}if(me&&P.vehicle.lp)r.L0=0;if(r.t<.1||me&&P.vehicle.lp)continue;
     const d=V(wr(B.x-A.x),B.y-A.y,wr(B.z-A.z)),low=r.low??=d.y<Math.max(7,Math.hypot(d.x,d.z)*.2),D0=len(d)||.01,n0=mul(d,1/D0),H=Math.hypot(d.x,d.z)||.01,D=low?H:D0,n=low?V(d.x/H,0,d.z/H):n0,a=body(r.a,r.o),b=body(r.b,r.o),sh=b.m===INF?1:b.m/(a.m+b.m),v=a.c,I=S.input;if(bot&&D0>GR+35){off();continue}
     const rel=add(a.v,mul(b.v,-1)),k=dot(rel,n);r.nd??=!r.b[0]&&map.masts.some(m=>dxz(m,B)<22&&m.nodes.some(q=>dxz(q,B)<1&&Math.abs(q.y-B.y)<1));const fix=sh>.85&&len(b.v)<2,sp=len(rel),min=8;
-    if(k>6)r.go=1;if(!r.in&&D<(sh>.5?ROPE:8)){r.in=1;if(sh<=.6&&b.go&&k>0){b.go(mul(n,k*(1-sh)),0,mul(n,-1));if(a.go)a.go(mul(n,-k*sh),2)}}
+    if(k>6)r.go=1;if(!r.in&&D<(sh>.5?ROPE:8)&&!(low&&D0>ROPE+4&&v&&!v.ground)){r.in=1;if(sh<=.6&&b.go&&k>0){b.go(mul(n,k*(1-sh)),0,mul(n,-1));if(a.go)a.go(mul(n,-k*sh),2)}}
     r.L=Math.max(min,Math.min(r.L0?r.L:D,D));r.L0=1;
     if(b.c&&sh<1)b.c.hitCool=Math.max(b.c.hitCool||0,.4);
     if(a.go&&v){v.hitCool=Math.max(v.hitCool||0,.4);let g=V();
