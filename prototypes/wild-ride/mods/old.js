@@ -47,7 +47,7 @@ MOD('old',{
       // rifle
       spin:{stat(i,s){const h=H(i,'spin'),n=clamp(h.n-Math.max(0,S.t-h.t-.35)*1.2,0,1);s.rate*=.75+1.15*n},shot(i,s){const h=H(i,'spin');h.n=clamp(h.n-Math.max(0,S.t-h.t-.35)*1.2,0,1)+.42/s.rate;h.t=S.t}},
       tracer:{hit(i,s,k,o,p,D){const h=H(i,'tr');if(h.o!==o||S.t-h.t>2.5){h.o=o;h.n=0}h.t=S.t;h.n=Math.min(h.n+1,20);if(h.n>1)deal(i,k,o,D/(s.pw||1)*.05*h.n,'gun')}},
-      driveby:{stat(i,s){const v=rideOf(i);if(v)s.up+=.75*clamp((v.speed-6)/28,0,1)}},
+      driveby:{stat(i,s){const v=rideOf(i);if(v)s.up+=.6*clamp((v.speed-6)/28,0,1)}},
       adren:{hit(i,s,k,o,p,D){const v=rideOf(i);heal(i,D*.12);if(v&&!v.remote)v.boost=Math.min(1,v.boost+.035)}},
       hard:{hit(i,s,k,o,p,D){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?5:2;n--;){let q=null,M=26;foesNear(i,at.x,at.z,26,(k,e,x,z)=>{if(k==='c'||see.has(e))return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<M){const c=spotOf([k,e]);if(c&&open(at.x,at.y+.6,at.z,c,1)){M=l;q=[k,e,c]}}});if(!q)return;see.add(q[1]);ev('zap',{o:at,e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});deal(i,q[0],q[1],D*.5,'gun');at=q[2]}}},
       blastr:{stat(i,s){s.dmg*=.72},hit(i,s,k,o,p,D){ev('boom',{p,r:1.6});area(i,p,4.5,D*.65,s)}},
