@@ -102,8 +102,8 @@ MOD('disc',{
           for(const p of [...A.B,...A.hit.map(h=>h[0])]){if(k>=N*TR+PN)break;const q=Math.hypot(wr(p.x-cam.position.x),wr(p.z-cam.position.z));O.position.set(p.x,p.y+(A.B.includes(p)?0:2.4),p.z);O.rotation.set(.78,spin*.1,.62);O.scale.setScalar(.35+.012*q);put(t,k++,A.B.includes(p)?GOLD:RED)}}
         m.count=n;t.count=k;m.instanceMatrix.needsUpdate=t.instanceMatrix.needsUpdate=true;m.instanceColor&&(m.instanceColor.needsUpdate=true);t.instanceColor&&(t.instanceColor.needsUpdate=true)},
       ev(e,p,vol){const r=()=>Y.rv(9);switch(e.k){
-        case'dthrow':noise(.22,5200,500,.4*vol,'bandpass',1.2);tone(e.hot?820:560,150,.2,.4*vol,'square');tone(e.hot?2100:1500,1100,.3,.14*vol);if(e.own){Y.shake(e.hot?.28:.16);if(!told){told=1;Y.msg('Press again to call the saw back. Let go as you catch it for a stronger throw')}}if(e.hot)for(let i=0;i<8;i++)puff(p,r(),'#ff9a3c',.35,.3,{a:1,grav:0});break;
-        case'dbounce':tone(2600+e.n*300,1500,.22,.32*vol);tone(1180+e.n*160,700,.12,.3*vol,'square');noise(.06,7000,2500,.35*vol,'highpass');for(let i=0;i<10;i++)puff(p,Y.rv(14),'#ffe2a0',.2,.3,{a:1,grav:12,grow:-.1});break;
+        case'dthrow':Y.gunS('disc',(e.hot?1.25:1)*(e.own?1:.6)*vol);if(e.hot)tone(820,1240,.16,.25*vol);if(e.own){Y.shake(e.hot?.28:.16);if(!told){told=1;Y.msg('Press again to call the saw back. Let go as you catch it for a stronger throw')}}if(e.hot)for(let i=0;i<8;i++)puff(p,r(),'#ff9a3c',.35,.3,{a:1,grav:0});break;
+        case'dbounce':tone(2100+e.n*220,1700,.2,.2*vol);tone(1180+e.n*160,800,.1,.18*vol,'square');for(let i=0;i<10;i++)puff(p,Y.rv(14),'#ffe2a0',.2,.3,{a:1,grav:12,grow:-.1});break;
         case'dskim':noise(.16,2600,600,.25*vol,'bandpass',2);for(let i=0;i<6;i++)puff(p,Y.add(r(),Y.V(0,4,0)),'#c9b28a',.5,.4);break;
         case'dcut':noise(.13,e.big?3800:2400,300,.42*vol,'bandpass',3);tone(e.big?330:210,70,.14,.42*vol,'sawtooth');for(let i=0;i<(e.big?10:6);i++)puff(p,Y.rv(11),e.big?'#ffd27a':'#c33',.22,.35,{a:1,grav:12});break;
         case'dgrind':noise(.16,3400,1500,.2*vol,'bandpass',4);tone(170,140,.14,.16*vol,'sawtooth');for(let i=0;i<3;i++)puff(p,Y.rv(10),'#ffd27a',.18,.3,{a:1,grav:12});break;
