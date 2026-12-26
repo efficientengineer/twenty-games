@@ -531,3 +531,9 @@ Experts: sniper 29.6 (z 7.4) with every one of its augments, rifle 20.4 (z 4.0),
 Half the seats with only power, health, crit and reload: the others win 54 of 60.
 **Step after it (23047f0):** sniper rate .95 -> .8 (its 94 damage stays: exactly one runner), rifle dmg 12.5 -> 11.5, scatter dmg 11.5 -> 12.4, sticky dmg 80 -> 86, mech health 395 -> 365. Not `vs`: that is only what bots expect (afe7f8a had that mistake, nothing was measured on it).
 Also new from there on: a mixed hand always holds a new card, bots with Juggler time their catches.
+
+### G7: after the step, build 23047f0, seven machines, 267 full matches of normal bots, 42 of experts
+Normal, win% (+-0.7 to 1.2): mech 17.2 (z 4.5), heli 13.0, ball 12.5, bike 12.0, car 11.8, truck 11.2, hover 10.6 (z -2.2) | swarm 15.4 (z 3.3), sniper 14.6 (z 2.5), flame 12.8, rifle 12.3, scatter 12.3, disc 12.2, sticky 11.3, arc 11.2, launcher 11.1.
+Experts: sniper 24.6 (z 5.6), rifle 15.9, scatter 13.1, swarm 12.8, disc 12.6, flame 11.1, sticky 11.0, arc 9.1, launcher 7.7 (z -3.8); mech 15.7. The expert hand aims with a fifth of the normal error and no reaction time, which overstates the sniper.
+Early leaders (`tools/snowball.mjs`, 40 matches): XP against place .01 at minute 5, .16 at 8, .34 at 12; the leader at 8:00 wins 18% +-6 (chance 12.5). The .8 with the final level is players who are out no longer levelling.
+**Last step (e5b2174):** mech health 365 -> 300, stomp 34-105 -> 30-90; swarm dmg 32 -> 30; sniper rate .8 -> .74; launcher dmg 68 -> 73.
