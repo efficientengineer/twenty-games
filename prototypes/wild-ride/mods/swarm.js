@@ -2,11 +2,11 @@ MOD('swarm',{
   // tubes: missiles in a volley, lock: seconds for each lock, cone: half the lock circle (rad), turn: sideways pull (m/s2), spd: top speed, life: seconds of fuel, see: degrees off its nose where it loses you, fuse: how near is a hit, arm: seconds before it hits at full force
   wp:{swarm:{dmg:42,rate:.42,range:130,bot:70,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
   cards:{swarm:{t:'gun',n:'Missile pod',d:'Hold to lock on, let go to fire',i:'siege'}},
-  sim(X){const {S,P,PL,GUN,WP,ENEMY,DT,map,world,RAPIER,G,SOLID,rand,ev,foes,spotOf,open,land1,rideOf,trainRay,rayGround,pCross,pMap,pVec}=X,MS=[],REC=[],SEEN=new Map(),PT=[];let VN=0;
+  sim(X){const {S,P,PL,GUN,WP,ENEMY,DT,map,world,RAPIER,G,SOLID,rand,ev,foesNear,spotOf,open,land1,rideOf,trainRay,rayGround,pCross,pMap,pVec}=X,MS=[],REC=[],SEEN=new Map(),PT=[];let VN=0;
     const id=(k,o)=>k+(k==='p'?o:o.id),find=q=>{const k=q[0],n=+q.slice(1),o=k==='p'?n:k==='e'?S.enemies.find(e=>e.id===n):S.vehicles.find(v=>v.id===n);return o==null?null:[k,o]},mine=i=>i===S.me||S.auth&&PL[i].bot,rel=(a,b)=>V(wr(a.x-b.x),a.y-b.y,wr(a.z-b.z));
     const velOf=([k,o])=>k==='e'?V(o.vx||0,0,o.vz||0):k==='v'?o.vel||V():o===S.me?P.vel:V();
     // the next target to lock: near the crosshair, and rather a new one than the same again. Units never get more than it takes to kill them
-    const pick=(i,s,o,d,cone,L)=>{const C=[];foes(i,(k,e,x,z,r)=>{if(k==='c')return;const dx=wr(x-o.x),dz=wr(z-o.z);if(dx*dx+dz*dz>s.range*s.range||dx*d.x+dz*d.z<-9)return;const p=spotOf([k,e]);if(!p)return;const q=V(dx,p.y-o.y,dz),l=len(q)||1,a=Math.max(0,Math.acos(clamp(dot(q,d)/l,-1,1))-Math.min(.1,r/l));if(l>s.range||a>cone)return;const n=L.reduce((n,t)=>n+(t.o===e&&t.k===k),0);if(k==='e'&&n&&n*s.dmg*(ENEMY[e.type].armor?.5:1)>=e.hp)return;C.push([a/cone+n*.45,k,e,p])});
+    const pick=(i,s,o,d,cone,L)=>{const C=[];foesNear(i,o.x,o.z,s.range,(k,e,x,z,r)=>{if(k==='c')return;const dx=wr(x-o.x),dz=wr(z-o.z);if(dx*dx+dz*dz>s.range*s.range||dx*d.x+dz*d.z<-9)return;const p=spotOf([k,e]);if(!p)return;const q=V(dx,p.y-o.y,dz),l=len(q)||1,a=Math.max(0,Math.acos(clamp(dot(q,d)/l,-1,1))-Math.min(.1,r/l));if(l>s.range||a>cone)return;const n=L.reduce((n,t)=>n+(t.o===e&&t.k===k),0);if(k==='e'&&n&&n*s.dmg*(ENEMY[e.type].armor?.5:1)>=e.hp)return;C.push([a/cone+n*.45,k,e,p])});
       C.sort((a,b)=>a[0]-b[0]);for(const [,k,e,p] of C.slice(0,4))if(open(o.x,o.y,o.z,p,1))return{k,o:e,id:id(k,e),out:0};return null};
     const from=i=>{const v=rideOf(i);if(v)return[add(v.pos,V(0,v.d.half[1]+.7,0)),v.vel||V()];const a=i===S.me?P.pos:PL[i].av;return a?[V(a.x,a.y+1.7,a.z),V()]:null};
     // e: where the crosshair ends, for missiles without a target
@@ -21,7 +21,7 @@ MOD('swarm',{
       const st=m.v*DT;let p=add(p0,mul(m.d,st));if(S.ports.some(q=>q&&q.p[1])){const g=pCross(p0,p);if(g){m.p=pMap(g.F,g.G,p);m.d=norm(pVec(g.F,g.G,m.d));return false}}
       const hit=(k,o,q,r)=>{const a=rel(q,p0),t=clamp(dot(a,m.d),0,st),e=sub(a,mul(m.d,t));if(len(e)>r+s.fuse)return false;m.p=add(p0,mul(m.d,t));if(m.mine)land1(m.i,s,k,o,m.p,s.dmg*(m.t<s.arm?.35:1),m.d);ev('swhit',{p:m.p,own:m.i===S.me,me:k==='v'&&o===P.vehicle||k==='p'&&o===S.me});return true};
       if(q){if(!(m.T[0]==='v'&&S.guarded(m.T[1]))&&hit(m.T[0],m.T[1],q,q.r))return true}
-      else{let h=false;foes(m.i,(k,o,x,z,r)=>{if(h||k==='c'||Math.abs(wr(x-p0.x))>7||Math.abs(wr(z-p0.z))>7)return;const q=spotOf([k,o]);if(q)h=hit(k,o,q,q.r)});if(h)return true}
+      else{let h=false;foesNear(m.i,p0.x,p0.z,7,(k,o,x,z,r)=>{if(h||k==='c'||Math.abs(wr(x-p0.x))>7||Math.abs(wr(z-p0.z))>7)return;const q=spotOf([k,o]);if(q)h=hit(k,o,q,q.r)});if(h)return true}
       const w=world.castRay(new RAPIER.Ray(p0,m.d),st+.1,true,undefined,G(0xffff,SOLID));if(w||p.y<map.hfast(p.x,p.z)+.1||p.y<0||trainRay(p0,m.d,st)){ev('swhit',{p:p0,miss:1});return true}
       m.p=p;if(m.t>s.life){ev('swout',{p});return true}return false};
     // what flies at a vehicle or player, soonest first
