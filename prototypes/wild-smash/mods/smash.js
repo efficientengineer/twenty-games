@@ -44,7 +44,7 @@ MOD('smash',{
       if(back&&R(b,'thorn'))fling(b,A,8*R(b,'thorn'),V(-n.x,.5,-n.z),13+3*R(b,'thorn'));return 1}
     const each_=(i,v,o,b)=>X.each(i,'ram',v,'v',o,b);
     const mine=v=>!v.remote&&v.alive&&v.driver&&!v.parked,ctl=i=>i===S.me||S.auth&&PL[i].bot;
-    function meets(){const L=S.vehicles;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j];if(!A.alive||!B.alive||A.o===B.o||guarded(A)||guarded(B))continue;const x=wr(B.pos.x-A.pos.x),z=wr(B.pos.z-A.pos.z),l=Math.hypot(x,z);if(l>11||l<.01||Math.abs(B.pos.y-A.pos.y)>2.4)continue;const n=V(x/l,0,z/l),pa=A.pv||A.vel,pb=B.pv||B.vel,ca=pa.x*n.x+pa.z*n.z,cb=-(pb.x*n.x+pb.z*n.z),c=ca+cb;if(c<7||l>reach(A,n)+reach(B,n)+.3+c*DT)continue;
+    function meets(){const L=S.vehicles;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j];const x=wr(B.pos.x-A.pos.x);if(x>11||x<-11||!A.alive||!B.alive||A.o===B.o)continue;const z=wr(B.pos.z-A.pos.z),l=Math.hypot(x,z);if(l>11||l<.01||Math.abs(B.pos.y-A.pos.y)>2.4||guarded(A)||guarded(B))continue;const n=V(x/l,0,z/l),pa=A.pv||A.vel,pb=B.pv||B.vel,ca=pa.x*n.x+pa.z*n.z,cb=-(pb.x*n.x+pb.z*n.z),c=ca+cb;if(c<7||l>reach(A,n)+reach(B,n)+.3+c*DT)continue;
         const v0=A.vel,v1=B.vel;A.vel=pa;B.vel=pb;const hA=ctl(A.o),hB=ctl(B.o);if(hA)strike(A,B,n,ca,c);if(hB)strike(B,A,V(-n.x,0,-n.z),cb,c);A.vel=v0;B.vel=v1}}
     // ---- the other three weapons. held: left button, jump: Space. Bots set v.bh
     function spring(v,i,on){const a=wa(i,'spring'),up=qrot(v.q,V(0,1,0));if(on&&S.t>(v.spT2||0)){v.spc=Math.min(1,(v.spc||0)+DT*(a==='snap'?2:1));return}const c=v.spc||0;if(!c)return;v.spc=0;if(c<.12)return;v.spT2=S.t+1.1*cdOf(i);v.spA=S.t;v.spP=c;

@@ -3,7 +3,7 @@
 import fs from 'fs';import {open,shot,sleep} from './page.mjs';const [,,kind='phone',sec=8,qs='']=process.argv,phone=kind==='phone';
 const {b,p}=await open('?'+(phone?'touch&':'')+qs,phone?{viewport:{width:844,height:390},deviceScaleFactor:3,isMobile:true,hasTouch:true}:{viewport:{width:1440,height:900}});
 const start=await p.evaluate(()=>performance.now());const cdp=await p.context().newCDPSession(p);await cdp.send('Performance.enable');
-await p.evaluate(()=>document.getElementById('solo').click());await sleep(1500);
+await p.evaluate(()=>document.getElementById("solo").click());await sleep(1500);
 if(process.env.PROF){await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:300});await cdp.send('Profiler.start')}
 const r=await p.evaluate(async({sec,T0})=>{window.HOLD=1;const P=S.player;S.t=T0;for(const p of S.players)for(let n=1;n<(T0>600?14:7);n++)p.xp+=S.LV.need(n);const v=P.vehicle;for(let i=0;i<600;i++){for(const p of S.players)if(p.pkT)p.pkT=0;S.input.f=0;S.step();S.events.length=0}P.safe=1e9;
   const gl=document.getElementById('view').getContext('webgl2'),C={draw:0,inst:0,tri:0,buf:0,bytes:0,tex:0,prog:0,uni:0,passes:0},W=(n,f)=>{const o=gl[n];gl[n]=function(...a){f(a);return o.apply(gl,a)}};
