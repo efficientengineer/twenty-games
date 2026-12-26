@@ -12,7 +12,7 @@ MOD('mech',{
     kanga:{t:'va',q:'mech',n:'Kangaroo',d:'Leap right after landing: further and more damage each time',i:'bolt'}},
   sim(X){const {S,P,map,h,DT,ev,TUNE,VEH,ENEMY}=X,H=1.5,D=VEH.mech,FALL=1.35,A=Math.PI/180,flat=v=>V(v.x,0,v.z),has=(v,k)=>S.R(v.o,k),row=v=>has(v,'kanga')&&v.cn||0;
     Object.assign(X.AUG,{sprung:{},magma:{},kanga:{},
-      highgr:{hit(i,s,k,o,p,D){const v=X.rideOf(i),e=v?v.pos.y-p.y-4:0;if(e>0){X.deal(i,k,o,D*Math.min(.9,e/14),'gun');S.sig(i,'highgr',e>4?p:0)}}},
+      highgr:{hit(i,s,k,o,p,D){const v=X.rideOf(i),e=v?v.pos.y-p.y-4:0;if(e>0){X.deal(i,k,o,D/(s.pw||1)*Math.min(.9,e/14),'gun');S.sig(i,'highgr',e>4?p:0)}}},
       brace:{stat(i,s){if(X.rideOf(i)?.ch>.25)s.rate*=1.5},hurt(i,v,d,why){if(v.ch>.25&&why!=='crash')return d*.5}}});
     // the arc of a leap, the same sums as the flight: points every .06 s until it meets the ground
     const arc=S.mechArc=(p,u,g=TUNE.gravity)=>{const L=[p],t=.06;let q=p,w=u;for(let i=0;i<110;i++){w=V(w.x,w.y-g*(w.y<0?FALL:1)*t,w.z);q=add(q,mul(w,t));const y=Math.max(map.hfast(q.x,q.z),-.5)+H;if(q.y<y&&i>2){q.y=y;L.push(q);break}L.push(q)}return L};

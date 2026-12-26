@@ -61,9 +61,9 @@ MOD('ball',{
     function blast(v,d){if(S.t<(v.sbT||0))return;v.sbT=S.t+.5;const p={...v.body.translation()};ev('pulse',{p,r:9,o:v.o});area(v.o,p,9,d*atkOf(v.o));if(R(v.o,'pinball')){let n=3;const L=[];foesNear(v.o,p.x,p.z,30,(k,o,x,z)=>{if(k!=='c')L.push([Math.hypot(wr(x-p.x),wr(z-p.z)),k,o,x,z])});for(const [l,k,o,x,z] of L.sort((a,b)=>a[0]-b[0])){if(l<9||l>30||!n)continue;n--;ev('zap',{o:{x:p.x,y:p.y+1,z:p.z},e:{x,y:(o.pos?.y??o.y??p.y)+1,z},t:v.o});deal(v.o,k,o,d*.6*atkOf(v.o),'gun')}}}
     Object.assign(AUG,{
       piled:{tick(i,v,mine,at){if(!mine||!v)return;const h=H(i,'pil'),j=v.bot?0:S.input.jump,u=v.body.linvel();
-          if(h.on){if(v.ground||v.ic||S.t>h.t){h.on=0;if(v.ground){const f=clamp(h.y-at.y,1,45),r=9+f*.25;ev('slam',{p:{...at},r});area(i,at,r,(100+f*6)*atkOf(i));v.body.setLinvel(V(u.x,9,u.z),true);v.air=.2;h.w=S.t+.25}}else{v.soft=0;v.fl=0;v.body.setLinvel(V(u.x*.96,Math.min(u.y,-38),u.z*.96),true)}h.j=j;return}
-          if(v.ground){if(j)h.n+=DT;else{if(h.j&&h.n<.3&&h.n>0||v.bot&&S.t>h.w&&close(i,at,10,1)){v.body.setLinvel(V(u.x,11,u.z),true);v.ground=false;h.w=S.t+2.5;h.y0=at.y}h.n=0}}
-          else if(v.air>.25&&!v.ic&&(j&&!h.j||v.bot&&u.y<2&&!(v.fl)&&close(i,at,9,1))){h.on=1;h.y=at.y;h.t=S.t+3}
+          if(h.on){if(v.ground||v.ic||S.t>h.u){h.on=0;if(v.ground){const f=clamp(h.y-at.y,1,45),r=9+f*.25;ev('slam',{p:{...at},r});area(i,at,r,(100+f*6)*atkOf(i));v.body.setLinvel(V(u.x,9,u.z),true);v.air=.2;h.t=S.t+1.5}}else{v.soft=0;v.fl=0;v.body.setLinvel(V(u.x*.96,Math.min(u.y,-38),u.z*.96),true)}h.j=j;return}
+          if(v.ground){if(j)h.n+=DT;else{if(h.j&&h.n<.3&&h.n>0||v.bot&&S.t>h.t&&close(i,at,10,1)){v.body.setLinvel(V(u.x,11,u.z),true);v.ground=false}h.n=0}}
+          else if(v.air>.25&&!v.ic&&S.t>h.t&&(j&&!h.j||v.bot&&u.y<2&&!(v.fl)&&close(i,at,9,1))){h.on=1;h.y=at.y;h.u=S.t+3}
           h.j=j}},
       spind:{tick(i,v,mine){if(!mine||!v)return;const h=H(i,'spi'),u=v.body.linvel(),s=len(u),j=v.bot?v.ground&&S.t>h.t&&(h.n>0?h.n<.9:s<12&&v.goT>S.t||h.n>0&&h.n<.9):S.input.jump;v.rev=0;
           if(j&&v.ground&&s<7||v.bot&&j){h.n=Math.min(1,h.n+DT/.8);v.rev=h.n;if(v.bot)v.body.setLinvel(mul(u,.9),true)}
@@ -103,7 +103,7 @@ MOD('ball',{
           if(v.hk>.5&&Math.random()<dt*40){const n=norm(v.vel),a=Math.random()*6.3;puff(V(p.x-n.x*.9+Math.cos(a)*n.z,p.y+Math.sin(a),p.z-n.z*.9-Math.cos(a)*n.x),mul(v.vel,.5),Math.random()<.5?'#ff9d3c':'#ffd27a',.45,.3,{a:.8,grav:0})}
           if(v.rev>0&&Math.random()<dt*60){const f=qrot(v.q,V(0,0,1));puff(at,add(mul(f,7+8*v.rev),V((Math.random()-.5)*4,2+Math.random()*3,(Math.random()-.5)*4)),Math.random()<.5?'#ffd27a':'#eef0f0',.45,.4,{a:.9,grav:4})}
           if(v.airB)puff(p,mul(v.vel,.35),'#ffffff',.4,.35,{a:.5,grav:0});
-          if(v.boosting){const n=norm(v.vel);for(const x of [-1,1])puff(V(p.x-n.x*1.1+n.z*x*1.2,p.y+.1,p.z-n.z*1.1-n.x*x*1.2),mul(v.vel,.6),Math.random()<.5?'#ffd27a':'#6fd3ff',.45,.17,{a:1,grav:0})}}},
+          if(v.boosting)Y.jets(v,dt,[[-1.25,.1,1],[1.25,.1,1]])}},
       ev(e,p,vol){if(e.k==='clang'){const k=clamp(e.v/30,.2,1)*vol;tone(170,95,.5,.35*k);tone(431,390,.35,.18*k);noise(.12,2600,500,.4*k);Y.shake(k*.7);for(let i=0;i<(e.big?16:9);i++)puff(p,add(mul(e.n,4),Y.rv(12)),i%2?'#ffd27a':'#fff6cf',.22,.35,{a:1,grav:9})}
         else if(e.k==='dash'){tone(140,620,.28,.3*vol);noise(.3,2600,300,.4*vol);Y.shake(.4*e.n*vol);for(let i=0;i<14;i++)puff(p,Y.rv(9),i%2?'#ffd27a':'#eef0f0',.6,.4,{a:.7,grav:0})}
         else if(e.k==='bowl'){for(let i=0;i<Math.min(e.n,5);i++)setTimeout(()=>{tone(620-i*60,300,.09,.22*vol);noise(.05,3000,900,.25*vol)},i*45);if(e.n>2)Y.shake(.35*vol)}}}}

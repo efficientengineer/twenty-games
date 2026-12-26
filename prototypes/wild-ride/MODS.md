@@ -43,7 +43,7 @@ Speed: a phone runs all of this. Looking for targets within a reach: `X.foesNear
 - Bots play by the same rules. If a bot can't use a card, teach it, or say so in the report.
 
 ## Signs
-Every augment and combination needs a row in `SG` in `mods/signs.js`: `[color, part, state, big]`. Color says what it does: R harder, Y faster, B protects, G repairs, O fire and blasts, C lightning, P grips and cuts. The part sits on the vehicle, fills while `state` goes 0 to 1, shines above 1. `big`: shards circle the vehicle. The HUD pip, the sound, the bullet color and what other players see follow from it. A card that only does its work now and then calls `S.sig(i,'card',p)` at that moment and has a number for `state`: how long it stays lit. `node tools/signs.mjs` lists cards without a row and how often each is lit; `node tools/signshot.mjs` takes pictures (`CLOSE=1`: each vehicle).
+Every augment and combination needs a row in `SG` in `mods/signs.js`: `[color, part, state, big]`. Color says what it does: R harder, Y faster, B protects, G repairs, O fire and blasts, C lightning, P grips and cuts. The part sits on the vehicle, fills while `state` goes 0 to 1, shines above 1. `big`: shards circle the vehicle. The HUD pip, the sound, the bullet color and what other players see follow from it. A card that only does its work now and then calls `S.sig(i,'card',p)` at that moment and has a number for `state`: how long it stays lit. `node tools/signs.mjs` lists cards without a row and how often each is lit; `node tools/signshot.mjs` takes pictures (`CLOSE=1`: each vehicle). A combination also needs a row in `SGD`: what to do for it, in at most four words. `node tools/unlocks.mjs NAME WxH [touch]` shows the moment it comes together.
 
 ## Balance
 `tools/arena.mjs`: see its first lines. Even is 12.5% wins and place 4.5. Read the +-: a difference under twice that is noise. Plain first (`aug=0`), then `aug=1`.
@@ -59,3 +59,12 @@ A weapon augment may also replace how the weapon works: `AUG.x={fire,trig,aid,bo
 - A phone plays nothing under 300 Hz: the `phone` column must stay within 3 of `lufs`. A low `tone` brings an overtone along by itself.
 - A weapon's shot is one entry in `GS`, called with `Y.gunS('name', volume)` for you and for rivals, so it is known by its sound. An engine is one line in `ENG`.
 - Voices are capped (26, phones 18): the quietest goes. Repeats of one event within its `GAP` are not heard. No loops of your own unless they stop when the thing is gone (`loops` checks).
+
+## Bonuses, blasts, fire (after the strict review)
+- **Bonuses add up.** A weapon augment's `stat` is the weapon's shape and multiplies. What it does only now and then goes into `s.up` (1: +100% damage) or `s.fast` (rate). What vehicle augments and combinations do in `stat` is added up by `gunStats` by itself. Over +100% counts half. `s.pw` is the sum as a factor: extra damage on top of a hit counts from `D/s.pw`.
+- **Every blast goes through `area(i,p,r,d,s)`**, which calls hook `burst(i,s,p,r,d)`. Pass the weapon's `s`, nothing for a vehicle's blast, `0` for a blast a card made out of another blast.
+- **Fire: `X.lit(i,k,o,d,t,w)`**, never `S.burn.set`. The strongest damage and the longest time stay, `w` is the weapon that lit it.
+- **`X.load(i)`**: the weapon in hand is ready at once. A weapon with its own store has `GUN.x.load(i)`.
+- **Bots shoot with `shoot()`**, the same function as yours. No second copy of a weapon for bots.
+- Within a second of having had over 70% health nothing takes a vehicle below 12% (`hurtVehicle`).
+- Tools: `power.mjs` (every build against the plain weapon, none over x8), `botdps.mjs` (bot against player, one gun a run), `deaths.mjs` (healthy to gone within 1 s: must be 0), `net.mjs` (a guest's damage).
