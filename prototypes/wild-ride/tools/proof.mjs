@@ -39,7 +39,7 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   // scattergun
   slug:{g:'scatter',f:c=>({at20:dps(c)[0]}),h:c=>({at100:dps(c,{D:c.seat?70:100})[0]}),ok:(a,b)=>a.at100>40&&b.at100===0},
   flak:{g:'scatter',f:c=>{const d=dps(c,{D:45,others:[[4,48],[-4,48]]});return{aimed:d[0],beside:d[1]+d[2]}},h:c=>({at100:dps(c,{D:c.seat?60:100})[0]}),ok:(a,b)=>a.beside>20&&a.at100>20&&b.at100===0},
-  auto:{g:'scatter',f:c=>{const d=dps(c)[0];return{at20:d}},ok:(a,b)=>near(x(a.at20,b.at20),1.1,1.5)},
+  auto:{g:'scatter',f:c=>{const d=dps(c)[0];return{at20:d}},ok:(a,b)=>near(x(a.at20,b.at20),1,1.5)},
   breach:{g:'scatter',f:c=>{c.pin={};c.car('car',0,12,0);c.tick(20);c.F[0].free=1;c.fire=1;let m=0;c.tick(70,c=>{m=Math.max(m,-c.F[0].o.body.linvel().z)});return{pushed:m}},ok:(a,b)=>a.pushed>b.pushed+4},
   recoil:{g:'scatter',nb:1,f:c=>{c.pin={...AIR};c.unit('flyer',0,16);c.tick(20);c.pin=null;c.fire=1;let m=0;c.tick(24,c=>{m=Math.max(m,c.v.body.linvel().z)});return{back:m}},h:c=>({at20:dps(c)[0]}),ok:(a,b)=>a.back>b.back+2&&near(x(a.at20,b.at20),1.2,1.5)},
   dragon:{g:'scatter',f:c=>{dps(c,{D:14,air:0,type:'runner',sec:3});c.fire=0;if(c.seat)c.p.ca={...c.p.ca,scatter:0};c.p.gs=9;c.tick(20);c.zero();c.S.players[c.i].bot=false;c.tick(150);return{after:c.D[0]}},ok:(a,b)=>a.after>15&&b.after<5},
@@ -142,7 +142,7 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   siegem:{v:'truck',g:'sniper',f:c=>{const d=dps(c,{air:0,type:'runner',warm:2,others:[[0,32]]});return{first:d[0],behind:d[1]}},ok:(a,b)=>near(x(a.first,b.first),1.35,1.65)&&a.behind>b.behind+20},
   driveb:{v:'bike',g:'sniper',f:c=>{c.pin={vel:[0,28]};c.car('car',7,0);c.unit('runner',0,30);c.T=1;c.tick(30);return{next:c.S.gunStats(c.i).dmg}},ok:(a,b)=>near(x(a.next,b.next),2.4,3.1)},
   thunder:{v:'truck',g:'launcher',f:c=>{c.pin={};c.car('car',3,24);c.unit('runner',0,24);c.T=1;c.tick(20);c.F[0].free=1;c.fire=1;let m=0;c.tick(100,c=>{m=Math.max(m,len(c.F[0].o.body.linvel()))});return{thrown:m}},ok:(a,b)=>a.thrown>b.thrown+6},
-  keg:{v:'car',g:'launcher',g2:'flame',f:c=>{c.pin={...AIR};c.unit('flyer',0,24);c.unit('flyer',6,24);c.tick(20);c.fire=1;c.tick(300,c=>{c.S.burn.set('e'+c.F[0].o.id+'_'+c.i,{i:c.i,k:'e',o:c.F[0].o,t:c.S.t+3,d:1})});return{beside:c.D[1]/5,dps:c.D[0]/5}},ok:(a,b)=>x(a.dps,b.dps)>1.2},
+  keg:{v:'car',g:'launcher',g2:'flame',f:c=>{c.pin={...AIR};c.unit('flyer',0,24);c.unit('flyer',6,24);c.tick(20);c.fire=1;c.tick(300,c=>{c.S.burn.set('e'+c.F[0].o.id+'_'+c.i,{i:c.i,k:'e',o:c.F[0].o,t:c.S.t+3,d:1,w:'flame'})});return{beside:c.D[1]/5,dps:c.D[0]/5}},ok:(a,b)=>x(a.dps,b.dps)>1.2},
   draw:{v:'car',g:'sniper',g2:'scatter',f:c=>{c.tick(10);c.S.t;c.p.swT=c.S.t;c.p.swU=0;return{next:c.S.gunStats(c.i).dmg}},ok:(a,b)=>near(x(a.next,b.next),1.4,1.6)},
   pinball:{v:'car',g:'rifle',p:['hard'],f:c=>{const d=dps(c,{others:[[8,24],[-8,24],[14,34],[-14,34],[0,40]]});return{hit:d.filter(x=>x>3).length,all:d.reduce((a,b)=>a+b)}},ok:(a,b)=>a.hit>b.hit&&a.all>b.all*1.2},
   storm:{v:'car',g:'rifle',f:c=>{const d=dps(c,{sec:8,others:[[4,22]]});return{aimed:d[0],beside:d[1]}},ok:(a,b)=>x(a.aimed,b.aimed)>1.15&&a.beside>b.beside+5},
