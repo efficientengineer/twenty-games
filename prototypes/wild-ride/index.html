@@ -2029,7 +2029,7 @@ function createSim(RAPIER,opt={}){
   function shotsStep(){for(let i=S.shots.length-1;i>=0;i--){const s=S.shots[i];if(nadeStep(s)){nadeEnd(s);S.src='';if(s.bn>0)rebound(s);else S.shots.splice(i,1)}}}
   function splash(p,r,dmg,kind,src,airOnly){barrelsBy(p,r+1);minesBy(p,r+1,S.me,id=>strikeAt('m',id,200));for(const e of [...S.enemies]){const E=ENEMY[e.type];if(e.o===S.me||airOnly&&!E.air)continue;const D=Math.hypot(wr(e.x-p.x),e.y+(E.air?0:E.h/2)-p.y,wr(e.z-p.z))-E.r;if(D<r){const q=dmg*clamp(1.25-D/r,.3,1);hitEnemy(e,q,kind,src);if(src==='launcher')proc(S.me,'e',e,p,q)}}}
   // ---- the four-way war. One page (S.auth) runs units, prizes and levels; the others show what it sends.
-  const PL=S.players=map.outposts.map((o,i)=>({i,name:o.name,bot:true,xp:0,pd:0,hit:-1,hitT:-99,think:3+i,av:null,kills:0,ca:{},ln:0,pn:0,au:[],sr:0}));
+  const PL=S.players=map.outposts.map((o,i)=>({i,name:o.name,bot:true,xp:0,pd:0,hit:-1,hitT:-99,think:3+rand()*3,av:null,kills:0,ca:{},ln:0,pn:0,au:[],sr:0}));
   const level=S.level=i=>PL[i]?LV.of(PL[i].xp):Math.max(...PL.map(p=>LV.of(p.xp)));S.LV=LV;
   S.pend=[];S.kl=[];S.seq=1;S.hits=new Map();S.vd={};S.vq={};S.vh={};S.strikes=[];S.spare=new Set();S.mines=[];S.pdSeen=0;S.acks=Array(NP).fill(0);S.doom=0;
   S.cmd=c=>{if(S.auth)exec(S.me,c);else S.pend.push({n:S.seq++,c})};
