@@ -1,0 +1,24 @@
+// The balance lab: bot matches with set builds. Every seat gets a vehicle and two weapons, shuffled so everything meets everything on every base.
+//   node arena.mjs run N OUT.jsonl [key=value ...]   plays N matches on all cores and adds one line per seat to OUT
+//     seed=1000        first seed: give every machine its own range, or they play the same matches
+//     fast=.55         length of a match against the real one (sudden death at 18 min times this). fast=1 is the real game
+//     aug=0            0 plain: no augments, level-ups are only power, health, crit, reload and weapon ranks. 1: weapon and vehicle augments and all cards
+//     veh=bike,car     only these vehicles.  gun=rifle,sniper  only these weapons.  fixwa=saw fixva=x  force augments (aug=1), on whoever can hold them
+//     only=1           with fixwa/fixva: half the seats get the forced ones, the other half random ones
+//   node arena.mjs show FILE...   win rate (even = 12.5%), mean place (even = 4.5), kills, deaths, level, for each vehicle, weapon, augment, combination and pair
+import {spawn} from 'child_process';import fs from 'fs';import os from 'os';import {fileURLToPath} from 'url';const [,,cmd,...A]=process.argv,opts=Object.fromEntries(A.filter(a=>/^\w+=/.test(a)).map(a=>a.split('=')));
+if(cmd==='run'){const N=+A[0],OUT=A[1],s0=+(opts.seed||1000),q=[...Array(N)].map((_,i)=>s0+i);await import('./build.mjs');const t0=Date.now();let n=0;
+  const run=()=>new Promise(r=>{if(!q.length)return r();const s=q.shift(),c=spawn(process.execPath,[fileURLToPath(import.meta.url),'one',String(s),...A.slice(2)],{stdio:['ignore','pipe','inherit'],env:{...process.env,NOBUILD:1}});let o='';c.stdout.on('data',d=>o+=d);c.on('exit',()=>{if(o)fs.appendFileSync(OUT,o);n++;if(n%8===0||n===N)console.log(n+'/'+N,((Date.now()-t0)/60000).toFixed(1)+' min');run().then(r)})});
+  await Promise.all(Array.from({length:Math.min(+(opts.j||9),os.cpus().length)},run))}
+if(cmd==='one'){const {RAPIER,g}=await import('./load.mjs'),s=+A[0],aug=+(opts.aug||0),R=(()=>{let a=s*7919;return()=>{a=a*1103515245+12345&0x7fffffff;return a/0x7fffffff}})();for(let i=0;i<9;i++)R();
+  const {VEH,WP,CARDS}=g,sh=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=R()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},deck=(L,n)=>{const o=[];while(o.length<n)o.push(...sh(L));return sh(o.slice(0,n))};
+  const Vs=opts.veh?.split(',')||Object.keys(VEH).filter(k=>k!=='jet'),Gs=opts.gun?.split(',')||Object.keys(WP),v=deck(Vs,8),a=deck(Gs,8);
+  const fw=opts.fixwa?.split(',')||[],fv=opts.fixva?.split(',')||[];
+  const fix=v.map((veh,i)=>{const L=Gs.filter(k=>k!==a[i]),f=!opts.only||i%2;return{veh,gun:[a[i],L.length?L[R()*L.length|0]:a[i]],mv:'grapple',sp:'strike',wa:f?fw:[],va:f?fv:[]}});
+  const S=g.createSim(RAPIER,{map:g.buildMap(),seed:s*31,fast:+(opts.fast||.55),plain:!aug,fix});S.player.puppet=true;S.player.pos.y=-30;const out=[],K=Array(8).fill(0),D=Array(8).fill(0),seen=new Set(),t0=performance.now();
+  while(S.phase==='play'&&S.t<2000){S.step();S.events.length=0;for(const n of S.news)if(!seen.has(n[0])){seen.add(n[0]);if(n[1]===0||n[1]===2){K[n[2]]++;D[n[3]]++}}S.cores.forEach((c,i)=>{if(!c.alive&&!out.includes(i))out.push(i)})}
+  const co=k=>CARDS[k].t;S.players.forEach((p,i)=>{const c=Object.keys(p.ca||{}),pl=out.includes(i)?8-out.indexOf(i):1;console.log(JSON.stringify({s,i,veh:fix[i].veh,gun:c.filter(k=>co(k)==='gun'),au:c.filter(k=>co(k)==='wa'||co(k)==='va'),co:c.filter(k=>co(k)==='co'),win:S.winner===i?1:0,pl,k:K[i],d:D[i],lv:S.level(i),got:p.got,t:S.t|0,ms:+((performance.now()-t0)/S.t*S.DT).toFixed(1)}))})}
+if(cmd==='show'){const L=A.filter(a=>!/^\w+=/.test(a)).flatMap(f=>fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l))),T=(name,key,min=1)=>{const M={};for(const r of L)for(const k of key(r)){const m=M[k]??={n:0,win:0,pl:0,k:0,d:0,lv:0};m.n++;for(const q of ['win','pl','k','d','lv'])m[q]+=r[q]}
+    const rows=Object.entries(M).filter(([,m])=>m.n>=min).sort((a,b)=>a[1].pl/a[1].n-b[1].pl/b[1].n);if(!rows.length)return;console.log('\n'+name.padEnd(26)+'   n   win%  +-   place  +-    kills deaths level');for(const [k,m] of rows){const w=m.win/m.n;console.log(k.padEnd(26)+String(m.n).padStart(5)+(w*100).toFixed(1).padStart(6)+(100*Math.sqrt(.125*.875/m.n)).toFixed(1).padStart(5)+(m.pl/m.n).toFixed(2).padStart(7)+(2.29/Math.sqrt(m.n)).toFixed(2).padStart(6)+(m.k/m.n).toFixed(1).padStart(8)+(m.d/m.n).toFixed(1).padStart(7)+(m.lv/m.n).toFixed(1).padStart(6))}};
+  console.log('matches',L.length/8,'mean length',(L.reduce((a,r)=>a+r.t,0)/L.length|0)+' s','ms/step',(L.reduce((a,r)=>a+r.ms,0)/L.length).toFixed(1));
+  T('vehicle',r=>[r.veh]);T('weapon (either slot)',r=>r.gun);T('weapon pair',r=>[[...r.gun].sort().join('+')],+(opts.min||8));T('vehicle + weapon',r=>r.gun.map(g=>r.veh+'+'+g),+(opts.min||8));T('augment',r=>r.au,+(opts.min||8));T('combination',r=>r.co);T('base',r=>['base '+r.i])}

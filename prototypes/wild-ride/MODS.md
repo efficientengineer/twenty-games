@@ -1,0 +1,48 @@
+# Vehicles, weapons and augments as mods
+
+One file per vehicle or weapon in `mods/`. `node tools/build.mjs` puts them into `index.html` (every tool does it first by itself). Never edit between `MODS BEGIN` and `MODS END`. A change to the core is fine when a mod can't do without it: keep it small and general, and list it in your report.
+
+```js
+MOD('disc',{                                   // the name of the file
+  veh:{},                                      // new entries for VEH (see bike, car, truck, heli in index.html)
+  wp:{disc:{dmg:30,rate:2,range:90,bot:40,n:'Disc'}}, // new entries for WP. bot: the range bots use it at. rad: blast radius
+  cards:{disc:{t:'gun',n:'Disc launcher',d:'Bounces off walls',i:'arsenal'},
+         split:{t:'wa',q:'disc',mt:1,n:'Splitter',d:'Splits in three on a hit',i:'emp'},   // wa: weapon augment, q: its weapon, mt: good against crowds
+         drift1:{t:'va',q:'car',n:'Drifter',d:'...',i:'car'},                              // va: vehicle augment. no:['heli']: not with these cards
+         sawrain:{t:'co',need:['heli','split'],n:'Saw rain',d:'...',i:'nova'}},            // co: comes by itself while all parts are held (vehicle, weapon, augment or any other card)
+  sim(X){ const {S,GUN,DRV,AUG,V,...}=X; ...  // rules, no drawing. One call per match. Helpers V add sub mul dot len norm cross wr clamp lerp qrot are global; the rest is in XX in index.html
+    GUN.disc={ fire({i,s,o,d,v}){},            // your own shot, on your page. s: gunStats, o: where from, d: where to. Leave out for a plain bullet weapon
+               trig(s,g,held){return held},    // optional: when it fires (charge, release, burst). g is S.gun
+               aid(s,o,d){return null},        // optional: aim shape while held: {k:'line',o,e,t,far,foe,r}, {k:'fan',o,L,T,foe} or null
+               bot({i,p,v,W,T,s,o,D,far,d}){}  // bots shoot target T at s: do the same as fire, with a bot's aim. d: damage of this shot
+             };
+    DRV.hover=(v,inp)=>{ if(X.pre(v,inp))return; ... }  // 120 times a second. inp: f b l r jump(Space) shift(boost) e, 0 or 1. Set v.ground v.air v.fwd v.speed v.boost v.boosting v.thr v.rpm v.groundN v.drift v.wet as drive() does, keep trickLand, use v.d.mass
+    AUG.split={ stat(i,s,n){},                 // changes the numbers of the weapon (wa: only its own; va and co: every weapon, check s.k)
+                hit(i,s,k,o,p,D,d){}, burst(i,s,p,r){}, shot(i,s,o,d,v){},  // after a hit, an explosion, a shot
+                tick(i,v,mine,at){},           // 60 times a second on every page. Deal damage only if mine
+                land(i,v,air,speed){}, ram(i,v,k,o,speed){}, wreck(i,v,why){}, hurt(i,v,dmg,why){return dmg},
+                kill(i,k,o,p){} };             // runs on the host only: use X.area or X.deal, or exec
+    return { step(){}, out(){return null}, in(seat,data){} } }, // step: every tick on every page. out: a short array other pages get in in() (under 200 characters), only while there is something to show
+  view(Y){ return { model:{hover(g,d,tc){}}, // builds the vehicle into group g, tc: team colour. Y: B box, C cylinder, M material, THREE, scene, S, puff, tone, noise ...
+      pose:{hover(v,m,dt,paused){}}, vfx:{hover(v,dt){}}, remote:{disc(i,o,d,W){}}, // remote: another player firing it, seen by you
+      draw(dt){}, ev(e,p,vol){} } }           // draw: every frame. ev: your own events, sent in the rules with X.ev('name',{p,...})
+})
+```
+
+Damage: `X.land1(i,s,k,o,p,D,dir)` for a hit from your weapon (it does crits, burning, repair, augments), `X.area(i,p,r,d)` for a blast, `X.foes(i,(k,o,x,z,r,air)=>{})` for everyone hostile to `i`, `X.spotOf([k,o])` for where they are, `X.open(x,y,z,spot,1)` for a clear line. Bases (`k==='c'`) take no damage from weapons.
+The world is a wrapped square: every difference in x or z goes through `wr()`.
+Your page runs your own shots and vehicle and sends damage to the host; bots run on the host. Everything must work for both `i===S.me` and bots, and on a page that is not the host (`S.auth` false).
+
+## Rules for cards
+- A weapon has a gap (crowds, range, armor, aircraft). Six augments per weapon; two of them, not more, close the gap. The others make it more of what it is or turn it into something else.
+- An augment changes how you play, not only a number. A good one makes you do something new.
+- One per weapon and one per vehicle, picked from two random ones. A gold objective offers a swap.
+- Text on a card: one short line, as in League. No jargon, no numbers beyond one or two.
+- Bots play by the same rules. If a bot can't use a card, teach it, or say so in the report.
+
+## Balance
+`tools/arena.mjs`: see its first lines. Even is 12.5% wins and place 4.5. Read the +-: a difference under twice that is noise. Plain first (`aug=0`), then `aug=1`.
+
+## Checks before a commit
+`node tools/smoke.mjs` prints `[]`; a short node test of what you made; screenshots in the browser that you looked at (`tools/page.mjs`, `import {open,shot,sleep}`; `p.click('#solo')`, then `p.evaluate` with the global `S`, cards in `S.players[S.me].ca`); `node tools/online.mjs` ends with `[]`.
+Code style: dense, short names, like the file. No unit tests, no error handling, few comments. Keep in-game text short. Esc and Ctrl are never game keys.
