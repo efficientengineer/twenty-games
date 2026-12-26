@@ -20,6 +20,9 @@ A copy of `../eight-bases` turned into a card game on wheels: Vampire Survivors 
 - **Helicopter** (`fly`): W A S D are speeds as you look, pitch included (7 degrees either way counts as level, a dive levels out at 4 m), the nose follows `S.aim.yaw`, hands off stops it (`heliSpeed`, `heliGrip` in `TUNE`). A rope or a punch loosens it. The lean is only shown. Space is the air brake, there are no up and down keys: looking more than about 45 degrees down lands.
 - **Bots move** with the hook or the ice (`botPick`). `botPunch`: at a rival or squad in front of them, or down a straight road; same damage as a player's. `botIce`: straight at a far goal, about 11 m up, down onto dry land; what a vehicle is laying is `IC(v)` (yours `S.myIce`, theirs `v.bi`). Blink is gone. Their fists are drawn for the host only.
 - **Next ride** is always a fresh vehicle; swapping a damaged one costs the full wait.
+- **Train hits** go through `trainRay` (bullets, grenades, darts, hook, bots' sight): the physics boxes only stop vehicles.
+- **Grenades**: held trigger shows the way (`S.nadePath`, `drawNade`), let go throws. `nadeStep` is both the flight and the preview.
+- **Aim aids** while the trigger is held (`S.aimAid`, `drawAid`): a cone for flame and pellets, a line with the distance for rifle and sniper. `boxes` are the hit boxes for both the shot and the aid.
 - **Rifle** is a card like the other guns; without a pick you hold it at rank 1. Chain shot evolves it (60% faster).
 - **Zoom**: R toggles it for every weapon (`mouse.z`), right click keeps the movement power. The sniper looks through a scope from the roof (`scoped`, `SFOV`), narrower with each rank of the Long scope card (`scope`). T turns a vehicle upright.
 - **Top speeds** in m/s, plain and boosted: car 40/41, bike 34/36, helicopter 21/27 (9 back, 14 sideways), truck 24/27. The helicopter must stay below the bike.
