@@ -11,7 +11,9 @@ enum{SF_asphalt=0,SF_dirt,SF_trail,SF_grass,SF_N};
 // what the page shows and plays
 enum{E_none=0,E_arclock,E_arcok,E_arcout,E_arcup,E_bang,E_board,E_boom,E_bowl,E_burn,E_burst,E_cast,E_charge,E_clang,E_coreLost,E_crack,E_crash,E_dash,E_dbounce,E_dcatch,E_dcut,E_dealt,E_deny,E_dgrind,E_dlost,E_dropped,E_dskim,E_dthrow,E_dturn,E_enter,E_fizz,E_flame,E_flares,E_fling,E_flip,E_frost,E_grab,E_hbomb,E_hit,E_hkick,E_hook,E_hop,E_hopp,E_horn,E_hpress,E_kill,E_land,E_level,E_mine,E_mleap,E_msg,E_ouch,E_phoenix,E_plop,E_pop,E_portal,E_puff,E_pulse,E_punch,E_raid,E_ram,E_roar,E_scored,E_sgnew,E_sgpop,E_shot,E_slam,E_smash,E_spiked,E_stomp,E_stuck,E_swgo,E_swhit,E_swing,E_swlock,E_swmiss,E_swout,E_thud,E_thump,E_took,E_trick,E_tshot,E_unhook,E_warp,E_wire,E_xp,E_zap,E_N};
 typedef struct{u8 t,q,r,m,mt,nb,st,kd,no[4],nn,n[3];u16 need[3][48];const char*id;}CardT;
-static const CardT CD[C_N]={{0},
+extern const CardT CD[C_N];
+#ifdef GEN
+const CardT CD[C_N]={{0},
  {CT_mv,0,0,1,0,0,0,100,{0},0,{0},{{0}},"grapple"},
  {CT_mv,0,0,1,0,0,0,101,{0},0,{0},{{0}},"ice"},
  {CT_mv,0,0,1,0,0,0,102,{0},0,{0},{{0}},"portal"},
@@ -180,6 +182,7 @@ static const CardT CD[C_N]={{0},
  {CT_co,0,0,1,0,0,0,71,{0},2,{9,10},{{82,80,127,131,78,81,132,134,100},{144,143,85,87,13,22,21,88,72,23}},"wrecker"},
  {CT_co,0,0,1,0,0,0,82,{0},2,{8,10},{{92,123,121,138,94,139,99,97},{142,143,151,84,148,75,14,16,104,105}},"ghostr"},
  {CT_co,0,0,1,0,0,0,71,{0},3,{13,19,22},{{126,135,124,131,137,128,93,82,80,95,98,101,100},{142,146,145,106,107,112,113,119,118,20,17,18,24,148,149,71,72,88,89},{102,103,15,13,21,114,108,109,19,115,111,150,152,153,73,75,85,86,87,141,144,143}},"army"}};
+#endif
 static const u8 CW[C_N]={[4]=V_bike,[5]=V_car,[6]=V_truck,[7]=V_heli,[8]=W_rifle,[9]=W_sniper,[10]=W_scatter,[11]=W_flame,[12]=W_launcher,[70]=W_arc,[77]=V_ball,[83]=W_disc,[90]=V_hover,[96]=V_mech,[140]=W_sticky,[147]=W_swarm},WC[W_N]={8,9,10,11,12,70,83,140,147},VC[V_N]={4,5,6,7,77,90,96};
 static const u8 CE[C_N]={[8]=C_cd,[11]=C_trail,[12]=C_pow};
 typedef struct{float tree,treeLoss,treeHurt,ramD,rmD,shove,dot,skid,qt,rest,r,mass,hub,com,track,force,power,hp,lean,grip,steer,ramK,hz,heli,plow,slot,look,top,acc,side,back,coast,carve,brake,kick,turn,lift,run,full,wait,air,push,drop,crash[2],unitD[2],snd[2],axles[3],half[3],drive[3],seat[3],cam[2],leap[2],st[2],sr[2];float surf[4],drag[4],mount[3][3];u8 na,nm;}VehT;

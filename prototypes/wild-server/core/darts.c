@@ -37,7 +37,7 @@ int tagAim(Match*m,int i,V3 o,V3 d,float max,int all,Tag*T){T->nv=0;float gone=0
     if(trainB(m,o,d,t+.5f,&h)<1e8f)T->t=h;else for(int j=0;j<4;j++){Car c=carNow(m,j);if(dxz(c.x,c.z,p.x,p.z)<c.L/2+1&&p.y>c.y-1)T->t=(Tgt){T_TRAIN,0,j};}
     if(!T->t.k&&p.y>map.SKY-9&&onSky(p.x,p.z))T->sky=1;T->p=p;return 1;}
   return 0;}
-int tagSpot(const Match*m,Tgt t,V3*p){float r;if(t.k==T_TRAIN){Car c=carNow(m,t.i&3);*p=V(c.x,c.y+ROOF,c.z);return 1;}if(t.k==T_FOOT){if(!footOn(m,t.i))return 0;*p=m->p[t.i].p;p->y+=1.4f;return 1;}
+int tagSpot(const Match*m,Tgt t,V3*p){float r;if(t.k==T_TRAIN){Car c=carNow((Match*)m,t.i&3);*p=V(c.x,c.y+ROOF,c.z);return 1;}if(t.k==T_FOOT){if(!footOn(m,t.i))return 0;*p=m->p[t.i].p;p->y+=1.4f;return 1;}
   if(t.k==T_VEH){const Veh*v=&m->v[t.i];if(!v->ob.on||v->gen!=t.g)return 0;*p=v->p;p->y+=.8f;return 1;}
   if(t.k!=T_UNIT&&t.k!=T_CORE)return 0;if(!spot(m,t,p,&r))return 0;p->y+=t.k==T_UNIT?UD[m->u[t.i].type].h*.6f:1.5f;return 1;}
 // the straight pieces of a dart's way, portals in between
@@ -49,7 +49,7 @@ int inField(Match*m,V3 p,int o){if(!m->d.ne)return 0;for(int k=0;k<NSTRIKE;k++){
 // ---- mine strip: five mines side by side, set off by any rival on the ground. It stays for good: each mine arms itself again some seconds after it went off
 V3 mineAt(const Mine*M,int j){float x=wr(M->x+mcos(M->a)*(j-2)*4.5f),z=wr(M->z-msin(M->a)*(j-2)*4.5f);return V(x,flat_(x,z),z);}
 int mineSpot(const Match*m,int k,V3*p){const Mine*M=&m->d.mi[k/5];if(k>=NMINE*5||!M->ob.on||M->d>>k%5&1)return 0;*p=mineAt(M,k%5);return 1;}
-int mineAim(Match*m,int i,float turn,Mine*M){Player*p=&m->p[i];Veh*v=rideOf(m,i);if(!p->alive||p->out||higher(p->p.y)&&!(v&&VD[v->type].heli))return 0;V3 f,at=v?v->p:p->p;float d;
+int mineAim(Match*m,int i,float turn,Mine*M){Player*p=&m->p[i];Veh*v=rideOf(m,i);if(!p->alive||p->out||(higher(p->p.y)&&!(v&&VD[v->type].heli)))return 0;V3 f,at=v?v->p:p->p;float d;
   if(v){f=fwd_(v->q);d=VD[v->type].heli?0:-VD[v->type].half[2]-3.5f;}else{f=look(p->yaw,p->pitch);d=cl(groundRay(add(at,V(0,1.65f,0)),f,60,1.5f)*sq(f.x*f.x+f.z*f.z),3,22);}
   float l=sq(f.x*f.x+f.z*f.z);if(l<1e-4f)l=1;M->x=wr(at.x+f.x/l*d);M->z=wr(at.z+f.z/l*d);M->a=matan2(-f.x,-f.z)+turn;return 1;}
 // each mine takes 40 damage from a rival's gun or blast and is then gone for good
@@ -62,13 +62,13 @@ static void mineBang(Match*m,int k,int j){Mine*M=&m->d.mi[k];int o=M->ob.o;V3 q=
   for(int n=0;n<NV;n++){Veh*v=&m->v[n];if(v->ob.on&&v->o!=o&&dxz(v->p.x,v->p.z,q.x,q.z)<6&&fab(v->p.y-q.y)<4)v->v.y+=7;}
   Tgt L[64];int n=foes(m,o,q.x,q.z,6,F_ALL,L,64);for(int a=0;a<n;a++){Tgt t=L[a];if(isAir(m,t)||stays(m,t))continue;V3 p=feet(m,t);float D=dxz(p.x,p.z,q.x,q.z)-size(m,t);if(D>6)continue;hurt(m,t,(t.k==T_UNIT?m->u[t.i].type==U_boss?1100:450:t.k==T_FOOT?110:280)*cl(1.3f-D/6,.3f,1),o,SR_DART);}}
 static void mines(Match*m){int nm=0;if(m->d.nm)for(int k=0;k<NMINE;k++){Mine*M=&m->d.mi[k];if(!M->ob.on)continue;for(int j=0;j<5;j++)if(!((M->m|M->d)>>j&1)&&m->t>M->r[j])M->m|=1<<j;if(m->pred){nm++;continue;}
-    if(!alive(m,M->ob.o)||M->d==31&&m->t>M->t0+2){M->ob.on=0;touch(M);continue;}nm++;
+    if(!alive(m,M->ob.o)||(M->d==31&&m->t>M->t0+2)){M->ob.on=0;touch(M);continue;}nm++;
     if(!M->m||m->t<M->t0+1||(m->n+k)%6)continue;Tgt L[96];int n=foes(m,M->ob.o,M->x,M->z,16,F_ALL,L,96);u8 hit=0;
     for(int a=0;a<n;a++){Tgt t=L[a];if(isAir(m,t)||stays(m,t))continue;V3 p=feet(m,t);if(dxz(p.x,p.z,M->x,M->z)>16)continue;float r=size(m,t)+1.7f;for(int j=0;j<5;j++)if((M->m&~hit)>>j&1){V3 q=mineAt(M,j);if(dxz(p.x,p.z,q.x,q.z)<r&&fab(p.y-q.y)<3)hit|=1<<j;}}
     for(int j=0;j<5;j++)if(hit>>j&1)mineBang(m,k,j);}
   if(m->d.nm!=nm)m->d.nm=nm;}
 // ---- throwing. arg for a strip: how far it is turned, in steps of .2, signed
-void dartOrder(Match*m,int i,int act,int arg){Player*p=&m->p[i];if(m->pred||act!=A_DART&&act!=A_MINES||!alive(m,i)||!p->alive||p->out)return;int k=spItem(m,i);
+void dartOrder(Match*m,int i,int act,int arg){Player*p=&m->p[i];if(m->pred||(act!=A_DART&&act!=A_MINES)||!alive(m,i)||!p->alive||p->out)return;int k=spItem(m,i);
   if(k==I_MINES){Mine M={0};if(!p->inv[k]||!mineAim(m,i,(i8)arg*.2f,&M))return;int a=-1,b=-1,n=0;for(int j=0;j<NMINE;j++){Mine*q=&m->d.mi[j];if(!q->ob.on){if(a<0)a=j;continue;}if(q->ob.o!=i)continue;n++;if(b<0||q->t0<m->d.mi[b].t0)b=j;}if(n>2)a=b;if(a<0)return; // three strips each, the oldest goes
     p->inv[k]--;p->safe=0;M.ob=(Obj){m->d.mi[a].ob.ver+1,1,i};M.m=31;M.t0=m->t;for(int j=0;j<5;j++)M.hp[j]=40;m->d.mi[a]=M;m->d.nm++;EV(m,E_plop,i,.b=I_MINES,.p=V(M.x,flat_(M.x,M.z),M.z));return;}
   Tag T;if(act!=A_DART||k<0||!p->inv[k]||!tagAim(m,i,p->aim.o,p->aim.d,DARTR,0,&T))return;Strike*s=0;for(int j=0;j<NSTRIKE;j++){Strike*q=&m->d.s[j];if(!q->ob.on){s=q;break;}if(!s||q->at<s->at)s=q;}
@@ -114,14 +114,14 @@ static void barrelPull(Match*m,Strike*s,V3 C,float Q){Boom*B=m->w.bm;if(!s->c){s
     b->ob.on=0;b->at=m->t+45;q->p=b->p;q->v=V(0,0,0);q->ob.on=1;q->fuse=0;q->by=255;q->kb=1;q->at=m->t+14;touch(b);touch(q);break;}}}
   int last=m->t>s->at+SLIFE[I_GRAV]-.1f;for(int k=map.nboom;k<map.nboom+KBM&&k<NBM;k++){Boom*b=B+k;if(!b->ob.on)continue;float x=wr(C.x-b->p.x),z=wr(C.z-b->p.z),D=sq(x*x+z*z);if(D>=Q)continue;if(D>1.5f){x=wr(b->p.x+x/D*9*DT);z=wr(b->p.z+z/D*9*DT);b->p=V(x,mx(b->p.y,hfast(x,z)),z);}if(last&&D<5)lightBarrel(m,k,s->ob.o,.02f);}}
 static void grav(Match*m,Strike*s){float Q=SAREA[I_GRAV];V3 C=s->p;
-  for(int n=0;n<NV;n++){Veh*v=&m->v[n];if(!moves(m,v)||s->t.k==T_VEH&&s->t.i==n)continue;if(!m->d.g[n].t&&fab(wr(v->p.x-C.x))>Q)continue;if(guarded(m,v))continue;Ride q=ride(m,&m->d.g[n],C,v->p,v->v,17,5);
+  for(int n=0;n<NV;n++){Veh*v=&m->v[n];if(!moves(m,v)||(s->t.k==T_VEH&&s->t.i==n))continue;if(!m->d.g[n].t&&fab(wr(v->p.x-C.x))>Q)continue;if(guarded(m,v))continue;Ride q=ride(m,&m->d.g[n],C,v->p,v->v,17,5);
     if(q.fling){float l=sq(v->v.x*v->v.x+v->v.z*v->v.z),w=mx(l,40);if(l<=0)l=1;v->v=V(v->v.x/l*w,mx(v->v.y,0)+15,v->v.z/l*w);loose(m,v,7,6);v->latJ=1;EV(m,E_fling,v->o,.p=v->p);continue;}if(q.no)continue;
     unpark(v);if(q.on&&len(v->v)<46)v->v=add(v->v,mul(q.e,30*DT));float w=(q.k>BAND?2.5f:lerp(12,8,q.k/BAND))*(wide(v)?.7f:1)*DT,d=mn(w,mx(0,q.D-1.5f)),a=v->p.x+q.n.x*d,b=v->p.z+q.n.z*d;
     v->p=V(wr(a),mx(v->p.y+mx(0,hfast(a,b)-hfast(v->p.x,v->p.z)),0)+(VD[v->type].heli?cl(C.y+3-v->p.y,-6,6)*DT:0),wr(b));}
   for(int i=0;i<NP;i++)if(footIn(m,s,i)){Player*p=&m->p[i];DartP*g=&p->dp;if(!g->g.t&&fab(wr(p->p.x-C.x))>Q)continue;V3 tot=add(p->v,p->pull);Ride q=ride(m,&g->g,C,p->p,V(p->v.x+g->gp.x,0,p->v.z+g->gp.z),9,2.5f);g->gp=V(0,0,0);
     if(q.fling){float l=sq(tot.x*tot.x+tot.z*tot.z);if(l<=0)l=1;p->v=V(-q.n.x*8+tot.x/l*20,15,-q.n.z*8+tot.z/l*20);p->ground=0;p->glide=m->t+6;EV(m,E_fling,i,.p=p->p);}
     else if(!q.no){if(q.on)g->gp=mul(q.e,mn(12,q.k*4+g->g.t*14));p->pull=add(g->gp,mul(q.n,q.k>BAND?2.2f:mn(q.D*3,lerp(11,8.5f,q.k/BAND))));}}
-  if(m->pred)return;NEARU(m,C.x,C.z,Q,j){Unit*e=&m->u[j];if(!UD[e->type].spd||s->t.k==T_UNIT&&s->t.i==j||fab(e->y-C.y)>18)continue;Rel q=rel(C,ux(m,e),uz(m,e));if(q.D>Q||q.D<1.5f)continue;float w=(e->type==U_boss?2:e->type==U_brute?6:10)*DT;moveU(e,q.x*w,q.z*w);}
+  if(m->pred)return;NEARU(m,C.x,C.z,Q,j){Unit*e=&m->u[j];if(!UD[e->type].spd||(s->t.k==T_UNIT&&s->t.i==j)||fab(e->y-C.y)>18)continue;Rel q=rel(C,ux(m,e),uz(m,e));if(q.D>Q||q.D<1.5f)continue;float w=(e->type==U_boss?2:e->type==U_brute?6:10)*DT;moveU(e,q.x*w,q.z*w);}
   barrelPull(m,s,C,Q);}
 // ---- air strike and shock marker: bombs follow it, a little behind, for ten seconds
 static void bombs(Match*m,Strike*s){if(m->pred||m->t<s->at+2||m->t<s->c)return;s->c=m->t+.5f;int o=s->ob.o,u=up_(s);V3 C=s->p;for(int j=0;j<NBM;j++){const Boom*b=&m->w.bm[j];if(b->ob.on&&dxz(b->p.x,b->p.z,C.x,C.z)<17)lightBarrel(m,j,o,.1f);}
@@ -141,7 +141,7 @@ typedef struct{float range,dmg,rate,low,splash;}TurT;static const TurT TU[3]={{0
 void turretStep(Match*m,Veh*v){int k=v-m->v,o=v->o;Turret*t=&m->d.tu[k];int ty=o<NP?R(m,o,C_turret):0;if(ty>2)ty=2;if(t->ob.on!=ty||t->ob.o!=o){t->ob.on=ty;t->ob.o=o;t->t.k=0;t->scan=0;t->cool=0;t->yaw=0;touch(t);}if(!ty||m->pred)return;
   const TurT*T=&TU[ty];const VehT*d=&VD[v->type];int slot=v->type==V_bike?0:v->type==V_car||v->type==V_heli?1:v->type==V_truck?2:(int)d->slot;const float*mt=d->mount[slot%(d->nm?d->nm:1)];
   if(v->upY<=.3f||m->t<v->empT||guarded(m,v))return;V3 at=add(v->p,qrot(v->q,V(mt[0],mt[1],mt[2])));if(!v->driver){int on=0;for(int c=0;c<NP&&!on;c++)on=alive(m,c)&&dxz(map.core[c].x,map.core[c].z,v->p.x,v->p.z)<60;const Player*p=&m->p[o];if(!on&&!(p->alive&&!p->out&&dxz(p->p.x,p->p.z,v->p.x,v->p.z)<40))return;}
-  V3 s;float r;if(m->t>=t->scan||t->t.k&&!spot(m,t->t,&s,&r)){t->scan=m->t+.3f;Tgt was=t->t,L[160],B={0,0,0};float S[160];int n=foes(m,o,at.x,at.z,T->range,F_ALL,L,160),c=0;
+  V3 s;float r;if(m->t>=t->scan||(t->t.k&&!spot(m,t->t,&s,&r))){t->scan=m->t+.3f;Tgt was=t->t,L[160],B={0,0,0};float S[160];int n=foes(m,o,at.x,at.z,T->range,F_ALL,L,160),c=0;
     for(int j=0;j<n;j++){Tgt q=L[j];V3 p=feet(m,q);if(stays(m,q)&&fab(p.y-at.y)>13)continue;int air=isAir(m,q);float D=dxz(p.x,p.z,at.x,at.z);if(D>T->range*(air||!T->low?.95f:.76f))continue;int arm=q.k==T_UNIT?UD[m->u[q.i].type].armor>0:q.k==T_VEH;L[c]=q;S[c++]=D+(ty==1&&arm?40:0)-(T->low&&air?60:0);}
     while(c){int b=0;for(int j=1;j<c;j++)if(S[j]<S[b])b=j;if(spot(m,L[b],&s,&r)&&open_(m,V(at.x,at.y+.5f,at.z),s,1)){B=L[b];break;}c--;L[b]=L[c];S[b]=S[c];}
     t->t=B;if(!same(was,B)||was.g!=B.g)touch(t);}

@@ -10,7 +10,7 @@ typedef struct{float a,b,lane,len,at,n;}Edge;typedef struct{float x,y,z,s;}RailP
 typedef struct{const float*H;const u8*sf;const V3*core;const Prop*prop;const Stat*st;const Super*sup;const Tunnel*tun;const Site*site;const i32*link;const P2*node;const Edge*edge;const P2*pt;const float*misc;const RailP*rail;const Pack*pack;const V3*boom;const Spike*spike;const float*gate;const float*lot;
   int nprop,nst,nsup,ntun,nsite,nlink,nnode,nedge,npt,nrail,npack,nboom,nspike,ngate,nlot;float raillen,railoff,skx,skz,SKY,SKR,ringR,s0;u16*sg,*sn,*pg,*pn;}Map; // pg, pn: the same for props, 30 m squares. sg: where the list of a 7.5 m square starts in sn
 extern Map map;
-void map_init(const void*file,void*scratch);u32 map_scratch(void);
+int map_init(const void*file,u32 len,void*scratch);u32 map_scratch(void);
 SF_(float) hat(int i,int j){return map.H[(j+NW)%NW*NW+(i+NW)%NW];}
 SF_(float) hfast(float x,float z){float fx=(x+HALF)/2.5f,fz=(z+HALF)/2.5f;int i=ifl(fx),j=ifl(fz);float u=fx-i,v=fz-j;return lerp(lerp(hat(i,j),hat(i+1,j),u),lerp(hat(i,j+1),hat(i+1,j+1),u),v);}
 float ground(float x,float z,V3*n); // the smooth ground wheels run on. n: which way it faces, or 0
