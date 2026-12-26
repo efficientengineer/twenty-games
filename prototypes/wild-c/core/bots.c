@@ -7,7 +7,7 @@ void bot_think(Match*m,int i){Ball*b=m->b+i;Bot*a=&b->b;int k=a->k,due=(m->n+i)%
   // holding a punch: aim every step, let go when it is charged and they are in reach
   if(b->pw==1){Ball*o=a->ptgt>=0?m->b+a->ptgt:0;V3 d;if(a->up)d=a->up==2?V(a->dir.x,.12f,a->dir.z):V(a->dir.x*.6f,1.2f,a->dir.z*.6f);else if(!o||!o->on||b->ph>2.5f){b->pw=0;a->k&=~K_PUNCH;goto drive;}else{d=wv(o->p,p);float l=len(d);d=add(d,mul(o->v,l/55));if(b->pc>=a->pc&&l<56)k&=~K_PUNCH;}a->ay=yawTo(d);a->ap=masin(norm(d).y);a->k=k;}
   drive:if(!due&&b->pw!=1)goto put;
-  if(due){if((m->n+i)%30==0||a->tgt<0||!m->b[a->tgt].on)pick(m,i);Ball*o=a->tgt>=0?m->b+a->tgt:0;float s=b->speed,yv=s>4?yawTo(b->v):b->yaw,D=o?len(wv(o->p,p)):99;k&=K_PUNCH|K_HOOK;
+  if(due){if(((m->n+i)%30==0&&m->t>a->turnT+2)||a->tgt<0||!m->b[a->tgt].on)pick(m,i);Ball*o=a->tgt>=0?m->b+a->tgt:0;float s=b->speed,yv=s>4?yawTo(b->v):b->yaw,D=o?len(wv(o->p,p)):99;k&=K_PUNCH|K_HOOK;
     if(!b->ground&&pitAt(p.x,p.z,0)>=0&&b->v.y<1&&b->air>.15f){ // falling: punch up, or hook the rim
       float B=60;V3 e=p;for(int n=0;n<16;n++)for(float r=3;r<B;r+=3){float x=p.x+msin(n*.3927f)*r,z=p.z+mcos(n*.3927f)*r;if(pitAt(x,z,1)<0){B=r;e=V(x,hfast(x,z),z);}}
       if(B<60){V3 d=wv(e,p);a->dir=norm(V(d.x,0,d.z));a->ay=yawTo(d);a->ap=.3f;k|=K_F|K_BOOST;if(!b->pw&&p.y<e.y-3&&m->t>=mx(a->fiT,mx(b->puT,b->stunT))){k|=K_PUNCH;a->up=1;a->pc=.35f+rnd(m)*.6f;a->sideT=m->t+a->pc;}if(!b->r.k&&p.y<e.y+5&&m->t>=mx(b->grT,b->stunT)&&rnd(m)<.12f){hookAt(m,i,-1,wrap(V(e.x+a->dir.x*3,e.y+.3f,e.z+a->dir.z*3)));k|=K_HOOK;a->hkE=m->t+1.5f;}}
@@ -28,6 +28,9 @@ void bot_think(Match*m,int i){Ball*b=m->b+i;Bot*a=&b->b;int k=a->k,due=(m->n+i)%
       else if(D>62&&m->t>=mx(a->fiT,b->puT)&&clear_(b,yv,30)&&fab(ang(yg-yv))<.3f){k|=K_PUNCH;a->up=2;a->dir=norm(b->v);a->pc=.3f+rnd(m)*.3f;a->sideT=m->t+a->pc;a->fiT=m->t+5+rnd(m)*3;}}
     // hooked: some punch back
     if(!b->pw&&m->t>a->esN&&m->t>=mx(b->puT,b->stunT)){int h=hooker(m,i);if(h>=0&&m->b[h].r.t>.3f){a->esN=m->t+2;if(rnd(m)<.6f){a->esN=m->t+4+rnd(m)*3;k|=K_PUNCH;a->ptgt=h;a->pc=.1f;a->up=0;}}}
+    // side by side at the same speed nobody gets hurt: turn off and look for someone else
+    if(o&&D<7&&len(sub(b->v,o->v))<5)a->queue++;else if(a->queue)a->queue--;if(a->queue>6&&!b->pw){a->queue=0;a->sideT=a->turnT=m->t+1.1f;a->side=rnd(m)<.5f;a->tgt=-1;for(int n=0;n<8&&a->tgt<0;n++){int j=rnd(m)*m->np;if(j!=i&&m->b[j].on&&dxz(m->b[j].p.x,m->b[j].p.z,p.x,p.z)<120)a->tgt=j;}}
+    if(m->t<a->turnT){float y=yv+(a->side?1.3f:-1.3f);if(clear_(b,y,8+s*.6f))a->ay=y;k=(k&~K_BRAKE)|K_F;}
     a->stuck=s<1.5f&&b->ground?a->stuck+1:0;if(a->stuck>8){a->stuck=0;a->rev=m->t+1.2f;a->side=rnd(m)<.5f;}if(m->t<a->rev)k=(k&~(K_F|K_BOOST))|K_B|(a->side?K_L:K_R);
     a->k=k;}
   put:if(a->up&&b->pw==1&&m->t>a->sideT)a->k&=~K_PUNCH;if(!b->pw&&a->k&K_PUNCH&&b->latJ==2)a->k&=~K_PUNCH;if(a->k&K_HOOK&&(m->t>a->hkE||!b->r.k||(b->r.k==ROPE_WORLD&&b->ground&&dxz(b->r.p.x,b->r.p.z,p.x,p.z)<5+b->speed*.12f)))a->k&=~K_HOOK;if(b->pw==2)a->k&=~K_PUNCH;

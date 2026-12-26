@@ -5,7 +5,7 @@ enum{K_F=1,K_B=2,K_L=4,K_R=8,K_BRAKE=16,K_BOOST=32,K_PUNCH=64,K_HOOK=128};
 typedef struct{u8 k;i8 pad;i16 pit;u16 yaw;}In;
 enum{ROPE_NO,ROPE_WORLD,ROPE_BALL};
 typedef struct{u8 k,o,low,in,nd,go,hop,set;i8 sd;V3 p;float L,t,hd,rv;}Rope;
-typedef struct{float ay,ap,think,stuck,rev,fiT,hkT,hkE,pc,esN,sideT;i16 tgt,ptgt;u8 k,up,side;V3 dir;}Bot;
+typedef struct{float ay,ap,think,stuck,rev,fiT,hkT,hkE,pc,esN,sideT,turnT;i16 tgt,ptgt;u8 k,up,side,queue;V3 dir;}Bot;
 typedef struct{V3 p,v,pv,n;float yaw,yaw0,boost,air,pct,speed;
   float stunT,safeT,punT,puT,bnT,softT,softV,offT,hitT,thT,grT,backT,landV; // moments, not counters
   u8 on,ground,latJ,fly,boosting,braking,lives,bot,out;i16 by,sup;

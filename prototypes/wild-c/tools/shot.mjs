@@ -1,0 +1,9 @@
+// Pictures and cost: node tools/shot.mjs out-prefix [players] [seconds in] [touch]
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');const [,,out='build/s',np='32',sec='12',touch]=process.argv;
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await b.newContext({viewport:touch?{width:844,height:390}:{width:1280,height:720},hasTouch:!!touch}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()!=='log')err.push(m.text())});
+await p.goto('file://'+process.cwd()+'/build/index.html?low'+(touch?'&touch':''));await p.waitForFunction('window.READY',{timeout:9000}).catch(async e=>{console.log(err,await p.evaluate(()=>document.getElementById('m').textContent));process.exit(1)});await p.waitForTimeout(700);await p.screenshot({path:out+'-menu.png'});
+await p.evaluate(n=>{localStorage.wild0=n},np);await p.reload();await p.waitForFunction('window.READY');await p.waitForTimeout(400);await p.keyboard.press('Enter');await p.waitForTimeout(300);
+const st=()=>p.evaluate(()=>({draws:X.stat(0),tris:X.stat(1),quads:X.stat(2),scr:X.stat(3),step:X.stat(4),alive:X.stat(5)}));await p.evaluate(s=>X.auto_(1,s),+sec);
+for(let i=0;i<4;i++){await p.waitForTimeout(700);await p.screenshot({path:out+'-'+i+'.png'});console.log(JSON.stringify(await st()))}
+// the script's own cost, without the drawing the software card does afterwards
+console.log('ms a frame in script',await p.evaluate(async()=>{COST.js=COST.n=0;await new Promise(r=>setTimeout(r,4000));return[(COST.js/COST.n).toFixed(2),COST.n]}),'200 steps',await p.evaluate(()=>{const t=performance.now();X.bench(200);return((performance.now()-t)/200).toFixed(4)}),'errors',err);await b.close();
