@@ -86,10 +86,32 @@ Script time a second: playing 401 ms at first, 176 now. Saver 152 (the rules sti
 
 A phone whose processor is the slow part now first gets slower maps and numbers and fewer far units, then no shadows (`lite`), before it loses sharpness.
 
+## Third pass: the graphics card
+Counted with `tools/pixels.mjs` (dots painted by each drawing) and `tools/ops.mjs` (what each compiled shader works out for a dot). Phone page, 1055 x 487 dots, eight pictures from seven minutes into a match. These are counts and a software renderer, not a phone.
+
+| | Before | Now |
+|---|---|---|
+| Work for a dot of the screen (sums + 4 x slow functions + 16 x texture reads, the weights are a guess) | 550 to 590 | 175 to 180 |
+| Texture reads for a dot of the screen | 15 to 16 | 5 |
+| Drawing a million more dots in software | 140 ms | 87 ms |
+
+- Solid things paint 0.8 to 0.85 of the screen: hardly any overdraw, so sorting has nothing to win. See-through things paint 0.2 to 0.7. Before, 95% of the work was lit ground and objects.
+- Shadows were 17 reads a dot. The shadow map is now a depth picture the card compares and smooths itself: 4 reads (`SUND`).
+- Light, tone mapping and colour space are worked out per corner, in the sun and in the shade; a dot only mixes the two (`cheap`). The ground keeps its tones per dot, because its picture is in between. Flat-shaded and two-sided things keep the old way.
+- Old and new pictures of the same scene, phone and desktop: mean difference 0.2 to 0.3 of 255 where nothing moved. The fine grain of the ground is a touch softer far away on phones.
+- While you are down a phone draws 30 pictures a second. Script time a second: start screen 35 ms, playing 165, saver 137, paused 22.
+- Script time a picture did not change in this pass: 16 to 20 ms at 4 times slower, before and after.
+
+Tried and left out:
+- Far bots' vehicles worked out at half the steps: 60 matches with, 60 without. Length, level and kills the same, but 5% off the rules (2.27 to 2.15 ms a step) and fewer crates for bots (3.20 +-0.06 to 3.00 +-0.05). Not worth it.
+- 30 pictures a second while nothing moves: your own troops are nearly always close by, so it hardly ever happened.
+- Shadows every second picture, not tried: a fast vehicle moves over half a metre between two pictures, so its shadow should jump.
+
+**Speed test** (start screen, or the pause screen of a match against bots): the same 20 seconds of a busy match, driven by itself, then one screenful of numbers to send as a screenshot.
+
 ## Only a real phone can tell
 Pictures a second and heat after 15 minutes, battery use with and without the saver, whether 1.25 dots per CSS pixel is limited by the graphics card or the processor, whether the 1024 shadows look rough, how even 90 Hz screens feel.
 
 ## Left
-- Physics of far bots at half the steps: would touch how bots drive, so not without balance runs.
 - Rules in a worker, drawing in another (OffscreenCanvas): the page reads the match state directly in hundreds of places.
 - On a phone the choice of nine weapons runs off the bottom of the screen.
