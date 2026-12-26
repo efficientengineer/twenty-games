@@ -53,7 +53,7 @@ MOD('old',{
       // flamethrower
       fball:{stat(i,s){s.dmg*=4.3;s.rate*=.16;s.range=75;s.bot=48;s.rad=4;s.v0=70;s.lift=1;s.g=5},
         fire({s,o,d}){S.shots.push({...lob(o,d,s),dmg:s.dmg,r:s.rad,s,fb:1});ev('thump')},aid:()=>null,
-        bot({i,W,T,s,d,D,p}){if(rand()<.35)return;const q={x:s.x,y:s.y,z:s.z};ev('boom',{p:q,r:W.rad*.7});area(i,q,W.rad,d*.8);AUG.fball.hit(i,W,T[0],T[1],q,d)},
+        bot({i,W,T,s,d,D,p}){if(rand()<[.55,.35,.05][S.skill(i)])return;const q={x:s.x,y:s.y,z:s.z};ev('boom',{p:q,r:W.rad*.7});area(i,q,W.rad,d*.8);AUG.fball.hit(i,W,T[0],T[1],q,d)},
         hit(i,s,k,o,p,D){if(!'evp'.includes(k))return;const id=k+(k==='p'?o:o.id)+'_'+i;if(S.burn.has(id))deal(i,k,o,D*.8);S.burn.set(id,{i,k,o,t:S.t+4,d:9*atkOf(i)})}},
       blue:{stat(i,s){s.range*=2.2;s.bot*=2.1;s.thin=.4;s.dmg*=1.1}},
       after:{stat(i,s){s.dmg*=1.3},shot(i,s,o,d,v){if(i===S.me&&v)kick(v,mul(d,.16))}},

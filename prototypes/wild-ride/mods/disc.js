@@ -57,7 +57,7 @@ MOD('disc',{
       const go=hot=>{st.hot=hot;st.wait=st.q=st.hotT=0;g.cool=Math.min(g.cool,0);return true};
       if(st.q>T)return go(1);if(up){if(T<st.hotT)return go(1);st.wait=1}if(st.wait&&T>=st.cd&&g.cool<=0)return go(0);return false},
     fire({i,s,o,d,v,g}){const [m,e]=aimed(s,o,d,v);throwIt(i,s,m,e,v,st.hot,0);g.cool=0},
-    bot({i,p,v,W:s,T,s:at,o,far}){if(D[i]&&D[i].md!==2||S.t<(p.dcT||0))return;const t=far/W.spd,u=T[0]==='v'?T[1].vel:T[0]==='e'?{x:T[1].vx||0,z:T[1].vz||0}:{x:0,z:0},e=.045*far,q=V(wr(at.x-o.x)+u.x*t+(rand()-.5)*e,at.y-o.y,wr(at.z-o.z)+u.z*t+(rand()-.5)*e);throwIt(i,s,o,norm(q),v,rand()<(s.a==='juggle'?.75:.4)&&S.t<(p.dcT||0)+.7?1:0,far);if('guided halt tnt'.includes(s.a))D[i].tg=T}};
+    bot({i,p,v,W:s,T,s:at,o,far}){if(D[i]&&D[i].md!==2||S.t<(p.dcT||0))return;const t=far/W.spd,u=T[0]==='v'?T[1].vel:T[0]==='e'?{x:T[1].vx||0,z:T[1].vz||0}:{x:0,z:0},sk=S.skill(i),e=[.08,.045,.008][sk]*far,q=V(wr(at.x-o.x)+u.x*t+(rand()-.5)*e,at.y-o.y,wr(at.z-o.z)+u.z*t+(rand()-.5)*e);throwIt(i,s,o,norm(q),v,rand()<(sk>1?.95:s.a==='juggle'?.75:sk?.4:.15)&&S.t<(p.dcT||0)+.7?1:0,far);if('guided halt tnt'.includes(s.a))D[i].tg=T}};
   // where a throw would go now
   S.discPath=()=>{const v=P.vehicle;if(!S.input.fire||!P.alive||P.out||v&&(!S.aim||v.d.jet)||gunOf(S.me)!=='disc')return null;const s=gunStats(),[m,e]=aimed(s,v?S.aim.o:S.eye(),v?S.aim.d:S.look(),v),q=make(S.me,s,m,e,v,0,0),L=[q.p],B=[],hit=[];
     while(q.path<q.max-1&&q.n<=W.bn&&L.length<90){const a=q.p,r=fly(q,2*DT);if(r==='b'){B.push(q.p);if(q.n>W.bn)break}L.push(q.p);if(r==='p')break;touch(S.me,a,q.p,(k,o,p)=>{if(hit.length<12&&!hit.some(h=>h[1]===o))hit.push([p,o,k==='v'?o.d.half[2]:k==='e'?ENEMY[o.type].r+.5:1])})}return{L,B,hit}};
@@ -70,7 +70,7 @@ MOD('disc',{
   const r4=x=>Math.round(x*4);
   return{
     step(){for(let i=0;i<D.length;i++){const q=D[i];if(!q)continue;const h=home(i);if(!h){D[i]=null;ev('dlost',{p:q.p});if(i===S.me)st.cd=S.t+1;continue}
-      const a=q.p;if(q.md===2){if(!q.g&&S.waOf(i,'disc')!=='orbit')D[i]=null;else circle(q,h);continue}if(q.md===1){if(hold(q)){if(q.er){q.p=add(q.p,mul(q.er,.12));q.er=mul(q.er,.88)}}else turn(q);continue}if(q.ret){if(back(q,h)){caught(q);continue}}else{if(q.s.a==='guided'&&!q.g)steer(q);const r=fly(q,DT);if(r==='b'){q.see.clear();burst(q);ev('dbounce',{p:q.p,n:q.n})}else if(r==='s')ev('dskim',{p:q.p});if(q.n>W.bn||q.path>=q.max-.5||q.rc&&q.path>=W.min||q.far&&!q.g&&(q.path>q.far+12||(q.s.a==='halt'||q.s.a==='tnt')&&close(q)))turn(q)}
+      const a=q.p;if(q.md===2){if(!q.g&&S.waOf(i,'disc')!=='orbit')D[i]=null;else circle(q,h);continue}if(q.md===1){if(hold(q)){if(q.er){q.p=add(q.p,mul(q.er,.12));q.er=mul(q.er,.88)}}else turn(q);continue}if(q.ret){if(back(q,h)){caught(q);continue}}else{if(q.s.a==='guided'&&!q.g)steer(q);const r=fly(q,DT);if(r==='b'){q.see.clear();burst(q);ev('dbounce',{p:q.p,n:q.n})}else if(r==='s')ev('dskim',{p:q.p});if(q.n>W.bn||q.path>=q.max-.5||q.rc&&q.path>=W.min||q.far&&!q.g&&(q.path>q.far+(S.skill(i)>1?2:12)||(q.s.a==='halt'||q.s.a==='tnt')&&close(q)))turn(q)}
       if(Math.abs(q.p.x-wr(q.p.x))+Math.abs(q.p.z-wr(q.p.z))>1)q.p=V(wr(q.p.x),q.p.y,wr(q.p.z));
       if(q.g){if(q.er){const e=mul(q.er,.12);q.p=add(q.p,e);q.er=sub(q.er,e)}}else{cut(q,a);if(i===S.me)things(q)}}},
     // your disc, and the bots' if this page runs them: owner, place, heading, pitch, speed, state

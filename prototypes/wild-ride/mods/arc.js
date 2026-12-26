@@ -33,8 +33,8 @@ MOD('arc',{
       aid:()=>null,
       // bots hold less well, and let it cool in time
       bot({i,p,v,W,T,s,D,d}){const a=A[i],sr=Math.min(W.rate,6),m=up(v);if(a.oh||a.rest)return;let q=null;if(a.o!=null&&S.t-a.hit<.6){const c=spotOf([a.k,a.o]);if(c&&Math.hypot(wr(c.x-m.x),c.y-m.y,wr(c.z-m.z))-c.r<W.range*W.hold&&open(m.x,m.y,m.z,c,1))q={k:a.k,o:a.o,p:tall(a.k,a.o,c)}}
-        if(!q)q={k:T[0],o:T[1],p:tall(T[0],T[1],s)};q.off=.3;q.far=0;const n=W.rate/sr;if(X.rand()<.12){a.on=S.t;warm(i,W,n/W.rate);return}
-        burn(i,W,q,m,D,W.dmg*n,n);if(W.white&&a.r>.2&&v.ground&&!v.remote){const u=v.body.linvel();v.body.setLinvel(V(u.x*.7,u.y,u.z*.7),true)}warm(i,W,n/W.rate);if(a.h>.9&&!a.oh&&!s0(W)||W.siph&&a.si>=1&&X.gunsOf(i).length>1)a.rest=1}};
+        if(!q)q={k:T[0],o:T[1],p:tall(T[0],T[1],s)};const sk=S.skill(i);q.off=[.5,.3,.05][sk];q.far=0;const n=W.rate/sr;if(X.rand()<[.25,.12,.01][sk]){a.on=S.t;warm(i,W,n/W.rate);return}
+        burn(i,W,q,m,D,W.dmg*n,sk>1?n*1.5:n);if(W.white&&a.r>.2&&v.ground&&!v.remote){const u=v.body.linvel();v.body.setLinvel(V(u.x*.7,u.y,u.z*.7),true)}warm(i,W,n/W.rate);if(a.h>.9&&!a.oh&&!s0(W)||W.siph&&a.si>=1&&X.gunsOf(i).length>1)a.rest=1}};
     // a hot arc gun is no use to a bot: it takes its other weapon
     X.AUG.arc={stat(i,s){const a=A[i];if(s.k==='arc'){if(PL[i].bot&&(a.oh||a.rest))s.bot=1}else if(a.si&&S.t<a.siT)s.dmg*=1+.7*a.si}};
     Object.assign(X.AUG,{fork:{stat(i,s){s.fork=16}},melt:{stat(i,s){s.melt=1;s.vent*=.6}},siphon:{stat(i,s){s.siph=1}},lockdn:{stat(i,s){s.lockd=1}},aircool:{stat(i,s){s.cold=1}},whiteh:{stat(i,s){s.white=1}}});
