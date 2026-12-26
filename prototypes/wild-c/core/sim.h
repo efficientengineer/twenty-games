@@ -1,0 +1,32 @@
+// One match in one flat block: a copy of the bytes is a save, a hand-over, or what a server keeps. No pointers, nothing allocated
+#pragma once
+#include "base.h"
+enum{K_F=1,K_B=2,K_L=4,K_R=8,K_BRAKE=16,K_BOOST=32,K_PUNCH=64,K_HOOK=128};
+typedef struct{u8 k;i8 pad;i16 pit;u16 yaw;}In;
+enum{ROPE_NO,ROPE_WORLD,ROPE_BALL};
+typedef struct{u8 k,o,low,in,nd,go,hop,set;i8 sd;V3 p;float L,t,hd,rv;}Rope;
+typedef struct{float ay,ap,think,stuck,rev,fiT,hkT,hkE,pc,esN,sideT;i16 tgt,ptgt;u8 k,up,side;V3 dir;}Bot;
+typedef struct{V3 p,v,pv,n;float yaw,yaw0,boost,air,pct,speed;
+  float stunT,safeT,punT,puT,bnT,softT,softV,offT,hitT,thT,grT,backT,landV; // moments, not counters
+  u8 on,ground,latJ,fly,boosting,braking,lives,bot,out;i16 by,sup;
+  u8 pw;float pt,ph,pc,ps,pcap,puD;V3 pe,pw_,pd;u8 pset;
+  In in;Rope r;Bot b;u16 kos;float outT;}Ball;
+typedef struct{u8 k,big;i16 a,b;float v;V3 p,q;}Ev;
+enum{E_HIT=1,E_CRUNCH,E_CLANG,E_KO,E_PUNCH,E_CHARGE,E_SLAM,E_HOOK,E_UNHOOK,E_SNAP,E_YANK,E_LAND,E_JUMP,E_TREE,E_SPAWN,E_OUT,E_WIN};
+#define NEV 512
+#define GN 32 // squares of 10 m
+#define MAXPAIR 1600
+typedef struct{u32 n,rs,nev;float t;i16 np,alive,win;u8 phase;u32 gone[8];i16 g[GN*GN],nx[NP];float last[MAXPAIR];u16 lastA[MAXPAIR],lastB[MAXPAIR];Ball b[NP];Ev ev[NEV];}Match;
+// ---- the world, the same for every match
+typedef struct{float x,z,r,k,s;}Pit;typedef struct{float t,x,y,z,r,h;}Still;typedef struct{float x,z,ux,uz,l,w,vh,vy,soft;}Super;typedef struct{i32 v,nv,i,ni,ox,oz,y0,y1;}Part;
+typedef struct{const i16*H;const u8*sf;const Pit*pit;const Still*st;const V3*ring;const Super*sup;const u8*col;const char*name;const Part*part;const u8*vtx;const u16*idx;const float*adv;const u8*font;int npit,nst,nring,nsup,npart,nvtx,nidx;float roof;i8 pitc[GN*GN];float ps[16][4];i16 sg[GN*GN+1],sn[512];}World;
+extern World W_;
+#define LOW (-85.f)
+#define BR 1.25f
+int world_init(const void*file,u32 len);
+float ground(float x,float z,V3*n);float hfast(float x,float z);int pitAt(float x,float z,float o);
+void m_init(Match*m,u32 seed,int np);void m_step(Match*m);void m_in(Match*m,int i,In in);
+void aimRay(const Ball*b,V3*o,V3*d);int hookAim(Match*m,int i,int*ball,V3*p);int hooker(const Match*m,int i);
+void bot_think(Match*m,int i);int rayWorld(V3 o,V3 d,float max,const Match*m,float*t);int seen(const Match*m,V3 a,V3 b);
+float rnd(Match*m);void hookAt(Match*m,int i,int ball,V3 p);
+#define FORNEAR(m,X,Z,R,q) for(int _r=1+(int)((R)/10),_a=-_r;_a<=_r;_a++)for(int _b=-_r;_b<=_r;_b++)for(int q=(m)->g[((int)((wr(X)+HALF)*.1f)+_a+GN*2)%GN*GN+((int)((wr(Z)+HALF)*.1f)+_b+GN*2)%GN];q>=0;q=(m)->nx[q])
