@@ -1,11 +1,18 @@
 #pragma once
 typedef unsigned char u8;typedef signed char i8;typedef unsigned short u16;typedef short i16;typedef unsigned int u32;typedef int i32;typedef unsigned long long u64;
-#define NP 200
+#define NP 8192
 #define DT (1.f/60)
 #define SUB 2
 #define HH (DT/SUB)
-#define SIZE 320.f
-#define HALF 160.f
+// the map is one tile of 320 m, repeated KT times each way: more people get more room, and the picture costs the same. The step of a match sets how far it is around
+#define TS 320.f
+#define KMAX 6
+#ifdef __wasm__
+#define TLS_
+#else
+#define TLS_ _Thread_local
+#endif
+extern TLS_ float SIZE,HALF;
 typedef struct{float x,y,z;}V3;typedef struct{float x,y,z,w;}Q4;
 // ---- maths of our own: the same bits on every machine, which is what makes a prediction come true, and no library in the wasm build
 #define PI 3.14159265f
@@ -21,6 +28,7 @@ SF_(float) sgn(float x){return x>0?1:x<0?-1:0;}
 SF_(float) appr(float a,float b,float d){return a<b?mn(b,a+d):mx(b,a-d);}
 SF_(int) ifl(float x){int i=(int)x;return i-(x<i);}
 SF_(float) wr(float d){return d<HALF&&d>=-HALF?d:d-SIZE*ifl(d/SIZE+.5f);}
+SF_(float) tw(float d){return d<160&&d>=-160?d:d-TS*ifl(d*(1/TS)+.5f);} // to the nearest copy of something in the map
 SF_(float) msin(float x){x-=2*PI*ifl(x/(2*PI)+.5f);if(x>PI/2)x=PI-x;else if(x<-PI/2)x=-PI-x;float s=x*x;return x*(1+s*(-1.6666654e-1f+s*(8.3321608e-3f+s*-1.9515295e-4f)));}
 SF_(float) mcos(float x){return msin(x+PI/2);}
 SF_(float) mtan(float x){return msin(x)/mcos(x);}
@@ -50,6 +58,7 @@ SF_(float) masin(float x){x=cl(x,-1,1);return matan2(x,sq(mx(0,1-x*x)));}
 SF_(float) mln(float x){union{float f;u32 u;}c={x};int e=(int)(c.u>>23)-127;c.u=(c.u&0x7fffff)|0x3f800000;float y=(c.f-1)/(c.f+1),z=y*y;return e*.69314718f+2*y*(1+z*(.33333333f+z*(.2f+z*.14285714f)));}
 SF_(float) mpow(float a,float b){float x=b*mln(a);int k=ifl(x/.69314718f+.5f);x-=k*.69314718f;union{u32 u;float f;}c={(u32)(k+127)<<23};return a<=0?0:c.f*(1+x*(1+x*(.5f+x*(.16666667f+x*(.04166667f+x*.00833333f)))));}
 SF_(V3) wv(V3 a,V3 b){return V(wr(a.x-b.x),a.y-b.y,wr(a.z-b.z));} // from b to a, the short way round
+SF_(V3) twv(V3 a,V3 b){return V(tw(a.x-b.x),a.y-b.y,tw(a.z-b.z));}
 SF_(V3) look(float y,float p){float c=mcos(p);return V(-msin(y)*c,msin(p),-mcos(y)*c);}
 SF_(V3) fwd_(Q4 q){return qrot(q,V(0,0,-1));}
 SF_(V3) wrap(V3 p){return V(wr(p.x),p.y,wr(p.z));}

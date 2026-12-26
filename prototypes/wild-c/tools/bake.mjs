@@ -33,13 +33,14 @@ for(const p of map.pits){const n=Math.round(p.r*.55);for(let i=0;i<n;i++){const 
 for(const m of map.masts){cyl(S_,.45,1.1,m.h,8,0xdfe3e6,[m.x,m.y+m.h/2,m.z]);for(let i=1;i<6;i+=2)cyl(S_,.9-.1*i,.98-.1*i,3,8,0xffc93a,[m.x,m.y+i*m.h/6,m.z],[],0,0);for(const n of m.nodes){const X=wr(n.x-m.x),Z=wr(n.z-m.z),l=Math.hypot(X,Z);box(S_,.34,.34,l,0x59636c,[m.x+X/2,n.y+.9,m.z+Z/2],[0,Math.atan2(X,Z),0]);tor(S_,.8,.2,12,5,0xffc93a,[m.x+X,n.y,m.z+Z],0,[Math.PI/2,Math.atan2(X,Z),0])}}
 for(const p of map.props){if(p.t==='post'){cyl(S_,.09,.12,1.1,5,0xf2f0e8,[p.x,p.y+.55,p.z]);box(S_,.2,.16,.2,0xff8a1a,[p.x,p.y+1,p.z])}if(p.t==='rock')mesh(S_,...(()=>{const P=[],I=[],n=7,m=5;for(let j=0;j<=m;j++)for(let i=0;i<n;i++){const a=j/m*Math.PI,b=i/n*6.283,q=p.r*(.85+.3*((Math.sin(i*12.9+j*78.2+p.x)*43758.5)%1+1)%1*.6+.1);P.push([Math.sin(a)*Math.cos(b)*q,Math.cos(a)*q,Math.sin(a)*Math.sin(b)*q])}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n;I.push(a,b,a+n,b,b+n,a+n)}return[P,I]})(),0x8f8a80,0,[p.x,p.y+p.r*.25,p.z])}
 // ---- things drawn many times: ball near, ball far, tree, tuft, dart of the hook
-const near=[],far=[],tree=[],tuft=[],BR=1.25,K=[0x59636c,0x3a4249,0xe9edf0],shell=(j,i)=>Math.abs(j-.5)<.05?-2:Math.abs(j-.5)<.15?K[2]:K[i*8&1];
+const near=[],far=[],dot=[],tree=[],tuft=[],BR=1.25,K=[0x59636c,0x3a4249,0xe9edf0],shell=(j,i)=>Math.abs(j-.5)<.05?-2:Math.abs(j-.5)<.15?K[2]:K[i*8&1];
 sph(near,BR,24,15,shell,[0,0,0],3);sph(far,BR,16,7,shell,[0,0,0],3);
 tor(near,BR+.13,.09,26,6,-2,[0,.1,0],1);tor(far,BR+.13,.1,12,3,-2,[0,.1,0],1);
 for(const x of [-1,1]){cyl(near,.34,.34,.16,10,0x24282c,[x*(BR+.12),.1,0],[0,0,Math.PI/2],1);box(near,.12,1.25,.4,-2,[x*(BR-.12),.78,.05],[0,0,x*.52],1);box(near,.22,.12,.06,0xfff6cf,[x*.48,1.5,-.64],[],9)}
 box(near,1.5,.14,1.25,0x24282c,[0,1.33,.1],[],1);box(near,1.3,.34,.14,-2,[0,1.5,-.55],[-.3,0,0],1);box(near,.5,.5,.12,0x24282c,[0,1.62,.42],[],1);
 for(const [w,h,d,c,a,r] of [[.44,.6,.28,0x4d7fc0,[0,.75,.05],[-.35,0,0]],[.28,.3,.3,0xf2efe6,[0,1.2,-.1],[]],[.12,.12,.5,0x4d7fc0,[.26,.85,-.25],[]],[.12,.12,.5,0x4d7fc0,[-.26,.85,-.25],[]],[.16,.5,.4,0x3a3f48,[.18,.3,0],[]],[.16,.5,.4,0x3a3f48,[-.18,.3,0],[]]])box(near,w*.85,h*.85,d*.85,c,[a[0]*.85,1.05+a[1]*.85,.12+a[2]*.85],r,1);
 box(far,1.5,.3,1.25,0x24282c,[0,1.4,.1],[],1);box(far,.5,.8,.35,0x4d7fc0,[0,1.95,.2],[],1);
+sph(dot,BR,8,5,(j,i)=>Math.abs(j-.5)<.15?-2:K[i*4&1],[0,0,0],3);box(dot,1.5,.5,1.2,-2,[0,1.5,.1],[],1);
 // the fist points along -z and slides out along the punch
 box(near,.86,.8,.7,-2,[0,0,-.35],[],2);for(let i=0;i<4;i++)box(near,.2,.34,.3,0xe9edf0,[-.33+i*.22,.12,-.82],[],2);box(near,.3,.5,.34,0xe9edf0,[.5,-.1,-.4],[0,.3,0],2);cyl(near,.3,.42,.5,8,0x24282c,[0,0,.2],[Math.PI/2,0,0],2);box(far,.9,.8,1,-2,[0,0,-.4],[],2);
 cyl(tree,.22,.34,2.4,6,0x6d5138,[0,1.1,0],[],0,0);cyl(tree,.02,2,5.2,7,0x44773f,[0,4.4,0]);cyl(tree,.02,1.4,3.4,7,0x568c49,[0,6.3,0]);for(let i=0;i<4;i++){const a=i*1.7,c=Math.cos(a),q=Math.sin(a),l=.3+.09*(i%3);T(tuft,[c*.05-q*.07,0,q*.05+c*.07],[c*.05+q*.07,0,q*.05-c*.07],[c*(.12+.05*i),l,q*(.12+.05*i)],-1,4,[[0,1,0],[0,1,0],[0,1,0]]);T(tuft,[c*.05+q*.07,0,q*.05-c*.07],[c*.05-q*.07,0,q*.05+c*.07],[c*(.12+.05*i),l,q*(.12+.05*i)],-1,4,[[0,1,0],[0,1,0],[0,1,0]])}
@@ -49,7 +50,7 @@ const lin=v=>v,corner=(L,PQ,o=[0,0])=>{const seen=new Map(),B=[],I=[];for(const 
   if(seen.size>65535)throw Error('too many corners');return{v:Buffer.concat(B),i:Buffer.from(new Uint16Array(I).buffer),nv:seen.size,ni:I.length,L}};
 const Q=4,PS=SIZE/Q,parts=[],all=[...G_,...WALL.t,...S_],cells=Array.from({length:Q*Q},()=>[]);for(const t of all){const x=wr((t[0][0]+t[1][0]+t[2][0])/3),z=wr((t[0][2]+t[1][2]+t[2][2])/3),cx=Math.min(Q-1,(x+HALF)/PS|0),cz=Math.min(Q-1,(z+HALF)/PS|0),o=[(cx+.5)*PS-HALF,(cz+.5)*PS-HALF];cells[cz*Q+cx].push([...t.slice(0,3).map(p=>[o[0]+wr(p[0]-o[0]),p[1],o[1]+wr(p[2]-o[1])]),...t.slice(3)])}
 cells.forEach((L,k)=>parts.push({...corner(L,128,[(k%Q+.5)*PS-HALF,((k/Q|0)+.5)*PS-HALF]),o:[(k%Q+.5)*PS-HALF,((k/Q|0)+.5)*PS-HALF],y0:Math.min(...L.flatMap(t=>t.slice(0,3).map(p=>p[1]))),y1:Math.max(...L.flatMap(t=>t.slice(0,3).map(p=>p[1])))}));
-for(const L of [near,far,tree,tuft])parts.push({...corner(L,2048),o:[0,0],y0:0,y1:0});
+for(const L of [near,far,dot,tree,tuft])parts.push({...corner(L,2048),o:[0,0],y0:0,y1:0});
 const secs=[],f32=L=>Buffer.from(new Float32Array(L).buffer),sec=b=>secs.push(b);
 const hh=new Int16Array(N*N),sf=new Uint8Array(N*N),SF={asphalt:0,dirt:1,trail:2,grass:3};for(let j=0;j<N;j++)for(let i=0;i<N;i++){hh[j*N+i]=Math.round(H[j*W+i]*512);const x=(i+.5)*CELL-HALF,z=(j+.5)*CELL-HALF;sf[j*N+i]=SF[map.surface(x,z)]+(map.bil(map.dist.asphalt,x,z)<8||map.outposts.some(o=>Math.hypot(wr(o.x-x),wr(o.z-z))<35)?4:0)}
 if(Math.max(...hh)>=32767)throw Error('too high');

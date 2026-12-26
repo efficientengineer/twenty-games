@@ -1,7 +1,8 @@
 // The rules: roll, punch, hook. Damage makes you fly further, a pit or the sky takes a life. Same numbers as ../wild-smash unless a line says otherwise
 #include "sim.h"
 #define G_ 13.f
-World W_;
+World W_;TLS_ float SIZE=TS,HALF=TS/2;
+static void size_(const Match*m){SIZE=TS*m->K;HALF=SIZE/2;}
 // ==== the world
 int world_init(const void*f,u32 len){const u32*h=f;const u8*b=f;World*w=&W_;if(len<256||h[0]!=0x31574c57||h[1]!=14)return 0;
 #define S(i) ((const void*)(b+h[4+(i)*2]))
@@ -10,8 +11,10 @@ int world_init(const void*f,u32 len){const u32*h=f;const u8*b=f;World*w=&W_;if(l
   w->npit=L(2)/20;w->nst=L(3)/24;w->nring=L(4)/12;w->nsup=L(5)/36;w->npart=L(8)/32;w->nvtx=L(9)/16;w->nidx=L(10)/2;
   for(int i=0;i<w->npit;i++){float s=w->pit[i].s;w->ps[i][0]=msin(s);w->ps[i][1]=mcos(s);w->ps[i][2]=msin(2*s);w->ps[i][3]=mcos(2*s);}
   // which pit can reach into a square of 10 m: never more than one
-  for(int i=0;i<GN*GN;i++){w->pitc[i]=-1;float B=0;for(int k=0;k<w->npit;k++){const Pit*p=w->pit+k;float d=dxz((i/GN+.5f)*10-HALF,(i%GN+.5f)*10-HALF,p->x,p->z)-p->r*(1+p->k*1.6f)-14;if(d<B){B=d;w->pitc[i]=k;}}}
-  for(int pass=0;pass<2;pass++){for(int i=0;i<w->nst;i++){const Still*s=w->st+i;float R=s->r+2;for(int x=ifl((s->x-R+HALF)*.1f);x<=ifl((s->x+R+HALF)*.1f);x++)for(int z=ifl((s->z-R+HALF)*.1f);z<=ifl((s->z+R+HALF)*.1f);z++){int k=(x+GN)%GN*GN+(z+GN)%GN;if(pass)w->sn[--w->sg[k]]=i;else w->sg[k]++;}}
+  for(int i=0;i<GN*GN;i++){w->pitc[i]=-1;float B=0;for(int k=0;k<w->npit;k++){const Pit*p=w->pit+k;float d=dxz((i/GN+.5f)*10-160,(i%GN+.5f)*10-160,p->x,p->z)-p->r*(1+p->k*1.6f)-14;if(d<B){B=d;w->pitc[i]=k;}}}
+  // and which super jumps have their run-up there
+  for(int i=0;i<w->nsup&&i<32;i++){const Super*s=w->sup+i;for(float a=-s->l-4;a<=4;a+=2)for(float b=-s->w-2;b<=s->w+2;b+=2){float x=tw(s->x+s->ux*a-s->uz*b),z=tw(s->z+s->uz*a+s->ux*b);w->supc[(int)((x+160)*.1f)%GN*GN+(int)((z+160)*.1f)%GN]|=1u<<i;}}
+  for(int pass=0;pass<2;pass++){for(int i=0;i<w->nst;i++){const Still*s=w->st+i;float R=s->r+2;for(int x=ifl((s->x-R+160)*.1f);x<=ifl((s->x+R+160)*.1f);x++)for(int z=ifl((s->z-R+160)*.1f);z<=ifl((s->z+R+160)*.1f);z++){int k=(x+GN)%GN*GN+(z+GN)%GN;if(pass)w->sn[--w->sg[k]]=i;else w->sg[k]++;}}
     if(!pass){int s=0;for(int i=0;i<=GN*GN;i++){s+=w->sg[i];w->sg[i]=s;}if(s>512)return 0;}}
   return 1;}
 #undef S
@@ -21,19 +24,20 @@ int world_init(const void*f,u32 len){const u32*h=f;const u8*b=f;World*w=&W_;if(l
 SF_(float) crom(float a,float b,float c,float d,float t){return b+.5f*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));}
 SF_(float) crd(float a,float b,float c,float d,float t){return .5f*(c-a+t*(2*(2*a-5*b+4*c-d)+t*3*(3*(b-c)+d-a)));}
 // the ground, smooth. Under a pit it goes on: whether there is a hole, ask pitAt
-float ground(float x,float z,V3*n){float fx=(x+HALF)*.4f,fz=(z+HALF)*.4f;int i=ifl(fx),j=ifl(fz);float u=fx-i,v=fz-j,r[4],d[4];for(int k=0;k<4;k++){float a=hat(i-1,j-1+k),b=hat(i,j-1+k),c=hat(i+1,j-1+k),e=hat(i+2,j-1+k);r[k]=crom(a,b,c,e,u);if(n)d[k]=crd(a,b,c,e,u);}
+float ground(float x,float z,V3*n){float fx=(x+160)*.4f,fz=(z+160)*.4f;int i=ifl(fx),j=ifl(fz);float u=fx-i,v=fz-j,r[4],d[4];for(int k=0;k<4;k++){float a=hat(i-1,j-1+k),b=hat(i,j-1+k),c=hat(i+1,j-1+k),e=hat(i+2,j-1+k);r[k]=crom(a,b,c,e,u);if(n)d[k]=crd(a,b,c,e,u);}
   if(n)*n=norm(V(-crom(d[0],d[1],d[2],d[3],v)*.4f,1,-crd(r[0],r[1],r[2],r[3],v)*.4f));return crom(r[0],r[1],r[2],r[3],v);}
-float hfast(float x,float z){float fx=(x+HALF)*.4f,fz=(z+HALF)*.4f;int i=ifl(fx),j=ifl(fz);float u=fx-i,v=fz-j,a=hat(i,j),b=hat(i,j+1);return(a+(hat(i+1,j)-a)*u)*(1-v)+(b+(hat(i+1,j+1)-b)*u)*v;}
+float hfast(float x,float z){float fx=(x+160)*.4f,fz=(z+160)*.4f;int i=ifl(fx),j=ifl(fz);float u=fx-i,v=fz-j,a=hat(i,j),b=hat(i,j+1);return(a+(hat(i+1,j)-a)*u)*(1-v)+(b+(hat(i+1,j+1)-b)*u)*v;}
 // how far a pit reaches towards (c,s)
 static float pitR(int i,float c,float s){const Pit*p=W_.pit+i;const float*q=W_.ps[i];return p->r*(1+p->k*(2*s*c*q[1]+(c*c-s*s)*q[0])+.6f*p->k*(s*(3-4*s*s)*q[3]+c*(4*c*c-3)*q[2]));}
 // the pit at a place, or one less than o metres from it. -1: none
-int pitAt(float x,float z,float o){x=wr(x);z=wr(z);int i=W_.pitc[(int)((x+HALF)*.1f)%GN*GN+(int)((z+HALF)*.1f)%GN];if(i<0)return -1;float X=wr(x-W_.pit[i].x),Z=wr(z-W_.pit[i].z),d=sq(X*X+Z*Z);if(d<.01f)return i;return d<pitR(i,X/d,Z/d)+o?i:-1;}
+int pitAt(float x,float z,float o){x=tw(x);z=tw(z);int i=W_.pitc[(int)((x+160)*.1f)%GN*GN+(int)((z+160)*.1f)%GN];if(i<0)return -1;float X=tw(x-W_.pit[i].x),Z=tw(z-W_.pit[i].z),d=sq(X*X+Z*Z);if(d<.01f)return i;return d<pitR(i,X/d,Z/d)+o?i:-1;}
 float rnd(Match*m){return rnd_u(&m->rs);}
 static void ev(Match*m,int k,int a,int b,float v,V3 p,V3 q){m->ev[m->nev++%NEV]=(Ev){k,0,a,b,v,p,q};}
-#define GONE(m,s) ((m)->gone[(s)>>5]>>((s)&31)&1)
+static int tile(const Match*m,float x,float z){int K=m->K;return((ifl(x/TS+.5f)%K+K)%K*K+(ifl(z/TS+.5f)%K+K)%K)*64;}
+int gone_(const Match*m,float x,float z,int i){i+=tile(m,x,z);return m->gone[i>>5]>>(i&31)&1;}
 // along a line: the ground, a pit's wall, or something still. 1: hit, *t how far
 int rayWorld(V3 o,V3 d,float max,const Match*m,float*T){float best=max,a=0;int hit=0;for(float t=.5f;t<max;t+=t<40?1:2){float x=o.x+d.x*t,z=o.z+d.z*t,y=o.y+d.y*t;if(y>60&&d.y>=0)break;if(y<hfast(x,z)&&(y<LOW||pitAt(x,z,0)<0)){float b=t;for(int k=0;k<7;k++){float c=(a+b)*.5f;V3 q=add(o,mul(d,c));if(q.y<hfast(q.x,q.z)&&pitAt(q.x,q.z,0)<0)b=c;else a=c;}best=b;hit=1;break;}a=t;}
-  for(int i=0;i<W_.nst;i++){const Still*s=W_.st+i;if(m&&GONE(m,i))continue;float X=wr(s->x-o.x),Z=wr(s->z-o.z),h=d.x*d.x+d.z*d.z;if(h<1e-6f)continue;float k=(X*d.x+Z*d.z)/h,c=(X-d.x*k)*(X-d.x*k)+(Z-d.z*k)*(Z-d.z*k),r=s->r+.15f;if(c>r*r)continue;float t=k-sq((r*r-c)/h);if(t<0||t>=best)continue;float y=o.y+d.y*t-s->y;if(y<-s->r||y>(s->t==1?s->r:s->h))continue;best=t;hit=2;}
+  for(int i=0;i<W_.nst;i++){const Still*s=W_.st+i;float X=tw(s->x-o.x),Z=tw(s->z-o.z),h=d.x*d.x+d.z*d.z;if(h<1e-6f)continue;float k=(X*d.x+Z*d.z)/h,c=(X-d.x*k)*(X-d.x*k)+(Z-d.z*k)*(Z-d.z*k),r=s->r+.15f;if(c>r*r)continue;float t=k-sq((r*r-c)/h);if(t<0||t>=best)continue;float y=o.y+d.y*t-s->y;if(m&&s->t==0&&gone_(m,o.x+X,o.z+Z,i))continue;if(y<-s->r||y>(s->t==1?s->r:s->h))continue;best=t;hit=2;}
   *T=best;return hit;}
 int seen(const Match*m,V3 a,V3 b){V3 d=wv(b,a);float l=len(d),t;return l<2||!rayWorld(a,mul(d,1/l),l-1.5f,m,&t);}
 // ---- where a player looks from. The picture uses the same camera, so what is under the crosshair is what the rules see
@@ -50,13 +54,13 @@ static void slug(Match*m,int i,V3 q,float l){Ball*b=m->b+i;float c=b->pc;V3 e=fl
   if(n){b->v.x*=.35f;b->v.z*=.35f;b->v.y=mx(b->v.y,2);}ev(m,E_SLAM,i,n,l,q,b->pd);}
 // ==== the hook. In the world it pulls you, on a rival it pulls them and you stay. That one snaps
 static const struct{float reach,time,far,cool,world;}TETH={42,1.6f,56,1.8f,95};
-int hooker(const Match*m,int i){for(int j=0;j<m->np;j++)if(m->b[j].r.k==ROPE_BALL&&m->b[j].r.o==i)return j;return -1;}
+int hooker(const Match*m,int i){if(m->b[i].hkby<0)return -1;for(int j=0;j<m->np;j++)if(m->b[j].r.k==ROPE_BALL&&m->b[j].r.o==i)return j;return -1;}
 int hookAim(Match*m,int i,int*ball,V3*P){Ball*b=m->b+i;V3 o,d;aimRay(b,&o,&d);float M=1;int f=0;*ball=-1;
   FORNEAR(m,o.x+d.x*20,o.z+d.z*20,30,j){Ball*q=m->b+j;if(j==i||guarded(m,q))continue;V3 e=wv(q->p,o);float l=len(e),c=dot(e,d);if(c<2||len(wv(q->p,b->p))>TETH.reach)continue;float w=sq(mx(0,l*l-c*c))/(2.2f+c*.045f);if(w<M&&seen(m,o,q->p)){M=w;*ball=j;*P=q->p;f=1;}}if(f)return 1;
-  float yw=matan2(d.x,d.z),pt=masin(d.y),t;for(int k=0;k<W_.nring;k++){V3 X=wv(W_.ring[k],o);float h=sq(X.x*X.x+X.z*X.z),l=len(wv(W_.ring[k],b->p));if(l<11||l>TETH.world)continue;float A=ang(matan2(X.x,X.z)-yw),B=matan2(X.y,h)-pt,E=sq(A*A+B*B)/(.05f+1.5f/h);if(E<M&&!rayWorld(o,norm(X),len(X)-3,m,&t)){M=E;*P=W_.ring[k];f=1;}}if(f)return 1;
-  int hit=rayWorld(o,d,TETH.world+15,m,&t);float h=mx(.01f,sq(d.x*d.x+d.z*d.z)),x=d.x/h,z=d.z/h;for(int k=0;k<W_.nst;k++){const Still*s=W_.st+k;if(s->t!=0||GONE(m,k))continue;float X=wr(s->x-o.x),Z=wr(s->z-o.z),a=X*x+Z*z;if(a<4||a>TETH.world||(hit&&a>t+6))continue;float q=fab(X*z-Z*x)/(1+a*.03f),y=o.y+d.y/h*a-s->y,l=dxz(s->x,s->z,b->p.x,b->p.z);if(q<M&&y>-1&&y<s->h+1+a*.02f&&l>6&&l<TETH.world-5){M=q;*P=V(s->x,s->y+2.5f,s->z);f=1;}}if(f)return 1;
+  float yw=matan2(d.x,d.z),pt=masin(d.y),t;for(int k=0;k<W_.nring;k++){V3 X=twv(W_.ring[k],o);float h=sq(X.x*X.x+X.z*X.z),l=len(twv(W_.ring[k],b->p));if(l<11||l>TETH.world)continue;float A=ang(matan2(X.x,X.z)-yw),B=matan2(X.y,h)-pt,E=sq(A*A+B*B)/(.05f+1.5f/h);if(E<M&&!rayWorld(o,norm(X),len(X)-3,m,&t)){M=E;*P=wrap(add(o,X));f=1;}}if(f)return 1;
+  int hit=rayWorld(o,d,TETH.world+15,m,&t);float h=mx(.01f,sq(d.x*d.x+d.z*d.z)),x=d.x/h,z=d.z/h;for(int k=0;k<W_.nst;k++){const Still*s=W_.st+k;if(s->t!=0)continue;float X=tw(s->x-o.x),Z=tw(s->z-o.z),a=X*x+Z*z;if(a<4||a>TETH.world||(hit&&a>t+6))continue;float q=fab(X*z-Z*x)/(1+a*.03f),y=o.y+d.y/h*a-s->y,l=dxz(o.x+X,o.z+Z,b->p.x,b->p.z);if(q<M&&y>-1&&y<s->h+1+a*.02f&&l>6&&l<TETH.world-5&&!gone_(m,o.x+X,o.z+Z,k)){M=q;*P=wrap(V(o.x+X,s->y+2.5f,o.z+Z));f=1;}}if(f)return 1;
   if(!hit)return 0;*P=wrap(add(o,mul(d,t)));float D=len(wv(*P,b->p));return D<TETH.world&&D>7;}
-void hookAt(Match*m,int i,int ball,V3 p){Ball*b=m->b+i;b->r=(Rope){.k=ball>=0?ROPE_BALL:ROPE_WORLD,.o=ball>=0?ball:0,.p=p};b->r.L=len(wv(p,b->p));b->safeT=mn(b->safeT,m->t);if(ball<0&&b->ground&&p.y-b->p.y>7)b->v.y+=5.5f;ev(m,E_HOOK,i,ball,0,p,b->p);}
+void hookAt(Match*m,int i,int ball,V3 p){Ball*b=m->b+i;b->r=(Rope){.k=ball>=0?ROPE_BALL:ROPE_WORLD,.o=ball>=0?ball:0,.p=p};b->r.L=len(wv(p,b->p));b->safeT=mn(b->safeT,m->t);if(ball<0&&b->ground&&p.y-b->p.y>7)b->v.y+=5.5f;if(ball>=0)m->b[ball].hkby=i;ev(m,E_HOOK,i,ball,0,p,b->p);}
 static void letGo(Match*m,int i,int snap){Ball*b=m->b+i;if(!b->r.k)return;if(b->r.hop&&b->ground)b->v.y=mx(b->v.y,6);b->grT=m->t+(b->r.k==ROPE_BALL?TETH.cool:.4f);b->r.k=0;ev(m,snap?E_SNAP:E_UNHOOK,i,-1,0,b->p,b->p);}
 // hooked, and you punch: the rope is yours now and they fly to you
 static void slip(Match*m,int i){int j;while((j=hooker(m,i))>=0){Ball*b=m->b+i,*h=m->b+j;h->r.k=0;V3 d=wv(b->p,h->p),f=flat(d.x,d.z);float l=sq(d.x*d.x+d.z*d.z),k=mn(40,20+l*.7f);h->grT=m->t+4;h->by=i;h->hitT=m->t;h->v=V(f.x*k,7+cl(d.y*.8f,-5,14),f.z*k);h->ground=0;h->pw=0;h->softT=m->t+3;h->softV=8;ev(m,E_YANK,i,j,k,b->p,h->p);}}
@@ -66,7 +70,7 @@ static void ropeBall(Match*m,int i){Ball*b=m->b+i,*o=m->b+b->r.o;Rope*r=&b->r;if
 #define ROPE 10.f
 static void turnV(Ball*b,V3 t,float M){V3 u=b->v;float th=cl(matan2(u.z*t.x-u.x*t.z,u.x*t.x+u.z*t.z),-M,M),c=mcos(th),s=msin(th);b->v=V(u.x*c+u.z*s,u.y,-u.x*s+u.z*c);b->yaw=ang(b->yaw+th);}
 static void ropeWorld(Match*m,int i){Ball*b=m->b+i;Rope*r=&b->r;if(r->t<.1f)return;int k_=b->in.k,kl=(k_&K_L)!=0,kr=(k_&K_R)!=0;V3 cam=look(b->in.yaw*(2*PI/65536),b->in.pit*(PI/65536)),d=wv(r->p,b->p);float cap=m->t<b->punT?mx(46,b->pcap):46,D0=mx(.01f,len(d)),H=mx(.01f,sq(d.x*d.x+d.z*d.z));V3 n0=mul(d,1/D0);
-  if(!r->set){r->set=1;r->low=d.y<mx(7,H*.2f);for(int k=0;k<W_.nring;k++)if(dxz(W_.ring[k].x,W_.ring[k].z,r->p.x,r->p.z)<1&&fab(W_.ring[k].y-r->p.y)<1)r->nd=1;}
+  if(!r->set){r->set=1;r->low=d.y<mx(7,H*.2f);for(int k=0;k<W_.nring;k++)if(len(twv(W_.ring[k],r->p))<1.5f)r->nd=1;}
   int low=r->low;float D=low?H:D0;V3 n=low?V(d.x/H,0,d.z/H):n0;float k=dot(b->v,n),sp=len(b->v);if(k>6)r->go=1;if(!r->in&&D<ROPE&&!(low&&D0>ROPE+4&&!b->ground))r->in=1;int inn=r->in;r->L=mx(8,mn(r->L,D));V3 g=V(0,0,0);
   if(!inn&&dot(b->v,n0)<44){V3 p=n0;if(low&&D>1){V3 Q=V(-n.z,0,n.x);float ms=k>1?-dot(b->v,Q)*D/k:0;if(kl!=kr&&fab(ms)<6)r->sd=kl?1:-1;else if(!r->sd)r->sd=(ms!=0?ms:-dot(b->v,Q))>0?-1:1;p=norm(add(d,mul(Q,r->sd*(ROPE-1))));if(k>1&&sp>8&&(fab(ms)<ROPE-2||ms*r->sd>0))turnV(b,p,5*DT);}
     else if(!low&&r->nd){V3 Q=sub(b->v,mul(n,k));if(len(Q)<6)Q=add(V(0,-1,0),mul(n,n.y));p=norm(add(d,mul(norm(Q),ROPE-1)));}
@@ -79,7 +83,7 @@ static void ropeWorld(Match*m,int i){Ball*b=m->b+i;Rope*r=&b->r;if(r->t<.1f)retu
         float full=matan2(u.z*tx-u.x*tz,u.x*tx+u.z*tz),M=mx(7,lh/r->L*1.3f)*DT,th=cl(full,-M,M),co=mcos(th),s=msin(th),l2=lh>cap?mx(cap,lh-20*DT)/lh:1,x=(u.x*co+u.z*s)*l2,z=(-u.x*s+u.z*co)*l2;if(fab(full)>M)r->L=mx(r->L,mn(D,40));else{float e=mx(rv,cl((D-r->L)*4,0,6));x+=n.x*e;z+=n.z*e;}float lq=sq(x*x+z*z),cq=mx(cap,lh-20*DT);if(lq>cq){x*=cq/lq;z*=cq/lq;}b->v=V(x,u.y,z);b->yaw=ang(b->yaw+th);r->hop=1;}}
     else{V3 t=add(u,mul(n,o));float lt=len(t),ex=o<0?0:mx(0,o-G_*1.5f*DT),e=mx(rv,cl((D-r->L)*4,0,6)),cq=mx(cap,len(u)-20*DT),want=mn(sq(lt*lt+ex*ex),cq);V3 q=add(mul(t,lt>.5f?want/lt:1),mul(n,e));float lq=len(q);if(lq>cq)q=mul(q,cq/lq);b->v=q;}}
   else if(low&&!inn&&k>10)r->hop=1;}
-static void ropes(Match*m,int i){Ball*b=m->b+i;int held=b->in.k&K_HOOK&&m->t>=b->stunT;if(b->r.k&&!held)letGo(m,i,0);if(!b->r.k){if(held&&!b->latJ&&m->t>=b->grT){int o;V3 p;if(hookAim(m,i,&o,&p)&&!(o>=0&&dot(wv(p,b->p),wv(p,b->p))<16))hookAt(m,i,o,p);}if(!b->r.k)return;}b->r.t+=DT;if(b->r.k==ROPE_BALL)ropeBall(m,i);else ropeWorld(m,i);}
+static void ropes(Match*m,int i){Ball*b=m->b+i;int held=b->in.k&K_HOOK&&m->t>=b->stunT;if(b->r.k&&!held)letGo(m,i,0);if(!b->r.k){if(held&&!b->latJ)b->hkP=m->t+.25f;if(held&&m->t<=b->hkP&&m->t>=b->grT){int o;V3 p;if(hookAim(m,i,&o,&p)&&!(o>=0&&dot(wv(p,b->p),wv(p,b->p))<16))b->hkP=0,hookAt(m,i,o,p);}if(!b->r.k)return;}b->r.t+=DT;if(b->r.k==ROPE_BALL)ropeBall(m,i);else ropeWorld(m,i);}
 // ==== the punch: hold to charge, let go to fly
 static const float WIND=.08f,HIT=.2f,BACK=.45f;
 static void fist(Match*m,int i){Ball*b=m->b+i;int held=(b->in.k&K_PUNCH)!=0;V3 d=look(b->in.yaw*(2*PI/65536),b->in.pit*(PI/65536)),u=b->v;if(m->t<b->stunT){b->pw=0;return;}if(!b->pw&&held&&m->t>=b->puT){b->pw=1;b->ph=b->pc=0;b->safeT=mn(b->safeT,m->t);}
@@ -89,50 +93,58 @@ static void fist(Match*m,int i){Ball*b=m->b+i;int held=(b->in.k&K_PUNCH)!=0;V3 d
   if(m->t<b->punT){float l=len(u);if(l>5){V3 q=add(b->p,mul(u,2.5f/l));int hit=0;FORNEAR(m,q.x,q.z,5,j){Ball*o=m->b+j;if(j!=i&&!guarded(m,o)&&dxz(o->p.x,o->p.z,q.x,q.z)<4.3f&&fab(o->p.y-q.y)<4)hit=1;}if(hit){b->punT=0;slug(m,i,q,l);}}}}
 // ==== driving: half a step at a time
 static const struct{float top,boost,max,push,kick,turn,dig,brake,roll,bounce,up,down;}BL={28,37,56,15,27,42,58,24,.45f,.62f,.65f,.35f};
-static void drive(Match*m,int i){Ball*b=m->b+i;const float h=HH,g=G_;int kk=m->t<b->stunT?0:b->in.k;float lk=b->in.yaw*(2*PI/65536);V3 p=b->p,u=b->v,n=V(0,1,0),F=look(lk,0),W=add(mul(F,!!(kk&K_F)-!!(kk&K_B)),mul(V(-F.z,0,F.x),!!(kk&K_R)-!!(kk&K_L)));float wl=len(W);int k=wl>.05f,hb=!!(kk&K_BRAKE),pit=pitAt(p.x,p.z,0);W=k?mul(W,1/wl):V(0,0,0);
+static TLS_ V3 WISH[NP]; // where the keys point, once a step
+static void wish(Match*m,int i){Ball*b=m->b+i;int kk=m->t<b->stunT?0:b->in.k;float lk=b->in.yaw*(2*PI/65536);if(!(kk&15)){WISH[i]=V(0,0,0);return;}V3 F=look(lk,0),W=add(mul(F,!!(kk&K_F)-!!(kk&K_B)),mul(V(-F.z,0,F.x),!!(kk&K_R)-!!(kk&K_L)));float l=len(W);WISH[i]=l>.05f?mul(W,1/l):V(0,0,0);}
+static void face(Match*m,int i){Ball*b=m->b+i;V3 u=b->v;float lk=b->in.yaw*(2*PI/65536),mv=u.x*u.x+u.z*u.z>9?matan2(-u.x,-u.z):lk,ty=fab(ang(mv-lk))<2.1f?mv:lk;b->yaw=ang(b->yaw+cl(ang(ty-b->yaw)*11,-7,7)*DT);}
+static void drive(Match*m,int i){Ball*b=m->b+i;const float h=HH,g=G_;int kk=m->t<b->stunT?0:b->in.k;V3 p=b->p,u=b->v,n=V(0,1,0),W=WISH[i];int k=W.x!=0||W.z!=0,hb=!!(kk&K_BRAKE),pit=pitAt(p.x,p.z,0);
   // super jumps: they pull you up to speed and throw everybody the same way
-  if(b->ground&&b->speed>8&&b->speed<36){V3 f=flat(u.x,u.z);float vf=sq(u.x*u.x+u.z*u.z);for(int q=0;q<W_.nsup;q++){const Super*S=W_.sup+q;float X=wr(p.x-S->x);if(X>45||X<-45)continue;float Z=wr(p.z-S->z),s=X*S->ux+Z*S->uz+S->l;if(s>0&&s<S->l&&fab(Z*S->ux-X*S->uz)<S->w&&f.x*S->ux+f.z*S->uz>.7f){u=add(u,mul(f,mn(50*h,36-vf)));b->sup=q;}}}
-  if(b->sup>=0){const Super*S=W_.sup+b->sup;if(wr(p.x-S->x)*S->ux+wr(p.z-S->z)*S->uz>-.5f){b->sup=-1;if(sq(u.x*u.x+u.z*u.z)>22){u=V(S->ux*S->vh,S->vy,S->uz*S->vh);b->offT=m->t+.15f;b->softT=m->t+7;b->softV=S->soft;ev(m,E_JUMP,i,-1,0,p,u);}}}
-  V3 gn;float gy=ground(p.x,p.z,&gn);if(m->t<b->softT&&u.y<-b->softV&&pit<0&&p.y-gy<4)u.y=-b->softV;
+  u32 sm=b->ground&&b->speed>8&&b->speed<36?W_.supc[(int)((tw(p.x)+160)*.1f)%GN*GN+(int)((tw(p.z)+160)*.1f)%GN]:0;if(sm){V3 f=flat(u.x,u.z);float vf=sq(u.x*u.x+u.z*u.z);for(;sm;sm&=sm-1){int q=__builtin_ctz(sm);const Super*S=W_.sup+q;float X=tw(p.x-S->x);float Z=tw(p.z-S->z),s=X*S->ux+Z*S->uz+S->l;if(s>0&&s<S->l&&fab(Z*S->ux-X*S->uz)<S->w&&f.x*S->ux+f.z*S->uz>.7f){u=add(u,mul(f,mn(50*h,36-vf)));b->sup=q;}}}
+  if(b->sup>=0){const Super*S=W_.sup+b->sup;if(tw(p.x-S->x)*S->ux+tw(p.z-S->z)*S->uz>-.5f){b->sup=-1;if(sq(u.x*u.x+u.z*u.z)>22){u=V(S->ux*S->vh,S->vy,S->uz*S->vh);b->offT=m->t+.15f;b->softT=m->t+7;b->softV=S->soft;ev(m,E_JUMP,i,-1,0,p,u);}}}
+  V3 gn=V(0,1,0);float gy=hfast(p.x,p.z);int low=p.y-gy<4.5f;if(low)gy=ground(p.x,p.z,&gn);if(m->t<b->softT&&u.y<-b->softV&&pit<0&&p.y-gy<4)u.y=-b->softV;
   int sw=b->r.k==ROPE_WORLD&&b->r.in,bn=m->t<b->bnT,bo=kk&K_BOOST&&b->boost>.02f&&k;b->boosting=bo;b->boost=cl(b->boost+(bo?-h/2.6f:h/11+(b->air>.4f?h/3:0)),0,1);float top=bo?BL.boost:BL.top;
-  float gap=9;if(pit<0&&m->t>=b->offT){n=gn;gap=(p.y-gy)*n.y-BR;if(gap>1.85f){gap=9;n=V(0,1,0);}}float vn=dot(u,n);int was=b->ground;b->ground=gap<.08f||(was&&gap<.5f&&vn<3.5f);
+  float gap=9;if(low&&pit<0&&m->t>=b->offT){n=gn;gap=(p.y-gy)*n.y-BR;if(gap>1.85f){gap=9;n=V(0,1,0);}}float vn=dot(u,n);int was=b->ground;b->ground=gap<.08f||(was&&gap<.5f&&vn<3.5f);
   if(b->ground){u=add(u,mul(n,(cl(-gap*230-vn*27,-1.3f*g,150)+g*n.y)*h));if(!was&&b->air>.25f)ev(m,E_LAND,i,-1,-vn,p,n);b->air=0;b->n=n;
     V3 T=k?norm(sub(W,mul(n,dot(W,n)))):V(0,0,0),q=sub(u,mul(n,dot(u,n)));float s=len(q);V3 f=s>.3f?mul(q,1/s):T;float al=k?dot(T,f):0,st=dot(q,T),a=0;
     if(k){if(al>-.5f&&s>2.5f&&!bn&&!sw){float an=matan2(dot(cross(f,T),n),al),e=mn((hb?BL.dig:BL.turn)/mx(s,5),4)*h,th=cl(an,-e,e),si=msin(th);q=add(mul(q,sq(1-si*si)),mul(cross(n,q),si));a-=fab(th)/h*s*.05f;if(hb)a-=5;}
       float x=mx(0,st)/top,A=al<-.2f&&s>2?BL.brake*.85f:(bo?BL.kick:BL.push)*mx(0,1-x*x);if(!(hb&&al>.3f))q=add(q,mul(T,A*(bn?.4f:1)*(sw&&al<0?0:1)*h));}
     else if(hb)a-=BL.brake;
-    a-=BL.roll+(W_.sf[((int)((wr(p.z)+HALF)*.4f)&127)*N_+((int)((wr(p.x)+HALF)*.4f)&127)]%4==3?.35f:0);float G=-g*f.y;if(s>1&&fab(G)>.3f)a+=G<0?k&&al>0?-G*BL.up:0:G*BL.down;
+    a-=BL.roll+(W_.sf[((int)((tw(p.z)+160)*.4f)&127)*N_+((int)((tw(p.x)+160)*.4f)&127)]%4==3?.35f:0);float G=-g*f.y;if(s>1&&fab(G)>.3f)a+=G<0?k&&al>0?-G*BL.up:0:G*BL.down;
     s=len(q);if(s>.01f)q=mul(q,mx(0,s+mx(a*h,-s))/s);u=add(q,mul(n,dot(u,n)));}
   else{b->air+=h;if(k&&dot(u,W)<(bo?BL.boost:24))u=add(u,mul(W,(bo?13:5)*h));if(hb){float e=mexp(-1.7f*h);u.x*=e;u.z*=e;}}b->braking=hb;
   float l=len(u);u=mul(u,1-.0006f*l*h);if(l>BL.max&&!b->fly&&m->t>=b->punT)u=mul(u,BL.max/l);
-  float hs=sq(u.x*u.x+u.z*u.z),mv=matan2(-u.x,-u.z),ty=hs>3&&fab(ang(mv-lk))<2.1f?mv:lk;b->yaw=ang(b->yaw+cl(ang(ty-b->yaw)*11,-7,7)*h);b->v=u;b->speed=l;}
+  b->v=u;b->speed=l;}
 // what it ran into: low things it rolls over, walls throw it back. n: out of the wall, D: how deep
 static void bump(Match*m,int i,V3 n,float D,float e){Ball*b=m->b+i;b->p=add(b->p,mul(n,D));float l=-dot(b->v,n);if(l<=0)return;b->v=add(b->v,mul(n,l));if(n.y>.3f||l<4)return;b->v=add(b->v,mul(n,l*e));b->bnT=m->t+.3f;ev(m,E_CLANG,i,-1,l,add(b->p,mul(n,-BR)),n);}
 static void move(Match*m,int i){Ball*b=m->b+i;b->v.y-=G_*HH;b->p=add(b->p,mul(b->v,HH));V3 p=b->p,n;int pit=pitAt(p.x,p.z,BR+.3f);
-  if(pit>=0){const Pit*P=W_.pit+pit;float X=wr(p.x-P->x),Z=wr(p.z-P->z),d=mx(.01f,sq(X*X+Z*Z)),R=pitR(pit,X/d,Z/d);if(d>R-BR&&p.y<hfast(p.x,p.z)+.2f&&(d<R+.3f||p.y<hfast(p.x,p.z)-1.5f))bump(m,i,V(-X/d,0,-Z/d),d-R+BR,BL.bounce);}
-  if(pitAt(b->p.x,b->p.z,0)<0){float gap=(b->p.y-ground(b->p.x,b->p.z,&n))*n.y-BR;if(gap<-.12f)bump(m,i,n,-.12f-gap,0);}
-  int c=((int)((wr(p.x)+HALF)*.1f)%GN)*GN+(int)((wr(p.z)+HALF)*.1f)%GN;for(int q=W_.sg[c];q<W_.sg[c+1];q++){int k=W_.sn[q];const Still*s=W_.st+k;if(GONE(m,k))continue;float X=wr(b->p.x-s->x),Z=wr(b->p.z-s->z),Y=b->p.y-s->y,d;
+  if(pit>=0){const Pit*P=W_.pit+pit;float X=tw(p.x-P->x),Z=tw(p.z-P->z),d=mx(.01f,sq(X*X+Z*Z)),R=pitR(pit,X/d,Z/d);if(d>R-BR&&p.y<hfast(p.x,p.z)+.2f&&(d<R+.3f||p.y<hfast(p.x,p.z)-1.5f))bump(m,i,V(-X/d,0,-Z/d),d-R+BR,BL.bounce);}
+  if(b->p.y-hfast(b->p.x,b->p.z)<BR+.4f&&pitAt(b->p.x,b->p.z,0)<0){float gap=(b->p.y-ground(b->p.x,b->p.z,&n))*n.y-BR;if(gap<-.12f)bump(m,i,n,-.12f-gap,0);}
+  int c=((int)((tw(p.x)+160)*.1f)%GN)*GN+(int)((tw(p.z)+160)*.1f)%GN;for(int q=W_.sg[c];q<W_.sg[c+1];q++){int k=W_.sn[q];const Still*s=W_.st+k;float X=tw(b->p.x-s->x),Z=tw(b->p.z-s->z),Y=b->p.y-s->y,d;
     if(s->t==1){d=sq(X*X+Y*Y+Z*Z);if(d<s->r+BR&&d>.01f)bump(m,i,V(X/d,Y/d,Z/d),s->r+BR-d,BL.bounce);continue;}
-    d=sq(X*X+Z*Z);if(d>s->r+BR||d<.01f||Y>s->h+BR||Y<-2)continue;n=V(X/d,0,Z/d);float l=-dot(b->v,n);if(s->t==0&&l>13){m->gone[k>>5]|=1u<<(k&31);b->v=mul(b->v,.9f);ev(m,E_TREE,i,k,l,V(s->x,s->y,s->z),b->v);continue;}
+    d=sq(X*X+Z*Z);if(d>s->r+BR||d<.01f||Y>s->h+BR||Y<-2)continue;if(s->t==0&&gone_(m,b->p.x-X,b->p.z-Z,k))continue;n=V(X/d,0,Z/d);float l=-dot(b->v,n);if(s->t==0&&l>13){int G=k+tile(m,b->p.x-X,b->p.z-Z);m->gone[G>>5]|=1u<<(G&31);b->v=mul(b->v,.9f);ev(m,E_TREE,i,k,l,wrap(V(b->p.x-X,s->y,b->p.z-Z)),b->v);continue;}
     if(Y>s->h){bump(m,i,V(0,1,0),s->h+BR-Y,0);b->ground=1;continue;}bump(m,i,n,s->r+BR-d,BL.bounce);}}
 // ==== everybody against everybody near: one list a step
-static struct{u8 a,b;}PR[MAXPAIR];static int npr; // scratch, rebuilt every step
-static void grid(Match*m){for(int i=0;i<GN*GN;i++)m->g[i]=-1;for(int i=m->np;i--;)if(m->b[i].on){V3 p=m->b[i].p;int k=(int)((p.x+HALF)*.1f)%GN*GN+(int)((p.z+HALF)*.1f)%GN;m->nx[i]=m->g[k];m->g[k]=i;}}
-static void pairs(Match*m){npr=0;static const i8 D[5][2]={{0,0},{0,1},{1,-1},{1,0},{1,1}};for(int c=0;c<GN*GN;c++)for(int i=m->g[c];i>=0;i=m->nx[i]){const Ball*A=m->b+i;for(int k=0;k<5;k++)for(int j=k?m->g[((c/GN+D[k][0])%GN)*GN+(c+D[k][1]+GN)%GN]:m->nx[i];j>=0;j=m->nx[j]){const Ball*B=m->b+j;float x=wr(A->p.x-B->p.x),y=A->p.y-B->p.y,z=wr(A->p.z-B->p.z),R=2.8f+(A->speed+B->speed)*DT;if(x*x+y*y+z*z<R*R&&npr<MAXPAIR){PR[npr].a=mn(i,j);PR[npr++].b=mx(i,j);}}}}
+static struct{u16 a,b;}PR[MAXPAIR];static int npr; // scratch, rebuilt every step
+static void into(Match*m,int i){V3 p=m->b[i].p;int G=m->gn,k=(int)((p.x+HALF)*.1f)%G*G+(int)((p.z+HALF)*.1f)%G;m->nx[i]=m->g[k];m->g[k]=i;}
+static void grid(Match*m){for(int i=0;i<m->np;i++)m->b[i].hkby=-1;for(int i=0;i<m->np;i++)if(m->b[i].on&&m->b[i].r.k==ROPE_BALL)m->b[m->b[i].r.o].hkby=i;__builtin_memset(m->g,255,m->gn*m->gn*2);for(int i=m->np;i--;)if(m->b[i].on)into(m,i);}
+static void pairs(Match*m){npr=0;static const i8 D[5][2]={{0,0},{0,1},{1,-1},{1,0},{1,1}};int G=m->gn;for(int c=0;c<G*G;c++)for(int i=m->g[c];i>=0;i=m->nx[i]){const Ball*A=m->b+i;for(int k=0;k<5;k++)for(int j=k?m->g[(c/G+D[k][0])%G*G+(c%G+D[k][1]+G)%G]:m->nx[i];j>=0;j=m->nx[j]){const Ball*B=m->b+j;float x=wr(A->p.x-B->p.x),y=A->p.y-B->p.y,z=wr(A->p.z-B->p.z),R=2.8f+(A->speed+B->speed)*DT;if(x*x+y*y+z*z<R*R&&npr<MAXPAIR){PR[npr].a=mn(i,j);PR[npr++].b=mx(i,j);}}}}
 static void touch(Match*m){for(int q=0;q<npr;q++){Ball*A=m->b+PR[q].a,*B=m->b+PR[q].b;if(!A->on||!B->on)continue;V3 d=wv(A->p,B->p);float l=len(d);const float R=2.26f;if(l>=R||l<.01f)continue;V3 n=mul(d,1/l);float o=(R-l)*.5f,c=dot(sub(B->v,A->v),n);A->p=add(A->p,mul(n,o));B->p=sub(B->p,mul(n,o));if(c<=0)continue;float e=c*.5f>=4?.625f:.5f;A->v=add(A->v,mul(n,c*e));B->v=sub(B->v,mul(n,c*e));}}
 // who was hit by whom less than half a second ago
-static int fresh(Match*m,int a,int b){int k=(a*211+b*7)%MAXPAIR;if(m->lastA[k]==a&&m->lastB[k]==b&&m->t<m->last[k])return 0;m->last[k]=m->t+.5f;m->lastA[k]=a;m->lastB[k]=b;return 1;}
+static int fresh(Match*m,int a,int b){int k=(a*211+b*7)%NHIT;if(m->lastA[k]==a&&m->lastB[k]==b&&m->t<m->last[k])return 0;m->last[k]=m->t+.5f;m->lastA[k]=a;m->lastB[k]=b;return 1;}
 static void strike(Match*m,int a,int b,V3 n,float ca,float clo){Ball*A=m->b+a,*B=m->b+b;if(ca<6||ca<clo*.35f||m->t<A->punT||m->t<A->stunT||A->pw==2||!fresh(m,a,b))return;float s=mx(1,len(A->pv));V3 d=flat(n.x*.8f+A->pv.x/s*.4f,n.z*.8f+A->pv.z/s*.4f);d.y=.3f;A->v=V(A->pv.x-n.x*ca*.6f,mx(A->pv.y,0),A->pv.z-n.z*ca*.6f);fling(m,a,b,1+ca*.16f,d,5+ca*.34f);ev(m,E_CRUNCH,a,b,ca*.5f,add(A->p,mul(wv(B->p,A->p),.5f)),n);}
 static void meets(Match*m){for(int q=0;q<npr;q++){int a=PR[q].a,b=PR[q].b;Ball*A=m->b+a,*B=m->b+b;if(!A->on||!B->on||guarded(m,A)||guarded(m,B)||fab(A->p.y-B->p.y)>2.4f)continue;float X=wr(B->p.x-A->p.x),Z=wr(B->p.z-A->p.z),l=sq(X*X+Z*Z);if(l<.01f)continue;V3 n=V(X/l,0,Z/l);float ca=dot(A->pv,n),cb=-dot(B->pv,n),c=ca+cb;if(c<7||l>2.9f+c*DT)continue;strike(m,a,b,n,ca,c);strike(m,b,a,mul(n,-1),cb,c);}}
 // ==== in and out
-static void spawn(Match*m,int i,int first){Ball*b=m->b+i;float x=0,z=0,yaw=0;for(int k=0;k<80;k++){float cx,cz,r,a=rnd(m)*6.283f;int q=rnd(m)*m->np;if(first||!m->b[q].on||k>60){int h=first?(i+k)%W_.npit:(int)(rnd(m)*W_.npit);cx=W_.pit[h].x;cz=W_.pit[h].z;r=W_.pit[h].r*1.2f+12+rnd(m)*(first?30:22);}else{int h=0;for(int j=1;j<W_.npit;j++)if(dxz(W_.pit[j].x,W_.pit[j].z,m->b[q].p.x,m->b[q].p.z)-W_.pit[j].r<dxz(W_.pit[h].x,W_.pit[h].z,m->b[q].p.x,m->b[q].p.z)-W_.pit[h].r)h=j;cx=W_.pit[h].x;cz=W_.pit[h].z;r=W_.pit[h].r*1.2f+14+rnd(m)*22;}
-    x=wr(cx+mcos(a)*r);z=wr(cz+msin(a)*r);yaw=matan2(wr(x-cx),wr(z-cz));V3 n;ground(x,z,&n);if(pitAt(x,z,8)>=0||n.y<.9f)continue;int ok=1;for(int q=0;q<W_.nst&&ok;q++)ok=dxz(W_.st[q].x,W_.st[q].z,x,z)>4;float R=k<40?16:k<65?9:4;for(int q=0;q<m->np&&ok;q++)ok=!m->b[q].on||dxz(m->b[q].p.x,m->b[q].p.z,x,z)>R;if(ok)break;}
-  Ball o=*b;zero(b,sizeof*b);b->lives=o.lives;b->kos=o.kos;b->bot=o.bot;b->b=o.b;b->in=o.in;b->p=V(x,ground(x,z,0)+BR+(first?0:4),z);b->yaw=b->yaw0=yaw;b->on=1;b->boost=1;b->n=V(0,1,0);b->sup=-1;b->by=-1;b->hitT=b->thT=-99;b->safeT=m->t+3;b->in.yaw=(int)(yaw*(65536/(2*PI)))&65535;b->in.pit=0;b->b.ay=yaw;b->b.tgt=b->b.ptgt=-1;b->b.stuck=b->b.rev=0;b->b.fiT=m->t+1+rnd(m)*3;b->b.hkT=m->t+2+rnd(m)*6;ev(m,E_SPAWN,i,-1,0,b->p,b->p);}
+static void spawn(Match*m,int i,int first){Ball*b=m->b+i;float x=0,z=0,yaw=0;for(int k=0;k<80;k++){float cx,cz,r,a=rnd(m)*6.283f;int q=rnd(m)*m->np;if(first&&m->np>200){cx=rnd(m)*SIZE;cz=rnd(m)*SIZE;r=0;}else{int h=first?(i+k)%W_.npit:(int)(rnd(m)*W_.npit);cx=W_.pit[h].x+TS*(int)(rnd(m)*m->K);cz=W_.pit[h].z+TS*(int)(rnd(m)*m->K);r=W_.pit[h].r*1.2f+12+rnd(m)*(first?30:22);
+      // back in: beside the pit nearest to somebody
+      if(!first&&m->b[q].on&&k<61){V3 Q=m->b[q].p;float D=1e9f;for(int j=0;j<W_.npit;j++){float X=tw(W_.pit[j].x-Q.x),Z=tw(W_.pit[j].z-Q.z),d=sq(X*X+Z*Z)-W_.pit[j].r;if(d<D){D=d;h=j;cx=Q.x+X;cz=Q.z+Z;}}r=W_.pit[h].r*1.2f+14+rnd(m)*22;}}
+    x=wr(cx+mcos(a)*r);z=wr(cz+msin(a)*r);yaw=matan2(wr(x-cx),wr(z-cz));V3 n;ground(x,z,&n);if(pitAt(x,z,8)>=0||n.y<.9f)continue;int ok=1;for(int q=0;q<W_.nst&&ok;q++){float X=tw(W_.st[q].x-x),Z=tw(W_.st[q].z-z);ok=X*X+Z*Z>16;}float R=k<40?16:k<65?9:4;FORNEAR(m,x,z,R,q)if(ok&&m->b[q].on)ok=dxz(m->b[q].p.x,m->b[q].p.z,x,z)>R;if(ok)break;}
+  Ball o=*b;zero(b,sizeof*b);b->lives=o.lives;b->kos=o.kos;b->bot=o.bot;b->b=o.b;b->in=o.in;b->p=V(x,ground(x,z,0)+BR+(first?0:4),z);b->yaw=b->yaw0=yaw;b->on=1;b->boost=1;b->n=V(0,1,0);b->sup=b->hkby=-1;b->by=-1;b->hitT=b->thT=-99;b->safeT=m->t+3;b->in.yaw=(int)(yaw*(65536/(2*PI)))&65535;b->in.pit=0;b->b.ay=yaw;b->b.tgt=b->b.ptgt=-1;b->b.stuck=b->b.rev=0;b->b.fiT=m->t+1+rnd(m)*3;b->b.hkT=m->t+2+rnd(m)*6;ev(m,E_SPAWN,i,-1,0,b->p,b->p);}
 static void out(Match*m,int i,int sky){Ball*b=m->b+i;int by=m->t-b->hitT<10?b->by:-1;b->r.k=0;b->on=0;b->pw=0;b->backT=m->t+3.5f;for(int j=0;j<m->np;j++)if(m->b[j].r.k==ROPE_BALL&&m->b[j].r.o==i)letGo(m,j,1);if(by>=0)m->b[by].kos++;ev(m,E_KO,by,i,sky,b->p,b->v);if(m->phase)return;if(--b->lives)return;b->out=1;b->outT=m->t;m->alive--;ev(m,E_OUT,i,-1,m->alive+1,b->p,b->p);if(m->alive<=1){m->phase=1;for(int k=0;k<m->np;k++)if(!m->b[k].out)m->win=k;ev(m,E_WIN,m->win,-1,0,b->p,b->p);}}
-void m_init(Match*m,u32 seed,int np){zero(m,sizeof*m);m->rs=seed*7919+1;m->np=m->alive=np;m->win=-1;for(int i=0;i<GN*GN;i++)m->g[i]=-1;for(int i=0;i<np;i++){m->b[i].lives=3;m->b[i].bot=1;spawn(m,i,1);}grid(m);}
+void m_init(Match*m,u32 seed,int np){zero(m,sizeof*m);m->rs=seed*7919+1;m->np=m->alive=np;m->win=-1;m->K=1;while(m->K<KMAX&&m->K*m->K*256<np)m->K++;m->gn=GN*m->K;size_(m);__builtin_memset(m->g,255,sizeof m->g);for(int i=0;i<np;i++){m->b[i].lives=3;m->b[i].bot=1;spawn(m,i,1);into(m,i);}}
+// the world folds: fewer tiles, everyone stays where they are in theirs, and those from other tiles are suddenly here
+static void fold(Match*m){m->K--;m->foldT=0;m->gn=GN*m->K;size_(m);zero(m->gone,sizeof m->gone);for(int i=0;i<m->np;i++){Ball*b=m->b+i;b->p=wrap(b->p);b->r.p=wrap(b->r.p);if(b->on)b->safeT=mx(b->safeT,m->t+1);}for(int i=0;i<m->np;i++){Ball*b=m->b+i;if(b->r.k&&len(wv(b->r.k==ROPE_BALL?m->b[b->r.o].p:b->r.p,b->p))>110)letGo(m,i,1);}ev(m,E_FOLD,-1,-1,m->K,V(0,0,0),V(0,0,0));}
 void m_in(Match*m,int i,In in){m->b[i].in=in;}
-void m_step(Match*m){int np=m->np;m->n++;m->t=m->n*DT;grid(m);
-  for(int i=0;i<np;i++){Ball*b=m->b+i;if(!b->on){if(!b->out&&m->t>b->backT&&!m->phase)spawn(m,i,0);continue;}if(b->bot)bot_think(m,i);b->yaw0=b->yaw;}
+void m_step(Match*m){int np=m->np;size_(m);m->n++;m->t=m->n*DT;if(m->foldT>0){if(m->t>m->foldT)fold(m);}else if(m->K>1&&m->alive<=160*(m->K-1)*(m->K-1))m->foldT=m->t+3;grid(m);
+  for(int i=0;i<np;i++){Ball*b=m->b+i;if(!b->on){if(!b->out&&m->t>b->backT&&!m->phase)spawn(m,i,0);continue;}if(b->bot)bot_think(m,i);b->yaw0=b->yaw;wish(m,i);}
   pairs(m);for(int s=0;s<SUB;s++){for(int i=0;i<np;i++)if(m->b[i].on){drive(m,i);move(m,i);}touch(m);}meets(m);
-  for(int i=0;i<np;i++){Ball*b=m->b+i;if(!b->on)continue;fist(m,i);ropes(m,i);b->latJ=(b->in.k&K_HOOK)!=0;if(b->fly){if(m->t-b->thT>.25f&&b->ground)b->fly=0;float k=1-1.3f*DT;b->v.x*=k;b->v.z*=k;}b->p=wrap(b->p);b->pv=b->v;
+  for(int i=0;i<np;i++){Ball*b=m->b+i;if(!b->on)continue;face(m,i);fist(m,i);ropes(m,i);b->latJ=(b->in.k&K_HOOK)!=0;if(b->fly){if(m->t-b->thT>.25f&&b->ground)b->fly=0;float k=1-1.3f*DT;b->v.x*=k;b->v.z*=k;}b->p=wrap(b->p);b->pv=b->v;
     if(b->p.y<LOW)out(m,i,0);else if(b->p.y>W_.roof&&m->t-b->thT<5&&b->v.y>0)out(m,i,1);}}

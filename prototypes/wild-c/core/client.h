@@ -24,4 +24,4 @@ void g_start(int np);void g_screen(int s);void puff(V3 p,V3 v,const u8*c,float s
 void s_tone(float f0,float f1,float d,float v,int shape);void s_noise(float d,float f0,float f1,float v);
 SF_(V3) rel(V3 p){return wv(p,C.cam);}
 SF_(float) yawOf_(const Ball*b){return b->v.x*b->v.x+b->v.z*b->v.z>16?matan2(-b->v.x,-b->v.z):b->yaw;}
-SF_(const u8*) colr(int i){return W_.col+i*4;}
+SF_(const u8*) colr(int i){return W_.col+i%200*4;}

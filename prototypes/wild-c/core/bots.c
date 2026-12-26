@@ -2,7 +2,7 @@
 #include "sim.h"
 static int clear_(const Ball*b,float y,float far){for(float r=3;r<far;r+=2.5f)if(pitAt(b->p.x-msin(y)*r,b->p.z-mcos(y)*r,2)>=0)return 0;return 1;}
 static float yawTo(V3 d){return matan2(-d.x,-d.z);}
-static void pick(Match*m,int i){Ball*b=m->b+i;float B=1e9f;int T=-1;for(int R=35;T<0&&R<200;R+=60)for(int j=0,n=m->np;j<n;j++){Ball*o=m->b+j;if(j==i||!o->on||m->t<o->safeT||o->p.y<-4)continue;float D=dxz(o->p.x,o->p.z,b->p.x,b->p.z);if(D>R)continue;D=D*(1.3f-mn(o->pct,150)*.004f)*(b->b.tgt==j?.75f:1);if(D<B){B=D;T=j;}}b->b.tgt=T;}
+static void pick(Match*m,int i){Ball*b=m->b+i;float B=1e9f;int T=-1;for(int R=20;T<0&&R<200;R=R<40?40:R<80?80:200)FORNEAR(m,b->p.x,b->p.z,mn(R,140),j){Ball*o=m->b+j;if(j==i||!o->on||m->t<o->safeT||o->p.y<-4)continue;float D=dxz(o->p.x,o->p.z,b->p.x,b->p.z);if(D>R)continue;D=D*(1.3f-mn(o->pct,150)*.004f)*(b->b.tgt==j?.75f:1);if(D<B){B=D;T=j;}}b->b.tgt=T;}
 void bot_think(Match*m,int i){Ball*b=m->b+i;Bot*a=&b->b;int k=a->k,due=(m->n+i)%10==0;V3 p=b->p;
   // holding a punch: aim every step, let go when it is charged and they are in reach
   if(b->pw==1){Ball*o=a->ptgt>=0?m->b+a->ptgt:0;V3 d;if(a->up)d=a->up==2?V(a->dir.x,.12f,a->dir.z):V(a->dir.x*.6f,1.2f,a->dir.z*.6f);else if(!o||!o->on||b->ph>2.5f){b->pw=0;a->k&=~K_PUNCH;goto drive;}else{d=wv(o->p,p);float l=len(d);d=add(d,mul(o->v,l/55));if(b->pc>=a->pc&&l<56)k&=~K_PUNCH;}a->ay=yawTo(d);a->ap=masin(norm(d).y);a->k=k;}
@@ -14,7 +14,7 @@ void bot_think(Match*m,int i){Ball*b=m->b+i;Bot*a=&b->b;int k=a->k,due=(m->n+i)%
       a->k=k;goto put;}
     if(o){V3 g=add(wv(o->p,p),mul(o->v,mn(.9f,D/mx(18,s+8))));
       // from the side away from the nearest pit, so the hit sends them in
-      if(D>14){int h=pitAt(o->p.x,o->p.z,30);if(h<0)h=pitAt(o->p.x,o->p.z,20);if(h>=0){V3 q=norm(wv(o->p,V(W_.pit[h].x,o->p.y,W_.pit[h].z)));g=add(g,mul(q,mn(13,D*.4f)));}}
+      if(D>14){int h=pitAt(o->p.x,o->p.z,30);if(h<0)h=pitAt(o->p.x,o->p.z,20);if(h>=0){V3 q=norm(twv(o->p,V(W_.pit[h].x,o->p.y,W_.pit[h].z)));g=add(g,mul(q,mn(13,D*.4f)));}}
       float want=yawTo(g),far=3+s*.55f,best=want,c=1e9f;for(int n=-6;n<=6;n++){float y=want+n*.5f,e=fab(ang(y-want))+.3f*fab(ang(y-yv));if(e<c&&clear_(b,y,far))c=e,best=y;}
       if(c>1e8f||!clear_(b,yv,far)&&s>9){k|=K_BRAKE;if(c<1e8f)k|=K_F;}else{k|=K_F;if(D>16||b->boost>.5f)if(fab(ang(best-yv))<.5f)k|=K_BOOST;}
       a->ay=best;a->ap=0;
@@ -23,7 +23,7 @@ void bot_think(Match*m,int i){Ball*b=m->b+i;Bot*a=&b->b;int k=a->k,due=(m->n+i)%
       else if(!b->pw&&!b->r.k&&m->t>a->hkT&&D>10&&D<38&&m->t>=mx(b->grT,b->stunT)){V3 d=wv(o->p,p);a->hkT=m->t+5+rnd(m)*7;if(rnd(m)<.6f&&seen(m,add(p,V(0,1.1f,0)),o->p)){hookAt(m,i,a->tgt,o->p);k|=K_HOOK;a->hkE=m->t+1.7f;a->ay=yawTo(d);}}}
     else k|=K_F;
     // on the way: a hook on a tree or a ring ahead, a punch along the open road
-    if(!b->pw&&!b->r.k&&D>22&&b->ground&&s>6&&m->t>a->sideT&&m->t>=mx(b->grT,b->stunT)){a->sideT=m->t+.8f+rnd(m)*2.2f;float B=1e9f,yg=a->ay;V3 P=p;for(int n=0;n<W_.nst+W_.nring;n++){V3 q;if(n<W_.nst){const Still*S=W_.st+n;if(S->t!=0||m->gone[n>>5]>>(n&31)&1)continue;q=V(S->x,S->y+2.5f,S->z);}else q=W_.ring[n-W_.nst];V3 d=wv(q,p);float l=len(d);if(l<16||l>75||l>B||fab(ang(yawTo(d)-yg))>.45f)continue;B=l;P=q;}
+    if(!b->pw&&!b->r.k&&D>22&&b->ground&&s>6&&m->t>a->sideT&&m->t>=mx(b->grT,b->stunT)){a->sideT=m->t+.8f+rnd(m)*2.2f;float B=1e9f,yg=a->ay;V3 P=p;for(int n=0;n<W_.nst+W_.nring;n++){V3 q;if(n<W_.nst){const Still*S=W_.st+n;if(S->t!=0)continue;q=V(S->x,S->y+2.5f,S->z);}else q=W_.ring[n-W_.nst];V3 d=twv(q,p);float l=len(d);if(l<16||l>75||l>B||fab(ang(yawTo(d)-yg))>.45f)continue;q=wrap(add(p,d));if(n<W_.nst&&gone_(m,q.x,q.z,n))continue;B=l;P=q;}
       if(B<1e8f&&seen(m,add(p,V(0,1.1f,0)),P)){hookAt(m,i,-1,P);k|=K_HOOK;a->hkE=m->t+1.5f;}
       else if(D>62&&m->t>=mx(a->fiT,b->puT)&&clear_(b,yv,30)&&fab(ang(yg-yv))<.3f){k|=K_PUNCH;a->up=2;a->dir=norm(b->v);a->pc=.3f+rnd(m)*.3f;a->sideT=m->t+a->pc;a->fiT=m->t+5+rnd(m)*3;}}
     // hooked: some punch back
