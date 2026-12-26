@@ -24,19 +24,19 @@ MOD('arc',{
       const was=st(a);a.on=a.hit=S.t;a.e=null;a.off=q.off;a.far=q.far;{const w=s.white&&still(i),c=w?3.6:2.6;if(a.r>c)a.r=c;a.r=Math.min(c,a.r+gain/s.rate/s.step*(w?1.8:1))}if(st(a)>was)ev('arcup',{p:q.p,i,n:st(a)});const D=dmg*s.mul[st(a)]*(s.lockd&&st(a)?1.35:1);land1(i,s,q.k,q.o,q.p,D,d,st(a)>2);a.p=q.p;a.f.length=0;
       if(s.fork){const L=[];foesNear(i,q.p.x,q.p.z,s.fork,(k,b,x,z,r)=>{if(k==='c'||b===q.o&&k===q.k)return;const l=Math.hypot(wr(x-q.p.x),wr(z-q.p.z))-r;if(l<s.fork)L.push([l,k,b])});L.sort((x,y)=>x[0]-y[0]);for(const [,k,b] of L){if(a.f.length>1)break;const c=spotOf([k,b]);if(!c||Math.abs(c.y-q.p.y)>s.fork||!open(q.p.x,q.p.y+.8,q.p.z,c,1))continue;a.f.push([k,b]);land1(i,s,k,b,V(c.x,c.y,c.z),D*.8,d)}}
       if(s.siph){a.si=Math.min(1,a.si+gain/s.rate/3);a.siT=S.t+8}};
-    const warm=(i,s,n)=>{const a=A[i],v=rideOf(i);if(s.cold)n*=airOf(i)?.15:1-.8*clamp(((v?v.speed:0)-6)/18,0,1);a.h+=n/s.heat;if(a.h>=1){a.h=1;a.oh=1;a.r=0;if(s.melt&&a.o!=null&&a.p){ev('boom',{p:a.p,r:8});area(i,a.p,10,s.dmg*38);each(i,'burst',s,a.p,10)}ev('arcout',{p:{...(rideOf(i)?.pos||P.pos)},i})}};
+    const warm=(i,s,n)=>{const a=A[i],v=rideOf(i);if(s.cold)n*=airOf(i)?.15:1-.8*clamp(((v?v.speed:0)-6)/18,0,1);a.h+=n/s.heat;if(a.h>=1){a.h=1;a.oh=1;a.r=0;if(s.melt&&a.o!=null&&a.p){ev('boom',{p:a.p,r:8});area(i,a.p,10,s.dmg*38,s)}ev('arcout',{p:{...(rideOf(i)?.pos||P.pos)},i})}};
     const s0=W=>W.melt;
-    GUN.arc={
+    GUN.arc={load(i){A[i].h=A[i].oh=A[i].rest=0},
       trig:(s,g,held)=>held&&!A[S.me].oh,
       fire({i,s,o,d,v}){P.recoil=0;const a=A[i],m=up(v),q=find(i,s,o,d,m,a);if(q&&!q.no){burn(i,s,q,o,d,s.dmg,q.off<.12?1.5:1-.5*q.off);warm(i,s,1/s.rate);return}
         const L=fireRay(o,d,s.range+Math.max(0,(m.x-o.x)*d.x+(m.y-o.y)*d.y+(m.z-o.z)*d.z),s.dmg,0,'gun',[],s);a.k='';a.o=null;a.e=L[0][1];a.on=S.t;a.off=a.far=0;warm(i,s,.5/s.rate)},
       aid:()=>null,
       // bots hold less well, and let it cool in time
       bot({i,p,v,W,T,s,D,d}){const a=A[i],sr=Math.min(W.rate,6),m=up(v);if(a.oh||a.rest)return;let q=null;if(a.o!=null&&S.t-a.hit<.6){const c=spotOf([a.k,a.o]);if(c&&Math.hypot(wr(c.x-m.x),c.y-m.y,wr(c.z-m.z))-c.r<W.range*W.hold&&open(m.x,m.y,m.z,c,1))q={k:a.k,o:a.o,p:tall(a.k,a.o,c)}}
-        if(!q)q={k:T[0],o:T[1],p:tall(T[0],T[1],s)};q.off=.3;q.far=0;const n=W.rate/sr;if(X.rand()<.12){a.on=S.t;warm(i,W,n/W.rate);return}
-        burn(i,W,q,m,D,W.dmg*n,n);if(W.white&&a.r>.2&&v.ground&&!v.remote){const u=v.body.linvel();v.body.setLinvel(V(u.x*.7,u.y,u.z*.7),true)}warm(i,W,n/W.rate);if(a.h>.9&&!a.oh&&!s0(W)||W.siph&&a.si>=1&&X.gunsOf(i).length>1)a.rest=1}};
+        if(!q)q={k:T[0],o:T[1],p:tall(T[0],T[1],s)};const sk=S.skill(i);q.off=[.5,.3,.05][sk];q.far=0;const n=W.rate/sr;if(X.rand()<[.25,.12,.01][sk]){a.on=S.t;warm(i,W,n/W.rate);return}
+        burn(i,W,q,m,D,W.dmg*n,sk>1?n*1.5:n);if(W.white&&a.r>.2&&v.ground&&!v.remote){const u=v.body.linvel();v.body.setLinvel(V(u.x*.7,u.y,u.z*.7),true)}warm(i,W,n/W.rate);if(a.h>.9&&!a.oh&&!s0(W)||W.siph&&a.si>=1&&X.gunsOf(i).length>1)a.rest=1}};
     // a hot arc gun is no use to a bot: it takes its other weapon
-    X.AUG.arc={stat(i,s){const a=A[i];if(s.k==='arc'){if(PL[i].bot&&(a.oh||a.rest))s.bot=1}else if(a.si&&S.t<a.siT)s.dmg*=1+.7*a.si}};
+    X.AUG.arc={stat(i,s){const a=A[i];if(s.k==='arc'){if(PL[i].bot){if(a.oh||a.rest)s.bot=1;else if(s.siph&&a.si<1)s.est*=1.5}}else if(a.si&&S.t<a.siT)s.up+=.7*a.si}};
     Object.assign(X.AUG,{fork:{stat(i,s){s.fork=16}},melt:{stat(i,s){s.melt=1;s.vent*=.6}},siphon:{stat(i,s){s.siph=1}},lockdn:{stat(i,s){s.lockd=1}},aircool:{stat(i,s){s.cold=1}},whiteh:{stat(i,s){s.white=1}}});
     const id=(k,o)=>k==='p'?o:o.id;
     return {step(){const W=WP.arc;for(const p of PL){const a=A[p.i],wa=S.waOf(p.i,'arc');

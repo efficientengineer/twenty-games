@@ -385,5 +385,9 @@ Share of its time a living bot has a target, same match before and after the fix
 - `arena.mjs` now records total XP and these times; with them the fit uses XP against the match's mean instead of the level.
 
 ### G1: plain, full length, build 88e4261 (bots that keep shooting after tricks)
+142 matches in the end (balance/G1-*.jsonl): every weapon between 11.0 (scattergun) and 13.6 (flamethrower), vehicles between 10.1 (helicopter, z -2.7) and 14.6 (hovercraft, z 2.2), +-1. The first 100 had the missile pod at 15.1, which is why it went from 32 to 30; with all of them it is 13.1, so look at that cut again after G2.
 100 matches (balance/G1-*.jsonl). Hovercraft 15.2 and missile pod 15.1 are the only ones past z 2; the rest lies between 10.6 (helicopter) and 13.9 (flamethrower), +-1. Changes: hovercraft health 345 to 320 (it was raised on bad data), missiles 32 to 30.
 Where a seat starts matters more: base 0 wins 4%, base 5 21%. Being worked on.
+
+### After the strict review: bonuses add up
+Strongest of ~146,000 builds against its plain weapon x24.2 to x7.4, builds over x3 10.4% to 3.0%, the median x1.38 to x1.35 (tools/power.mjs). Healthy to gone within 1 s: 8.1% of 322 vehicles to 0 of 208. A disc called back does half damage on the way home (165 a second at one target before). Trick shot, Sawn-off, Sky barrage, Powder saw, Blender and Sky hunter lowered. Farm results with augments from before this are not comparable.
