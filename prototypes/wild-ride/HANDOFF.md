@@ -55,4 +55,3 @@ Looks: `look.mjs`, `unlocks.mjs`, `touchcards.mjs`, or a few lines of your own t
 - From about level 17 the new cards run out, hands are small percents and ranks again.
 - Three drives of the physics test still go wrong: `node tools/soak.mjs one car aug 157` (stuck), `one hover aug 87` (spins), `one ball aug 166` (put back 80 m away in the middle of a landing).
 - 16 ms script a picture on a slow phone isn't reached (about 21 to 26 at 4x), it falls to a steady 30 there. Less needs the rules in a worker.
-- Left over and unused: see `UNUSED.md`.
