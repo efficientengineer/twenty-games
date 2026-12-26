@@ -414,3 +414,4 @@ Fitted win rate, even is 12.5, about +-0.8.
 | | | sticky | 11.7 |
 
 Vehicle with weapon and pairs of weapons (first 160 matches): as spread as chance gives. Left to fix: the helicopter, little damage, maybe how bots fly it (plain-balance agent). Places by base: 3.91 (base 3) to 5.62 (base 0) (ball agent).
+- Checked on 16 full matches (seeds 89100-89115, commit ee9cbba): the helicopter is 4.9% +-1.6 under the mean in XP, in G2 it was 9.7% +-1.0. Rival damage 222 a minute (192), knockouts 6.7 a match (5.9), others about 10. So about half of the gap was the bot. The rest isn't explained: it still hits rivals a third less than the others. The launcher earns more with its lob on the spot (+3.5% +-1.4, G2 -0.4%), arc (-4.9%) and scatter (-4.2%) are low. No vehicle in `deaths.mjs 1` went from healthy to gone within 1.5 s.
