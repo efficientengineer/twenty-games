@@ -2169,10 +2169,14 @@ function createSim(RAPIER,opt={}){
   S.reach=o=>COS.filter(q=>{const N=CARDS[q].need.map(s=>[...new Set(s.split('|').map(k=>CARDS[k].q))].filter(q=>o.includes(q))),go=(j,u)=>j===N.length||N[j].some(s=>!u.includes(s)&&go(j+1,[...u,s]));return go(0,[])}).length;
   // rr: other cards than the first time, S.rrOk says whether i still may ask for them, once a match
   S.rrOk=i=>!PL[i].rrU&&!'mv veh gun'.includes(tok(i)?.k);
+  // a mixed hand holds one of these while you're missing any: they give you something to do or see, the others only a number
+  const FRESH='turret trail pulse burn runner brute flyer hunter gyank iboom'.split(' ');
   S.offer=(i,rr=0)=>{const T=tok(i);if(!T)return null;let L=CK.filter(k=>k!=='pit'&&fits(i,k,T)&&(k!=='over'||spOf(i))&&(k!=='learner'||level(i)<LV.max));if('mv veh gun'.includes(T.k))return{...T,l:L};const R0=rng((opt.seed||S.seed0)+i*131+PL[i].pn*1777+rr*97);R0();const l=[],n=T.k==='wa'||T.k==='va'?2:S.behindLv(i)?4:3,old=rr?S.offer(i).l:[],own=k=>'wa va'.includes(CARDS[k].t),
     draw=L=>{const w=L.map(k=>own(k)?pull(i,k):CARDS[k].t==='gun'?2:CARDS[k].t==='sp'?1.5:CARDS[k].q?1.6:R(i,k)?1.5:1);let u=R0()*w.reduce((a,b)=>a+b,0),j=0;while((u-=w[j])>0&&j<L.length-1)j++;return L[j]},fresh=(L,n)=>{const F=L.filter(k=>!old.includes(k));return F.length<n||n>1&&F.every(k=>kd(k)===kd(F[0]))?L:F};
-    const sw=T.k==='aug'?L.filter(own):[];if(sw.length)L=L.filter(k=>!own(k));L=fresh(L,n);
+    const sw=T.k==='aug'?L.filter(own):[];if(sw.length)L=L.filter(k=>!own(k));const nw=T.k==='mix'?L.filter(k=>FRESH.includes(k)&&!R(i,k)):[];L=fresh(L,n);
+    if(nw.length){const N=nw.filter(k=>L.includes(k)&&!old.includes(k)),k=draw(N.length?N:nw);l.push(k);L=L.filter(q=>q!==k)}
     while(l.length<n&&L.length){const D=l.length===n-1&&l.every(k=>kd(k)===kd(l[0]))?L.filter(k=>kd(k)!==kd(l[0])):[],k=draw(D.length?D:L);l.push(k);L=L.filter(q=>q!==k&&!(CARDS[k].st&&CARDS[q].st))}
+    if(nw.length){const j=R0()*l.length|0;[l[0],l[j]]=[l[j],l[0]]}
     if(l.length<n&&(T.k==='mix'||T.k==='aug'))l.push('pit');if(sw.length)l.push(draw(fresh(sw,1)));return{...T,l}};S.seed0=Math.random()*1e9|0;
   function take(i,k,n){const p=PL[i],T=tok(i);if(n!==p.pn||!T||!fits(i,k,T))return;const C=CARDS[k],c={...p.ca};if('mv veh sp wa va'.includes(C.t))for(const q in c)if(CARDS[q].t===C.t&&CARDS[q].q===C.q&&q!==k)delete c[q];c[k]=(c[k]||0)+1;
     // combinations come by themselves the moment all parts are there, and go with any of them
