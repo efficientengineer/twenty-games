@@ -1,10 +1,10 @@
 // A steel ball under a level cradle. The keys push it where you look, it keeps what speed it has, bounces off walls and bowls over what it meets.
 // Rolling after Marble Blast (a push toward a top speed, weak in the air, restitution .5) and Sonic (little friction, a hill costs less than its other side gives)
-const BALL={R:1.25,top:32,boost:40,max:56,push:9.5,kick:27,turn:42,dig:58,brake:24,roll:.45,hot:20,bounce:.62,up:.65,down:.35};
+const BALL={R:1.25,top:28,boost:37,max:56,push:15,kick:27,turn:42,dig:58,brake:24,roll:.45,hot:20,bounce:.62,up:.65,down:.35};
 MOD('ball',{
   veh:{ball:{name:'Ball',mass:3000,half:[1.1,1.1,1.1],hub:-.65,com:0,hp:350,lab:(v,S)=>S.R(v.o,'piled')?v.ground?'Hop':'Slam':S.R(v.o,'spind')&&v.ground&&v.speed<7?'Rev up':'Brake',mountPos:[[0,1.62,.55]],seat:[0,1.3,.1],grip:1,cam:[7,3],
     tree:13,treeLoss:.1,treeHurt:0,crash:[99,0],ramD:3.4,plow:.25,unitD:[1.2,.12],rmD:3.6,shove:.6,dot:11,skid:.3,snd:[38,2.4],qt:4,slot:0,look:1,
-    how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll where you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> brake, hard turn <kbd>Shift</kbd> boost <kbd>F</kbd> get out'}},
+    how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll where you look <kbd>Mouse</kbd> look <kbd>Left click</kbd> punch <kbd>Right click</kbd> hook <kbd>Space</kbd> brake, hard turn <kbd>Shift</kbd> boost'}},
   cards:{ball:{t:'veh',n:'Ball',d:'Slow to start, hard to stop. Bowls over what it hits',i:'ball'},
     // Overwatch's Piledriver, on call and again and again
     piled:{t:'va',q:'ball',n:'Pile driver',d:'Tap Space to hop. Press it in the air to slam down',i:'brute'},
@@ -24,7 +24,7 @@ MOD('ball',{
       const b=v.body,d=v.d,p=b.translation(),q=b.rotation(),w=b.angvel(),g=TUNE.gravity,me=v===P.vehicle&&!v.bot;let u=b.linvel();
       const nose=yawOf(Q(q,V(0,0,-1))),look=me&&S.aim?S.aim.yaw:nose,F=V(-Math.sin(look),0,-Math.cos(look)),side=V(-F.z,0,F.x);
       let W=add(mul(F,inp.f-inp.b),mul(side,inp.r-inp.l)),m=Math.min(1,len(W));if(v.goT&&S.t<v.goT){W=v.go;m=1}W=m>.05?norm(W):V();if(m<=.05)m=0;
-      const wet=p.y-.2<0,deep=p.y<-.7,rope=S.ropes.length?S.ropes.find(r=>r.a[1]===v.id&&r.a[0]==='v'):0;v.wet=deep?1:wet?.5:0;v.bn=Math.max(0,(v.bn||0)-h);
+      const dry=X.map.pitAt(p.x,p.z,3),wet=!dry&&p.y-.2<0,deep=!dry&&p.y<-.7,rope=S.ropes.length?S.ropes.find(r=>r.a[1]===v.id&&r.a[0]==='v'):0;v.wet=deep?1:wet?.5:0;v.bn=Math.max(0,(v.bn||0)-h);
       const bo=inp.shift&&v.boost>.02&&m&&!deep;v.boosting=!!bo;v.boost=clamp(v.boost+(bo?-h/2.6:h/11*(1+.5*S.R(v.o,'nitro'))+(v.air>.4?h/3:0)),0,1);
       const top=(bo?B.boost:B.top)*(v.topK||1)*(v.flat>S.t?.5:1),c=wheelContact(v,p,UP,B.R/.5+.6),n=c?c.n:UP,gap=c?c.t*n.y-B.R:9,vn=dot(u,n),was=v.ground;
       v.ground=gap<.08||was&&gap<.5&&vn<3.5;v.surf=c?.surf||'grass';v.slip=0;
@@ -44,7 +44,7 @@ MOD('ball',{
         if(m){const s=dot(u,W),k=bo?13:5;if(s<(bo?B.boost:24))u=add(u,mul(W,k*h))}
         if(v.airB){const k=Math.exp(-1.7*h);u=V(u.x*k,u.y,u.z*k)}trickLand}
       if(v.ground)v.latJ=inp.jump;
-      const l=len(u);u=mul(u,1-(.0006*l+(wet?.35:0)+(deep?2.2:0))*h);if(deep)u.y+=g*.55*h;if(l>B.max&&!v.fl)u=mul(u,B.max/l);
+      const l=len(u);u=mul(u,1-(.0006*l+(wet?.35:0)+(deep?2.2:0))*h);if(deep)u.y+=g*.55*h;if(l>B.max&&!v.fl&&!v.fly)u=mul(u,B.max/l);
       b.setLinvel(u,true);
       // the cradle stays level and turns to where it rolls, or to where you look when that's behind you
       const hs=Math.hypot(u.x,u.z),mv=yawOf(u),ty=hs>3&&Math.abs(angD(mv,look))<2.1?mv:v.bot?nose:look,cu=cross(Q(q,UP),UP);
@@ -54,7 +54,7 @@ MOD('ball',{
     D.hit=(v,a)=>{const o=v.lastV,j=V(a.x-o.x,a.y-o.y+TUNE.gravity*h,a.z-o.z),l=len(j),s=len(o);if(l<2||s<3)return;const n=mul(j,1/l);if(n.y>.85)return;
       if(n.y>.3){const k=len(a);if(k>1&&k<s*.94)v.body.setLinvel(mul(a,s*.94/k),true);return}
       const T=S.vehicles.find(q=>q!==v&&dxz(q.pos,v.pos)<B.R+q.d.half[2]+1),sb=R(v.o,'superb'),e=sb?T?.9:1.12:T?.25:B.bounce;if(l<4)return;
-      v.body.setLinvel(add(a,mul(n,l*e)),true);v.bn=.3;v.trk=v.tw=null;v.fl=0;if(sb)blast(v,40+l*2.4);if(S.t<(v.clT||0))return;v.clT=S.t+.2;v.lastCrash=l;ev('clang',{v:l,p:add(v.body.translation(),mul(n,-B.R)),n});if(!T&&!sb)hurtVehicle(v,(1-.25*S.R(v.o,'ram'))*Math.max(0,l-24)*1.5,'crash')};
+      v.body.setLinvel(add(a,mul(n,l*e)),true);v.bn=.3;v.trk=v.tw=null;v.fl=0;if(sb)blast(v,40+l*2.4);if(S.t<(v.clT||0))return;v.clT=S.t+.2;v.lastCrash=l;ev('clang',{v:l,p:add(v.body.translation(),mul(n,-B.R)),n});if(0)hurtVehicle(v,(1-.25*S.R(v.o,'ram'))*Math.max(0,l-24)*1.5,'crash')};
     const say=(i,c)=>i===S.me?S.cmd(c):exec(i,c),r1=x=>Math.round(x*10)/10;
     const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),ahead=v=>{const y=v===P.vehicle&&S.aim?S.aim.yaw:v.goT>S.t?yawOf(v.go):yawOf(Q(v.q,V(0,0,-1)));return V(-Math.sin(y),0,-Math.cos(y))},
       close=(i,at,r,ground)=>{let n=0;foesNear(i,at.x,at.z,r,(k,o,x,z,q,air)=>{if(k!=='c'&&!(ground&&air)&&Math.hypot(wr(x-at.x),wr(z-at.z))<r+q)n++});return n};

@@ -1,27 +1,27 @@
 // The smash rules. Everybody has a damage % that never kills: it makes you fly further. You are out of a life when you fall into a pit or are thrown into the sky.
 // Four weapons, none of them shoots: punch, roof spring, wrecking ball, whirl. Each works by driving: speed stores energy (v.heat), who gets under whom, which side is hit
 MOD('smash',{
-  wp:{fist:{dmg:20,rate:.5,range:40,bot:30,n:'Punch'},spring:{dmg:22,rate:.6,range:6,bot:6,n:'Roof spring'},ball:{dmg:18,rate:1,range:12,bot:10,n:'Wrecking ball'},whirl:{dmg:18,rate:.5,range:8,bot:8,n:'Whirl'}},
+  wp:{fist:{dmg:20,rate:.5,range:40,bot:30,n:'Punch'},spring:{dmg:22,rate:.6,range:6,bot:6,n:'Roof spring'},wreck:{dmg:18,rate:1,range:12,bot:10,n:'Wrecking ball'},whirl:{dmg:18,rate:.5,range:8,bot:8,n:'Whirl'}},
   cards:{
     fist:{t:'gun',n:'Punch',d:'Hold left click, let go: you fly fist first',i:'punch'},
     spring:{t:'gun',n:'Roof spring',d:'Hold Space, let go: throws whoever is on top of you',i:'spring'},
-    ball:{t:'gun',n:'Wrecking ball',d:'Swings behind you. Hold left click to spin it, let go to throw it',i:'ball'},
+    wreck:{t:'gun',n:'Wrecking ball',d:'Swings behind you. Hold left click to spin it, let go to throw it',i:'ball'},
     whirl:{t:'gun',n:'Whirl',d:'Hold left click to spin. Throws everyone you touch',i:'vortex'},
     upper:{t:'wa',q:'fist',n:'Uppercut',d:'Your punch throws up into the sky',i:'jet'},blast:{t:'wa',q:'fist',mt:1,n:'Blast fist',d:'Your punch explodes and throws everyone near',i:'nova'},combo:{t:'wa',q:'fist',n:'One-two',d:'Your punch is ready twice as fast',i:'rapid'},
     pogo:{t:'wa',q:'spring',n:'Pogo',d:'The spring throws you up too. Hold for higher',i:'bike'},wide:{t:'wa',q:'spring',mt:1,n:'Spring ring',d:'Also throws everyone beside you',i:'nova'},snap:{t:'wa',q:'spring',n:'Hair trigger',d:'Winds up twice as fast',i:'rapid'},
-    twin:{t:'wa',q:'ball',mt:1,n:'Two balls',d:'A second ball on its own chain',i:'emp'},iron:{t:'wa',q:'ball',n:'Solid iron',d:'Slower ball, throws 40% further',i:'cannon'},longc:{t:'wa',q:'ball',n:'Long chain',d:'The chain is 4 m longer',i:'grapple'},
+    twin:{t:'wa',q:'wreck',mt:1,n:'Two balls',d:'A second ball on its own chain',i:'emp'},iron:{t:'wa',q:'wreck',n:'Solid iron',d:'Slower ball, throws 40% further',i:'cannon'},longc:{t:'wa',q:'wreck',n:'Long chain',d:'The chain is 4 m longer',i:'grapple'},
     vac:{t:'wa',q:'whirl',mt:1,n:'Twister',d:'Pulls rivals in while you spin',i:'meteor'},gyro:{t:'wa',q:'whirl',n:'Gyroscope',d:'Nobody can throw you while you spin',i:'shield'},shrug:{t:'wa',q:'whirl',mt:1,n:'Last turn',d:'Letting go throws everyone near you',i:'siege'},
     wedge:{t:'kit',m:3,n:'Wedge',d:'Your nose slides under rivals and tips them onto your roof',i:'wedge'},bumper:{t:'kit',m:3,n:'Bumpers',d:'Hits from the side and behind throw you less',i:'shield'},
     fly:{t:'kit',m:3,n:'Flywheel',d:'Speed charges your next hit faster, and it hits harder',i:'bolt'},thorn:{t:'kit',m:2,n:'Tail spring',d:'Whoever hits you from behind is thrown back',i:'spring'},
-    heavy:{t:'kit',m:3,n:'Ballast',d:'You fly 12% less far',i:'armor'},hop:{t:'kit',m:2,no:['heli'],n:'Air kick',d:'One more kick (Shift) in the air',i:'jet'}},
+    heavy:{t:'kit',m:3,n:'Ballast',d:'You fly 12% less far',i:'armor'}},
   sim(X){const {S,P,PL,foesNear,unitsNear,spotOf,hurt,deal,exec,rideOf,gunOf,gunsOf,atkOf,cdOf,alive,guarded,map,DT,world,ev,NOIN,explodeVehicle,V:_,opt}=X,R=S.R,LOW=-85,WGT={truck:1.4,bike:.85};
-    S.LOW=LOW;S.ROOF=0;for(const a of[map.sites.find(s=>s.k==='m')])S.ROOF=Math.max(115,map.hfast(a.x,a.z)+70);
+    S.LOW=LOW;S.ROOF=0;for(const a of[map.sites.find(s=>s.k==='m')])S.ROOF=Math.max(85,map.hfast(a.x,a.z)+50);
     const pct=S.pct=v=>Math.max(0,(1-v.hp/v.maxHp)*100),wt=v=>WGT[v.type]||1,flat=(x,z)=>{const l=Math.hypot(x,z)||1;return V(x/l,0,z/l)},nose=v=>qrot(v.q,V(0,0,-1)),pit=(x,z,o)=>map.pitAt(x,z,o),wa=(i,k)=>S.waOf(i,k);
     // from minute 7 on everybody flies further, more every minute, so a match ends
     S.late=()=>1+Math.max(0,S.t-300)/240;
     // a throw of vec on v by i. How far it really flies is worked out where v is driven
     S.push=(i,v,d)=>{const c=['kn','v',v.id,Math.round(d.x*10)/10,Math.round(d.z*10)/10,Math.round(d.y*10)/10];i===S.me||i<0||!PL[i]?.bot?S.cmd(c):exec(i,c)};
-    S.thrown=(v,d)=>{if(R(v.o,'gyro')&&v.wh>.1)return;const k=(.55+pct(v)/85)*S.late()/wt(v)*.9**R(v.o,'heavy'),l=len(d)*k,u=v.body.linvel();if(l>9){v.pw=v.icX=null;v.fl=0;v.stn=S.t+Math.min(.12+l/60,1.1);v.fly=1;v.spc=0;v.wh=0;v.body.setAngvel(V(d.z*k*.12,l*.06,-d.x*k*.12),true);ev('thrown',{p:{...v.pos},l,own:v===P.vehicle})}
+    S.thrown=(v,d)=>{if(R(v.o,'gyro')&&v.wh>.1)return;const k=(.55+pct(v)/75)*S.late()/wt(v)*.9**R(v.o,'heavy'),l=len(d)*k,u=v.body.linvel();if(l>9){v.pw=v.icX=null;v.fl=0;v.stn=S.t+Math.min(.12+l/60,1.1);v.fly=1;v.spc=0;v.wh=0;v.body.setAngvel(V(d.z*k*.12,l*.06,-d.x*k*.12),true);ev('thrown',{p:{...v.pos},l,own:v===P.vehicle})}
       const w=V(u.x*.4+d.x*k,Math.max(u.y*.4,0)+d.y*k,u.z*.4+d.z*k);v.body.setLinvel(w,true);v.lastV=w;v.hitCool=.6;v.soft=S.t+3;v.softV=8;v.thT=S.t};
     // damage in % of v, then the throw. dir times base
     const fling=S.fling=(i,v,dmg,dir,base)=>{S.mel=1;S.src='smash';deal(i,'v',v,dmg*1.6*v.d.hp/100*atkOf(i)*(S.auth?1:3.3));S.mel=0;S.src='';S.push(i,v,mul(dir,base));ev('smack',{p:{...v.pos},l:base,by:i,o:v.o});X.proc(i,'v',v,v.pos,dmg);if(S.auth)S.gain(i,dmg*1.6,v.o)};
@@ -30,11 +30,12 @@ MOD('smash',{
     const all=(i,p,r,dmg,base,f,h=4)=>{let n=0;for(const v of S.vehicles)if(v.o!==i&&alive(v.o)&&v.alive&&!guarded(v)&&Math.abs(v.pos.y-p.y)<h&&dxz(v.pos,p)<r+v.d.half[2]*.6){fling(i,v,dmg,f(v),base);n++}unitsNear(p.x,p.z,r+3,e=>{if(e.o!==i&&!e.gone&&e.hp>0&&dxz(e,p)<r+e.E.r&&Math.abs(e.y-p.y)<h+2){maul(i,e,dmg);const d=flat(wr(e.x-p.x),wr(e.z-p.z));exec(i,['kn','e',e.id,d.x*9,d.z*9]);n++}});return n};
     const away=(p,y)=>v=>{const d=flat(wr(v.pos.x-p.x),wr(v.pos.z-p.z));d.y=y;return d};
     // the punch landed (fist() in the core)
-    S.slug=(v,q,l)=>{const i=v.o,c=v.pc||0,a=wa(i,'fist'),e=flat(v.vel.x,v.vel.z),n=all(i,q,a==='blast'?8:4.5,7+16*c+l*.12,9+13*c+l*.12,o=>{const d=a==='blast'?away(v.pos,.5)(o):V(e.x*.8+flat(wr(o.pos.x-v.pos.x),wr(o.pos.z-v.pos.z)).x*.4,.38,e.z*.8+flat(wr(o.pos.x-v.pos.x),wr(o.pos.z-v.pos.z)).z*.4);if(a==='upper'){d.x*=.45;d.z*=.45;d.y=1.15}return d});
+    S.slug=(v,q,l)=>{const i=v.o,c=v.pc||0,a=wa(i,'fist'),e=flat(v.vel.x,v.vel.z),n=all(i,q,a==='blast'?8:4.5,7+16*c+l*.12,9+13*c+l*.12,o=>{const y=clamp(v.pdir?.y??0,-.2,.95),h=Math.sqrt(1-y*y),d=a==='blast'?away(v.pos,.5)(o):V((e.x*.8+flat(wr(o.pos.x-v.pos.x),wr(o.pos.z-v.pos.z)).x*.4)*h,Math.max(.3,.42+y*.9),(e.z*.8+flat(wr(o.pos.x-v.pos.x),wr(o.pos.z-v.pos.z)).z*.4)*h);if(a==='upper'){d.x*=.45;d.z*=.45;d.y=1.15}return d});
       if(n){const u=v.body.linvel(),w=V(u.x*.35,Math.max(u.y,2),u.z*.35);v.body.setLinvel(w,true);v.lastV=w;v.hitCool=.6}ev('slam',{p:{...q},r:a==='blast'?9:5});if(a==='blast')ev('boom',{p:{...q},r:6})};
     // two vehicles meet. Sides count: noses are strong, tails and flanks weak, and whoever is in the air or higher up is easy to throw
     const reach=(v,n)=>{const f=nose(v),c=Math.abs(f.x*n.x+f.z*n.z);return v.d.half[2]*c+Math.max(v.d.half[0],.5)*Math.sqrt(Math.max(0,1-c*c))};
-    function strike(A,B,n,ca,clo){const a=A.o,b=B.o;if(ca<6||ca<clo*.35||S.t<((A.lst??={})[B.id]||0)||A.pw&&!A.pw.on||S.t<(A.pun||0)||S.t<(A.stn||0))return 0;const fa=nose(A),fb=nose(B),da=fa.x*n.x+fa.z*n.z;if(da<.3&&A.type!=='ball')return 0;
+    function strike(A,B,n,ca,clo){const a=A.o,b=B.o;if(ca<6||ca<clo*.35||S.t<((A.lst??={})[B.id]||0)||A.pw&&!A.pw.on||S.t<(A.pun||0)||S.t<(A.stn||0))return 0;if(A.type==='ball'){A.lst[B.id]=S.t+.5;A.hitCool=B.hitCool=.6;const d=flat(n.x*.8+A.vel.x/(A.speed||1)*.4,n.z*.8+A.vel.z/(A.speed||1)*.4),u=A.vel;d.y=.3;A.body.setLinvel(V(u.x-n.x*ca*.6,Math.max(u.y,0),u.z-n.z*ca*.6),true);A.lastV=A.body.linvel();fling(a,B,1+ca*.16,d,5+ca*.34);ev('crunch',{p:V(A.pos.x+wr(B.pos.x-A.pos.x)/2,A.pos.y+.3,A.pos.z+wr(B.pos.z-A.pos.z)/2),l:ca*.5});return 1}
+      const fa=nose(A),fb=nose(B),da=fa.x*n.x+fa.z*n.z;if(da<.3&&A.type!=='ball')return 0;
       const face=-(fb.x*n.x+fb.z*n.z),wg=R(a,'wedge'),low=!B.ground||B.upY<.6||B.pos.y-A.pos.y>.45+.4*(A.type==='truck'),guard=face>.65&&!low&&!wg&&B.speed>3,back=face<-.55,h=A.heat||0,fl=R(a,'fly'),rm=1+.25*R(a,'ram');A.lst[B.id]=S.t+.5;
       let dmg=(3+ca*.4+h*(14+4*fl))*rm,ba=6+ca*.36+h*(9+2*fl);if(guard)dmg*=.35,ba*=.4;if(back)dmg*=1.4,ba*=1.3;if(!guard&&Math.abs(face)<.66||back){const k=.8**R(b,'bumper');dmg*=k;ba*=k}ba*=wt(A);A.heat=0;A.hitCool=B.hitCool=.6;
       let d=flat(n.x*.8+A.vel.x/(A.speed||1)*.4,n.z*.8+A.vel.z/(A.speed||1)*.4);const tip=wg&&!low&&ca<24&&h<.8;if(tip){d=mul(d,.35);d.y=1;ba=7+wg+ca*.12}else{if(low)ba*=1.2;d=mul(d,1);d.y=low||wg?.95:.36}
@@ -51,7 +52,7 @@ MOD('smash',{
       for(const o of S.vehicles)if(o.o!==i&&o.alive&&!guarded(o)&&(top(o.pos)||a==='wide'&&dxz(o.pos,v.pos)<7&&Math.abs(o.pos.y-v.pos.y)<4)){fling(i,o,9+15*c,V(up.x+v.vel.x*.012,Math.max(.8,up.y),up.z+v.vel.z*.012),13+16*c);n++}
       unitsNear(v.pos.x,v.pos.z,9,e=>{if(e.o!==i&&!e.gone&&e.hp>0&&(dxz(e,v.pos)<v.d.half[2]+2+(a==='wide'?3:0))&&e.y-v.pos.y<5){maul(i,e,9+15*c);n++}});
       ev('boing',{p:{...v.pos},c,n,own:v===P.vehicle});const u=v.body.linvel();if(up.y<.1){v.body.setLinvel(V(u.x,8,u.z),true);v.body.setAngvel(mul(f,6),true)}else if(a==='pogo'&&(v.ground||v.air<.3))v.body.setLinvel(V(u.x,Math.max(u.y,0)+8+11*c,u.z),true)}
-    function balls(v,i,on,dir){const a=wa(i,'ball'),n=a==='twin'?2:1,L0=v.d.half[2]+5+(a==='longc'?4:0),Bs=v.chb??=[];while(Bs.length<n)Bs.push({p:add(v.pos,V(0,2,3)),u:V(),L:L0,s:{}});Bs.length=n;const heavy=a==='iron';
+    function balls(v,i,on,dir){const a=wa(i,'wreck'),n=a==='twin'?2:1,L0=v.d.half[2]+5+(a==='longc'?4:0),Bs=v.chb??=[];while(Bs.length<n)Bs.push({p:add(v.pos,V(0,2,3)),u:V(),L:L0,s:{}});Bs.length=n;const heavy=a==='iron';
       v.bw=on?Math.min(1,(v.bw||0)+DT*1.1):v.bw||0;const thr=!on&&v.bw>.25,c=v.bw;if(!on)v.bw=0;
       Bs.forEach((b,k)=>{const up=v.d.half[1]+.3,A=add(v.pos,V(0,up,0));if(Math.abs(wr(b.p.x-A.x))+Math.abs(wr(b.p.z-A.z))>70)b.p={...A};b.p=V(A.x+wr(b.p.x-A.x),b.p.y,A.z+wr(b.p.z-A.z));
         if(on){const w=(3.2+5*c)*(heavy?.8:1);b.a=(b.a??Math.atan2(b.p.z-A.z,b.p.x-A.x))+w*DT;const t=V(A.x+Math.cos(b.a+k*Math.PI)*b.L,A.y+.2,A.z+Math.sin(b.a+k*Math.PI)*b.L);b.u=add(v.vel,mul(sub(t,b.p),12));b.L=Math.min(L0,b.L+DT*8)}
@@ -67,10 +68,6 @@ MOD('smash',{
       const L=v.whL??={},rr=v.d.half[2]+.9,sp=k=>{const q=flat(wr(k.x-v.pos.x),wr(k.z-v.pos.z)),d=flat(q.x-q.z*.5,q.z+q.x*.5);d.y=.45;return d};
       for(const o of S.vehicles)if(o.o!==i&&o.alive&&!guarded(o)&&S.t>(L[o.id]||0)&&dxz(o.pos,v.pos)<rr+o.d.half[2]*.7&&Math.abs(o.pos.y-v.pos.y)<2.4){L[o.id]=S.t+.7;fling(i,o,5+13*c,sp(o.pos),8+14*c);v.wh*=.6}
       unitsNear(v.pos.x,v.pos.z,rr+3,e=>{if(e.o!==i&&!e.gone&&e.hp>0&&S.t>(L['e'+e.id]||0)&&dxz(e,v.pos)<rr+e.E.r){L['e'+e.id]=S.t+.5;maul(i,e,5+13*c);const d=sp(e);exec(i,['kn','e',e.id,d.x*9,d.z*9])}})}
-    // Shift in the air: one kick up and the way you look, back after you land. The way back out of a pit
-    function kick(v,i,on,dir){if(v.ground||v.ic){v.hopN=v.wk=0;v.hopH=on;return}
-      // the wall of a pit gives the kick back, five times a fall
-      if(v.hopN&&(v.wk||0)<5&&S.t>(v.wkT||0)&&v.pos.y<8&&pit(v.pos.x,v.pos.z,2)&&!pit(v.pos.x,v.pos.z,-v.d.half[2]-2)){v.hopN=0;v.wk=(v.wk||0)+1;v.wkT=S.t+.35}if(on&&!v.hopH&&!v.fl&&v.air>.12&&(v.hopN||0)<1+R(i,'hop')&&!v.d.heli){v.hopN=(v.hopN||0)+1;const u=v.body.linvel(),f=flat(dir.x,dir.z),k=.35;v.body.setLinvel(V(u.x*(1-k)+f.x*9,Math.max(u.y,-3)*.4+15,u.z*(1-k)+f.z*9),true);v.stn=0;v.wkT=S.t+.35;ev('kick',{p:{...v.pos},own:v===P.vehicle})}v.hopH=on}
     // where to come back: beside a pit near the others, never on top of someone
     S.spot=i=>{const L=S.vehicles.filter(v=>v.o!==i&&v.alive&&v.driver);for(let k=0;k<90;k++){let o=L[X.rand()*L.length|0]?.pos||S.cores[i],r=34+X.rand()*30+k*.4;const h=map.pits.reduce((b,h)=>dxz(h,o)-h.r<dxz(b,o)-b.r?h:b);if(k<60&&dxz(h,o)<260){o=h;r=h.r*1.2+14+X.rand()*22}const a=X.rand()*6.28,x=wr(o.x+Math.cos(a)*r),z=wr(o.z+Math.sin(a)*r),n=map.normal(x,z);if(pit(x,z,8)||n.y<.9||S.props.some(p=>p.alive!==false&&(p.t==='tree'||p.t==='rock')&&dxz(p,{x,z})<4)||L.some(v=>dxz(v.pos,{x,z})<16)||map.tunnels.some(t=>dxz(t,{x,z})<34))continue;return{x,y:map.hfast(x,z),z,yaw:Math.atan2(wr(x-o.x),wr(z-o.z))}}const c=S.cores[i];return{x:c.x,y:c.y,z:c.z,yaw:0}};
     // ---- bots
@@ -82,17 +79,17 @@ MOD('smash',{
     const clear=(v,y,far)=>{for(let r=3;r<far;r+=2.5)if(pit(v.pos.x-Math.sin(y)*r,v.pos.z-Math.cos(y)*r,2))return 0;return 1};
     function brain(p,v){const i=p.i,a=v.ai,h=v.bh??={f:0,j:0,s:0},T=p.T,o=T?.[1],q=T&&(T[0]==='v'?o.pos:o),D=q?dxz(q,v.pos):99,f=nose(v),yaw=Math.atan2(-f.x,-f.z);v.bdir=q?flat(wr(q.x-v.pos.x),wr(q.z-v.pos.z)):f;h.s=0;h.f=0;h.j=0;
       const G=gunsOf(i),k=(PL[i].gs=G.length>1&&G[PL[i].gs|0]==='spring'?1-PL[i].gs:PL[i].gs|0,gunOf(i));
-      if(k==='ball')h.f=D<16&&!(v.bw>.9&&D<20&&D>7)?1:0;if(k==='whirl')h.f=D<11||v.wh>0&&D<18?1:0;
+      if(k==='wreck')h.f=D<16&&!(v.bw>.9&&D<20&&D>7)?1:0;if(k==='whirl')h.f=D<11||v.wh>0&&D<18?1:0;
       if(R(i,'spring')){const on=q&&T[0]==='v'&&D<v.d.half[2]+1.8&&q.y-v.pos.y>.25;h.j=D<22&&!(v.spc>.35&&on)?1:0}
       if(v.ground&&!v.ic&&!v.fl){const s=v.speed,vy=s>4?Math.atan2(-v.vel.x,-v.vel.z):yaw,far=5+s*1.15;if(!clear(v,vy,far)||!clear(v,yaw,7)){let b=0;for(let n=1;n<8&&!b;n++)for(const e of[1,-1])if(!b&&clear(v,yaw+e*n*.4,far))b=e;b=b||1;a.l=b>0?1:0;a.r=1-a.l;a.shift=0;h.f=0;if(s>9||!clear(v,yaw,5)){a.f=0;a.b=1}else a.f=1}}
       else if(!v.ground&&!v.fl&&pit(v.pos.x,v.pos.z,0)&&v.vel.y<1&&v.air>.15){let b=1e9,e=null;for(let n=0;n<16;n++)for(let r=3;r<60&&r<b;r+=3){const x=v.pos.x+Math.sin(n*.3927)*r,z=v.pos.z+Math.cos(n*.3927)*r;if(!pit(x,z,1)){b=r;e=V(x,map.hfast(x,z),z)}}
-        if(e){v.bdir=flat(wr(e.x-v.pos.x),wr(e.z-v.pos.z));if(v.pos.y<e.y+3)h.s=1;if(v.gra&&v.pos.y<e.y+5&&S.t>(p.grP||0)){p.grP=S.t+.5;if(X.rand()<.35)exec(i,['hp','s',0,wr(e.x+v.bdir.x*3),e.y+.3,wr(e.z+v.bdir.z*3)])}}}}
+        if(e){v.bdir=flat(wr(e.x-v.pos.x),wr(e.z-v.pos.z));if(!v.pw&&R(i,'fist')&&v.pos.y<e.y-3&&S.t>(p.fiT||0)&&S.t>(v.stn||0)){p.pT={w:e,up:1};p.pc=.35+X.rand()*.6;v.pw={t:0,c:0,h:0,e:V(0,1,0),s:0,on:1}}if(v.gra&&v.pos.y<e.y+5&&S.t>(p.grP||0)){p.grP=S.t+.5;if(X.rand()<.35)exec(i,['hp','s',0,wr(e.x+v.bdir.x*3),e.y+.3,wr(e.z+v.bdir.z*3)])}}}}
     // out of a life
     function out(v){const y=v.pos.y;if(y<LOW){const p=PL[v.o];if(R(v.o,'phoenix')&&S.t>(p.phx||0)){p.phx=S.t+60;const c=S.spot(v.o);v.body.setLinvel(V(0,0,0),true);v.body.setTranslation(V(v.pos.x+wr(c.x-v.pos.x),c.y+6,v.pos.z+wr(c.z-v.pos.z)),true);v.safe=S.t+1.5;ev('phoenix',{p:{...v.pos}});return}ev('ko',{p:{...v.pos},w:'pit',o:v.o});explodeVehicle(v,'pit')}
       else if(y>S.ROOF&&S.t-(v.thT||-9)<5&&!v.fl&&v.vel.y>0){ev('ko',{p:{...v.pos},w:'sky',o:v.o});explodeVehicle(v,'sky')}}
     return{drive(p,v){brain(p,v)},step(){meets();for(const v of[...S.vehicles]){if(!mine(v)){v.pv=v.vel;continue}const i=v.o,me=v===P.vehicle,I=S.input,st=S.t<(v.stn||0)||v.emp,h=st?{}:me?{f:I.fire,j:I.jump,s:I.shift}:v.bh||{},dir=me?S.cam?.d||nose(v):v.bdir||nose(v),g=gunOf(i),top=v.type==='truck'?20:v.type==='bike'?28:30,sp=v.speed/top;
         v.heat=clamp((v.heat||0)+DT*(sp>.55?.2*(1+.5*R(i,'fly'))*(Math.abs(v.drift)>.3||!v.ground?2:1):-.2),0,1);if(v.fly){if(S.t-v.thT>.25&&(v.ground||v.fl))v.fly=0;const u=v.body.linvel(),k=1-1.3*DT;v.body.setLinvel(V(u.x*k,u.y,u.z*k),true)}
-        if(R(i,'spring'))spring(v,i,h.j);if(R(i,'ball'))balls(v,i,g==='ball'&&h.f,dir);else v.chb=null;if(g==='whirl'||v.wh)whirl(v,i,g==='whirl'&&h.f,dir);kick(v,i,!!h.s,dir);v.pv={...v.body.linvel()};out(v)}}}},
+        if(R(i,'spring'))spring(v,i,h.j);if(R(i,'wreck'))balls(v,i,g==='wreck'&&h.f,dir);else v.chb=null;if(g==='whirl'||v.wh)whirl(v,i,g==='whirl'&&h.f,dir);v.pv={...v.body.linvel()};out(v)}}}},
   // ---- the picture: parts on the ride, the ball on its chain, and what a hit looks like
   view(Y){const {THREE,scene,puff,blast,chunk,tone,noise,distVol,CSTR,CNUM,Mesh,Group,cam,S1,LOW}=Y,mat=c=>new THREE.MeshLambertMaterial({color:c}),STEEL=mat(0x59626b),DARK=mat(0x333b44),YEL=mat(0xffc33d),RED=mat(0xd8301f),box=(m,w,h,d,x,y,z,g)=>{const q=new Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q};
     class Helix extends THREE.Curve{getPoint(t){const a=t*Math.PI*8;return new THREE.Vector3(Math.cos(a)*.42,t,Math.sin(a)*.42)}}const COIL=new THREE.TubeGeometry(new Helix,56,.075,5),coil=(g,x,y,z,s=1)=>{const q=new Mesh(COIL,YEL);q.position.set(x,y,z);q.scale.set(s,.3,s);g.add(q);return q};
@@ -105,7 +102,7 @@ MOD('smash',{
       if(c.whirl){g.ring=new Mesh(RING,RM);g.ring.scale.setScalar(l+1);g.ring.visible=false;g.add(g.ring)}return g}
     // striped posts with a red flag round every hole
     const WHT=mat(0xf2f0e8),PG=[[.22,.7,.22,WHT,.35,0],[.22,.7,.22,RED,1.05,0],[.22,.7,.22,WHT,1.75,0],[1.3,.6,.06,RED,2.1,.7]].map(([w,h,d,m,y,x])=>[new THREE.BoxGeometry(w,h,d).translate(x,y,0),m]);
-    for(const p of map.pits){const g=new Group(),n=Math.round(p.r*.55);g.position.set(p.x,0,p.z);for(const [q,m] of PG){const im=new THREE.InstancedMesh(q,m,n);im.frustumCulled=false;for(let i=0;i<n;i++){const a=i/n*6.2832,r=pitR(p,a)+(p.r>40?20:12),x=Math.cos(a)*r,z=Math.sin(a)*r;o3.position.set(x,map.hfast(p.x+x,p.z+z),z);o3.rotation.set(0,1.57-a,0);o3.scale.setScalar(1);o3.updateMatrix();im.setMatrixAt(i,o3.matrix)}g.add(im)}scene.add(g)}
+    for(const p of map.pits){const g=new Group(),n=Math.round(p.r*.55);g.position.set(p.x,0,p.z);for(const [q,m] of PG){const im=new THREE.InstancedMesh(q,m,n);im.frustumCulled=false;for(let i=0;i<n;i++){const a=i/n*6.2832,r=pitR(p,a)+(p.r>20?14:7),x=Math.cos(a)*r,z=Math.sin(a)*r;o3.position.set(x,map.hfast(p.x+x,p.z+z),z);o3.rotation.set(0,1.57-a,0);o3.scale.setScalar(1);o3.updateMatrix();im.setMatrixAt(i,o3.matrix)}g.add(im)}scene.add(g)}
     const star=(p,c,n,s)=>{for(let i=0;i<n;i++){const a=i/n*6.283;puff(p,V(Math.cos(a)*s,(Math.random()-.3)*s*.7,Math.sin(a)*s),c,.5+Math.random()*.5,.5,{a:1,grav:0})}};
     return{icon:{punch:'M4 9h3V6.500a1.500 1.500 0 0 1 3 0V9h1V5.500a1.500 1.500 0 0 1 3 0V9h1V6a1.500 1.500 0 0 1 3 0v3h.500A2.500 2.500 0 0 1 21 11.500V15l-3 5H8l-4-5z',spring:'M4 3h16v3H4zM6 8l12 2.500-12 2.500 12 2.500L6 18l-1-2 7-1.500L5 13v-2l7-1.500L5 9zM4 19h16v3H4z',ball:'M15 8a7 7 0 1 1-7 7 7 7 0 0 1 7-7zM2 2l3 0 0 3-3 0zM5.500 5.500l3 0 0 3-3 0z',wedge:'M2 19 22 6v13z',vortex:'M12 3a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6zM12 21a9 9 0 0 1-9-9h3a6 6 0 0 0 6 6zM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z'},
       draw(dt){const S=Y.S;let li=0,bi=0;for(const [v,g] of G)if(!S.vehicles.includes(v)){g.removeFromParent();G.delete(v)}
@@ -124,6 +121,5 @@ MOD('smash',{
         case'smack':{const k=Math.min(1.6,e.l/18);blast(p,1.6+2.6*k,0xffffff,.14);star(p,k>1?'#ffb12e':'#fff2c0',8+10*k|0,9+9*k);for(let i=0;i<6*k;i++)chunk(p,add(mul(V(Math.random()-.5,Math.random()*.6,Math.random()-.5),22),V(0,4,0)),i%2?CSTR[e.o]:'#cfd6da',.16+.12*k);noise(.12+.12*k,900,120,(.5+.5*k)*vol);tone(190-50*k,45,.18+.14*k,(.4+.3*k)*vol,'triangle');if(me)Y.shake(.25+.4*k);break}
         case'clang':star(p,'#fff2c0',10,12);for(let i=0;i<8;i++)puff(p,V((Math.random()-.5)*22,Math.random()*9,(Math.random()-.5)*22),'#ffd84d',.16,.4,{a:1});tone(1150,820,.22,.3*vol,'triangle');noise(.08,4000,2200,.35*vol,'bandpass');break;
         case'boing':tone(130,640*(.6+.6*e.c),.24,.35*vol,'triangle');noise(.08,1500,400,.3*vol);for(let i=0;i<10;i++){const a=i*.628;puff(V(p.x+Math.cos(a),p.y+.6,p.z+Math.sin(a)),V(Math.cos(a)*7,3,Math.sin(a)*7),'#ffffff',.4,.3,{a:.8,grav:0})}if(e.own&&e.n)Y.shake(.4);break;
-        case'kick':noise(.16,900,260,.45*vol);tone(210,430,.14,.25*vol);for(let i=0;i<14;i++){const a=i*.449;puff(V(p.x+Math.cos(a)*.8,p.y-.5,p.z+Math.sin(a)*.8),V(Math.cos(a)*10,-3,Math.sin(a)*10),'#ffffff',.6,.35,{a:.8,grav:0})}break;
         case'ko':{const far=vol<.02;if(e.w==='sky'){blast(p,26,0xffffff,.45);star(p,CSTR[e.o],40,46);star(p,'#fff04d',30,30);tone(1400,2300,.5,.3*Math.max(.25,vol),'triangle')}else{const q=map.pits.reduce((b,h)=>dxz(h,p)<dxz(b,p)?h:b),y=map.hfast(q.x+q.r*1.7,q.z);for(let i=0;i<(far?0:40);i++){const a=Math.random()*6.28;puff(V(p.x+Math.cos(a)*2,y-8+Math.random()*6,p.z+Math.sin(a)*2),V(Math.cos(a)*5,22+Math.random()*22,Math.sin(a)*5),i%3?CSTR[e.o]:'#ffffff',1.6,1.1,{a:.9,grav:0})}blast(V(p.x,y,p.z),12,CNUM[e.o],.4);noise(.9,300,50,.9*vol);tone(260,40,.7,.5*vol,'triangle')}if(me)Y.shake(.8)}}}}}
 });
