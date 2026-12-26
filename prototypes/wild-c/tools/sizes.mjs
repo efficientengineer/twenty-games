@@ -1,0 +1,6 @@
+// The world seen from each size: node tools/sizes.mjs out-prefix [players]
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');const [,,out='build/z',np='1024']=process.argv;
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:1280,height:720}}),err=[];p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()!=='log')err.push(m.text())});
+await p.goto('file://'+process.cwd()+'/build/index.html?low');await p.waitForFunction('window.READY',{timeout:9000});await p.waitForTimeout(600);await p.screenshot({path:out+'-menu.png'});await p.evaluate(n=>X.start(n,0,1),+np);
+for(const [k,st,m] of [[0,0,5],[1,1,120],[2,2,700]]){await p.evaluate(([st,m])=>{X.auto_(1,6);X.size(0,st,m);X.auto_(1,1);const y=X.stat(10)/1000,f=(i,d,s)=>X.at(i,-Math.sin(y)*d+Math.cos(y)*s,-Math.cos(y)*d-Math.sin(y)*s);if(st==0){f(1,62,-22);f(20,34,16)}else if(st==1){f(1,140,-30);f(20,60,25)}else f(2,260,-60);X.auto_(1,0)},[st,m]);await p.waitForTimeout(1500);await p.screenshot({path:out+'-'+k+'.png'});console.log(k,await p.evaluate(()=>[X.stat(0),X.stat(1),X.stat(2)]))}
+console.log(err);await b.close();
