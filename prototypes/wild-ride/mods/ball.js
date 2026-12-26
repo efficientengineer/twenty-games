@@ -1,6 +1,6 @@
 // A steel ball under a level cradle. The keys push it where you look, it keeps what speed it has, bounces off walls and bowls over what it meets.
 // Rolling after Marble Blast (a push toward a top speed, weak in the air, restitution .5) and Sonic (little friction, a hill costs less than its other side gives)
-const BALL={R:1.25,top:32,boost:40,max:56,push:9.5,kick:27,turn:18,dig:34,brake:24,roll:.45,hot:20,bounce:.62,up:.65,down:.35};
+const BALL={R:1.25,top:32,boost:40,max:56,push:9.5,kick:27,turn:42,dig:58,brake:24,roll:.45,hot:20,bounce:.62,up:.65,down:.35};
 MOD('ball',{
   veh:{ball:{name:'Ball',mass:3000,half:[1.1,1.1,1.1],hub:-.65,com:0,hp:365,lab:(v,S)=>S.R(v.o,'piled')?v.ground?'Hop':'Slam':S.R(v.o,'spind')&&v.ground&&v.speed<7?'Rev up':'Brake',mountPos:[[0,1.62,.55]],seat:[0,1.3,.1],grip:1,cam:[7,3],
     tree:13,treeLoss:.1,treeHurt:0,crash:[99,0],ramD:3.4,plow:.25,unitD:[1.2,.12],rmD:3.6,shove:.6,dot:11,skid:.3,snd:[38,2.4],qt:4,slot:0,look:1,
@@ -34,7 +34,7 @@ MOD('ball',{
         trickLand(v,inp,UP,n,F,u);v.air=0;v.landV=0;v.groundN=n;
         const T=m?norm(sub(W,mul(n,dot(W,n)))):V();let t=sub(u,mul(n,dot(u,n))),s=len(t),f=s>.3?mul(t,1/s):T;const al=m?dot(T,f):0,st=dot(t,T),hb=inp.jump;let a=0;
         if(m){
-          if(al>-.5&&s>2.5&&!v.bn&&!rope?.in){const x=dot(cross(f,T),n),an=Math.atan2(x,al),r=Math.min((hb?B.dig:B.turn)*m/Math.max(s,5),4)*h,th=clamp(an,-r,r);t=add(mul(t,Math.cos(th)),mul(cross(n,t),Math.sin(th)));if(hb){v.slip=clamp(Math.abs(an)*1.5,0,1);a-=5}else v.slip=clamp((Math.abs(an)-.5)*.6,0,.6)}
+          if(al>-.5&&s>2.5&&!v.bn&&!rope?.in){const x=dot(cross(f,T),n),an=Math.atan2(x,al),r=Math.min((hb?B.dig:B.turn)*m/Math.max(s,5),4)*h,th=clamp(an,-r,r);t=add(mul(t,Math.cos(th)),mul(cross(n,t),Math.sin(th)));a-=Math.abs(th)/h*s*.05;if(hb){v.slip=clamp(Math.abs(an)*1.5,0,1);a-=5}else v.slip=clamp((Math.abs(an)-.5)*.6,0,.6)}
           const A=al<-.2&&s>2?B.brake*.85:(bo?B.kick:B.push)*Math.max(0,1-(Math.max(0,st)/top)**2);if(!(hb&&al>.3))t=add(t,mul(T,A*m*(deep?.12:1)*(v.bn?.4:1)*(rope?.in&&al<0?0:1)*h))}
         else if(hb){a-=B.brake;v.slip=clamp(s/12,0,1)}
         a-=B.roll+(v.surf==='grass'?.35:0)+(!v.driver?3:0);
