@@ -1078,7 +1078,7 @@ function createSim(RAPIER,opt={}){
   // behind the average: one more card to choose from, a free reroll and faster XP
   S.avgLv=()=>{const L=PL.filter(p=>alive(p.i));return L.reduce((n,p)=>n+level(p.i),0)/(L.length||1)};S.behindLv=i=>S.avgLv()-level(i)>=1;
   function dropTower(t){const i=S.towers.indexOf(t);if(i<0)return;S.towers.splice(i,1);if(t.veh)t.veh.mounts[t.slot].tower=null}
-  function fall(c,by){c.alive=false;c.hp=0;for(const e of S.enemies)if(e.o===c.i)e.gone=true;for(const t of [...S.towers])if(t.o===c.i)dropTower(t);if(by>=0&&by!==c.i){gain(by,LV.base,c.i);PL[by].au.push(2)}
+  function fall(c,by){c.alive=false;c.hp=0;for(const e of S.enemies)if(e.o===c.i)e.gone=true;for(const t of [...S.towers])if(t.o===c.i)dropTower(t);if(by>=0&&by<NP&&by!==c.i){gain(by,LV.base,c.i);PL[by].au.push(2)}
     for(const v of [...S.vehicles])if(v.o===c.i&&v.bot)explodeVehicle(v,'damage');
     const l=cores.filter(c=>c.alive);if(l.length<=1){S.phase='over';S.winner=l[0]?l[0].i:c.i}}
   // everyone notices falls and the end the same way, from the shared state
