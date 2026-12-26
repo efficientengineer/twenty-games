@@ -452,3 +452,29 @@ launcher                    207   10.3  0.9  -2.2   0.20  0.09   2.1            
 - Two of 960 seats were BLIND (up to 103 s). Not looked into.
 
 Changed, small steps, only where the win rate leans the same way as the XP: helicopter speed 23 to 24.4 (32 with boost, the bike does 36), because speed is what it lacks (see above), not damage. Rifle damage 13 to 12.5. Ball health 365 to 350. Sticky bombs 77 to 80. Left alone: truck, mech and scattergun (their win rates are even), launcher (its XP is over the mean).
+
+### G4: the check of those four steps, 40 full matches (seeds 92100-92139, commit 768096f, none lost)
+This build also has what else was merged after c09213a, so it isn't those four numbers alone.
+```
+fit, 40 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+ball                         49   15.0  2.1   1.3   0.39  0.11   3.7            8591    370
+truck                        46   14.5  2.0   1.0   0.19  0.11   1.8            9253    329
+heli                         48   14.3  1.9   1.0  -0.82  0.11  -7.7            6692    199
+bike                         41   12.5  1.8   0.0  -0.04  0.11  -0.4            7260    312
+hover                        45   11.1  1.7  -0.8   0.08  0.11   0.8            7354    299
+car                          47   10.9  1.6  -0.9  -0.09  0.11  -0.8            7752    310
+mech                         44   10.0  1.6  -1.5   0.28  0.11   2.5            8715    315
+
+fit, 40 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+sniper                       71   16.1  2.0   2.0  -0.04  0.09  -0.4            2478    261
+disc                         73   14.6  1.8   1.3   0.32  0.09   3.4            5098    117
+arc                          71   14.6  1.8   1.3  -0.28  0.10  -3.0            1307    115
+flame                        72   13.2  1.6   0.4  -0.01  0.09  -0.1            1828     89
+rifle                        74   12.2  1.5  -0.2   0.48  0.09   5.1            1732    178
+launcher                     64   11.8  1.5  -0.5   0.35  0.10   3.6            5580     41
+swarm                        76   11.5  1.4  -0.7   0.00  0.09   0.0            2856    130
+scatter                      70   11.3  1.4  -0.8  -0.42  0.10  -4.4             992    140
+sticky                       69    8.7  1.2  -2.6  -0.41  0.09  -4.4            7606     39
+```
+**The four steps did nothing that can be measured.** XP before and after, +-1: helicopter -7.8 and -8.2%, rifle +5.4 and +4.8, ball +4.1 and +3.9, sticky bombs -3.6 and -4.1. The helicopter's damage to rivals (202 and 198 a minute) and knockouts (6.1 and 6.0) are the same too, so the idea that speed is what it lacks is not confirmed: its cause is open.
+Win rates: 8.7 to 16.1%. Only sticky bombs are beyond |z| 2.5 (8.7 +-1.2; in G3 11.7 +-1.0). The helicopter wins 14.3 +-1.9: less XP doesn't cost it matches. XP and place hardly go together in full matches (correlation 0.14 to 0.19).
