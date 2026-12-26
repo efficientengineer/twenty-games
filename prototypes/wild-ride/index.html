@@ -116,7 +116,7 @@ const MODS=[],MOD=(n,m)=>MODS.push({n,...m});
 // Arc gun: a beam that takes hold of what you point at. Held on one target it steps up twice, the closer your aim the sooner. Runs hot
 MOD('arc',{
   // lock, keep: how far off the aim (radians) it takes hold and lets go. hold: how much further than range it stretches. step: seconds to the next stage. heat: seconds until too hot, vent: until it works again
-  wp:{arc:{dmg:4.4,rate:10,range:36,bot:32,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3],heat:4.6,vent:2.4,n:'Arc gun'}},
+  wp:{arc:{dmg:4.8,rate:10,range:36,bot:32,lock:.07,keep:.17,hold:1.3,step:1.25,mul:[1,1.9,3],heat:4.6,vent:2.4,n:'Arc gun'}},
   cards:{arc:{t:'gun',n:'Arc gun',d:'A beam that grabs a target and burns hotter the longer you hold on',i:'emp'}},
   sim(X){const {S,P,PL,GUN,DT,ev,ENEMY,foes,spotOf,open,land1,fireRay,gunStats,gunOf,rideOf,R}=X;
     // k,o: what it holds. e: where a loose beam ends. on: when it last fired. r: 0 to 3, whole numbers are stages. h: heat. oh: too hot. off: how far the aim is from the target, 0 to 1. far: 1 at the end of its reach
@@ -139,8 +139,8 @@ MOD('arc',{
       aid:()=>null,
       // bots hold less well, and let it cool in time
       bot({i,p,v,W,T,s,D,d}){const a=A[i],sr=Math.min(W.rate,6),m=up(v);if(a.oh||a.rest)return;let q=null;if(a.o!=null&&S.t-a.hit<.6){const c=spotOf([a.k,a.o]);if(c&&Math.hypot(wr(c.x-m.x),c.y-m.y,wr(c.z-m.z))-c.r<W.range*W.hold&&open(m.x,m.y,m.z,c,1))q={k:a.k,o:a.o,p:tall(a.k,a.o,c)}}
-        if(!q)q={k:T[0],o:T[1],p:tall(T[0],T[1],s)};q.off=.3;q.far=0;const n=W.rate/sr;if(X.rand()<.2){a.on=S.t;warm(i,W,n/W.rate);return}
-        burn(i,W,q,m,D,W.dmg*n,n*.8);warm(i,W,n/W.rate);if(a.h>.9&&!a.oh)a.rest=1}};
+        if(!q)q={k:T[0],o:T[1],p:tall(T[0],T[1],s)};q.off=.3;q.far=0;const n=W.rate/sr;if(X.rand()<.12){a.on=S.t;warm(i,W,n/W.rate);return}
+        burn(i,W,q,m,D,W.dmg*n,n);warm(i,W,n/W.rate);if(a.h>.9&&!a.oh)a.rest=1}};
     // a hot arc gun is no use to a bot: it takes its other weapon
     X.AUG.arc={stat(i,s){if(s.k==='arc'&&i!==S.me&&(A[i].oh||A[i].rest))s.bot=1}};
     const id=(k,o)=>k==='p'?o:o.id;
@@ -173,7 +173,7 @@ MOD('arc',{
     setInterval(()=>{if(performance.now()-last>250)hush()},300);
     return {remote:{arc(){}},
       draw(dt){last=performance.now();const S=Y.S,P=S.player,A=S.arc;n=0;let vol=0,vr=0,vh=0;cam.updateMatrixWorld();rt.setFromMatrixColumn(cam.matrixWorld,0);uu.setFromMatrixColumn(cam.matrixWorld,1);const c=cam.position,near=p=>V(c.x+wr(p.x-c.x),p.y,c.z+wr(p.z-c.z)),place=(k,o)=>{if(k==='v'){const p=o.rp||o.pos;return V(p.x,p.y+.2,p.z)}if(k==='p'){const p=S.endAt(['p',o]);return p&&V(p.x,p.y,p.z)}const E=ENEMY[o.type];return V(o.x,o.y+(E.air?0:E.h*.5),o.z)};
-        for(const p of S.players){const i=p.i,a=A[i];if(S.t-a.on>.16||!a.e&&a.o==null)continue;const v=S.rideOf(i),me=i===S.me,b=B[i];let o=v?V((v.rp||v.pos).x,(v.rp||v.pos).y+v.d.half[1]+.45,(v.rp||v.pos).z):me?add(S.eye(),add(mul(S.look(P.yaw-1.2,0),.25),V(0,-.2,0))):p.av&&V(p.av.x,p.av.y+1.35,p.av.z);const E=a.o!=null?place(a.k,a.o):a.e;if(!o||!E)continue;o=near(o);const e=near(E),D=Math.hypot(o.x-c.x,o.z-c.z);if(D>260)continue;
+        for(const p of S.players){const i=p.i,a=A[i];if(S.t-a.on>(i===S.me||S.auth&&p.bot?.16:.4)||!a.e&&a.o==null)continue;const v=S.rideOf(i),me=i===S.me,b=B[i];let o=v?V((v.rp||v.pos).x,(v.rp||v.pos).y+v.d.half[1]+.45,(v.rp||v.pos).z):me?add(S.eye(),add(mul(S.look(P.yaw-1.2,0),.25),V(0,-.2,0))):p.av&&V(p.av.x,p.av.y+1.35,p.av.z);const E=a.o!=null?place(a.k,a.o):a.e;if(!o||!E)continue;o=near(o);const e=near(E),D=Math.hypot(o.x-c.x,o.z-c.z);if(D>260)continue;
           const n0=a.o!=null?Math.min(2,a.r|0):0,C=COL[n0],L=Math.hypot(e.x-o.x,e.y-o.y,e.z-o.z),dir=me?v&&S.aim?S.aim.d:S.look(P.yaw,P.pitch):null,loose=a.o==null;
           // the beam leaves along the aim and bends over to the target: the straighter it is, the better you hold it
           let m=V((o.x+e.x)/2,(o.y+e.y)/2,(o.z+e.z)/2);if(dir&&!loose){const q=V(o.x+dir.x*L*.55,o.y+dir.y*L*.55,o.z+dir.z*L*.55),t=me?.8:.5;m=V(lerp(m.x,q.x,t),lerp(m.y,q.y,t),lerp(m.z,q.z,t))}
