@@ -4,11 +4,11 @@ MOD('hover',{
   veh:{hover:{name:'Hovercraft',mass:900,half:[1,.32,1.75],hub:0,com:-.25,r:.3,rest:.95,track:0,hp:300,mountPos:[[0,.62,.75],[0,.5,-.9]],seat:[0,.5,0],look:true,ramK:1,cam:[7.4,2.7],slot:1,
     top:30,acc:18,side:.92,back:.75,grip:1.5,coast:.3,carve:3.4,brake:27,kick:7,turn:5,lift:1,crash:[5.5,1.8],tree:14,treeLoss:.5,ramD:2.4,rmD:3,dot:9,snd:[66,1.5],qt:4}},
   cards:{hover:{t:'veh',n:'Hovercraft',d:'Glides any way while you aim, also over water. Hates bumps',i:'hover'}},
-  sim(X){const {S,P,PL,DRV,TUNE,h,DT,map,world,wheelContact,pre,trickLand,ev,foes,spotOf,gunStats,gate,rand,NOIN}=X,D=Math.PI/180;
+  sim(X){const {S,P,PL,DRV,TUNE,h,DT,map,world,wheelContact,pre,trickLand,ev,foesNear,spotOf,gunStats,gate,rand,NOIN}=X,D=Math.PI/180;
     const ang=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d},yawOf=u=>Math.atan2(-u.x,-u.z);
     // bots: along their way, round what they fight or hold, nose on the nearest rival
     function think(v){const a=v.ai,p=v.pos,B=v.hb??={s:rand()<.5?1:-1,t:0,q:null,r:20};a.hv=0;if(!a)return;
-      if((B.t-=DT)<=0){B.t=.3;let d=gunStats(v.o).bot+6;B.q=null;foes(v.o,(k,o,x,z)=>{if(k==='c')return;const l=Math.hypot(wr(x-p.x),wr(z-p.z));if(l<d){d=l;B.q=[k,o]}});if(rand()<.05)B.s=-B.s}
+      if((B.t-=DT)<=0){B.t=.3;let d=gunStats(v.o).bot+6;B.q=null;foesNear(v.o,p.x,p.z,d+4,(k,o,x,z)=>{if(k==='c')return;const l=Math.hypot(wr(x-p.x),wr(z-p.z));if(l<d){d=l;B.q=[k,o]}});if(rand()<.05)B.s=-B.s}
       const e=a.way?.at(-1),q=a.way?.[a.k],J=a.goal>=200&&a.goal<400,u=v.vel,sp=Math.hypot(u.x,u.z);if(!q)return;
       const to=(q,s=1)=>{const x=wr(q.x-p.x),z=wr(q.z-p.z),l=Math.hypot(x,z)||1;return{x:x/l*s,z:z/l*s,l}},E=to(e),f=B.q&&!J&&spotOf(B.q);
       let w,jump=0,shift=0;
