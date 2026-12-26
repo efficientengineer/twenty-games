@@ -23,6 +23,8 @@ The level at the end has an error of 0.22 after 24 matches, on a mean near 20, s
 - Not taught: cover, bait, feints, aiming ahead of a turn.
 
 ## Log
+
+> **Rounds 1 to 8 and farm 1 were played by bots with a bug, found at 08:45.** Their timer for looking for a target (`p.tkT`) shared its name with the pay time of tricks, so after a landed trick a bot saw no target for as many seconds as the match was old. It hit what jumps most (hovercraft, car), and grew worse late in a match, so the full-length rounds are off most. Read those tables as history. The arena now warns of such bots (BLIND).
 Fit columns: win% in an average field, and level against the match's mean, both with +-.
 
 ### Round 1: numbers as found, 24 matches, seeds 80200-80223
@@ -361,3 +363,13 @@ The hovercraft still levels slowly (-1.18), so health was not the reason. In ful
 - Win rates: all nine weapons, all seven vehicles, every cell and every pair within the noise in 32 full matches (vehicles +-2 to 3 points, weapons +-2 to 3).
 - Open: the hovercraft's level. The car (8.3 +-1.9), the launcher (9.4) and the flamethrower (9.7) are at the low end; the launcher was low twice.
 - Measured on bots only. They don't bait or feint, so the sniper, disc catches, sticky traps and helicopter height may be stronger with people.
+
+### Why the hovercraft levelled slowly
+`tools/minute.mjs` compares vehicles minute by minute in one match with the same weapons. Not the aim, not the distance, not crates or deaths: from minute 9 one of the two hovercraft fired nothing at all, for ten minutes. That was the bug above. With it fixed the hovercraft makes 932 XP a minute, bike 889, car 913, truck 988 (one match of 9 minutes).
+
+### Flamethrower and launcher
+`tools/calib.mjs` sets what a weapon does against what bots expect of it (`dps`). It was the bots:
+- The flamethrower does 190 to 200 a second to a pack, they expected 130 to 145, and on the way to a crate, half of their time, they never stopped for raiders. Now they do, except on the run-up to the jump.
+- They expected two to three times too much of slow shots (launcher, sticky bombs, disc, missiles) against rivals. `vs:[units, rivals]` in `WP` holds the measured shares; bots now take the other weapon.
+- The launcher's aim error was put on the launch angle and became metres of range. A player sees where the grenade lands, so the error is now on that spot.
+- What is left is the weapon: against moving rivals a grenade does 3 to 10 damage a second whoever throws it that well. That is its gap. No numbers changed.
