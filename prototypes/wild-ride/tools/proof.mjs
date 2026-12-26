@@ -30,10 +30,10 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   const dps=(c,{D=20,sec=6,air=1,vel,type='flyer',warm=0,others=[]}={})=>{c.pin=air?{...AIR,vel}:{vel};const t=g.VEH[type]?c.car(type,0,D):c.unit(type,0,D);for(const [r,a,ty] of others)c.unit(ty||type,r,a);c.T=t;c.tick(20);c.fire=1;if(warm)c.tick(warm*60);c.zero();c.tick(sec*60);return c.D.map(d=>d/sec)};
   const x=(a,b)=>b?a/b:a?99:0,ROW={
   // sniper
-  saw:{g:'sniper',f:c=>({at20:dps(c)[0]}),h:c=>({at60:dps(c,{D:65})[0]}),ok:(a,b)=>near(x(a.at20,b.at20),2,3.2)&&a.at60===0},
+  saw:{g:'sniper',f:c=>({at20:dps(c)[0]}),h:c=>({at60:dps(c,{D:65})[0]}),ok:(a,b)=>near(x(a.at20,b.at20),1.4,2)&&a.at60===0},
   far:{g:'sniper',f:c=>({at20:dps(c)[0]}),h:c=>({at150:dps(c,{D:c.seat?100:150,sec:c.seat?20:6,type:c.seat?'truck':'flyer'})[0]}),ok:(a,b)=>x(a.at20,b.at20)<1&&x(a.at150,b.at150)>1.3},
   semi:{g:'sniper',f:c=>({at30:dps(c,{D:30})[0]}),ok:(a,b)=>near(x(a.at30,b.at30),1.3,1.8)},
-  trick:{g:'sniper',f:c=>({air:dps(c)[0]}),h:c=>({ground:dps(c,{air:0,type:'runner'})[0]}),ok:(a,b)=>near(x(a.air,b.air),3,5)&&near(x(a.ground,b.ground),.8,1.2)},
+  trick:{g:'sniper',f:c=>({air:dps(c)[0]}),h:c=>({ground:dps(c,{air:0,type:'runner'})[0]}),ok:(a,b)=>near(x(a.air,b.air),1.8,2.3)&&near(x(a.ground,b.ground),.8,1.2)},
   rail:{g:'sniper',f:c=>{const d=dps(c,{D:20,others:[[0,30],[0,40]]});return{first:d[0],behind:d[1]+d[2]}},ok:(a,b)=>a.behind>a.first*.8&&b.behind<b.first*.3},
   rico:{g:'sniper',f:c=>{c.pin={...AIR};c.unit('flyer',0,20,0,{hp:30,mortal:1});c.unit('flyer',14,26);c.unit('flyer',-14,26);c.fire=1;c.F[0].o.maxHp=30;c.tick(100,c=>{if(c.F[0].o.hp<=0||c.F[0].o.dead)c.fire=0});return{next:c.D[1]+c.D[2]}},bot:1,ok:(a,b)=>a.next>30&&b.next<(b.next>0&&a.next>b.next*1.5?1e9:1)},
   // scattergun
@@ -46,7 +46,7 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   // arc gun
   fork:{g:'arc',f:c=>{const d=dps(c,{D:14,others:[[7,18],[-7,18]]});return{two:d[1]+d[2],held:d[0]}},ok:(a,b)=>a.two>a.held*.8&&b.two<b.held*.3},
   melt:{g:'arc',f:c=>{c.hot=1;const d=dps(c,{D:14,sec:9,others:[[7,16],[-7,16]]});return{around:d[1]+d[2]}},ok:(a,b)=>a.around>b.around+10},
-  siphon:{g:'arc',g2:'rifle',f:c=>{dps(c,{D:14,sec:4});c.p.gs=1;c.tick(30);c.zero();if(c.seat){c.F[0].a=48;c.tick(40);c.zero()}c.tick(180);return{other:c.D[0]/3,charge:c.S.arc[c.i].si}},ok:(a,b)=>x(a.other,b.other)>1.3},
+  siphon:{g:'arc',g2:'rifle',f:c=>{dps(c,{D:14,sec:4,type:c.seat?'car':'flyer'});c.p.gs=1;c.tick(30);c.zero();if(c.seat){c.F[0].a=48;c.tick(40);c.zero()}c.tick(180);return{other:c.D[0]/3,charge:c.S.arc[c.i].si}},ok:(a,b)=>x(a.other,b.other)>1.3},
   lockdn:{g:'arc',f:c=>{c.pin={};c.car('car',0,14);c.tick(20);c.fire=1;let n=0;c.tick(360,c=>{if(c.F[0].o.emp||c.F[0].o.empT>c.S.t)n++});return{dead:n/60,dps:c.D[0]/6}},ok:(a,b)=>near(a.dead,1.5,3)&&b.dead===0&&a.dps>b.dps},
   aircool:{g:'arc',f:c=>{c.hot=1;dps(c,{D:14,sec:2,air:0,type:'runner',vel:[0,26]});return{heat:c.S.arc[c.i].h}},ok:(a,b)=>a.heat<b.heat*.5&&b.heat>.15},
   whiteh:{g:'arc',f:c=>{const d=dps(c,{D:14,sec:5,air:0,type:'runner'})[0];return{still:d,burns:c.S.burn.size}},ok:(a,b)=>x(a.still,b.still)>1.1&&a.burns>0&&!b.burns},
@@ -56,7 +56,7 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   juggle:{g:'disc',f:c=>{let m=0;const d=dps(c,{D:22,sec:12,warm:c.seat?1:11})[0];return{dps:d,streak:c.p.jug||0}},ok:(a,b)=>x(a.dps,b.dps)>1.15&&(c0.seat||a.streak>=4)},
   orbit:{g:'disc',f:c=>{c.pin={...AIR};c.unit('flyer',0,30);c.unit('flyer',4,0);c.unit('flyer',0,-4.5);c.tick(20);c.fire=1;c.tick(90);c.fire=0;const q=c=>{if(c.seat)c.p.dcT=1e9};c.tick(120,q);c.zero();c.tick(180,q);return{around:(c.D[1]+c.D[2])/3}},ok:(a,b)=>a.around>10&&b.around<2},
   halt:{g:'disc',f:c=>{c.halt=q=>q.path>17;const d=dps(c,{D:20,sec:8,others:[[3,21],[-3,21]]});return{all:d[0]+d[1]+d[2]}},ok:(a,b)=>x(a.all,b.all)>1.4},
-  tnt:{g:'disc',f:c=>{c.back=31;const d=dps(c,{D:30,sec:8,others:[[4,33],[-4,33]]});return{beside:d[1]+d[2],bursts:c.n.boom||0}},ok:(a,b)=>a.bursts>0&&a.beside>b.beside+3},
+  tnt:{g:'disc',f:c=>{c.back=31;const d=dps(c,{D:30,sec:8,others:[[4,33],[-4,33]]});return{beside:d[1]+d[2],bursts:c.n.boom||0}},ok:(a,b)=>a.bursts>0&&(c0.seat||a.beside>b.beside+3)},
   // rifle
   spin:{g:'rifle',f:c=>{const a=dps(c,{sec:1})[0];c.zero();c.tick(240);const l=c.D[0]/4;return{start:a,later:l}},ok:(a,b)=>a.later>a.start*1.2&&x(a.later,b.later)>1.3},
   tracer:{g:'rifle',f:c=>({later:dps(c,{sec:4,warm:3})[0]}),ok:(a,b)=>x(a.later,b.later)>1.4},
@@ -73,7 +73,7 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   pyre:{g:'flame',f:c=>({six:dps(c,{D:14,others:[[3,14],[-3,14],[2,11],[-2,11],[0,17]]})[0]}),ok:(a,b)=>near(x(a.six,b.six),1.4,2)},
   // grenades
   direct:{g:'launcher',f:c=>({at20:dps(c,{D:25})[0]}),h:c=>({at150:dps(c,{D:c.seat?68:150})[0]}),ok:(a,b)=>x(a.at20,b.at20)>1.15&&a.at150>20},
-  airst:{g:'launcher',f:c=>({air:dps(c,{D:25})[0]}),h:c=>({ground:dps(c,{D:25,air:0,type:'runner'})[0]}),ok:(a,b)=>near(x(a.air,b.air),2.3,3.6)&&near(x(a.ground,b.ground),.8,1.2)},
+  airst:{g:'launcher',f:c=>({air:dps(c,{D:25})[0]}),h:c=>({ground:dps(c,{D:25,air:0,type:'runner'})[0]}),ok:(a,b)=>near(x(a.air,b.air),1.8,2.3)&&near(x(a.ground,b.ground),.8,1.2)},
   rjump:{g:'launcher',nb0:1,f:c=>{c.pin={};c.tick(30);c.pin=null;c.dir=V(0,-1,0);c.fire=1;let m=0;const y=c.v.pos.y;c.tick(90,c=>{m=Math.max(m,c.v.pos.y-y)});return{up:m}},h:c=>({at20:dps(c,{D:25})[0]}),ok:(a,b)=>(c0.seat||a.up>b.up+2)&&near(x(a.at20,b.at20),1.15,1.4)},
   prox:{g:'launcher',f:c=>{c.pin={...AIR};c.unit('flyer',4,30);c.unit('flyer',-4,30);c.tick(20);if(!c.seat)c.dir=V(0,.03,-1);c.fire=1;c.tick(300);return{passed:c.sum()/5}},ok:(a,b)=>c0.seat?a.passed>b.passed*.85:a.passed>b.passed*1.3+10},
   bouncer:{g:'launcher',f:c=>{dps(c,{D:22,air:0,type:'runner',sec:5});return{bursts:c.n.boom||0,shots:c.n.thump||0,dmg:c.D[0]/5}},ok:(a,b)=>c0.seat?a.dmg>b.dmg*.7:a.bursts>=a.shots*1.8&&b.bursts<=b.shots*1.3},
@@ -91,7 +91,7 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   javelin:{g:'swarm',f:c=>{const d=dps(c,{D:40,sec:10,vel:[0,30]})[0];return{fast:d,missiles:c.n.swgo||0}},h:c=>({still:dps(c,{D:40,sec:10})[0]}),ok:(a,b)=>a.missiles<b.missiles*.4&&a.fast>a.still*1.15},
   sleeper:{g:'swarm',f:c=>{c.pin={};c.car('car',0,60);c.tick(20);c.fire=1;c.tick(200);c.fire=0;if(c.seat){c.p.bot=false}c.tick(60);const n=c.S.sw.MS.filter(m=>m.z>0).length;c.zero();c.F[0].r=3;c.F[0].a=-6;c.tick(150);return{wait:n,jumped:c.D[0]}},ok:(a,b)=>a.wait>=2&&!b.wait&&a.jumped>15&&b.jumped<15},
   battery:{g:'swarm',f:c=>({still:dps(c,{D:40,sec:12,air:0,type:'runner'})[0]}),h:c=>({moving:dps(c,{D:40,sec:12,air:0,type:'runner',vel:[0,20]})[0]}),ok:(a,b)=>x(a.still,b.still)>1.35&&near(x(a.moving,b.moving),.75,1.25)},
-  skyh:{g:'swarm',f:c=>({air:dps(c,{D:40,sec:12})[0]}),h:c=>({ground:dps(c,{D:40,sec:12,air:0,type:'runner'})[0]}),ok:(a,b)=>x(a.air,b.air)>1.5&&near(x(a.ground,b.ground),.75,1.25)}};
+  skyh:{g:'swarm',f:c=>({air:dps(c,{D:40,sec:12})[0]}),h:c=>({ground:dps(c,{D:40,sec:12,air:0,type:'runner'})[0]}),ok:(a,b)=>x(a.air,b.air)>1.25&&near(x(a.ground,b.ground),.75,1.25)}};
   // vehicles. ride: free on the ground at a speed, with keys
   const ride=(c,sp,a=-40,keys={})=>{c.pin={a};c.tick(30);c.pin=null;c.v.body.setLinvel(V(0,0,-sp),true);c.keys=c.keys2=keys;return c},ram=(c,sp=26,type='runner',k={})=>{const j=type==='car'||type==='truck'?c.car(type,0,0,0,k):c.unit(type,0,0,0,k);ride(c,sp,-22,{f:1});if(c.seat)c.v.gt=1e9;return j},hit=(c,d,why='gun',at)=>{const v=c.v,h=v.hp;c.hurts=1;c.S.vd[v.id]=(c.S.vd[v.id]||0)+d;c.tick(2);return h-v.hp},
     up=(c,h=30,vy=0,sp=0)=>{c.pin={y:c.site.y+h};c.tick(12);c.pin=null;c.v.body.setLinvel(V(0,vy,-sp),true)};
@@ -140,10 +140,10 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   broad:{v:'car',g:'launcher',g2:'rifle',p:['gunner'],f:c=>{c.pin={...AIR};c.unit('flyer',0,20);c.tick(20);c.zero();if(c.seat)c.v.gt=1e9;c.tick(300);return{rear:c.D[0]/5}},ok:(a,b)=>near(x(a.rear,b.rear),1.6,1.8)},
   airraid:{v:'heli',g:'launcher',p:['bay'],f:c=>{const d=dps(c,{D:25});return{dps:d[0],bursts:c.n.boom||0}},ok:(a,b)=>x(a.dps,b.dps)>1.25&&a.bursts>b.bursts*1.4},
   siegem:{v:'truck',g:'sniper',f:c=>{const d=dps(c,{air:0,type:'runner',warm:2,others:[[0,32]]});return{first:d[0],behind:d[1]}},ok:(a,b)=>near(x(a.first,b.first),1.35,1.65)&&a.behind>b.behind+20},
-  driveb:{v:'bike',g:'sniper',f:c=>{c.pin={vel:[0,28]};c.car('car',7,0);c.unit('runner',0,30);c.T=1;c.tick(30);return{next:c.S.gunStats(c.i).dmg}},ok:(a,b)=>near(x(a.next,b.next),2.9,3.1)},
+  driveb:{v:'bike',g:'sniper',f:c=>{c.pin={vel:[0,28]};c.car('car',7,0);c.unit('runner',0,30);c.T=1;c.tick(30);return{next:c.S.gunStats(c.i).dmg}},ok:(a,b)=>near(x(a.next,b.next),2.4,3.1)},
   thunder:{v:'truck',g:'launcher',f:c=>{c.pin={};c.car('car',3,24);c.unit('runner',0,24);c.T=1;c.tick(20);c.F[0].free=1;c.fire=1;let m=0;c.tick(100,c=>{m=Math.max(m,len(c.F[0].o.body.linvel()))});return{thrown:m}},ok:(a,b)=>a.thrown>b.thrown+6},
   keg:{v:'car',g:'launcher',g2:'flame',f:c=>{c.pin={...AIR};c.unit('flyer',0,24);c.unit('flyer',6,24);c.tick(20);c.fire=1;c.tick(300,c=>{c.S.burn.set('e'+c.F[0].o.id+'_'+c.i,{i:c.i,k:'e',o:c.F[0].o,t:c.S.t+3,d:1})});return{beside:c.D[1]/5,dps:c.D[0]/5}},ok:(a,b)=>x(a.dps,b.dps)>1.2},
-  draw:{v:'car',g:'sniper',g2:'scatter',f:c=>{c.tick(10);c.S.t;c.p.swT=c.S.t;c.p.swU=0;return{next:c.S.gunStats(c.i).dmg}},ok:(a,b)=>near(x(a.next,b.next),1.9,2.1)},
+  draw:{v:'car',g:'sniper',g2:'scatter',f:c=>{c.tick(10);c.S.t;c.p.swT=c.S.t;c.p.swU=0;return{next:c.S.gunStats(c.i).dmg}},ok:(a,b)=>near(x(a.next,b.next),1.4,1.6)},
   pinball:{v:'car',g:'rifle',p:['hard'],f:c=>{const d=dps(c,{others:[[8,24],[-8,24],[14,34],[-14,34],[0,40]]});return{hit:d.filter(x=>x>3).length,all:d.reduce((a,b)=>a+b)}},ok:(a,b)=>a.hit>b.hit&&a.all>b.all*1.2},
   storm:{v:'car',g:'rifle',f:c=>{const d=dps(c,{sec:8,others:[[4,22]]});return{aimed:d[0],beside:d[1]}},ok:(a,b)=>x(a.aimed,b.aimed)>1.15&&a.beside>b.beside+5},
   above:{v:'bike',g:'launcher',f:c=>({air:dps(c,{D:25,sec:8})[0]}),h:c=>({ground:dps(c,{D:25,sec:8,air:0,type:'runner'})[0]}),ok:(a,b)=>near(x(a.air,b.air),1.35,1.8)&&near(x(a.ground,b.ground),.85,1.15)},

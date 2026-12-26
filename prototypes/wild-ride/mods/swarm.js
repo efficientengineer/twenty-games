@@ -1,13 +1,13 @@
 MOD('swarm',{
   // tubes: missiles in a volley, lock: seconds for each lock, cone: half the lock circle (rad), turn: sideways pull (m/s2), spd: top speed, life: seconds of fuel, see: degrees off its nose where it loses you, fuse: how near is a hit, arm: seconds before it hits at full force
-  wp:{swarm:{dmg:32,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
+  wp:{swarm:{vs:[1.1,.5],dmg:32,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
   cards:{swarm:{t:'gun',n:'Missile pod',d:'Hold to lock on, let go to fire missiles',i:'siege'},
     laser:{t:'wa',q:'swarm',mt:1,n:'Laser guided',d:'Aim at a rival: missiles turn twice as hard towards it',i:'crit'},
     wolf:{t:'wa',q:'swarm',mt:1,n:'Wolfpack',d:'Each hit releases three small missiles',i:'hunters'},
     javelin:{t:'wa',q:'swarm',n:'Javelin',d:'One huge missile for all locks. Going fast adds damage',i:'pierce'},
     sleeper:{t:'wa',q:'swarm',n:'Sleepers',d:'Missed missiles, and two extra, wait on the ground as mines',i:'mines'},
     battery:{t:'wa',q:'swarm',n:'Battery',d:'Stand still for a moment: ten missiles, faster locks for 4 s',i:'arsenal'},
-    skyh:{t:'wa',q:'swarm',n:'Sky hunter',d:'In the air: locks at once and reloads twice as fast',i:'jet'}},
+    skyh:{t:'wa',q:'swarm',no:['heli'],n:'Sky hunter',d:'In the air: locks at once and reloads 40% faster',i:'jet'}},
   sim(X){const {S,P,PL,GUN,WP,ENEMY,DT,map,world,RAPIER,G,SOLID,rand,ev,AUG,airOf,area,each,foesNear,spotOf,open,land1,rideOf,trainRay,rayGround,pCross,pMap,pVec}=X,MS=[],REC=[],SEEN=new Map(),PT=[];let VN=0;
     const id=(k,o)=>k+(k==='p'?o:o.id),find=q=>{const k=q[0],n=+q.slice(1),o=k==='p'?n:k==='e'?S.enemies.find(e=>e.id===n):S.vehicles.find(v=>v.id===n);return o==null?null:[k,o]},mine=i=>i===S.me||S.auth&&PL[i].bot,rel=(a,b)=>V(wr(a.x-b.x),a.y-b.y,wr(a.z-b.z));
     const velOf=([k,o])=>k==='e'?V(o.vx||0,0,o.vz||0):k==='v'?o.vel||V():o===S.me?P.vel:V();
@@ -33,7 +33,7 @@ MOD('swarm',{
         // proportional navigation: turn as fast as the line to the target turns. Nimble while still slow, stiff at speed: a late hard turn or a punch aside shakes it off
         if(q){const vr=sub(velOf(m.T),mul(m.d,m.v)),om=mul(cross(r,vr),1/(l*l)),k=clamp(1.3-m.t,0,1);let a=add(mul(cross(vr,om),3.5),mul(sub(u,mul(m.d,c)),k*160));a=sub(a,mul(m.d,dot(a,m.d)));const A=len(a),T=s.turn*(1+2.2*clamp(1.2-m.t,0,1))*(m.hold?2.2:1);if(A>T)a=mul(a,T/A);m.d=norm(add(m.d,mul(a,DT/m.v)))}}}
       const st=m.v*DT;let p=add(p0,mul(m.d,st));if(S.ports.some(q=>q&&q.p[1])){const g=pCross(p0,p);if(g){m.p=pMap(g.F,g.G,p);m.d=norm(pVec(g.F,g.G,m.d));return false}}
-      const hit=(k,o,q,r)=>{const a=rel(q,p0),t=clamp(dot(a,m.d),0,st),e=sub(a,mul(m.d,t));if(len(e)>r+s.fuse)return false;m.p=add(p0,mul(m.d,t));if(m.mine)land1(m.i,s,k,o,m.p,s.dmg*(m.t<s.arm?.35:1),m.d);if(s.jav){ev('boom',{p:m.p,r:4});if(m.mine)area(m.i,m.p,6,s.dmg*.25)}if(m.mine&&(s.jav||s.wolf||m.wk))each(m.i,'burst',s,m.p,s.jav?6:4);if(s.wolf)pack(m,k,o);ev('swhit',{p:m.p,own:m.i===S.me,me:k==='v'&&o===P.vehicle||k==='p'&&o===S.me});return true};
+      const hit=(k,o,q,r)=>{const a=rel(q,p0),t=clamp(dot(a,m.d),0,st),e=sub(a,mul(m.d,t));if(len(e)>r+s.fuse)return false;m.p=add(p0,mul(m.d,t));if(m.mine)land1(m.i,s,k,o,m.p,s.dmg*(m.t<s.arm?.35:1),m.d);if(s.jav){ev('boom',{p:m.p,r:4});if(m.mine)area(m.i,m.p,6,s.dmg*.25,s)}else if(m.mine&&(s.wolf||m.wk))each(m.i,'burst',s,m.p,4,s.dmg);if(s.wolf)pack(m,k,o);ev('swhit',{p:m.p,own:m.i===S.me,me:k==='v'&&o===P.vehicle||k==='p'&&o===S.me});return true};
       if(q){if(!(m.T[0]==='v'&&S.guarded(m.T[1]))&&hit(m.T[0],m.T[1],q,q.r))return true}
       else{let h=false;foesNear(m.i,p0.x,p0.z,7,(k,o,x,z,r)=>{if(h||k==='c'||Math.abs(wr(x-p0.x))>7||Math.abs(wr(z-p0.z))>7)return;const q=spotOf([k,o]);if(q)h=hit(k,o,q,q.r)});if(h)return true}
       if(!m.mine&&m.t<1){p.y=Math.max(p.y,map.hfast(p.x,p.z)+.4);m.p=p;return false} // a copy starts from a late picture of the shooter: it must not die on the ground there
@@ -52,8 +52,8 @@ MOD('swarm',{
       fire({i,s,o,d,g}){const L=g.sw.L,w=world.castRay(new RAPIER.Ray(o,d),s.range,true,undefined,G(0xffff,SOLID)),t=Math.min(rayGround(o,d,s.range),w?w.timeOfImpact??w.toi:1e9);launch(i,s,add(o,mul(d,t)),L,++VN);g.cool=cool(s,Math.max(2,L.length));g.sw.cd=g.cool;g.sw.L=[];g.sw.c=null},
       bot({p,W,T,o,D}){if(p.sw)return;const L=[],n=S.skill(p.i)>1?W.tubes:W.tubes-(rand()*3|0);for(let j=0;j<n;j++){const c=pick(p.i,W,o,D,.22,L);if(!c)break;L.push(c)}if(!L.length)L.push({k:T[0],o:T[1],id:id(...T)});p.sw={t:S.t+W.lock*(L.length+.8)+.15,s:W,L}}};
     Object.assign(AUG,{laser:{stat(i,s){s.laser=1}},wolf:{stat(i,s){s.wolf=1;s.dmg*=.85}},javelin:{stat(i,s){s.jav=1;s.spd=88;s.life=3.2;s.turn=34;s.fuse=1.8}},sleeper:{stat(i,s){s.sleep=1;s.dmg*=1.1}},
-      battery:{tick(i,v){const p=PL[i],still=v?v.speed<5:i===S.me&&Math.hypot(P.vel.x,P.vel.z)<1;p.swb=still?(p.swb||0)+DT:0;if(p.swb>.5)p.swB=S.t+4},stat(i,s){if(S.t<PL[i].swB){s.tubes=10;s.est=(s.est||1)*1.5;s.lock*=.5;s.rate*=1.4}}},
-      skyh:{tick(i){if(airOf(i))PL[i].swA=S.t+2.5},stat(i,s){if(S.t<PL[i].swA){s.lock*=.25;s.rate*=1.9}}}});
+      battery:{tick(i,v){const p=PL[i],still=v?v.speed<5:i===S.me&&Math.hypot(P.vel.x,P.vel.z)<1;p.swb=still?(p.swb||0)+DT:0;if(p.swb>.5)p.swB=S.t+4},stat(i,s){if(S.t<PL[i].swB){s.tubes=10;s.est=(s.est||1)*1.5;s.lock*=.5;s.fast+=.4}}},
+      skyh:{tick(i){if(airOf(i))PL[i].swA=S.t+2.5},stat(i,s){if(S.t<PL[i].swA){s.lock*=.25;s.fast+=.4}}}});
     S.sw={MS,inbound,toMe,PT};
     return{step(){if(S.auth)for(const p of PL)if(p.sw&&S.t>p.sw.t){const w=p.sw,v=rideOf(p.i);p.sw=null;if(!p.bot||!v||v.emp)continue;const L=w.L.filter(t=>spotOf([t.k,t.o]));if(L.length)launch(p.i,w.s,spotOf([L[0].k,L[0].o]),L,++VN)}
         for(let i=MS.length;i--;){const m=MS[i];if(!m.p){if((m.w-=DT)>0)continue;if(!start(m)){MS.splice(i,1);continue}}if(fly(m)){MS[i]=MS.at(-1);MS.pop()}}
@@ -78,7 +78,7 @@ MOD('swarm',{
           let b=tail;for(let j=0;j<H.length;j++){if(!j)continue;const e=H[j];rod(n++,e,b,(.15*(1-j/TR)+.03)*G,m.lost?0x9aa0a5:j<2?0xffd9a0:0xe9edf0);b=e}
           if(W.toMe(m)&&k<12)mark(k++,m.p,.9,0,0xff3a28)}
         const g=S.gun.sw,on=g&&S.t-g.at<.1&&P.alive&&!P.out;
-        if(on&&g.on){const seen=new Map();for(const t of g.L){const p=spot(S,t);if(!p||k>22)continue;const j=seen.get(t.o)||0;seen.set(t.o,j+1);mark(k++,p,p.r+.8+j*.3,0,g.L.length>=g.s.tubes?0xff4a38:0xffb13a)}if(g.c){const p=spot(S,g.c),f=clamp(g.t/(g.s.lock*(g.L.length?1:1.8)),0,1);if(p)mark(k++,p,(p.r+.8)*(3-2*f),(1-f)*2,0xffffff)}}
+        if(on&&g.on){const seen=new Map();for(const t of g.L){const p=spot(S,t);if(!p||k>22)continue;const j=seen.get(t.o)||0;seen.set(t.o,j+1);if(j)continue;mark(k++,p,p.r+.8+.08*g.L.filter(q=>q.o===t.o).length,0,g.L.length>=g.s.tubes?0xff4a38:0xffb13a)}if(g.c){const p=spot(S,g.c),f=clamp(g.t/(g.s.lock*(g.L.length?1:1.8)),0,1);if(p)mark(k++,p,(p.r+.8)*(3-2*f),(1-f)*2,0xffffff)}}
         im.count=n;im.visible=n>0;br.count=k;br.visible=k>0;if(n){im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}if(k){br.instanceMatrix.needsUpdate=true;br.instanceColor.needsUpdate=true}
         hc.style.display=on?'block':'none';if(on){const r=Math.tan(g.cone)/Math.tan(cam.fov*DEG/2)*hc.parentNode.clientHeight+'px',T=g.s.tubes,cd=S.gun.cool>0?1-S.gun.cool/(g.cd||1):1;if(hc.r!==r){hc.r=r;ci.style.width=ci.style.height=r}const cl=g.on?g.L.length>=T?'full':'on':'';if(hc.className!==cl)hc.className=cl;ci.style.opacity=S.gun.cool>0?.35:1;for(let j=0;j<12;j++){const b=pips[j],s=j>=T?'':g.on&&j<g.L.length?'#ffb13a':cd*T>=j+1||cd>=1?'#fff':'#fff3';if(b.s!==s){b.s=s;b.style.display=s?'':'none';b.style.background=s;b.style.left=(j-T/2)*10+'px'}}}
         const B=P.alive&&!P.out&&(me?W.inbound('v',me):W.inbound('p',S.me)),key=me?'v'+me.id:'p'+S.me,pt=!B&&P.alive&&(S.players.some(p=>p.bot&&p.sw?.L.some(t=>t.id===key))||W.PT.some(L=>L?.includes(key)));hw.style.display=B||pt?'block':'none';bt-=dt;

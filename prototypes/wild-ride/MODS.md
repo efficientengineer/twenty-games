@@ -5,7 +5,7 @@ One file per vehicle or weapon in `mods/`. `node tools/build.mjs` puts them into
 ```js
 MOD('disc',{                                   // the name of the file
   veh:{},                                      // new entries for VEH (see bike, car, truck, heli in index.html)
-  wp:{disc:{dmg:30,rate:2,range:90,bot:40,n:'Disc'}}, // new entries for WP. bot: the range bots use it at. est: real damage a second against dmg*pel*rate, for a weapon with its own `bot` (`tools/botlab.mjs` prints it as %): bots choose weapon, distance and fights by it. rad: blast radius
+  wp:{disc:{dmg:30,rate:2,range:90,bot:40,n:'Disc'}}, // new entries for WP. bot: the range bots use it at. est: real damage a second against dmg*pel*rate, for a weapon with its own `bot` (`tools/botlab.mjs` prints it as %): bots choose weapon, distance and fights by it. vs:[units, rivals]: the same split by target (`tools/calib.mjs` measures it). rad: blast radius
   cards:{disc:{t:'gun',n:'Disc launcher',d:'Bounces off walls',i:'arsenal'},
          split:{t:'wa',q:'disc',mt:1,n:'Splitter',d:'Splits in three on a hit',i:'emp'},   // wa: weapon augment, q: its weapon, mt: good against crowds
          drift1:{t:'va',q:'car',n:'Drifter',d:'...',i:'car'},                              // va: vehicle augment. no:['heli']: not with these cards
@@ -33,7 +33,7 @@ Damage: `X.land1(i,s,k,o,p,D,dir)` for a hit from your weapon (it does crits, bu
 The world is a wrapped square: every difference in x or z goes through `wr()`.
 Your page runs your own shots and vehicle and sends damage to the host; bots run on the host. Everything must work for both `i===S.me` and bots, and on a page that is not the host (`S.auth` false).
 
-Speed: a phone runs all of this. Looking for targets within a reach: `X.foesNear(i,x,z,R,f)` instead of `X.foes(i,f)`, `X.unitsNear(x,z,R,e=>{})` instead of a loop over `S.enemies` (both can bring some from further away: check the distance). New units only through `S.spawn` or `S.mon`. `bake:1` beside `model` turns the plain boxes and tubes right in the group `g` into one drawing; parts that move must then be held by name (`g.saw=...`) or sit in a group of their own. Many equal things: one `InstancedMesh`. Measure with `tools/bench.mjs` and `tools/frame.mjs`, see PERF.md.
+Speed: a phone runs all of this. Looking for targets within a reach: `X.foesNear(i,x,z,R,f)` instead of `X.foes(i,f)`, `X.unitsNear(x,z,R,e=>{})` instead of a loop over `S.enemies` (both can bring some from further away: check the distance). New units only through `S.spawn` or `S.mon`. `bake:1` beside `model` turns the plain boxes and tubes right in the group `g` into one drawing; parts that move must then be held by name (`g.saw=...`) or sit in a group of their own. Many equal things: one `InstancedMesh`. Measure with `tools/bench.mjs` and `tools/frame.mjs`, see PERF.md. A lit material with its own `onBeforeCompile` must end with `cheap(q)`, or it gets no shadow map.
 
 ## Rules for cards
 - A weapon has a gap (crowds, range, armor, aircraft). Six augments per weapon; two of them, not more, close the gap. The others make it more of what it is or turn it into something else.
@@ -43,7 +43,7 @@ Speed: a phone runs all of this. Looking for targets within a reach: `X.foesNear
 - Bots play by the same rules. If a bot can't use a card, teach it, or say so in the report.
 
 ## Signs
-Every augment and combination needs a row in `SG` in `mods/signs.js`: `[color, part, state, big]`. Color says what it does: R harder, Y faster, B protects, G repairs, O fire and blasts, C lightning, P grips and cuts. The part sits on the vehicle, fills while `state` goes 0 to 1, shines above 1. `big`: shards circle the vehicle. The HUD pip, the sound, the bullet color and what other players see follow from it. A card that only does its work now and then calls `S.sig(i,'card',p)` at that moment and has a number for `state`: how long it stays lit. `node tools/signs.mjs` lists cards without a row and how often each is lit; `node tools/signshot.mjs` takes pictures (`CLOSE=1`: each vehicle).
+Every augment and combination needs a row in `SG` in `mods/signs.js`: `[color, part, state, big]`. Color says what it does: R harder, Y faster, B protects, G repairs, O fire and blasts, C lightning, P grips and cuts. The part sits on the vehicle, fills while `state` goes 0 to 1, shines above 1. `big`: shards circle the vehicle. The HUD pip, the sound, the bullet color and what other players see follow from it. A card that only does its work now and then calls `S.sig(i,'card',p)` at that moment and has a number for `state`: how long it stays lit. `node tools/signs.mjs` lists cards without a row and how often each is lit; `node tools/signshot.mjs` takes pictures (`CLOSE=1`: each vehicle). A combination also needs a row in `SGD`: what to do for it, in at most four words. `node tools/unlocks.mjs NAME WxH [touch]` shows the moment it comes together.
 
 ## Balance
 `tools/arena.mjs`: see its first lines. Even is 12.5% wins and place 4.5. Read the +-: a difference under twice that is noise. Plain first (`aug=0`), then `aug=1`.
@@ -59,3 +59,12 @@ A weapon augment may also replace how the weapon works: `AUG.x={fire,trig,aid,bo
 - A phone plays nothing under 300 Hz: the `phone` column must stay within 3 of `lufs`. A low `tone` brings an overtone along by itself.
 - A weapon's shot is one entry in `GS`, called with `Y.gunS('name', volume)` for you and for rivals, so it is known by its sound. An engine is one line in `ENG`.
 - Voices are capped (26, phones 18): the quietest goes. Repeats of one event within its `GAP` are not heard. No loops of your own unless they stop when the thing is gone (`loops` checks).
+
+## Bonuses, blasts, fire (after the strict review)
+- **Bonuses add up.** A weapon augment's `stat` is the weapon's shape and multiplies. What it does only now and then goes into `s.up` (1: +100% damage) or `s.fast` (rate). What vehicle augments and combinations do in `stat` is added up by `gunStats` by itself. Over +100% counts half. `s.pw` is the sum as a factor: extra damage on top of a hit counts from `D/s.pw`.
+- **Every blast goes through `area(i,p,r,d,s)`**, which calls hook `burst(i,s,p,r,d)`. Pass the weapon's `s`, nothing for a vehicle's blast, `0` for a blast a card made out of another blast.
+- **Fire: `X.lit(i,k,o,d,t,w)`**, never `S.burn.set`. The strongest damage and the longest time stay, `w` is the weapon that lit it.
+- **`X.load(i)`**: the weapon in hand is ready at once. A weapon with its own store has `GUN.x.load(i)`.
+- **Bots shoot with `shoot()`**, the same function as yours. No second copy of a weapon for bots.
+- Within a second of having had over 70% health nothing takes a vehicle below 12% (`hurtVehicle`).
+- Tools: `power.mjs` (every build against the plain weapon, none over x8), `botdps.mjs` (bot against player, one gun a run), `deaths.mjs` (healthy to gone within 1 s: must be 0), `net.mjs` (a guest's damage).
