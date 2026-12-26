@@ -46,3 +46,5 @@ Your page runs your own shots and vehicle and sends damage to the host; bots run
 ## Checks before a commit
 `node tools/smoke.mjs` prints `[]`; a short node test of what you made; screenshots in the browser that you looked at (`tools/page.mjs`, `import {open,shot,sleep}`; `p.click('#solo')`, then `p.evaluate` with the global `S`, cards in `S.players[S.me].ca`); `node tools/online.mjs` ends with `[]`.
 Code style: dense, short names, like the file. No unit tests, no error handling, few comments. Keep in-game text short. Esc and Ctrl are never game keys.
+
+A weapon augment may also replace how the weapon works: `AUG.x={fire,trig,aid,bot}` with the same shapes as in `GUN`. `nb:1` on a card: bots never pick it. Hook `trick(i,v)`: a landed trick. `tools/dps.mjs weapon` shows what every augment of a weapon does in the player's hands. Examples of every kind: `mods/old.js`.
