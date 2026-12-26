@@ -40,9 +40,9 @@ static void events(void){for(;C.seen<C.m.nev;C.seen++){Ev*e=C.m.ev+C.seen%NEV;in
 static void input(void){Ball*b=C.m.b+C.me;In i={0};u32 k=C.keys;if(k&KW)i.k|=K_F;if(k&KS)i.k|=K_B;if(k&KA)i.k|=K_L;if(k&KD)i.k|=K_R;if(k&KSP)i.k|=K_BRAKE;if(k&KSH)i.k|=K_BOOST;if(k&KL)i.k|=K_PUNCH;if(k&KR)i.k|=K_HOOK;
   if(C.st>=0){if(C.sy>.35f)i.k|=K_F;if(C.sy<-.35f)i.k|=K_B;if(C.sx>.38f)i.k|=K_R;if(C.sx<-.38f)i.k|=K_L;}
   i.yaw=(int)(ang(C.yaw)*(65536/(2*PI)))&65535;i.pit=C.pit*(65536/PI);if(!b->bot)m_in(&C.m,C.me,i);}
-void g_start(int np){C.np=np;static u32 seed;seed+=(u32)(C.t*1000)+77;m_init(&C.m,seed,np,C.wide?KMAX:1,C.grow);C.me=C.view=0;C.m.b[0].bot=0;C.seen=C.m.nev;C.yaw=C.m.b[0].yaw;C.pit=0;C.acc=0;C.endT=C.koT=-99;C.nfd=C.nnm=0;C.pick=-1;zero(C.a,sizeof C.a);zero(C.b,sizeof C.b);zero(C.pf,sizeof C.pf);zero(C.nm,sizeof C.nm);snap();snap();}
+void g_start(int np){C.np=np;static u32 seed;seed+=(u32)(C.t*1000)+77;m_init(&C.m,seed,np,C.wide?KMAX:1,C.grow);C.me=C.view=0;C.m.b[0].bot=0;C.seen=C.m.nev;C.dseen=0;C.in=0;C.yaw=C.m.b[0].yaw;C.pit=0;C.acc=0;C.endT=C.koT=-99;C.nfd=C.nnm=0;C.pick=-1;zero(C.a,sizeof C.a);zero(C.b,sizeof C.b);zero(C.pf,sizeof C.pf);zero(C.nm,sizeof C.nm);snap();snap();}
 void g_screen(int s){if(s==S_PLAY&&C.scr==S_MENU){g_start(C.fps);}C.scr=s;C.keys=0;h_lock(s==S_PLAY);}
-static void step(void){if(C.scr!=S_MENU)input();m_step(&C.m);snap();events();C.spin+=DT;Ball*b=C.m.b+C.view;
+static void step(void){if(C.scr!=S_MENU)input();m_step(&C.m);snap();events();w_events();C.spin+=DT;Ball*b=C.m.b+C.view;
   // out for good: watch who did it, then whoever is left
   if(C.scr!=S_MENU&&C.m.b[C.me].out&&C.t-C.m.b[C.me].outT>2&&(C.view==C.me||!C.m.b[C.view].lives)){int q=C.pick;if(q<0||C.m.b[q].out)for(q=0;q<C.np&&C.m.b[q].out;)q++;if(q<C.np)C.view=q;}
   C.aimK=0;if(C.scr==S_PLAY&&b->on&&!b->bot&&!b->r.k){C.aimB=-1;C.aimK=hookAim(&C.m,C.view,&C.aimB,&C.aimP);}
@@ -58,7 +58,8 @@ EX("gl_init") void gl_init(void){d_init();}
 EX("frame") void frame(float dt,float w,float h,float dpr){C.w=w;C.h=h;C.dpr=dpr;dt=cl(dt,0,.1f);C.t+=dt;C.slow+=(dt-C.slow)*.05f;
   if(C.scr!=S_PAUSE){C.acc+=dt;int n=0;while(C.acc>=DT&&n<4){C.acc-=DT;step();n++;}if(C.acc>DT)C.acc=0;C.al=C.acc/DT;for(int i=0;i<1024;i++){Puff*q=C.pf+i;if(q->t<q->l){q->t+=dt;q->v.y-=q->g*dt;q->p=wrap(add(q->p,mul(q->v,dt)));}}for(int i=0;i<24;i++)C.nm[i].t+=dt;}
   if(C.scr==S_MENU&&C.m.phase){g_start(C.grow?256:32);C.m.b[0].bot=1;}if(C.scr==S_PLAY&&C.m.phase&&C.t-C.endT>2.5f&&C.endT>0)g_screen(S_END);
-  C.yaw+=C.orb;cam(dt);d_frame();C.yaw-=C.orb;if(!C.bare)ui_frame();}
+  {Ball*b=C.m.b+C.view;static int was;int ce=b->cell;if(ce&&ce!=was){C.fade=C.t>1.5f;C.dr=.4f;C.yaw=C.m.d.c[ce-1].yaw;}was=ce;if(C.in&&!ce&&(b->on||!b->wet)){C.in=0;C.fade=1;}C.fade=mx(0,C.fade-dt*1.6f);if(ce&&b->bot)C.yaw=ang(C.yaw+ang(C.m.d.c[ce-1].yaw-C.yaw)*mn(1,dt*1.2f));}
+  C.yaw+=C.orb;if(C.in||C.m.b[C.view].cell){w_frame(dt);C.shake=mx(0,C.shake-dt*1.9f);}else{cam(dt);d_frame();}C.yaw-=C.orb;if(!C.bare)ui_frame();}
 // for pictures: look from the side, and leave the letters out
 EX("orbit") void orbit(float a,int bare){C.orb=a;C.bare=bare;}
 EX("key") void key(int c,int d){u32 b=c=='W'?KW:c=='S'?KS:c=='A'?KA:c=='D'?KD:c==32?KSP:c==1?KSH:0;if(C.scr==S_PLAY){if(b){if(d)C.keys|=b;else C.keys&=~b;}if(d&&c=='P')g_screen(S_PAUSE);if(c==9)C.showmap=d;}else if(d&&(c==13||c==32||(c=='P'&&C.scr==S_PAUSE)))g_screen(C.scr==S_END?(C.scr=S_MENU,S_PLAY):S_PLAY);if(d&&c=='M'){C.sound=!C.sound;h_save(1,C.sound);}}
@@ -71,8 +72,9 @@ EX("touch") void touch(int id,int ph,float x,float y){C.touch=1;C.cx=x;C.cy=y;if
   if(ph==0){if(s<0)for(int i=0;i<8;i++)if(C.tc[i].id<0){s=i;break;}if(s<0)return;int b=ui_touch(id,0,x,y);C.tc[s].id=id;C.tc[s].x=x;C.tc[s].y=y;C.tc[s].b=b;if(b==-2){if(x<C.w*.42f&&C.st<0){C.st=s;C.ox=x;C.oy=y;C.sx=C.sy=0;}else C.tc[s].b=-1;}else if(b==1)C.keys|=KL;else if(b==2)C.keys|=KR;else if(b==3)C.keys|=KSH;else if(b==4)C.keys|=KSP;else if(b==5)g_screen(S_PAUSE);return;}
   if(s<0)return;if(ph==1){if(C.st==s){float r=52*C.s,a=(x-C.ox)/r,b=(C.oy-y)/r,l=mx(1,sq(a*a+b*b));C.sx=a/l;C.sy=b/l;}else{mouse((x-C.tc[s].x)*2.6f/C.dpr,(y-C.tc[s].y)*2.6f/C.dpr);C.tc[s].x=x;C.tc[s].y=y;}return;}
   int b=C.tc[s].b;C.tc[s].id=-1;if(C.st==s){C.st=-1;C.sx=C.sy=0;}if(b==1)C.keys&=~KL;if(b==2)C.keys&=~KR;if(b==3)C.keys&=~KSH;if(b==4)C.keys&=~KSP;}
-EX("stat") int stat(int k){return k==0?C.draws:k==1?C.tris:k==2?C.quads:k==3?C.scr:k==4?(int)C.m.n:k==5?C.m.alive:k==6?C.view:k==7?(int)(C.m.b[C.me].speed*10):k==8?C.m.b[C.me].pw:k==9?C.m.b[C.me].r.k:k==10?(int)(C.yaw*1000):k==11?C.keys:k==12?C.aimK:0;}
-EX("size") void size(int i,int st,int mass){m_size(&C.m,i,st,mass);}
+EX("stat") int stat(int k){return k==0?C.draws:k==1?C.tris:k==2?C.quads:k==3?C.scr:k==4?(int)C.m.n:k==5?C.m.alive:k==6?C.view:k==7?(int)(C.m.b[C.me].speed*10):k==8?C.m.b[C.me].pw:k==9?C.m.b[C.me].r.k:k==10?(int)(C.yaw*1000):k==11?C.keys:k==12?C.aimK:k==13?(int)C.m.b[C.me].cell:k==14?C.m.d.n:k==16?(int)(10*len(wv(C.m.b[C.me].p,C.m.b[C.me].hp))):k==15&&C.m.b[C.me].cell?(int)(C.m.d.c[C.m.b[C.me].cell-1].m*100):0;}
+EX("land") void land(int i){m_land(&C.m,i);}
+EX("size") void size(int i,int st,int mass){m_land(&C.m,i);m_size(&C.m,i,st,mass);}
 EX("at") void at(int i,float x,float z){V3 p=C.m.b[C.me].p;C.m.b[i].p=wrap(V(p.x+x,mx(hfast(p.x+x,p.z+z),0)+C.m.b[i].s*BR+1,p.z+z));C.m.b[i].v=V(0,0,0);}
 EX("start") void start(int n,int wide,int grow){C.wide=wide;C.grow=grow;C.fps=n;C.scr=S_MENU;g_screen(S_PLAY);}
 EX("bench") void bench(int n){for(int i=0;i<n;i++)m_step(&C.m);}

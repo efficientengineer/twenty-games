@@ -55,7 +55,7 @@ static u32 cvb,cib,vco[16];static u32 vao[24],vb,ib,sb,ub,ui_i,vfx[3],vbo_[BODY]
 static void attr(int l,int n,int ty,int nrm,int st,unsigned long o,int dv){glEnableVertexAttribArray(l);glVertexAttribPointer(l,n,ty,nrm,st,OFF(o));if(dv)glVertexAttribDivisor(l,1);}
 static void corners(int part){unsigned long o=W_.part[part].v*16;glBindBuffer(G_ARRAY,vb);attr(0,4,G_SHORT,0,16,o,0);attr(1,4,G_BYTE,1,16,o+8,0);attr(2,4,G_UBYTE,1,16,o+12,0);glBindBuffer(G_ELEM,ib);}
 static void param(int mip,int wrap,int mag){glTexParameteri(G_TEX,0x2801,mip?0x2703:0x2601);glTexParameteri(G_TEX,0x2800,mag);glTexParameteri(G_TEX,0x2802,wrap?0x2901:0x812F);glTexParameteri(G_TEX,0x2803,wrap?0x2901:0x812F);}
-void d_init(void){
+void d_init(void){w_init();
   for(int i=0;i<NPROG;i++){u32 p=P[i].id=glCreateProgram();for(int k=0;k<2;k++){u32 s=glCreateShader(k?0x8B30:0x8B31);glShaderSource(s,1,&SRC[i][k],0);glCompileShader(s);glAttachShader(p,s);}glLinkProgram(p);}
   for(int i=0;i<NPROG;i++){u32 p=P[i].id;glUseProgram(p);P[i].VP=glGetUniformLocation(p,"VP");P[i].Cam=glGetUniformLocation(p,"Cam");P[i].R=glGetUniformLocation(p,"R");P[i].U=glGetUniformLocation(p,"U");P[i].M=glGetUniformLocation(p,"M");P[i].Q=glGetUniformLocation(p,"Q");i32 l;if((l=glGetUniformLocation(p,"T"))>=0)glUniform1i(l,0);if((l=glGetUniformLocation(p,"N"))>=0)glUniform1i(l,1);if((l=glGetUniformLocation(p,"A"))>=0)glUniform1i(l,2);}
   glGenBuffers(1,&vb);glGenBuffers(1,&ib);glGenBuffers(1,&sb);glGenBuffers(1,&ub);glGenBuffers(1,&ui_i);glGenVertexArrays(24,vao);glGenVertexArrays(3,vfx);glGenVertexArrays(BODY,vbo_);glGenVertexArrays(1,&vui);glBindVertexArray(vao[0]);
@@ -87,7 +87,7 @@ void d_init(void){
   glActiveTexture(0x84C2);glBindTexture(G_TEX,tex[2]);glTexImage2D(G_TEX,0,0x8229,1024,512,0,0x1903,G_UBYTE,W_.font);glGenerateMipmap(G_TEX);param(1,0,0x2601);glActiveTexture(0x84C0);
   glClearColor(.663,.827,.918,1);glEnable(G_CULL);glBlendFunc(1,0x303);}
 // ---- camera
-static void camera_(void){float a=C.w/C.h,f=1/mtan(C.fov*DEG/2),N=.15f*C.vf*C.vf,Z=700*C.vf,sy=msin(C.yaw),cy=mcos(C.yaw),sp=msin(C.pit),cp=mcos(C.pit);V3 r=V(cy,0,-sy),u=V(sy*sp,cp,cy*sp),b=V(sy*cp,-sp,cy*cp);float A=(Z+N)/(N-Z),B=2*Z*N/(N-Z),fx=f/a;if(a<1)fx=f,f=f*a;float*m=C.VP;
+void camera_(void){float a=C.w/C.h,f=1/mtan(C.fov*DEG/2),N=.15f*C.vf*C.vf,Z=700*C.vf,sy=msin(C.yaw),cy=mcos(C.yaw),sp=msin(C.pit),cp=mcos(C.pit);V3 r=V(cy,0,-sy),u=V(sy*sp,cp,cy*sp),b=V(sy*cp,-sp,cy*cp);float A=(Z+N)/(N-Z),B=2*Z*N/(N-Z),fx=f/a;if(a<1)fx=f,f=f*a;float*m=C.VP;
   m[0]=r.x*fx;m[4]=r.y*fx;m[8]=r.z*fx;m[12]=0;m[1]=u.x*f;m[5]=u.y*f;m[9]=u.z*f;m[13]=0;m[2]=b.x*A;m[6]=b.y*A;m[10]=b.z*A;m[14]=B;m[3]=-b.x;m[7]=-b.y;m[11]=-b.z;m[15]=0;C.fw=mul(b,-1);
   for(int i=0;i<5;i++){float*q=C.f[i],s=i&1?-1:1;int k=i>>1;for(int j=0;j<4;j++)q[j]=i<4?m[3+j*4]+s*m[k+j*4]:m[3+j*4];float l=sq(q[0]*q[0]+q[1]*q[1]+q[2]*q[2]);for(int j=0;j<4;j++)q[j]/=l;}}
 static float bend(float x,float z){float d=mx(0,sq(x*x+z*z)-95*C.vf);return d*d*.0011f/C.vf;}
@@ -128,6 +128,8 @@ static void plants(void){nt=ng=0;for(int i=0;i<W_.nst;i++){const Still*s=W_.st+i
     if(mini){int X=ifl(C.cam.x/.7f),Z=ifl(C.cam.z/.7f);for(int a=-20;a<=20;a++)for(int b=-20;b<=20;b++){u32 h=((X+a+9000)*50021u^(Z+b+9000)*7727u)*2654435761u;h^=h>>14;float x=(X+a+(h&255)/256.f)*.7f,z=(Z+b+(h>>8&255)/256.f)*.7f,dx=x-C.cam.x,dz=z-C.cam.z,d=sq(dx*dx+dz*dz);int sf=W_.sf[((int)((tw(z)+160)*.4f)&127)*128+((int)((tw(x)+160)*.4f)&127)]&3,t=sf==3&&(h>>16&3)?1+(h>>18&1):0;if(!sf&&h>>16&3||d>13.5f||d<.5f||nd[t]>=DETS||pitAt(x,z,.5f)>=0)continue;V3 r=V(dx,hfast(x,z)-C.cam.y,dz);if(!vis(r,.6f))continue;const u8*k=CO[t][h>>20&3];float s=(t==1?.1f+.012f*(h>>22&15):t?.25f+.02f*(h>>22&15):.012f+.003f*(h>>22&15))*mn(1,(13.5f-d)*.4f);FX.d[t][nd[t]++]=(TI){r,s/4096,{k[0],k[1],k[2],255}};}}}}
 void d_frame(void){C.draws=C.tris=0;camera_();ns=0;balls();scraps();plants();
   for(int i=0;i<1024;i++){Puff*q=C.pf+i;if(q->t>=q->l)continue;V3 r=rel(q->p);if(!vis(r,q->s))continue;float k=q->t/q->l;spr(r,q->s*(1+q->gr*k),V(0,0,0),0,q->c,q->c[3]*(1-k),q->tile,q->add);}
+  // ponds: out of these the cells climb
+  if(C.grow)for(int i=0;i<W_.npond;i++){static const u8 WA[4]={46,150,166,0},FO[4]={206,240,236,0};V3 q=twv(W_.pond[i],C.cam);for(int a=-1;a<2;a++)for(int c=-1;c<2;c++){V3 r=V(q.x+a*TS,q.y,q.z+c*TS);if(!vis(r,7))continue;V3 u=V(0,1,0);spr(r,6.2f,u,1,WA,225,0,0);float k=C.t*.3f+i*.4f;k-=ifl(k);spr(add(r,V(1,.03f,-.6f)),.4f+3.4f*k,u,1,FO,120*(1-k),1,0);}}
   if(C.scr==S_PLAY&&C.aimK){static const u8 a[4]={255,214,60,0},b[4]={255,80,60,0};V3 r=rel(C.aimB>=0&&C.m.b[C.aimB].s<=2.5f*C.m.b[C.view].s?C.b[C.aimB].p:C.aimP);spr(mul(r,.985f),mx(.7f*C.m.b[C.view].s,len(r)*.022f)*(C.aimB>=0?1.6f:1),V(0,0,0),0,C.aimB>=0?b:a,240,1,0);}
   glViewport(0,0,C.w,C.h);glDepthMask(1);glEnable(G_DEPTH);glDisable(G_BLEND);glClear(0x4100);glBindBuffer(G_ARRAY,sb);glBufferData(G_ARRAY,F_(s)+ns*sizeof(Spr),&FX,G_STREAM);
   use(P_BALL);bodies();use(P_WORLD);inst(0,nt);inst(1,ng);for(int t=0;t<3;t++)if(nd[t]){glBindVertexArray(vdt[t]);glDrawArraysInstanced(G_TRI,0,dn[t],nd[t]);C.draws++;C.tris+=dn[t]/3*nd[t];}
