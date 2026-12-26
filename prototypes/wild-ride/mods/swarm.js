@@ -1,6 +1,6 @@
 MOD('swarm',{
   // tubes: missiles in a volley, lock: seconds for each lock, cone: half the lock circle (rad), turn: sideways pull (m/s2), spd: top speed, life: seconds of fuel, see: degrees off its nose where it loses you, fuse: how near is a hit, arm: seconds before it hits at full force
-  wp:{swarm:{vs:[1.1,.5],dmg:32,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
+  wp:{swarm:{vs:[1.1,.5],dmg:30,rate:.42,range:130,bot:70,est:3.2,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
   cards:{swarm:{t:'gun',n:'Missile pod',d:'Hold to lock on, let go to fire missiles',i:'siege'},
     laser:{t:'wa',q:'swarm',mt:1,n:'Laser guided',d:'Aim at a rival: missiles turn twice as hard towards it',i:'crit'},
     wolf:{t:'wa',q:'swarm',mt:1,n:'Wolfpack',d:'Each hit releases three small missiles',i:'hunters'},
