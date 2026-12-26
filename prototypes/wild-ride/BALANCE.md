@@ -13,3 +13,31 @@ Seen as search summaries only unless marked read; most of these sites are blocke
 
 ## How many matches (own arithmetic)
 Every match gives 8 seats: 2 of each of 4 vehicles, about 3 of each of 5 weapons. A win rate of 12.5% over 40 matches (80 seats) has an error of 3.7 points for a vehicle, and only differences over 7 points count. A mean place has an error of 0.26.
+The level at the end has an error of 0.22 after 24 matches, on a mean near 20, so it finds a strong weapon long before the wins do. It only explains part of the place (correlation 0.39), so both are kept: a change is made when the level is off by |z| > 2, or the place is.
+
+## The bots
+- They shoot through the same code as a player: rays, pellets, the flame's cone, grenades that fly. No hit is given away and none is rolled.
+- Their hand (`botAim`) is off by an error that wanders, is large on a new target and grows with how fast the target crosses the view. The sizes are my own choice, set so that a rifle hits about 50%, a sniper 60% and a scattergun lands 25% of its pellets. No study was found that gives them.
+- `dps(weapon, distance, size)` works out what a weapon does from its numbers. From it come the choice of weapon, the distance they fight at (what I do for what comes back), and when to flee. New weapons need nothing but `WP` numbers; one with its own `bot` uses `bot:` as its range.
+- They circle and turn about, drive faster on straights, boost, ram when the numbers of the vehicle (`ramD`, `unitD`, `rmD`, mass) make it pay, run when losing, and swap a damaged ride for a fresh one on the player's clock. Helicopters fly straight, strafe with the nose on the target, and take crates.
+- Not taught: cover, bait, feints, aiming ahead of a turn.
+
+## Log
+Fit columns: win% in an average field, and level against the match's mean, both with +-.
+
+### Round 1: numbers as found, 24 matches, seeds 80200-80223
+| | win% | level | units dmg/min |
+|---|---|---|---|
+| bike | 14.7 +-1.8 | -0.23 +-0.23 | |
+| car | 13.5 +-1.7 | +0.59 | |
+| heli | 11.9 +-1.5 | -0.84 | |
+| truck | 10.3 +-1.4 | +0.48 | |
+| flame | 16.8 +-2.0 | +0.01 +-0.22 | 951 |
+| rifle | 13.3 +-1.7 | -0.24 | 758 |
+| launcher | 12.8 +-1.5 | +1.63 | 4593 |
+| scatter | 10.4 +-1.4 | -0.73 | 546 |
+| sniper | 10.2 +-1.3 | -0.67 | 1037 |
+
+The launcher does five times the damage of the rest: a blast hits a whole pack.
+
+Changes: launcher damage 85 to 66, rate 1.05 to 0.8, blast 6 to 5 m. Scattergun pellet 9.5 to 11.5, spread 0.2 to 0.17. Sniper 88 to 100. Rifle 13 to 14. Helicopter health 215 to 250.
