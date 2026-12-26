@@ -19,8 +19,10 @@ static void button(int id,float x,float y,float w,float h,const char*s,int on){i
 static const u8*heat(float p){return p<40?W:p<90?YEL:p<150?ORG:REDD;}
 static void keycap(float*x,float y,const char*k,const char*t){float w=width(k,15)+14;rrect(*x,y-17,w,23,5,W,.95f);raw(*x+7,y,k,15,K,1);*x=raw(*x+w+8,y,t,16,W,1)+22;}
 static const int CNT[8]={8,32,100,256,1024,2048,4096,8192};
-static void how(float x,float y){static const char*const D[][2]={{"WASD","Move"},{"Left click","Hold, let go: bite"},{"Right click","Tongue"},{"Shift","Sprint"},{"Space","Brake"},{"P","Pause"}},*const T[][2]={{"Left thumb","Move"},{"Right thumb","Look"},{"Bite","Hold, let go"},{"Tongue","Smaller fly to you"}};int n=C.touch?4:6;if(C.grow){float X=x+(C.touch?230:300);keycap(&X,y,"Food","Makes you grow");X=x+(C.touch?230:300);keycap(&X,y+31,"Bigger ones","Tongue on and climb");X=x+(C.touch?230:300);keycap(&X,y+62,"Damage","Shrinks big ones");}for(int i=0;i<n;i++){float X=x;keycap(&X,y+i*31,C.touch?T[i][0]:D[i][0],C.touch?T[i][1]:D[i][1]);}}
+static void how(float x,float y){static const char*const D[][2]={{"WASD","Move"},{"Left click","Hold, let go: bite"},{"Right click","Tongue"},{"Shift","Sprint"},{"Space","Brake"},{"P","Pause"}},*const T[][2]={{"Left thumb","Move"},{"Right thumb","Look"},{"Bite","Hold, let go"},{"Tongue","Smaller fly to you"}};int n=C.touch?4:6;if(C.grow){float X=x+(C.touch?230:300);keycap(&X,y,"Food","Makes you grow");X=x+(C.touch?230:300);keycap(&X,y+31,"Bigger ones","Bite from behind");X=x+(C.touch?230:300);keycap(&X,y+62,"Damage","Shrinks big ones");}for(int i=0;i<n;i++){float X=x;keycap(&X,y+i*31,C.touch?T[i][0]:D[i][0],C.touch?T[i][1]:D[i][1]);}}
 static const u8*pale(int i){static u8 r[4][4];static int k;u8*o=r[k++&3];const u8*c=colr(i);for(int j=0;j<3;j++)o[j]=c[j]+(255-c[j])*2/5;return o;}
+// is there a bigger one with its back to you, within reach
+static int back_(void){Ball*b=C.m.b+C.me;for(int k=0;k<C.np;k++){Ball*o=C.m.b+k;if(o->on&&o->st&&o->s>1.3f*b->s&&dxz(o->p.x,o->p.z,b->p.x,b->p.z)<BR*o->s+9*b->ls&&behind(b,o))return 1;}return 0;}
 static void hud(void){char s[64],*p;Ball*b=C.m.b+C.view,*me=C.m.b+C.me;float H=C.H,Wd=C.W,t=C.m.t;
   if(C.fade>0){static const u8 WA[4]={150,232,226,255};rect(0,0,Wd,H,WA,C.fade*C.fade);}int in=C.in;Cell*ce=b->cell?C.m.d.c+b->cell-1:0;
   // over their heads: only the nearest, more would be a wall of words
@@ -43,7 +45,7 @@ static void hud(void){char s[64],*p;Ball*b=C.m.b+C.view,*me=C.m.b+C.me;float H=C
   if(!b->on&&!ce){if(C.view==C.me&&!me->out){p=str(s,"Back in ");num(p,1+(int)mx(0,b->backT-t));text(Wd/2,H*.42f,s,30,W,1,1,1.8f);if(C.by>=0){p=str(s,name(C.by));str(p,C.in?" ate you":" got you");text(Wd/2,H*.42f+30,s,20,pale(C.by),1,1,1.4f);}}else if(me->out)text(Wd/2,H*.42f,"Out",44,REDD,1,1,2.4f);if(C.touch)goto pad;return;}
   if(C.view!=C.me){p=str(s,"Watching ");str(p,name(C.view));text(Wd/2,H-70,s,22,W,1,1,1.4f);text(Wd/2,H-46,C.touch?"":"Click for the next",15,DIM,1,1,1);}
   // in the water: how much is still to eat, and what to do
-  if(ce){float x=C.touch?20:22,y=C.touch?H*.5f-60:H-78,m=ce->m-1;int i=ce->who;text(x,y,m<.5f?"Eat":"Food",24,W,1,0,1.4f);bar(x,y+10,C.touch?96:210,C.touch?9:13,m/(OUTM-1),YEL);bar(x,y+(C.touch?25:29),C.touch?96:210,C.touch?8:13,ce->boost,BLU);if(i==C.me&&m<2)text(Wd/2,H*.8f,"Eat what is smaller, then climb onto land",22,W,1,1,1.6f);
+  if(ce){float x=C.touch?20:22,y=C.touch?H*.5f-60:H-78,m=ce->m-1;int i=ce->who;text(x,y,m<.5f?"Eat":"Food",24,W,1,0,1.4f);bar(x,y+10,C.touch?96:210,C.touch?9:13,m/(OUTM-1),YEL);bar(x,y+(C.touch?25:29),C.touch?96:210,C.touch?8:13,ce->boost,BLU);if(i==C.me&&m<2)text(Wd/2,H*.8f,"Eat what is smaller. Bite big ones from behind",22,W,1,1,1.6f);
     if(C.view!=C.me)return;goto pad;}
   // own numbers
   {float x=C.touch?20:22,y=C.touch?H*.5f-60:H-78,z=C.touch?46:64,k=C.t-C.hitT<.25f?1.25f-(C.t-C.hitT):1;p=num(s,(int)b->pct);str(p,"%");text(x,y,s,z*k,heat(b->pct),1,0,3);if(C.grow){char q[16];num(q,(int)b->mass);float a=NEED[b->st],e=NEED[b->st+1];bar(x,y+10,C.touch?96:210,C.touch?9:13,(b->mass-a)/(e-a),YEL);if(!C.touch)text(x+218,y+22,q,16,YEL,1,0,1);if(b->st&&b->pct>BREAK(b->st)*.6f)text(x+width(s,z)+14,y,b->st>2?"Shrinks at 500":b->st>1?"Shrinks at 300":"Shrinks at 140",16,REDD,1,0,1);}else for(int i=0;i<3;i++){float X=x+12+i*24;if(i<b->lives){disc(X,y+19,8.5f,0,K,.8f);disc(X,y+19,6.8f,0,REDD,1);}else disc(X,y+19,7,1,DIM,.5f);}
@@ -54,6 +56,7 @@ static void hud(void){char s[64],*p;Ball*b=C.m.b+C.view,*me=C.m.b+C.me;float H=C
   float X=Wd/2,Y=H/2;rect(X-9,Y-1,6,2,W,.9f);rect(X+3,Y-1,6,2,W,.9f);rect(X-1,Y-9,2,6,W,.9f);rect(X-1,Y+3,2,6,W,.9f);if(b->pw==1)bar(X-34,Y+22,68,9,b->ph,b->ph>=1?REDD:ORG);else if(t<b->puT)bar(X-28,Y+23,56,6,1-(b->puT-t)/mx(.1f,b->puD),DIM);
   if(t<b->grT&&b->grT-t>.45f)bar(X-28,Y+33,56,5,1-(b->grT-t)/4,BLU);
   {int h=hooker(&C.m,C.me);if(h>=0){p=str(s,C.touch?"Bite: ":"Left click: ");p=str(p,name(h));str(p," flies to you");text(X,H*.7f,s,22,YEL,1,1,1.6f);}
+   else if(C.grow&&back_())text(X,H*.7f,C.touch?"Bite now":"Bite now: hold, let go",22,YEL,1,1,1.6f);
    else if(t<b->safeT)text(X,H*.7f,"Safe",18,W,.9f,1,1.2f);}
   // someone is flying at you with a punch from outside the picture
   for(int i=0;i<C.np;i++){Ball*o=C.m.b+i;if(!o->on||i==C.me||t>=o->punT)continue;V3 d=wv(b->p,o->p);float l=len(d);if(l>60*o->ls||dot(o->v,d)<l*len(o->v)*.85f)continue;V3 r=rel(o->p);V3 S=d_screen(r);if(S.z>0&&S.x>0&&S.x<C.w&&S.y>0&&S.y<C.h)continue;float x=-(d.x*cy-d.z*sy),y=-(d.x*sy+d.z*cy),q=sq(x*x+y*y);if(q<1)continue;disc(X+x/q*150,Y+y/q*150,13,0,REDD,.55f+.45f*msin(C.t*20));}

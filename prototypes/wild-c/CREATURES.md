@@ -43,6 +43,10 @@ A drop of water on the map, and its own place: no hills, pits or jumps. It loops
 - Bite what is smaller, by the front. Tongue pulls it in.
 - Behind the water: those on land near the drop, huge and blurred.
 
+## Size is not all
+
+In slither.io where you are decides, not how big you are. Here too: a bite from behind counts whatever the size. On land the big one falls a whole size, in the drop it dies. From the front the bigger one wins. The red spot shows where; the bigger you are, the slower you turn it away. *own*, after the slither.io rule. `tools/behind.c` measures it.
+
 ## Order
 
 1. `tools/creature.mjs` and the four on land. 2. The drop. 3. Strict review and fix plan, until nothing shows. 4. List what is no longer needed, and ask.

@@ -53,7 +53,7 @@ float ground(float x,float z,V3*n);float hfast(float x,float z);int pitAt(float 
 void m_init(Match*m,u32 seed,int np,int tiles,int grow);void m_step(Match*m);void m_in(Match*m,int i,In in);
 void aimRay(const Ball*b,V3*o,V3*d);int hookAim(Match*m,int i,int*ball,V3*p);int hooker(const Match*m,int i);
 void bot_think(Match*m,int i);int rayWorld(V3 o,V3 d,float max,const Match*m,float*t);int seen(const Match*m,V3 a,V3 b);
-int near_(Match*m,float x,float z,float R,i16*L,int cap);int pitB(const Ball*b,float x,float z,float o);int eats(const Ball*b,float v);void m_size(Match*m,int i,int st,float mass);float rnd(Match*m);int gone_(const Match*m,float x,float z,int i);void hookAt(Match*m,int i,int ball,V3 p);
+int near_(Match*m,float x,float z,float R,i16*L,int cap);int pitB(const Ball*b,float x,float z,float o);int eats(const Ball*b,float v);void m_size(Match*m,int i,int st,float mass);float rnd(Match*m);int behind(const Ball*b,const Ball*o);int gone_(const Match*m,float x,float z,int i);void hookAt(Match*m,int i,int ball,V3 p);
 // the big ones have a grid of their own, squares of 80 m
 #define FORBIG(m,X,Z,R,q) for(int _n=(m)->gn/8,_r=1+(int)(((R)+46)*.0125f),_a=-_r;_a<=_r;_a++)for(int _b=-_r;_b<=_r;_b++)for(int q=(m)->bc[((int)((wr(X)+HALF)*.0125f)+_a+_n)%_n*_n+((int)((wr(Z)+HALF)*.0125f)+_b+_n)%_n];q>=0;q=(m)->bx[q])
 #define FORNEAR(m,X,Z,R,q) for(int _r=1+(int)((R)/10),_a=-_r;_a<=_r;_a++)for(int _b=-_r;_b<=_r;_b++)for(int q=(m)->g[((int)((wr(X)+HALF)*.1f)+_a+(m)->gn)%(m)->gn*(m)->gn+((int)((wr(Z)+HALF)*.1f)+_b+(m)->gn)%(m)->gn];q>=0;q=(m)->nx[q])

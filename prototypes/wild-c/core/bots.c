@@ -11,19 +11,19 @@ void bot_think(Match*m,int i){Ball*b=m->b+i;Bot*a=&b->b;int k=a->k,due=(m->n+i)%
   // holding a punch: aim every step, let go when it is charged and they are in reach
   if(b->pw==1){Ball*o=a->ptgt>=0?m->b+a->ptgt:0;V3 d;if(a->up)d=a->up==2?V(a->dir.x,.12f,a->dir.z):V(a->dir.x*.6f,1.2f,a->dir.z*.6f);else if(!o||!o->on||b->ph>2.5f){b->pw=0;a->k&=~K_PUNCH;goto drive;}else{d=wv(o->p,p);float l=len(d);d=add(d,mul(o->v,l/55));if(b->pc>=a->pc&&l<56)k&=~K_PUNCH;}a->ay=yawTo(d);a->ap=masin(norm(d).y);a->k=k;}
   drive:if(!due&&b->pw!=1)goto put;
-  if(due){if(((m->n+i)%30==0&&m->t>a->turnT+2)||a->tgt<0||!m->b[a->tgt].on)pick(m,i);Ball*o=a->tgt>=0?m->b+a->tgt:0;float s=b->speed,yv=s>4?yawTo(b->v):b->yaw,D=o?mx(1,len(wv(o->p,p))-(o->s+b->s-2)*BR)/b->ls:99;V3 E=p;int fd=m->grow&&(D>26||i%3==0)&&!b->pw&&scrap(m,i,&E);if(fd){Ball*q=o;o=0;(void)q;}k&=K_PUNCH|K_HOOK;
+  if(due){if(((m->n+i)%30==0&&m->t>a->turnT+2)||a->tgt<0||!m->b[a->tgt].on)pick(m,i);Ball*o=a->tgt>=0?m->b+a->tgt:0;float s=b->speed,yv=s>4?yawTo(b->v):b->yaw,D=o?mx(1,len(wv(o->p,p))-(o->s+b->s-2*mn(1,b->s))*BR)/b->ls:99;V3 E=p;int fd=m->grow&&(D>26||i%3==0)&&!b->pw&&scrap(m,i,&E);if(fd){Ball*q=o;o=0;(void)q;}k&=K_PUNCH|K_HOOK;
     if(!b->ground&&pitB(b,p.x,p.z,0)>=0&&b->v.y<1&&b->air>.15f){ // falling: punch up, or hook the rim
       float B=60;V3 e=p;for(int n=0;n<16;n++)for(float r=3;r<B;r+=3){float x=p.x+msin(n*.3927f)*r,z=p.z+mcos(n*.3927f)*r;if(pitAt(x,z,1)<0){B=r;e=V(x,hfast(x,z),z);}}
       if(B<60){V3 d=wv(e,p);a->dir=norm(V(d.x,0,d.z));a->ay=yawTo(d);a->ap=.3f;k|=K_F|K_BOOST;if(!b->pw&&p.y<e.y-3&&m->t>=mx(a->fiT,mx(b->puT,b->stunT))){k|=K_PUNCH;a->up=1;a->pc=.35f+rnd(m)*.6f;a->sideT=m->t+a->pc;}if(!b->r.k&&p.y<e.y+5&&m->t>=mx(b->grT,b->stunT)&&rnd(m)<.12f){hookAt(m,i,-1,wrap(V(e.x+a->dir.x*3,e.y+.3f,e.z+a->dir.z*3)));k|=K_HOOK;a->hkE=m->t+1.5f;}}
       a->k=k;goto put;}
-    if(o||fd){V3 g=fd?wv(E,p):add(wv(o->p,p),mul(o->v,mn(.9f,D/mx(18,s+8))));
+    if(o||fd){V3 g=fd?wv(E,p):add(wv(o->p,p),mul(o->v,mn(.9f,D/mx(18,s+8))));int big=!fd&&m->grow&&o->st&&o->s>1.3f*b->s,bh=big&&behind(b,o);if(big){/* round it, to its back */float y=o->yaw,R=BR*o->s,x=msin(y),z=mcos(y),q=wv(p,o->p).x*z-wv(p,o->p).z*x>0?1:-1;g=add(g,bh?V(x*R,0,z*R):V((z*q*1.5f+x*.4f)*R,0,(-x*q*1.5f+z*.4f)*R));}
       // from the side away from the nearest pit, so the hit sends them in
-      if(!fd&&D>14){int h=pitAt(o->p.x,o->p.z,30);if(h<0)h=pitAt(o->p.x,o->p.z,20);if(h>=0){V3 q=norm(twv(o->p,V(W_.pit[h].x,o->p.y,W_.pit[h].z)));g=add(g,mul(q,mn(13,D*.4f)));}}
+      if(!fd&&!big&&D>14){int h=pitAt(o->p.x,o->p.z,30);if(h<0)h=pitAt(o->p.x,o->p.z,20);if(h>=0){V3 q=norm(twv(o->p,V(W_.pit[h].x,o->p.y,W_.pit[h].z)));g=add(g,mul(q,mn(13,D*.4f)));}}
       float want=yawTo(g),far=3+s*.55f,best=want,c=1e9f;for(int n=-6;n<=6;n++){float y=want+n*.5f,e=fab(ang(y-want))+.3f*fab(ang(y-yv));if(e<c&&clear_(b,y,far))c=e,best=y;}
       if(c>1e8f||!clear_(b,yv,far)&&s>9){k|=K_BRAKE;if(c<1e8f)k|=K_F;}else{k|=K_F;if(D>16||b->boost>.5f)if(fab(ang(best-yv))<.5f)k|=K_BOOST;}
       a->ay=best;a->ap=0;
       if(fd){if(fab(ang(best-yv))>1&&s>12*b->vs)k|=K_BRAKE;}
-      else if(!b->pw&&m->t>=mx(a->fiT,mx(b->puT,b->stunT))&&b->ground){V3 d=wv(o->p,p);a->fiT=m->t+.25f;if(D>7&&D<62&&fab(ang(yawTo(d)-yv))<1.2f&&seen(m,add(p,V(0,1.1f,0)),o->p)){k|=K_PUNCH;a->up=0;a->ptgt=a->tgt;a->pc=.5f+rnd(m)*.5f;a->fiT=m->t+5+rnd(m)*3;a->ay=want;}}
+      else if(!b->pw&&m->t>=mx(a->fiT,mx(b->puT,b->stunT))&&b->ground){V3 d=wv(o->p,p);a->fiT=m->t+.25f;if(big){if(bh&&D<14){k|=K_PUNCH;a->up=0;a->ptgt=a->tgt;a->pc=.6f;a->fiT=m->t+4+rnd(m)*3;a->ay=yawTo(d);}}else if(D>7&&D<62&&fab(ang(yawTo(d)-yv))<1.2f&&seen(m,add(p,V(0,1.1f,0)),o->p)){k|=K_PUNCH;a->up=0;a->ptgt=a->tgt;a->pc=.5f+rnd(m)*.5f;a->fiT=m->t+5+rnd(m)*3;a->ay=want;}}
       // now and then it hooks somebody
       else if(!b->pw&&!b->r.k&&m->t>a->hkT&&D>9&&D<38&&m->t>=mx(b->grT,b->stunT)){V3 d=wv(o->p,p);a->hkT=m->t+5+rnd(m)*7;if(rnd(m)<.6f&&seen(m,add(p,V(0,1.1f,0)),o->p)){hookAt(m,i,a->tgt,o->p);k|=K_HOOK;a->hkE=m->t+1.7f;a->ay=yawTo(d);}}}
     else k|=K_F;

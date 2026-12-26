@@ -1,0 +1,6 @@
+// bites between two of the same size, both standing: how often they land. Built like behind.c
+#include "../core/sim.h"
+#include <stdio.h>
+#include <stdlib.h>
+int main(){FILE*f=fopen("build/world.bin","rb");fseek(f,0,2);long n=ftell(f);rewind(f);void*w=aligned_alloc(16,(n+15)&~15);fread(w,1,n,f);world_init(w,n);static Match m;for(int st=0;st<4;st++){printf("size %d:",st);for(int q=0;q<5;q++){float d=(const float[]){4,8,16,26,40}[q];int hit=0,hook=0,all=0;for(int s=0;s<16;s++)for(int h=0;h<2;h++){m_init(&m,s,2,6,1);m_land(&m,0);m_land(&m,1);Ball*b=m.b,*o=m.b+1;b->bot=o->bot=0;for(int i=0;i<2;i++)m_size(&m,i,st,NEED[st]*1.2f+3);float a=s*.7f;V3 p=b->p;p.y=ground(p.x,p.z,0)+BR*b->s;b->p=p;b->v=V(0,0,0);o->p=wrap(V(p.x-msin(a)*d*b->ls,0,p.z-mcos(a)*d*b->ls));o->p.y=ground(o->p.x,o->p.z,0)+BR*o->s;o->v=V(0,0,0);if(pitB(b,p.x,p.z,3)>=0||pitB(o,o->p.x,o->p.z,3)>=0)continue;b->safeT=o->safeT=0;In in={0};in.yaw=(int)(a*10430)&65535;V3 e=wv(o->p,p);in.pit=matan2(e.y,sq(e.x*e.x+e.z*e.z))*(65536/PI);
+  int T,hk=0;V3 P;for(int k=0;k<200;k++){in.k=h?(k>5?K_HOOK:0):k>5&&k<5+50/mn(1,b->tp)?K_PUNCH:0;m_in(&m,0,in);m_step(&m);hk|=b->r.k==ROPE_BALL;}if(h)hook+=hk;else{all++;hit+=o->pct>0;}}printf("  %.0f: bite %d%% tongue %d%%",d,hit*100/(all+!all),hook*100/(all+!all));}puts("");}}

@@ -112,6 +112,7 @@ static void balls(void){int N=0,wn=0,wm=0;nn=nf=no=0;zero(nb_,sizeof nb_);static
     float dz=d/Z;wn+=dz<Rn;wm+=dz>=Rn&&dz<Rm;int lod=dz<Rn&&nn<NEARS?0:dz<Rm&&nf<MIDS?1:2;*(lod?lod>1?&no:&nf:&nn)+=1;u32 z16=sq(cl(Z/128,0,1))*65535;const u8*c=colr(i);int safe=C.m.t<b->safeT;u8 fl=mx(cl(B->fl,0,1)*230,safe?(msin(C.t*14)*.5f+.5f)*110:0);
     float ph=B->ph-A->ph;ph=A->ph+(ph-ifl(ph))*t;ph-=ifl(ph);int k=(b->st&3)*3+lod;bk[N]=k;nb_[k]++;
     BT_[N++]=(BI){r,yw,{U.x*32767,U.y*32767,U.z*32767,(ph*2-1)*32767},{B->h[0],B->h[1],B->h[2],B->h[3]},{c[0],c[1],c[2],i*37&255},{fl,z16>>8,cl(jaw,0,1)*255,z16&255},{cl(B->st*.5f,0,1)*255,B->du*255,B->bend*127+128,B->air*255}};
+    if(C.grow&&i!=C.view&&b->st&&Z>1.3f*C.m.b[C.view].s&&d<40*Z+30){static const u8 WK[4]={255,50,84,0};float u=.5f+.5f*msin(C.t*6);V3 q=add(r,add(mul(f,-1.35f*Z),mul(U,-.1f*Z)));/* seen from behind it lies over the tail */if(dot(f,r)>.3f*d)q=mul(q,mx(.2f,1-1.7f*Z/d));spr(q,.55f*Z,V(0,0,0),0,WK,110+90*u,2,0);spr(q,(.3f+.05f*u)*Z,V(0,0,0),0,WK,230,1,0);}
     if(safe&&d<120*Z)spr(r,2.2f*Z,V(0,0,0),0,c,70,1,0);
     if(b->boosting&&b->ground&&d<150*Z){V3 q=add(r,add(mul(f,-1.6f*Z),mul(U,-.9f*Z)));spr(q,(.6f+.25f*msin(C.t*31+i))*Z,V(0,0,0),0,DUST,90,2,0);}}
   int at[BODY],n=0;for(int k=0;k<BODY;k++)at[k]=n,n+=nb_[k];for(int i=0;i<N;i++)FX.b[at[bk[i]]++]=BT_[i];

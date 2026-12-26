@@ -1,0 +1,12 @@
+// the smallest against each size: walks up to its back or its front while it walks on, charges, bites. How often does the big one fall a size? Then the same between two cells
+// clang -O2 -ffp-contract=off -w core/sim.c core/bots.c core/drop.c tools/behind.c -lm -o build/behind
+#include "../core/sim.h"
+#include <stdio.h>
+#include <stdlib.h>
+int main(){FILE*f=fopen("build/world.bin","rb");fseek(f,0,2);long n=ftell(f);rewind(f);void*w=aligned_alloc(16,(n+15)&~15);fread(w,1,n,f);world_init(w,n);static Match m;
+ for(int st=1;st<4;st++)for(int side=0;side<3;side++){int fell=0,me=0,all=0;for(int s=0;s<60;s++){m_init(&m,s,2,6,1);Ball*b=m.b,*o=m.b+1;m_land(&m,0);m_land(&m,1);b->bot=o->bot=0;m_size(&m,0,0,5);m_size(&m,1,st,NEED[st]*1.3f);o->p.y=ground(o->p.x,o->p.z,0)+BR*o->s+1;for(int k=0;k<60;k++)m_step(&m);
+   float R=BR*o->s+1,y=o->yaw,sg=side==1?-1:1;b->p=wrap(V(o->p.x+msin(y)*sg*(R+4*b->ls),0,o->p.z+mcos(y)*sg*(R+4*b->ls)));b->p.y=ground(b->p.x,b->p.z,0)+.3f;b->v=V(0,0,0);b->safeT=o->safeT=0;int s0=o->st,ok=0,dead=0;if(pitAt(b->p.x,b->p.z,2)>=0||pitAt(o->p.x,o->p.z,2)>=0)continue;all++;
+   for(int k=0;k<420&&!ok&&!dead;k++){In a={0},c={0};V3 d=wv(add(o->p,V(msin(o->yaw)*sg*R*.8f,0,mcos(o->yaw)*sg*R*.8f)),b->p);a.yaw=(int)(matan2(-d.x,-d.z)*10430)&65535;if(side==2&&k%110==2&&!b->r.k)hookAt(&m,0,1,b->p);a.k=K_F|K_BOOST|(side==2&&k%110>=2?K_HOOK:0)|(k%110>10&&k%110<75?K_PUNCH:0);c.k=K_F;c.yaw=(int)(y*10430)&65535;m_in(&m,0,a);m_in(&m,1,c);m_step(&m);ok=o->st<s0;dead=!b->on;}fell+=ok;me+=dead;}
+  printf("size %d from %s: it fell %d%%, you died %d%% of %d\n",st,side==2?"behind, tongue":side?"the front ":"behind    ",fell*100/(all+!all),me*100/(all+!all),all);}
+ for(int side=0;side<2;side++){int won=0,lost=0;for(int s=0;s<60;s++){m_init(&m,s,2,6,1);for(int k=0;k<NBIT;k++)m.d.b[k].x=60;Ball*b=m.b,*o=m.b+1;b->bot=o->bot=0;if(!b->cell)d_join(&m,0,1);if(!o->cell)d_join(&m,1,9);Cell*c=m.d.c+b->cell-1,*e=m.d.c+o->cell-1;b->on=o->on=0;c->m=1;e->m=9;c->safeT=e->safeT=0;float y=e->yaw=s*.1f,g=side?-1:1;e->x=e->z=0;c->x=msin(y)*g*5;c->z=mcos(y)*g*5;
+   for(int k=0;k<300;k++){In a={0},q={0};float X=e->x-c->x,Z=e->z-c->z,d=sq(X*X+Z*Z);a.yaw=(int)(matan2(-X,-Z)*10430)&65535;a.k=K_F|K_BOOST|(d>3.3f?K_PUNCH:0);q.k=K_F;q.yaw=(int)(y*10430)&65535;m_in(&m,0,a);m_in(&m,1,q);m_step(&m);if(!o->cell){won++;break;}if(!b->cell){lost++;break;}}}printf("cell of 1 against 9 from %s: won %d, lost %d of 60\n",side?"the front":"behind",won,lost);}}
