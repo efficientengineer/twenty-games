@@ -2,6 +2,27 @@
 
 Measured on a 4-core server. Chromium there draws in software, so for the graphics card only counts are given, not times. Tools (second pass: `tools/slow.mjs` script time a picture on a slowed-down processor, `tools/parts.mjs` which function takes it, `tools/leak.mjs` what piles up, `tools/idle.mjs` what runs at rest): `tools/bench.mjs` (rules: ms a step and a hash of the whole match), `tools/split.mjs` (which part of a step), `tools/frame.mjs phone|desktop` (counts per picture on the page), `tools/prof.mjs` (reads a CPU profile).
 
+## The day in one table
+Phone page, first version against now. Script times with the processor 4 times slower and drawing left out, two runs each. The quiet scene is minute 7, the fight minute 13 with units and bots put around you.
+
+| | Quiet, first | Quiet, now | Fight, first | Fight, now |
+|---|---|---|---|---|
+| Script time a picture, median | 47 to 54 ms | 20 to 22 | 56 to 63 | 25 to 26 |
+| Slowest 5% begin at | 56 to 69 ms | 26 to 30 | 70 to 75 | 36 to 38 |
+| Rules in it | 17 to 22 ms | 8 | 21 to 25 | 9 to 10 |
+| Drawings + shadow | 526 + 136 | 97 + 22 | 385 + 191 | 95 + 48 |
+| Work for a dot of the screen (an estimate) | 528 | 177 | 556 | 188 |
+
+| | First | Now |
+|---|---|---|
+| Start button on Slow 4G, processor 4 times slower | 12.5 s | 6.4 s |
+| First picture of a match, pressed at once | 13.0 s | 8.8 s |
+| On the graphics card, without the picture itself | 238 MB | 77 MB |
+| Script time a second: start screen, playing | 120, 413 ms | 28, 206 |
+| Paused | not measured | 3 pictures, 19 ms |
+
+16 ms at 4 times slower was the aim and is not reached. Nothing here was measured on a real phone.
+
 ## Before and after
 | | Before | After |
 |---|---|---|
@@ -149,6 +170,34 @@ Finger to picture, measured on the page: the camera turns with every picture at 
 **The small ground** (2048 dots, phones with 3 GB or less) against the normal one, phone size: seen on asphalt, where the middle line and the white edges are softer. Dirt road and base look the same.
 
 Sources: [Android frame pacing](https://developer.android.com/games/sdk/frame-pacing), read in full: uneven pictures are felt as stutter. As search summaries only: [Unreal](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-optimization-in-unreal-engine) (far characters at 15 a second or less), Factorio [67](https://www.factorio.com/blog/post/fff-67) and [148](https://www.factorio.com/blog/post/fff-148) (things with nothing to do sleep until a neighbour wakes them). StarCraft 2 and crowd games on phones were not looked up.
+
+## Sixth pass: resting, the step, loading
+**When nobody drives** (`tools/idle.mjs`), pictures a second and script ms a second:
+
+| | Before | Now |
+|---|---|---|
+| Start screen, also waiting for others | 30, 36 ms | 20, 28 |
+| Cards open, standing still | 60, 151 | 30, 113 |
+| Big map | 55, 262 | 30, 210 |
+| Down | 30, 193 | 30, 226 |
+| Paused | 7, 33 | 3, 19, rules stopped |
+| Four seconds after the end | 30, 121, rules running | 3, 12, rules stopped |
+
+Down did not change, the difference is how much runs vary. Online the rules cannot stop.
+
+**The step**, minute 13, 2.85 ms: units 0.89, vehicles 0.64 without physics, bots 0.31, Rapier 0.21, economy 0.12, helpers 0.09, keepers 0.07, barrels and spikes 0.06, the rest 0.5 in twenty pieces. Vehicles is the largest piece after units, and inside it nothing is above 4% of the step: wheels, ground height, limits, asking Rapier for places and speeds. Nothing taken out.
+
+**Rapier.** All world pieces far from vehicles are off already, so solver settings can only work on 0.2 ms. `rapier3d-simd-compat` 0.19.3 exists on npm. Three runs: 0.18 to 0.15 ms in Rapier, the whole step 2.25 to 2.11, part of that because the match goes another way. The speed, drift, crash and roll drives come out the same, matches do not. Left out: about 1% of a picture, for a second build to keep and a fallback for phones without SIMD. It would not have to agree online, as every page works out its own vehicle. Not checked: Safari, and the CDN (not reachable from here).
+
+**First visit** (`tools/start.mjs`), processor 4 times slower:
+
+| | Before | Now |
+|---|---|---|
+| Slow 4G, start button | 11.5 s | 6.1 to 6.4 |
+| Fast 3G, start button | 12.9 s | 6.6 |
+| No network wait | 4.6 s | 3.8 |
+
+1,120 KB packed: physics 689, page 270, three.js 159. They came one after another and the world was built last. Now three.js loads along with the page, and the world is built while the physics comes. Whoever presses Play before it is there sees "Loading…" and starts when it is, about 2.3 s when pressed at once. The font no longer holds up the first words, and the rocks are painted as one small picture (0.7 s less at 4 times slower).
 
 ## Only a real phone can tell
 Pictures a second and heat after 15 minutes, battery use with and without the saver, whether 1.25 dots per CSS pixel is limited by the graphics card or the processor, whether the 1024 shadows look rough, how even 90 Hz screens feel.
