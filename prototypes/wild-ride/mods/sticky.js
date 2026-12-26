@@ -37,7 +37,7 @@ MOD('sticky',{
       if(PL[i].bot&&i!==S.me){const H=L.filter(b=>b.hot);return H.length?H:L}const A=P.vehicle&&S.aim,o=A?A.o:S.eye(),d=A?A.d:S.look();let m=null,k=-2;for(const b of L){const w=V(wr(b.p.x-o.x),b.p.y-o.y,wr(b.p.z-o.z)),c=dot(w,d)/(len(w)||1);if(c>k){k=c;m=b}}return L.filter(b=>Math.hypot(wr(b.p.x-m.p.x),b.p.y-m.p.y,wr(b.p.z-m.p.z))<9)};
     function blow(i,L=B.filter(b=>b.o===i&&S.t>=b.t+b.arm-.12)){if(!L.length)return 0;const a=L[0].s.a;if(a==='field'&&L.length>1)L=mark(i,L);if(a==='domino'&&L.length>1){for(const b of L){drop(b);b.k='w';b.ob=null}dom.push({i,L,n:0,t:0});return L.length}return boom(i,L)}
     function boom(i,L,fly1=1){if(!L.length)return 0;const s=L[0].s,v=rideOf(i),me=i===S.me,K=[];for(const b of L)drop(b);
-      reach(i,L,(k,o,d,c,n,b)=>{const x=wr(c.x-b.p.x),z=wr(c.z-b.p.z),l=Math.hypot(x,z)||1,u=V(x/l,.3,z/l);land1(i,s,k,o,V(c.x,c.y,c.z),d,u);if(k==='v'||k==='e')K.push([k==='v'?0:1,k,o.id,x/l*(5+3*n),z/l*(5+3*n)])});
+      reach(i,L,(k,o,d,c,n,b)=>{const x=wr(c.x-b.p.x),z=wr(c.z-b.p.z),l=Math.hypot(x,z)||1,u=V(x/l,.3,z/l);land1(i,s,k,o,V(c.x,c.y,c.z),d,u);if(k==='v'||k==='e')K.push([k==='v'?0:1,k,o.id,x/l*(5+3*n)*(s.a==='domino'?.5:1),z/l*(5+3*n)*(s.a==='domino'?.5:1)])});
       K.sort((a,b)=>a[0]-b[0]).slice(0,5).forEach(([,...c])=>{const a=['kn',...c.map(x=>typeof x==='number'?Math.round(x*10)/10:x)];me?S.cmd(a):exec(i,a)});
       // your own ride: away from the blast and up
       const at=v?v.pos:me?P.pos:null;if(at){let u=V(),n=0;for(const b of L){const d=V(wr(at.x-b.p.x),at.y-b.p.y,wr(at.z-b.p.z)),D=len(d);if(D>b.r+1)continue;const e=norm(V(d.x,Math.abs(d.y)*.5+.1,d.z)),k=1-.5*D/(b.r+1);u=add(u,mul(norm(V(e.x*.8,.85,e.z*.8)),k));n++}
