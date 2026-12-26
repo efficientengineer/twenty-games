@@ -1,7 +1,7 @@
 // The mech: walks and strafes slowly up anything, crouches on Space and leaps where you look, drops with Space in the air and stomps
 MOD('mech',{
   veh:{mech:{name:'Mech',mass:2900,half:[.9,1.1,.9],hub:-.9,com:-.5,r:.3,rest:.4,hp:395,mountPos:[[0,2.02,.1]],seat:[0,1,0],cam:[10.5,6],look:1,brk:'Leap',lab:(v,S)=>v.ground||S.R(v.o,'sprung')&&!v.dj?'Leap':'Drop',slot:0,
-    top:15,run:1.45,back:.8,leap:[13,29],full:.8,wait:.3,air:11,push:12,drop:34,st:[34,105],sr:[5,4],
+    top:18,run:1.3,back:.8,leap:[13,29],full:.8,wait:.3,air:11,push:12,drop:34,st:[34,105],sr:[5,4],
     tree:2,treeLoss:.08,treeHurt:0,crash:[10,1.5],ramD:4.5,unitD:[2,.3],rmD:4,shove:.7,dot:11,snd:[40,1.6],
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> hold and let go to leap, look up to go higher, press in the air to drop <kbd>Shift</kbd> run, jets in the air <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>F</kbd> get out'}},
   cards:{mech:{t:'veh',n:'Mech',d:'Slow, but climbs anything. Hold Space to leap on rivals',i:'walker'},
@@ -114,7 +114,7 @@ MOD('mech',{
       // two bones, the knee points backwards
       G.f.forEach((f,i)=>{const l=m.legs[i],hp=V(f.s*HX,HY+by,0);let t=add(f.L,V(0,.26,0)),d=sub(t,hp),D=len(d)||.01;if(D>L1+L2-.03){d=mul(d,(L1+L2-.03)/D);D=L1+L2-.03;t=add(hp,d)}D=Math.max(D,.35);const n=mul(d,1/D),a=(L1*L1-L2*L2+D*D)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-a*a));let o=sub(V(0,.15,1),mul(n,dot(V(0,.15,1),n)));o=norm(o);const kn=add(add(hp,mul(n,a)),mul(o,h));
         bone(l[0],hp,kn);bone(l[1],kn,t);l[2].position.set(t.x,t.y-.26,t.z);l[2].rotation.set(air?.5-clamp(-u.y/20,0,.5):f.sw?-.35*Math.sin(frac(G.ph+i*.5)*6.28):0,0,0)})}
-    const step=(v,f,k)=>{const d=distVol(v.pos)*(v===Y.S.player.vehicle?1:.6);if(d<.05)return;tone(62,30,.1,.34*k*d);noise(.06,500,90,.2*k*d);if(d>.25)for(let i=0;i<3;i++)puff(V(f.x,f.y+.1,f.z),V((Math.random()-.5)*3,.7,(Math.random()-.5)*3),f.y<.05?'#dff':'#b9a67c',.45*k+.2,.5,{a:.5})};
+    const step=(v,f,k)=>{const d=distVol(v.pos)*(v===Y.S.player.vehicle?1:.6);if(d<.05)return;tone(62,30,.1,.34*k*d);noise(.05,900,500,.45*k*d,'bandpass',1.5);if(d>.25)for(let i=0;i<3;i++)puff(V(f.x,f.y+.1,f.z),V((Math.random()-.5)*3,.7,(Math.random()-.5)*3),f.y<.05?'#dff':'#b9a67c',.45*k+.2,.5,{a:.5})};
     // a flat ring that runs out over the ground
     const RG=[0,1,2,3].map(()=>{const m=new Mesh(hoop(.03,40),solid({color:0xffe2a8}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return{m,t:0,r:1}});let ri=0;
     function stomp(e,vol){const p=e.p,s=e.s,q=RG[ri=(ri+1)%4];q.t=.38;q.r=e.r;q.m.position.set(p.x,p.y,p.z);q.m.visible=true;blast(V(p.x,p.y-.3,p.z),e.r*.38,0xffd9a0,.2);noise(.35+.3*s,600,34,(.5+.7*s)*vol);tone(95-25*s,22,.3+.3*s,(.45+.5*s)*vol);
