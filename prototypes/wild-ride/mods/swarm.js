@@ -17,7 +17,7 @@ MOD('swarm',{
     const from=i=>{const v=rideOf(i);if(v)return[add(v.pos,V(0,v.d.half[1]+.7,0)),v.vel||V()];const a=i===S.me?P.pos:PL[i].av;return a?[V(a.x,a.y+1.7,a.z),V()]:null};
     // e: where the crosshair ends, for missiles without a target
     const launch=(i,s,e,L0,n)=>{let L=L0,c=Math.max(2,L.length);
-      if(s.jav){const v=rideOf(i),N=new Map();for(const t of L)N.set(t.id,(N.get(t.id)||0)+1);const b=L.slice().sort((a,b)=>N.get(b.id)-N.get(a.id))[0];s={...s,dmg:s.dmg*Math.max(2,L.length)*(1+Math.min(.6,(v?.speed||0)/60))};L=b?[b]:[];c=1}
+      if(s.jav){const v=rideOf(i),N=new Map();for(const t of L)N.set(t.id,(N.get(t.id)||0)+1);const b=L.slice().sort((a,b)=>N.get(b.id)-N.get(a.id))[0];s={...s,dmg:s.dmg*Math.max(2,L.length*.85)*(1+Math.min(.45,(v?.speed||0)/80))};L=b?[b]:[];c=1}
       for(let j=0;j<c;j++)MS.push({i,s,e,j,c,T:L[j]?[L[j].k,L[j].o]:null,w:j*.065,t:0,p:null,d:null,v:0,lost:0,see:0,n,mine:mine(i)});if(s.sleep){const f=from(i);if(f)for(const j of [0,1]){const u=norm(V(f[1].x,0,f[1].z)),m={i,s,e,j,c:2,T:null,w:0,t:1,p:V(f[0].x-u.x*3+(j?2:-2)*(u.z||1),0,f[0].z-u.z*3-(j?2:-2)*u.x),d:V(0,1,0),v:20,lost:0,see:0,n,mine:mine(i)};if(sleep(m))MS.push(m)}}if(mine(i)){REC.push({t:S.t,r:[n,i,Math.round(e.x*10)/10,Math.round(e.y*10)/10,Math.round(e.z*10)/10,[...L0.reduce((M,t)=>M.set(t.id,(M.get(t.id)||0)+1),new Map())].map(([k,n])=>n>1?k+'*'+n:k).join()]});if(REC.length>12)REC.shift()}};
     const start=m=>{const f=from(m.i);if(!f)return false;const E=rel(m.T&&spotOf(m.T)||m.e,f[0]),D=norm(E),u0=clamp(24+dot(f[1],D),24,44),F=clamp(len(E)/45,.12,1)*24/u0,h=Math.hypot(D.x,D.z)||1,R=V(-D.z/h,0,D.x/h),sd=m.j%2?1:-1;m.p=add(f[0],mul(R,sd*.55));m.d=m.T?norm(add(D,add(mul(R,sd*(.14+.1*(m.j>>1))*F),V(0,(.3+.06*(m.j%3))*F,0)))):norm(rel(m.e,m.p));m.v=u0;m.o={...m.p};ev('swgo',{p:m.p,d:m.d,own:m.i===S.me,j:m.j});return true};
     // whether player i keeps the crosshair near p. Bots do most of the time
@@ -51,7 +51,7 @@ MOD('swarm',{
         if(w.c){w.t+=DT;if(w.t>=s.lock*(w.L.length?1:1.8)){w.L.push(w.c);w.t=0;w.f=0;ev('swlock',{n:w.L.length,full:w.L.length>=s.tubes});w.c=null}}else w.t=0;return false},
       fire({i,s,o,d,g}){const L=g.sw.L,w=world.castRay(new RAPIER.Ray(o,d),s.range,true,undefined,G(0xffff,SOLID)),t=Math.min(rayGround(o,d,s.range),w?w.timeOfImpact??w.toi:1e9);launch(i,s,add(o,mul(d,t)),L,++VN);g.cool=cool(s,Math.max(2,L.length));g.sw.cd=g.cool;g.sw.L=[];g.sw.c=null},
       bot({p,W,T,o,D}){if(p.sw)return;const L=[],n=S.skill(p.i)>1?W.tubes:W.tubes-(rand()*3|0);for(let j=0;j<n;j++){const c=pick(p.i,W,o,D,.22,L);if(!c)break;L.push(c)}if(!L.length)L.push({k:T[0],o:T[1],id:id(...T)});p.sw={t:S.t+W.lock*(L.length+.8)+.15,s:W,L}}};
-    Object.assign(AUG,{laser:{stat(i,s){s.laser=1}},wolf:{stat(i,s){s.wolf=1;s.dmg*=.85}},javelin:{stat(i,s){s.jav=1;s.spd=88;s.life=3.2;s.turn=34;s.fuse=1.8}},sleeper:{stat(i,s){s.sleep=1;s.dmg*=1.1}},
+    Object.assign(AUG,{laser:{stat(i,s){s.laser=1}},wolf:{stat(i,s){s.wolf=1}},javelin:{stat(i,s){s.jav=1;s.spd=88;s.life=3.2;s.turn=34;s.fuse=1.8}},sleeper:{stat(i,s){s.sleep=1;s.dmg*=1.1}},
       battery:{tick(i,v){const p=PL[i],still=v?v.speed<5:i===S.me&&Math.hypot(P.vel.x,P.vel.z)<1;p.swb=still?(p.swb||0)+DT:0;if(p.swb>.5)p.swB=S.t+4},stat(i,s){if(S.t<PL[i].swB){s.tubes=10;s.est=(s.est||1)*1.5;s.lock*=.5;s.fast+=.4}}},
       skyh:{tick(i){if(airOf(i))PL[i].swA=S.t+2.5},stat(i,s){if(S.t<PL[i].swA){s.lock*=.25;s.fast+=.4}}}});
     S.sw={MS,inbound,toMe,PT};
