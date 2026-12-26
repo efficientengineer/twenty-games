@@ -1,0 +1,1 @@
+import fs from 'fs';import zlib from 'zlib';const O=process.env.OUT||'build';fs.writeFileSync(O+'/index.html',fs.readFileSync('page.src.html','utf8').replace('@@WASM@@',()=>fs.readFileSync(O+'/core.wasm').toString('base64')).replace('@@MAP@@',()=>zlib.gzipSync(fs.readFileSync('map.bin'),{level:9}).toString('base64')));console.log('page',fs.statSync(O+'/index.html').size)
