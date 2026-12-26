@@ -61,9 +61,9 @@ MOD('ball',{
     function blast(v,d){if(S.t<(v.sbT||0))return;v.sbT=S.t+.5;const p={...v.body.translation()};ev('pulse',{p,r:9,o:v.o});area(v.o,p,9,d*atkOf(v.o));if(R(v.o,'pinball')){let n=3;const L=[];foesNear(v.o,p.x,p.z,30,(k,o,x,z)=>{if(k!=='c')L.push([Math.hypot(wr(x-p.x),wr(z-p.z)),k,o,x,z])});for(const [l,k,o,x,z] of L.sort((a,b)=>a[0]-b[0])){if(l<9||l>30||!n)continue;n--;ev('zap',{o:{x:p.x,y:p.y+1,z:p.z},e:{x,y:(o.pos?.y??o.y??p.y)+1,z},t:v.o});deal(v.o,k,o,d*.6*atkOf(v.o),'gun')}}}
     Object.assign(AUG,{
       piled:{tick(i,v,mine,at){if(!mine||!v)return;const h=H(i,'pil'),j=v.bot?0:S.input.jump,u=v.body.linvel();
-          if(h.on){if(v.ground||v.ic||S.t>h.t){h.on=0;if(v.ground){const f=clamp(h.y-at.y,1,45),r=9+f*.25;ev('slam',{p:{...at},r});area(i,at,r,(100+f*6)*atkOf(i));v.body.setLinvel(V(u.x,9,u.z),true);v.air=.2;h.w=S.t+.25}}else{v.soft=0;v.fl=0;v.body.setLinvel(V(u.x*.96,Math.min(u.y,-38),u.z*.96),true)}h.j=j;return}
-          if(v.ground){if(j)h.n+=DT;else{if(h.j&&h.n<.3&&h.n>0||v.bot&&S.t>h.w&&close(i,at,10,1)){v.body.setLinvel(V(u.x,11,u.z),true);v.ground=false;h.w=S.t+2.5;h.y0=at.y}h.n=0}}
-          else if(v.air>.25&&!v.ic&&(j&&!h.j||v.bot&&u.y<2&&!(v.fl)&&close(i,at,9,1))){h.on=1;h.y=at.y;h.t=S.t+3}
+          if(h.on){if(v.ground||v.ic||S.t>h.u){h.on=0;if(v.ground){const f=clamp(h.y-at.y,1,45),r=9+f*.25;ev('slam',{p:{...at},r});area(i,at,r,(100+f*6)*atkOf(i));v.body.setLinvel(V(u.x,9,u.z),true);v.air=.2;h.t=S.t+1.5}}else{v.soft=0;v.fl=0;v.body.setLinvel(V(u.x*.96,Math.min(u.y,-38),u.z*.96),true)}h.j=j;return}
+          if(v.ground){if(j)h.n+=DT;else{if(h.j&&h.n<.3&&h.n>0||v.bot&&S.t>h.t&&close(i,at,10,1)){v.body.setLinvel(V(u.x,11,u.z),true);v.ground=false}h.n=0}}
+          else if(v.air>.25&&!v.ic&&S.t>h.t&&(j&&!h.j||v.bot&&u.y<2&&!(v.fl)&&close(i,at,9,1))){h.on=1;h.y=at.y;h.u=S.t+3}
           h.j=j}},
       spind:{tick(i,v,mine){if(!mine||!v)return;const h=H(i,'spi'),u=v.body.linvel(),s=len(u),j=v.bot?v.ground&&S.t>h.t&&(h.n>0?h.n<.9:s<12&&v.goT>S.t||h.n>0&&h.n<.9):S.input.jump;v.rev=0;
           if(j&&v.ground&&s<7||v.bot&&j){h.n=Math.min(1,h.n+DT/.8);v.rev=h.n;if(v.bot)v.body.setLinvel(mul(u,.9),true)}
