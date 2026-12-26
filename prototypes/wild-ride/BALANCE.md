@@ -23,6 +23,8 @@ The level at the end has an error of 0.22 after 24 matches, on a mean near 20, s
 - Not taught: cover, bait, feints, aiming ahead of a turn.
 
 ## Log
+
+> **Not valid: rounds 1 to 8 and farm 1 were measured with bots that stopped shooting after tricks. Found at 08:45.** Their timer for looking for a target (`p.tkT`) shared its name with the pay time of tricks, so after a landed trick a bot saw no target for as many seconds as the match was old. It hit what jumps most (hovercraft, car), and grew worse late in a match, so the full-length rounds are off most. Read those tables as history. The arena now warns of such bots (BLIND).
 Fit columns: win% in an average field, and level against the match's mean, both with +-.
 
 ### Round 1: numbers as found, 24 matches, seeds 80200-80223
@@ -291,8 +293,101 @@ sticky                       22    8.3  2.4  -1.5  -0.46  0.35  -1.3            
 ```
 The ball's level went from +1.09 to +0.22. Its win rate was 7.2 +-2.5% here and 20.8 +-5.4% in the full matches with the same numbers: too few to say more.
 
+### Farm 1: all augments, 590 matches on build 28c7d10, eight machines, none lost
+All files together (`balance/F1.jsonl.gz`): vehicles 12.1 to 12.5%, helicopter 13.5 +-0.6; rifle 14.0, sniper 13.1, scatter and flame 12.6, launcher 12.3, swarm 12.2, sticky 12.1, arc 12.0, disc 11.9, each +-0.5. Level: Flak +2.0, Hard light and Gunner +0.7. The changes below were made after 424 of them.
+
+After 424:
+Vehicles 11.8 to 12.8% except the helicopter at 13.9 +-0.7. Weapons: rifle 14.2, sniper 13.5, scatter 13.0, flame 12.9, launcher 12.3, swarm 12.1, arc 11.9, sticky 11.6, disc 11.2, each +-0.5. Augments 12.0 to 13.0, combinations 12.2 to 13.3 (shrunk).
+Changes: disc damage 44 to 47, sticky 74 to 77, arc 5.2 to 5.4, helicopter health 305 to 292. The rifle waits for the full-length matches.
+
+### Round 7: full length, 48 matches (fast=1, seeds 85000-85047)
+```
+fit, 48 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+truck                        58   15.1  2.3   1.2   0.04  0.18   0.2            7918    319
+ball                         54   14.5  2.3   1.0   0.40  0.19   2.1            7722    349
+heli                         54   14.1  2.2   0.8  -0.02  0.19  -0.1            6710    175
+car                          53   13.4  2.1   0.5   0.11  0.19   0.6            6568    293
+hover                        54   10.7  1.8  -0.9  -1.18  0.20  -6.1            6144    229
+mech                         56   10.4  1.7  -1.1   0.42  0.19   2.3            7862    323
+bike                         55   10.1  1.7  -1.2   0.23  0.19   1.2            6937    288
+
+fit, 48 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+swarm                        85   14.6  1.9   1.2   0.40  0.16   2.5            3370    130
+flame                        85   13.7  1.8   0.7  -0.02  0.16  -0.1            1419     79
+disc                         90   13.7  1.7   0.7   0.02  0.16   0.2            3590     96
+sniper                       83   13.0  1.7   0.3  -0.00  0.16  -0.0            2124    170
+scatter                      87   12.6  1.6   0.1  -0.28  0.16  -1.8            1276    128
+arc                          85   12.4  1.6  -0.1  -0.07  0.16  -0.4            2007    123
+sticky                       85   12.1  1.6  -0.2   0.00  0.16   0.0            5197     68
+rifle                        86   11.8  1.6  -0.4   0.01  0.16   0.1            1620    109
+launcher                     82    9.2  1.3  -2.1  -0.07  0.16  -0.4            1911     38
+```
+Largest |z| of a win rate among cells and pairs: 1.0. With the 12 full matches from before (60 in all): ball 15.2 +-1.7, rifle 10.5 +-1.1, both within the noise. The rifle's 6.1% was chance. Clear in full matches: the hovercraft levels slowly (-1.14, z -7.8), the launcher is a little weak (10.2 +-1.1), the missile pod levels a little fast (+0.41).
+
+Changes: hovercraft health 310 to 345, crash damage 1.8 to 1.5. Launcher damage 66 to 68, rate 0.8 to 0.85, blast 5 to 5.5 m. Missiles 34 to 32.
+
+### The bots, second look
+`botlab` now also prints how long a bot stands still, has no target, and what costs it health. The three least human habits, all fixed:
+- It parked in a ring it was taking, up to 41% of its time standing still. Now it circles in the ring (that helicopter: 2%).
+- It took a pack for one unit when it chose its distance, and units cost it the most health. Now it counts them.
+- It fought units until it died, and never hid. Below 35% health it breaks off, behind a hill or a building if there is one.
+Still missing: bait, feints, catching up with where a rival will be after a turn, and short-range bots still spend much of a drive out of reach.
+
+### Round 8: full length, new bots and numbers, 32 matches (fast=1, seeds 85100-85131)
+```
+fit, 32 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+mech                         39   16.2  3.1   1.3   0.55  0.31   1.8            8093    372
+heli                         34   14.7  3.0   0.8   0.13  0.32   0.4            7505    160
+ball                         38   14.1  2.7   0.6   0.56  0.31   1.8            7817    361
+truck                        35   13.1  2.7   0.2  -0.42  0.32  -1.3            7700    320
+bike                         38   12.3  2.5  -0.1   0.36  0.31   1.2            6831    283
+hover                        35   10.3  2.2  -0.9  -1.18  0.31  -3.7            5923    245
+car                          37    8.3  1.9  -1.8   0.00  0.32   0.0            6986    272
+
+fit, 32 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+rifle                        55   14.9  2.7   0.9  -0.05  0.26  -0.2            1466    100
+arc                          58   14.7  2.6   0.9  -0.18  0.25  -0.7            1894    133
+disc                         55   14.5  2.6   0.8   0.11  0.26   0.4            3800    104
+scatter                      56   13.3  2.4   0.3  -0.13  0.26  -0.5            1454    148
+sniper                       57   12.8  2.3   0.2   0.12  0.25   0.5            2224    169
+sticky                       58   12.4  2.3  -0.1  -0.31  0.26  -1.2            5818     73
+swarm                        57   12.0  2.2  -0.2   0.50  0.26   2.0            2903    120
+flame                        61    9.7  1.8  -1.4  -0.43  0.25  -1.7            1307     85
+launcher                     55    9.4  1.8  -1.5   0.37  0.26   1.4            2647     43
+```
+Largest |z| of a win rate among cells and pairs: 1.0. The table stands with the better bots: no win rate is outside the noise.
+
+The hovercraft still levels slowly (-1.18), so health was not the reason. In full matches it does about a fifth less gun damage than the others and dies most. Tried: its bot circles at 60% speed in a fight. 12 short matches each way against bikes only, same seeds: level -0.04 to +0.19 +-0.2, gun damage +6%, so not proven; kept. Against bikes in short matches it is even.
+
 ## Where it stands
-- Even within the noise: all nine weapons (100 matches, 10.7 to 14.2%), every cell, every pair.
-- Vehicles 10.5 to 13.3% besides the ball, which was lowered after that.
-- Open: the ball needs 40 matches with its last numbers. The helicopter levels slowly (-0.66) but wins its share. The arc gun, the mech and the truck are at the low end, the sniper at the high end.
-- All of it is measured on bots. They don't use cover, bait or feint, so what rewards that (sniper, sticky traps, disc catches, helicopter height) may be stronger with people.
+- Win rates: all nine weapons, all seven vehicles, every cell and every pair within the noise in 32 full matches (vehicles +-2 to 3 points, weapons +-2 to 3).
+- Open: the hovercraft's level. The car (8.3 +-1.9), the launcher (9.4) and the flamethrower (9.7) are at the low end; the launcher was low twice.
+- Measured on bots only. They don't bait or feint, so the sniper, disc catches, sticky traps and helicopter height may be stronger with people.
+
+### Why the hovercraft levelled slowly
+`tools/minute.mjs` compares vehicles minute by minute in one match with the same weapons. Not the aim, not the distance, not crates or deaths: from minute 9 one of the two hovercraft fired nothing at all, for ten minutes. That was the bug above. With it fixed the hovercraft makes 932 XP a minute, bike 889, car 913, truck 988 (one match of 9 minutes).
+
+### Flamethrower and launcher
+`tools/calib.mjs` sets what a weapon does against what bots expect of it (`dps`). It was the bots:
+- The flamethrower does 190 to 200 a second to a pack, they expected 130 to 145, and on the way to a crate, half of their time, they never stopped for raiders. Letting them, except on the run-up to the jump, is ready too.
+- They expected two to three times too much of slow shots (launcher, sticky bombs, disc, missiles) against rivals. `vs:[units, rivals]` in `WP` holds the measured shares; with that bots take the other weapon.
+- The launcher's aim error was put on the launch angle and became metres of range. A player sees where the grenade lands, so the error belongs on that spot.
+- What is left is the weapon: against moving rivals a grenade does 3 to 10 damage a second whoever throws it that well. That is its gap.
+
+These bot changes are held back (commit b0328e9) until the combined table of the fixed build is there. No numbers changed.
+
+### Do bots keep shooting after tricks?
+Share of its time a living bot has a target, same match before and after the fix (one match each, 14 minutes, rifle and scattergun for all): hovercraft 87 to 87%, car 79 to 90, bike 79 to 84, truck 58 to 83, helicopter 88 to 89, ball 83 to 85, mech 85 to 86. Which vehicle was hit is chance in a single match (in another the hovercraft had 32%, the car 51%); after the fix all are at 83 to 90%.
+
+### The two BLIND seats of G1, and the level cap
+- Both were helicopters over a guarded place. Bots leave a fixed guard alone when it is more than 13 m above or below them, and they circled about 15 m up, so they flew round it for up to 116 s without a shot. Over a guard they now stay 7 to 10 m above it. Same two seeds and two more on the new build: the longest time without a target is 26 s (32 seats).
+- Four full matches on that build: level 10 at minute 3.5, 20 at 10.2, 30 at 17.3 (first seat 15.8, last 18.9; 31 of 32 get there). The match lasts 20.8 minutes, so 16% of it, the last three and a half minutes, is played without a new card from levels.
+- `arena.mjs` now records total XP and these times; with them the fit uses XP against the match's mean instead of the level.
+
+### G1: plain, full length, build 88e4261 (bots that keep shooting after tricks)
+142 matches in the end (balance/G1-*.jsonl): every weapon between 11.0 (scattergun) and 13.6 (flamethrower), vehicles between 10.1 (helicopter, z -2.7) and 14.6 (hovercraft, z 2.2), +-1. The first 100 had the missile pod at 15.1, which is why it went from 32 to 30; with all of them it is 13.1, so look at that cut again after G2.
+100 matches (balance/G1-*.jsonl). Hovercraft 15.2 and missile pod 15.1 are the only ones past z 2; the rest lies between 10.6 (helicopter) and 13.9 (flamethrower), +-1. Changes: hovercraft health 345 to 320 (it was raised on bad data), missiles 32 to 30.
+Where a seat starts matters more: base 0 wins 4%, base 5 21%. Being worked on.
+
+### After the strict review: bonuses add up
+Strongest of ~146,000 builds against its plain weapon x24.2 to x7.4, builds over x3 10.4% to 3.0%, the median x1.38 to x1.35 (tools/power.mjs). Healthy to gone within 1 s: 8.1% of 322 vehicles to 0 of 208. A disc called back does half damage on the way home (165 a second at one target before). Trick shot, Sawn-off, Sky barrage, Powder saw, Blender and Sky hunter lowered. Farm results with augments from before this are not comparable.

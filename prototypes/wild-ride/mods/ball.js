@@ -1,21 +1,21 @@
 // A steel ball under a level cradle. The keys push it where you look, it keeps what speed it has, bounces off walls and bowls over what it meets.
 // Rolling after Marble Blast (a push toward a top speed, weak in the air, restitution .5) and Sonic (little friction, a hill costs less than its other side gives)
-const BALL={R:1.25,top:32,boost:40,max:56,push:9.5,kick:27,turn:18,dig:34,brake:24,roll:.45,hot:20,bounce:.62,up:.65,down:.35};
+const BALL={R:1.25,top:32,boost:40,max:56,push:9.5,kick:27,turn:42,dig:58,brake:24,roll:.45,hot:20,bounce:.62,up:.65,down:.35};
 MOD('ball',{
-  veh:{ball:{name:'Ball',mass:3000,half:[1.1,1.1,1.1],hub:-.65,com:0,hp:365,mountPos:[[0,1.62,.55]],seat:[0,1.3,.1],grip:1,cam:[7,3],
+  veh:{ball:{name:'Ball',mass:3000,half:[1.1,1.1,1.1],hub:-.65,com:0,hp:365,lab:(v,S)=>S.R(v.o,'piled')?v.ground?'Hop':'Slam':S.R(v.o,'spind')&&v.ground&&v.speed<7?'Rev up':'Brake',mountPos:[[0,1.62,.55]],seat:[0,1.3,.1],grip:1,cam:[7,3],
     tree:13,treeLoss:.1,treeHurt:0,crash:[99,0],ramD:3.4,plow:.25,unitD:[1.2,.12],rmD:3.6,shove:.6,dot:11,skid:.3,snd:[38,2.4],qt:4,slot:0,look:1,
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll where you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> brake, hard turn <kbd>Shift</kbd> boost <kbd>F</kbd> get out'}},
   cards:{ball:{t:'veh',n:'Ball',d:'Slow to start, hard to stop. Bowls over what it hits',i:'ball'},
     // Overwatch's Piledriver, on call and again and again
-    piled:{t:'va',q:'ball',n:'Pile driver',d:'Tap Space to hop. Space in the air slams you down',i:'brute'},
+    piled:{t:'va',q:'ball',n:'Pile driver',d:'Tap Space to hop. Press it in the air to slam down',i:'brute'},
     // Sonic's spin dash
-    spind:{t:'va',q:'ball',n:'Spin dash',d:'Hold Space to rev up, let go to shoot off',i:'bolt'},
+    spind:{t:'va',q:'ball',n:'Spin dash',d:'Hold Space to rev up, let go to shoot forward',i:'bolt'},
     // Marble Blast's super bounce
-    superb:{t:'va',q:'ball',mt:1,n:'Super bounce',d:'Every crash throws you on faster and sets off a blast',i:'nova'},
+    superb:{t:'va',q:'ball',mt:1,n:'Super bounce',d:'Each crash bounces you faster and sets off a blast',i:'nova'},
     // Overwatch's adaptive shield
-    thick:{t:'va',q:'ball',n:'Crowd shield',d:'The more rivals near you, the less you get hurt',i:'shield'},
+    thick:{t:'va',q:'ball',n:'Crowd shield',d:'The more rivals near you, the less damage you take',i:'shield'},
     // Katamari
-    scrap:{t:'va',q:'ball',mt:1,n:'Scrap ball',d:'What you roll over sticks to you as armor and weight',i:'siege'}},
+    scrap:{t:'va',q:'ball',mt:1,n:'Scrap ball',d:'What you roll over sticks to you as armor',i:'siege'}},
   sim(X){const {S,P,PL,RAPIER,TUNE,VEH,ENEMY,h,DT,ev,unitsNear,foes,foesNear,exec,wheelContact,pre,trickLand,hitEnemy,hurtVehicle,atkOf,guarded,open,alive,area,deal,heal,R,AUG}=X,B=BALL,UP=V(0,1,0),Q=(q,v)=>qrot(q,v),yawOf=d=>Math.atan2(-d.x,-d.z),
     angD=(a,b)=>{let d=(a-b)%(2*Math.PI);return d>Math.PI?d-2*Math.PI:d<-Math.PI?d+2*Math.PI:d},
     shape=v=>{v.shp=1;v.col.setShape(new RAPIER.Ball(B.R-.12));v.col.setTranslationWrtParent(V());v.col.setFriction(0);v.col.setRestitution(0)};
@@ -34,7 +34,7 @@ MOD('ball',{
         trickLand(v,inp,UP,n,F,u);v.air=0;v.landV=0;v.groundN=n;
         const T=m?norm(sub(W,mul(n,dot(W,n)))):V();let t=sub(u,mul(n,dot(u,n))),s=len(t),f=s>.3?mul(t,1/s):T;const al=m?dot(T,f):0,st=dot(t,T),hb=inp.jump;let a=0;
         if(m){
-          if(al>-.5&&s>2.5&&!v.bn&&!rope?.in){const x=dot(cross(f,T),n),an=Math.atan2(x,al),r=Math.min((hb?B.dig:B.turn)*m/Math.max(s,5),4)*h,th=clamp(an,-r,r);t=add(mul(t,Math.cos(th)),mul(cross(n,t),Math.sin(th)));if(hb){v.slip=clamp(Math.abs(an)*1.5,0,1);a-=5}else v.slip=clamp((Math.abs(an)-.5)*.6,0,.6)}
+          if(al>-.5&&s>2.5&&!v.bn&&!rope?.in){const x=dot(cross(f,T),n),an=Math.atan2(x,al),r=Math.min((hb?B.dig:B.turn)*m/Math.max(s,5),4)*h,th=clamp(an,-r,r);t=add(mul(t,Math.cos(th)),mul(cross(n,t),Math.sin(th)));a-=Math.abs(th)/h*s*.05;if(hb){v.slip=clamp(Math.abs(an)*1.5,0,1);a-=5}else v.slip=clamp((Math.abs(an)-.5)*.6,0,.6)}
           const A=al<-.2&&s>2?B.brake*.85:(bo?B.kick:B.push)*Math.max(0,1-(Math.max(0,st)/top)**2);if(!(hb&&al>.3))t=add(t,mul(T,A*m*(deep?.12:1)*(v.bn?.4:1)*(rope?.in&&al<0?0:1)*h))}
         else if(hb){a-=B.brake;v.slip=clamp(s/12,0,1)}
         a-=B.roll+(v.surf==='grass'?.35:0)+(!v.driver?3:0);
@@ -44,7 +44,7 @@ MOD('ball',{
         if(m){const s=dot(u,W),k=bo?13:5;if(s<(bo?B.boost:24))u=add(u,mul(W,k*h))}
         if(v.airB){const k=Math.exp(-1.7*h);u=V(u.x*k,u.y,u.z*k)}trickLand}
       if(v.ground)v.latJ=inp.jump;
-      const l=len(u);u=mul(u,1-(.0006*l+(wet?.35:0)+(deep?2.2:0))*h);if(deep)u.y+=g*.55*h;if(l>B.max)u=mul(u,B.max/l);
+      const l=len(u);u=mul(u,1-(.0006*l+(wet?.35:0)+(deep?2.2:0))*h);if(deep)u.y+=g*.55*h;if(l>B.max&&!v.fl)u=mul(u,B.max/l);
       b.setLinvel(u,true);
       // the cradle stays level and turns to where it rolls, or to where you look when that's behind you
       const hs=Math.hypot(u.x,u.z),mv=yawOf(u),ty=hs>3&&Math.abs(angD(mv,look))<2.1?mv:v.bot?nose:look,cu=cross(Q(q,UP),UP);
@@ -61,9 +61,9 @@ MOD('ball',{
     function blast(v,d){if(S.t<(v.sbT||0))return;v.sbT=S.t+.5;const p={...v.body.translation()};ev('pulse',{p,r:9,o:v.o});area(v.o,p,9,d*atkOf(v.o));if(R(v.o,'pinball')){let n=3;const L=[];foesNear(v.o,p.x,p.z,30,(k,o,x,z)=>{if(k!=='c')L.push([Math.hypot(wr(x-p.x),wr(z-p.z)),k,o,x,z])});for(const [l,k,o,x,z] of L.sort((a,b)=>a[0]-b[0])){if(l<9||l>30||!n)continue;n--;ev('zap',{o:{x:p.x,y:p.y+1,z:p.z},e:{x,y:(o.pos?.y??o.y??p.y)+1,z},t:v.o});deal(v.o,k,o,d*.6*atkOf(v.o),'gun')}}}
     Object.assign(AUG,{
       piled:{tick(i,v,mine,at){if(!mine||!v)return;const h=H(i,'pil'),j=v.bot?0:S.input.jump,u=v.body.linvel();
-          if(h.on){if(v.ground||v.ic||S.t>h.t){h.on=0;if(v.ground){const f=clamp(h.y-at.y,1,45),r=9+f*.25;ev('slam',{p:{...at},r});area(i,at,r,(100+f*6)*atkOf(i));v.body.setLinvel(V(u.x,9,u.z),true);v.air=.2;h.w=S.t+.25}}else{v.soft=0;v.fl=0;v.body.setLinvel(V(u.x*.96,Math.min(u.y,-38),u.z*.96),true)}h.j=j;return}
-          if(v.ground){if(j)h.n+=DT;else{if(h.j&&h.n<.2&&h.n>0||v.bot&&S.t>h.w&&close(i,at,10,1)){v.body.setLinvel(V(u.x,11,u.z),true);v.ground=false;h.w=S.t+2.5;h.y0=at.y}h.n=0}}
-          else if(v.air>.25&&!v.ic&&(j&&!h.j||v.bot&&u.y<2&&!(v.fl)&&close(i,at,9,1))){h.on=1;h.y=at.y;h.t=S.t+3}
+          if(h.on){if(v.ground||v.ic||S.t>h.u){h.on=0;if(v.ground){const f=clamp(h.y-at.y,1,45),r=9+f*.25;ev('slam',{p:{...at},r});area(i,at,r,(100+f*6)*atkOf(i));v.body.setLinvel(V(u.x,9,u.z),true);v.air=.2;h.t=S.t+1.5}}else{v.soft=0;v.fl=0;v.body.setLinvel(V(u.x*.96,Math.min(u.y,-38),u.z*.96),true)}h.j=j;return}
+          if(v.ground){if(j)h.n+=DT;else{if(h.j&&h.n<.3&&h.n>0||v.bot&&S.t>h.t&&close(i,at,10,1)){v.body.setLinvel(V(u.x,11,u.z),true);v.ground=false}h.n=0}}
+          else if(v.air>.25&&!v.ic&&S.t>h.t&&(j&&!h.j||v.bot&&u.y<2&&!(v.fl)&&close(i,at,9,1))){h.on=1;h.y=at.y;h.u=S.t+3}
           h.j=j}},
       spind:{tick(i,v,mine){if(!mine||!v)return;const h=H(i,'spi'),u=v.body.linvel(),s=len(u),j=v.bot?v.ground&&S.t>h.t&&(h.n>0?h.n<.9:s<12&&v.goT>S.t||h.n>0&&h.n<.9):S.input.jump;v.rev=0;
           if(j&&v.ground&&s<7||v.bot&&j){h.n=Math.min(1,h.n+DT/.8);v.rev=h.n;if(v.bot)v.body.setLinvel(mul(u,.9),true)}
