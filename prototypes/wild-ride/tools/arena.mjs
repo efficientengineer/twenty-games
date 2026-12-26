@@ -14,7 +14,7 @@ if(cmd==='one'){const {RAPIER,g}=await import('./load.mjs'),s=+A[0],aug=+(opts.a
   const {VEH,WP,CARDS}=g,sh=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=R()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},deck=(L,n)=>{const o=[];while(o.length<n)o.push(...sh(L));return sh(o.slice(0,n))};
   const Vs=opts.veh?.split(',')||Object.keys(VEH).filter(k=>k!=='jet'),Gs=opts.gun?.split(',')||Object.keys(WP),v=deck(Vs,8),a=deck(Gs,8);
   const fw=opts.fixwa?.split(',')||[],fv=opts.fixva?.split(',')||[];
-  const fix=v.map((veh,i)=>{const L=Gs.filter(k=>k!==a[i]),f=!opts.only||i%2;return{veh,gun:[a[i],L.length?L[R()*L.length|0]:a[i]],mv:'grapple',sp:'strike',wa:f?fw:[],va:f?fv:[]}});
+  const fix=v.map((veh,i)=>{const L=Gs.filter(k=>k!==a[i]),f=!opts.only||i%2;return{veh,gun:[a[i],L.length?L[R()*L.length|0]:a[i]],mv:'grapple',sp:'strike',wa:f?sh(fw):[],va:f?sh(fv):[]}});
   const S=g.createSim(RAPIER,{map:g.buildMap(),seed:s*31,fast:+(opts.fast||.55),plain:!aug,fix});S.player.puppet=true;S.player.pos.y=-30;const out=[],K=Array(8).fill(0),D=Array(8).fill(0),seen=new Set(),t0=performance.now();
   while(S.phase==='play'&&S.t<2000){S.step();S.events.length=0;for(const n of S.news)if(!seen.has(n[0])){seen.add(n[0]);if(n[1]===0||n[1]===2){K[n[2]]++;D[n[3]]++}}S.cores.forEach((c,i)=>{if(!c.alive&&!out.includes(i))out.push(i)})}
   const co=k=>CARDS[k].t;S.players.forEach((p,i)=>{const c=Object.keys(p.ca||{}),pl=out.includes(i)?8-out.indexOf(i):1;console.log(JSON.stringify({s,i,veh:fix[i].veh,gun:c.filter(k=>co(k)==='gun'),au:c.filter(k=>co(k)==='wa'||co(k)==='va'),co:c.filter(k=>co(k)==='co'),win:S.winner===i?1:0,pl,k:K[i],d:D[i],lv:S.level(i),got:p.got,t:S.t|0,ms:+((performance.now()-t0)/S.t*S.DT).toFixed(1)}))})}
