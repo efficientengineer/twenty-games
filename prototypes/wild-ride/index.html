@@ -1347,7 +1347,7 @@ function buildMap(){
 const railAt=(r,q)=>{q=(q%r.len+r.len)%r.len;let a=0,b=r.pts.length-1;while(b-a>1){const m=a+b>>1;r.pts[m].s<=q?a=m:b=m}const A=r.pts[a],B=r.pts[b],t=(q-A.s)/(B.s-A.s||1);return{x:lerp(A.x,B.x,t),y:lerp(A.y,B.y,t),z:lerp(A.z,B.z,t)}};
 // ===== SIM =====
 function createSim(RAPIER,opt={}){
-  const map=opt.map||buildMap(),rand=rng(opt.seed??(Math.random()*1e9|0)),DT=1/60,SUB=2;let h=DT/SUB;
+  const map=opt.map||buildMap(),rand=rng(opt.seed??(Math.random()*1e9|0)),DT=1/60,SUB=2,h=DT/SUB;
   const world=new RAPIER.World(V(0,-TUNE.gravity,0));world.timestep=h;
   const G=(m,f)=>(m<<16)|f, STATIC=1,TERRAIN=2,VEHICLE=4,PLAYER=8,TRAIN=16,ICEG=32,SOLID=STATIC|ICEG;
   const events=[],ev=(k,o={})=>{events.push({k,...o});if(events.length>400)events.shift()};
@@ -1768,14 +1768,14 @@ function createSim(RAPIER,opt={}){
   function vehicleStep(){squares();
     for(const v of S.vehicles)if(v.remote&&v.net){const n=v.net;n.age+=DT;const a=Math.min(n.age,.3),p=v.body.translation(),t0=add(n.p,mul(n.v,a)),t=V(p.x+wr(t0.x-p.x),t0.y,p.z+wr(t0.z-p.z)),far=dxz(t,p)>12,k=far?1:.22,q=v.body.rotation(),s=q.x*n.q.x+q.y*n.q.y+q.z*n.q.z+q.w*n.q.w<0?-1:1,m={x:lerp(q.x,n.q.x*s,k),y:lerp(q.y,n.q.y*s,k),z:lerp(q.z,n.q.z*s,k),w:lerp(q.w,n.q.w*s,k)},l=Math.hypot(m.x,m.y,m.z,m.w);
       v.body.setNextKinematicTranslation(V(lerp(p.x,t.x,k),lerp(p.y,t.y,k),lerp(p.z,t.z,k)));v.body.setNextKinematicRotation({x:m.x/l,y:m.y/l,z:m.z/l,w:m.w/l});v.nv=n.v;v.power=v.driver?1:0;v.rotor=(v.rotor||0)+(v.driver?.3:0);v.alt=v.d.heli?v.pos.y-Math.max(map.hfast(v.pos.x,v.pos.z),0)-.8:0;const f=qrot(v.q,V(0,0,-1));v.fwd=dot(n.v,f);v.speed=len(n.v);for(const w of v.wheels)w.rot+=v.fwd/v.d.r*DT}
-    near.clear();for(const v of S.vehicles){const p=v.body.translation();v.half=opt.half&&v.bot&&!v.d.jet&&!DRV[v.type]&&(opt.half>1||!PL.some(q=>!q.bot&&dxz(q.i===S.me?P.pos:q.av||p,p)<200));
+    near.clear();for(const v of S.vehicles){const p=v.body.translation();
       if(S.cores.some(c=>dxz(c,p)<48)||p.y>map.SKY-12&&dxz(map.sky,p)<map.SKR+10||(v.spd2||0)>=0&&hasRock(p))near.add(v)}
     for(let s=0;s<SUB;s++){
       for(const v of [...S.vehicles]){if(v.parked||!v.alive)continue;const inp=v.emp?NOIN:v.driver&&P.vehicle===v?S.input:v.ai||NOIN;
         // faster than 60 m/s nobody can steer: whatever adds up to more fades fast. Guided jumps keep theirs
         if(!v.fl&&!v.d.jet){const u=v.body.linvel(),l=Math.hypot(u.x,u.z),y=v.body.translation().y;if(l>VMAX||y>VTOP&&u.y>0){const k=l>VMAX?(VMAX+(l-VMAX)*Math.exp(-6*h))/l:1;v.body.setLinvel(V(u.x*k,y>VTOP&&u.y>0?u.y*Math.exp(-3*h):u.y,u.z*k),true)}}
        
-        if(v.half){if(!s){h=DT;v.d.heli?fly(v,inp):drive(v,inp);h=DT/SUB}}else v.d.jet?jet(v,inp):DRV[v.type]?DRV[v.type](v,inp):v.d.heli?fly(v,inp):drive(v,inp);v.lastV=v.body.linvel()}
+        v.d.jet?jet(v,inp):DRV[v.type]?DRV[v.type](v,inp):v.d.heli?fly(v,inp):drive(v,inp);v.lastV=v.body.linvel()}
       world.step();
       for(const v of [...S.vehicles]){if(v.parked||!v.alive)continue;{const w=v.body.angvel(),l=len(w);if(l>14)v.body.setAngvel(mul(w,14/l),true)} // no hit sends it whirling
         const a=v.body.linvel(),dy=a.y-v.lastV.y+TUNE.gravity*h,dv=len(V(wr(a.x-v.lastV.x),dy*(dy>0&&v.upY>.6&&!v.d.heli?.3:1),wr(a.z-v.lastV.z)));if(DRV[v.type]?.hit){DRV[v.type].hit(v,a);continue}v.hitAcc=(v.hitAcc||0)*.82+dv;
