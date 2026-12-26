@@ -1390,7 +1390,7 @@ function createSim(RAPIER,opt={}){
   // tricks: whole turns made in the air count once the vehicle has stayed on its wheels for half a second
   function trickLand(v,inp,up,n,fwd,vel){if(v.air>.25)each(v.o,'land',v,v.air,v.landV);const T=v.tw,hop=v.hop&&v.air>.25;v.tw=null;if(hop)v.hop=0;if(!T||v.air<.25)return;const c=(a,x)=>Math.floor((Math.abs(a)+x)/(2*Math.PI)),f=c(T[0],1.5),s=c(T[1],.9);if(f+s<1)return;
     const hv=Math.hypot(vel.x,vel.z)||1;v.trk={f,s,hop,back:T[0]>0,ok:dot(up,n)>.95&&(fwd.x*vel.x+fwd.z*vel.z)/hv>.94,t:S.t+.5}}
-  function trickStep(v){const k=v.trk;if(!k||S.t<k.t)return;v.trk=null;if(v.upY<.7||!v.ground&&v.air>.4||!v.bot&&P.vehicle!==v)return;
+  function trickStep(v){const k=v.trk;if(!k||S.t<k.t)return;v.trk=null;if(v.upY<(v.d.lean?.35:.7)||!v.ground&&v.air>.4||!v.bot&&P.vehicle!==v)return;
     const n=k.f+k.s,L=v.bot?v:S,id=[k.f,k.s,k.back].join(),x=Math.round((k.f*16+k.s*10)*(1+.25*(n-1))*(k.ok?1.5:1)*(L.lastTk===id?.5:1)*(k.hop?.5:1)),w=(c,t)=>c?[(c>1?['','','Double ','Triple '][c]||c+'x ':'')+t]:[];
     if(k.ok){if(!k.hop)v.boost=1;const q=qrot(v.q,V(0,0,-1));v.body.setLinvel(add(v.body.linvel(),mul(q,4)),true)}
     L.lastTk=id;each(v.o,'trick',v);if(S.R(v.o,'stunt'))heal(v.o,v.maxHp*.33);if(v.bot){if(S.auth)exec(v.o,['tk',x]);S.tricks=(S.tricks||0)+1;return}S.cmd(['tk',x]);ev('trick',{x,n,t:[...w(k.f,k.back?'backflip':'front flip'),...w(k.s,'spin')].join(' + '),ok:k.ok,p:{...v.pos}})}
