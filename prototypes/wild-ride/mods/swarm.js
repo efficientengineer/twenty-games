@@ -1,13 +1,13 @@
 MOD('swarm',{
   // tubes: missiles in a volley, lock: seconds for each lock, cone: half the lock circle (rad), turn: sideways pull (m/s2), spd: top speed, life: seconds of fuel, see: degrees off its nose where it loses you, fuse: how near is a hit, arm: seconds before it hits at full force
-  wp:{swarm:{dmg:45,rate:.42,range:130,bot:70,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
+  wp:{swarm:{dmg:50,rate:.42,range:130,bot:70,n:'Missile pod',tubes:6,lock:.17,cone:.12,turn:24,spd:62,life:3.8,see:60,fuse:1.1,arm:.35}},
   cards:{swarm:{t:'gun',n:'Missile pod',d:'Hold to lock on, let go to fire',i:'siege'},
     laser:{t:'wa',q:'swarm',mt:1,n:'Laser guided',d:'Keep the crosshair on them: missiles turn twice as hard',i:'crit'},
     wolf:{t:'wa',q:'swarm',mt:1,n:'Wolfpack',d:'Every hit lets three small missiles loose',i:'hunters'},
     javelin:{t:'wa',q:'swarm',n:'Javelin',d:'All locks make one huge missile. Your speed adds to the hit',i:'pierce'},
     sleeper:{t:'wa',q:'swarm',n:'Sleepers',d:'Misses, and two from every volley, lie in wait for who comes near',i:'mines'},
-    battery:{t:'wa',q:'swarm',n:'Battery',d:'Standing still: ten missiles and faster locks',i:'arsenal'},
-    skyh:{t:'wa',q:'swarm',n:'Sky hunter',d:'In the air: locks at once, reloads twice as fast',i:'jet'}},
+    battery:{t:'wa',q:'swarm',n:'Battery',d:'Stand still a moment: ten missiles and faster locks for 4 s',i:'arsenal'},
+    skyh:{t:'wa',q:'swarm',n:'Sky hunter',d:'In the air and just after: locks at once, reloads twice as fast',i:'jet'}},
   sim(X){const {S,P,PL,GUN,WP,ENEMY,DT,map,world,RAPIER,G,SOLID,rand,ev,AUG,airOf,area,each,foesNear,spotOf,open,land1,rideOf,trainRay,rayGround,pCross,pMap,pVec}=X,MS=[],REC=[],SEEN=new Map(),PT=[];let VN=0;
     const id=(k,o)=>k+(k==='p'?o:o.id),find=q=>{const k=q[0],n=+q.slice(1),o=k==='p'?n:k==='e'?S.enemies.find(e=>e.id===n):S.vehicles.find(v=>v.id===n);return o==null?null:[k,o]},mine=i=>i===S.me||S.auth&&PL[i].bot,rel=(a,b)=>V(wr(a.x-b.x),a.y-b.y,wr(a.z-b.z));
     const velOf=([k,o])=>k==='e'?V(o.vx||0,0,o.vz||0):k==='v'?o.vel||V():o===S.me?P.vel:V();
@@ -51,7 +51,8 @@ MOD('swarm',{
       fire({i,s,o,d,g}){const L=g.sw.L,w=world.castRay(new RAPIER.Ray(o,d),s.range,true,undefined,G(0xffff,SOLID)),t=Math.min(rayGround(o,d,s.range),w?w.timeOfImpact??w.toi:1e9);launch(i,s,add(o,mul(d,t)),L,++VN);g.cool=cool(s,Math.max(2,L.length));g.sw.cd=g.cool;g.sw.L=[];g.sw.c=null},
       bot({p,W,T,o,D}){if(p.sw)return;const L=[],n=W.tubes-(rand()*3|0);for(let j=0;j<n;j++){const c=pick(p.i,W,o,D,.22,L);if(!c)break;L.push(c)}if(!L.length)L.push({k:T[0],o:T[1],id:id(...T)});p.sw={t:S.t+W.lock*(L.length+.8)+.15,s:W,L}}};
     Object.assign(AUG,{laser:{stat(i,s){s.laser=1}},wolf:{stat(i,s){s.wolf=1;s.dmg*=.85}},javelin:{stat(i,s){s.jav=1;s.spd=88;s.life=3.2;s.turn=34;s.fuse=1.8}},sleeper:{stat(i,s){s.sleep=1;s.dmg*=1.1}},
-      battery:{stat(i,s){const v=rideOf(i);if(v?v.speed<3:i===S.me&&Math.hypot(P.vel.x,P.vel.z)<1){s.tubes=10;s.lock*=.55;s.rate*=1.3}}},skyh:{stat(i,s){if(airOf(i)){s.lock*=.25;s.rate*=1.9}}}});
+      battery:{tick(i,v){const p=PL[i],still=v?v.speed<5:i===S.me&&Math.hypot(P.vel.x,P.vel.z)<1;p.swb=still?(p.swb||0)+DT:0;if(p.swb>.5)p.swB=S.t+4},stat(i,s){if(S.t<PL[i].swB){s.tubes=10;s.lock*=.5;s.rate*=1.4}}},
+      skyh:{tick(i){if(airOf(i))PL[i].swA=S.t+2.5},stat(i,s){if(S.t<PL[i].swA){s.lock*=.25;s.rate*=1.9}}}});
     S.sw={MS,inbound,toMe,PT};
     return{step(){if(S.auth)for(const p of PL)if(p.sw&&S.t>p.sw.t){const w=p.sw,v=rideOf(p.i);p.sw=null;if(!p.bot||!v||v.emp)continue;const L=w.L.filter(t=>spotOf([t.k,t.o]));if(L.length)launch(p.i,w.s,spotOf([L[0].k,L[0].o]),L,++VN)}
         for(let i=MS.length;i--;){const m=MS[i];if(!m.p){if((m.w-=DT)>0)continue;if(!start(m)){MS.splice(i,1);continue}}if(fly(m)){MS[i]=MS.at(-1);MS.pop()}}
