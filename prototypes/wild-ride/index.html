@@ -1831,7 +1831,7 @@ function createSim(RAPIER,opt={}){
   // the other weapon. Each keeps its own reload
   S.swap=()=>{const L=gunsOf(S.me),p=PL[S.me],g=S.gun;if(L.length<2||!P.alive)return'';(g.rd??={})[gunOf(S.me)]=S.t+g.cool;p.gs=p.gs?0:1;p.swT=S.t;g.nade=0;const k=gunOf(S.me);g.cool=Math.max(.25,(g.rd[k]||0)-S.t);return k};
   // what a weapon augment does with a hit
-  function waHit(i,s,k,o,p,D,d){if(s.a==='rico'&&k==='e'&&o.hp<=1)bounce(i,o,p,D);if(s.a==='breach'&&'ev'.includes(k)){const q=(s.kn??=new Map()).get(o)||{k,o,n:0,d};q.n++;s.kn.set(o,q)}each(i,'hit',s,k,o,p,D,d)}
+  function waHit(i,s,k,o,p,D,d){if(s.a==='rico'&&k==='e'&&o.hp<=1)bounce(i,o,p,D);if(s.a==='breach'&&'ev'.includes(k)){const q=(s.kn??=new Map()).get(o)||{k,o,n:0,d};q.n++;s.kn.set(o,q)}if('evp'.includes(k))each(i,'hit',s,k,o,p,D,d)}
   // damage from a mod's weapon: k 'e' unit, 'v' vehicle, 'p' player, 'c' base
   const land1=S.land1=(i,s,k,o,p,D,d=V(0,0,0),burn=0)=>{if(k==='c')return;D*=crit(i)*(k==='e'?1:.75);S.src=s.k;deal(i,k,o,D,'gun');proc(i,k,o,p,D,burn||s.a==='dragon');waHit(i,s,k,o,p,D,d);if(i===S.me&&(k==='e'||k==='v'||k==='p'))ev('hit',{p,type:k==='e'?o.type:'x',armor:0,dead:k==='e'&&o.hp<=1,by:'gun'});return D};
   function shove(i,s){if(s.kn)for(const {k,o,n,d} of s.kn.values()){const f=n/s.pel*17+3,c=['kn',k,o.id,r1(d.x*f),r1(d.z*f)];i===S.me?S.cmd(c):exec(i,c)}s.kn=null}
