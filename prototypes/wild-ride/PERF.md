@@ -1,6 +1,6 @@
 # Performance: what was measured, fixed and left
 
-Measured on a 4-core server. Chromium there draws in software, so for the graphics card only counts are given, not times. Tools: `tools/bench.mjs` (rules: ms a step and a hash of the whole match), `tools/split.mjs` (which part of a step), `tools/frame.mjs phone|desktop` (counts per picture on the page), `tools/prof.mjs` (reads a CPU profile).
+Measured on a 4-core server. Chromium there draws in software, so for the graphics card only counts are given, not times. Tools (second pass: `tools/slow.mjs` script time a picture on a slowed-down processor, `tools/parts.mjs` which function takes it, `tools/leak.mjs` what piles up, `tools/idle.mjs` what runs at rest): `tools/bench.mjs` (rules: ms a step and a hash of the whole match), `tools/split.mjs` (which part of a step), `tools/frame.mjs phone|desktop` (counts per picture on the page), `tools/prof.mjs` (reads a CPU profile).
 
 ## Before and after
 | | Before | After |
@@ -55,12 +55,39 @@ Read as search summaries, not in full, unless it says measured.
 - Blur behind elements is costly over a moving canvas. The page has none, so nothing to fix.
 - Judgment, no source: distances (120 m, 70 m, 130 m, 200 m), 3072 dots, 15 minimaps a second, the order in `setQ`.
 
+## Second pass
+Script time a picture on the phone page, seven minutes into a match, drawing calls left out, median / 95th percentile:
+
+| | First version | Start of this pass | Now |
+|---|---|---|---|
+| Processor 4 times slower | 50.6 / 60 ms | 22 to 24 / 29 to 31 | 17 to 20 / 22 to 25 |
+| Same, in a fight | | 26 to 37 / 37 to 48 | 20 to 21 / 28 to 29 |
+| Server speed | | 5.1 / 7.5 | 3.7 / 5.3 |
+| Slowest picture, server speed | | 11 to 17 | 7 to 9 |
+
+The aim was under 16 at 4 times slower. It is not reached. Runs differ by about 15%, the ranges are two to four runs. What is left is flat: rules 7 to 8, three.js 6 to 6.5, the rest 5.
+
+| What it was | Before | After | How |
+|---|---|---|---|
+| Drawings, with shadows, in a fight | about 330 | about 190 | One for the whole ground (`GROUND`), tracers and blasts one each, riders, fists, crates and bases baked, `bake:1` for ball and hovercraft |
+| Every see-through shape with two sides drawn twice, its shader looked up each time | | once | `forceSinglePass` |
+| Shaders looked up again when single and repeated shapes share a paint | | none | Paint of their own for `InstancedMesh`, also in the shadow pass |
+| Any special weapon anywhere kept all units awake | 710 of 710 awake | about 130 | Only units near it wake |
+| 1,489 trees, walls and rocks in every step of Rapier | 0.4 to 0.5 ms a step | 0.2, vehicles included | Off by squares unless a vehicle or the player is near; rays there are worked out in `sqRay`. Same match hash, and `rays.mjs`: 6,000 rays, none differ |
+| Shaders built during play | 22 in 150 s | 1 | One of each kind made while loading and kept |
+| Shapes left on the graphics card | 623 after 8 minutes | about 180, steady | `sweep` |
+| Page laid out for a size nobody changed, in every picture with a ping | | gone | `HUDW` |
+
+Memory stays at 25 MB of scripts through 8 minutes and 5 matches.
+
+Script time a second: playing 401 ms at first, 176 now. Saver 152 (the rules still run 60 times). Start screen 119, now 33. Paused 24. Muted sound is switched off, not just silent.
+
+A phone whose processor is the slow part now first gets slower maps and numbers and fewer far units, then no shadows (`lite`), before it loses sharpness.
+
 ## Only a real phone can tell
 Pictures a second and heat after 15 minutes, battery use with and without the saver, whether 1.25 dots per CSS pixel is limited by the graphics card or the processor, whether the 1024 shadows look rough, how even 90 Hz screens feel.
 
 ## Left
-- Rapier spends about 0.4 ms a step on 1,489 trees, walls and rocks that never move (measured by switching them off: 0.02). One mesh per square of trees would save most of it, but could change how a bike hits a tree.
 - Physics of far bots at half the steps: would touch how bots drive, so not without balance runs.
 - Rules in a worker, drawing in another (OffscreenCanvas): the page reads the match state directly in hundreds of places.
-- Models from mods are one drawing per box until they set `bake:1`.
-- Every new match in the same tab leaves about 25 small shapes on the graphics card (bases, prizes).
+- On a phone the choice of nine weapons runs off the bottom of the screen.
