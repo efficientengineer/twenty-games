@@ -415,3 +415,79 @@ Fitted win rate, even is 12.5, about +-0.8.
 
 Vehicle with weapon and pairs of weapons (first 160 matches): as spread as chance gives. Left to fix: the helicopter, little damage, maybe how bots fly it (plain-balance agent). Places by base: 3.91 (base 3) to 5.62 (base 0) (ball agent).
 - Checked on 16 full matches (seeds 89100-89115, commit ee9cbba): the helicopter is 4.9% +-1.6 under the mean in XP, in G2 it was 9.7% +-1.0. Rival damage 222 a minute (192), knockouts 6.7 a match (5.9), others about 10. So about half of the gap was the bot. The rest isn't explained: it still hits rivals a third less than the others. The launcher earns more with its lob on the spot (+3.5% +-1.4, G2 -0.4%), arc (-4.9%) and scatter (-4.2%) are low. No vehicle in `deaths.mjs 1` went from healthy to gone within 1.5 s.
+
+### What the helicopter still lacks
+`tools/duels.mjs` compares fights with rivals by vehicle, on build c09213a.
+- It now has a rival as its target as often as the others (9.5%, others 6 to 13%) and hits as well: on the same kind of target at the same distance its rifle does the same damage a shot as from the ground.
+- It is seldom close. Within 45 m of a rival it spends about 29 s in six minutes, the others 50 s, and a shot from under 25 m does up to twice what one from 25 to 45 m does. In one set of four matches it fought at 64 m on average, bike and car at 38 to 45.
+- It can't choose its fights: 23 m/s against rivals at 30 and more. Bots that boost towards a rival didn't help (rival damage 191 to 114 a minute in four matches, noisy), so that is out again.
+- So what is left is the vehicle: it lacks speed to catch or leave, not damage.
+
+### G3: full length, build c09213a, 120 matches on two machines (seeds 92000-92059 and 92200-92259), none lost
+lv is total XP against the match's mean, in tenths (1 = 10% more).
+```
+fit, 120 matches: vehicle     n   win%  +-     z     lv    +-     z   dmg/min units rivals
+ball                        139   13.5  1.4   0.7   0.41  0.08   5.1            8670    405
+bike                        133   13.5  1.5   0.7  -0.04  0.08  -0.5            7486    312
+mech                        142   12.8  1.4   0.2   0.25  0.08   3.2            8306    360
+truck                       142   12.5  1.3   0.0   0.26  0.08   3.3            8770    316
+hover                       135   12.2  1.3  -0.3  -0.08  0.08  -1.0            7686    314
+car                         130   11.7  1.3  -0.6  -0.02  0.08  -0.3            7638    311
+heli                        139   11.4  1.3  -0.8  -0.78  0.08  -9.8            6894    203
+
+fit, 120 matches: weapon      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+rifle                       218   14.5  1.2   1.8   0.54  0.09   5.8            1795    187
+flame                       211   14.2  1.2   1.5   0.15  0.09   1.6            1681     91
+scatter                     221   13.1  1.1   0.6  -0.25  0.09  -2.7             836    141
+sniper                      216   13.1  1.1   0.6   0.03  0.09   0.3            2814    304
+disc                        207   12.7  1.1   0.2  -0.05  0.09  -0.5            4231     77
+arc                         209   12.3  1.1  -0.2  -0.23  0.09  -2.4            1108    111
+sticky                      218   11.7  1.0  -0.7  -0.36  0.09  -3.8            6358     42
+swarm                       213   11.1  1.0  -1.4  -0.02  0.09  -0.2            2859    137
+launcher                    207   10.3  0.9  -2.2   0.20  0.09   2.1            4538     36
+```
+- Win rates: nothing beyond |z| 2.2 (launcher 10.3). Vehicles 11.4 to 13.5, weapons 10.3 to 14.5. No cell and no pair stands out.
+- XP beyond |z| 2.5: helicopter -7.8%, rifle +5.4%, ball +4.1%, sticky bombs -3.6%, truck +2.6%, mech +2.5%, scattergun -2.5%. 
+- The start base still matters more than any of it: base 3 wins 20%, base 0 7.5% (+-3).
+- Two of 960 seats were BLIND (up to 103 s). Not looked into.
+
+Changed, small steps, only where the win rate leans the same way as the XP: helicopter speed 23 to 24.4 (32 with boost, the bike does 36), because speed is what it lacks (see above), not damage. Rifle damage 13 to 12.5. Ball health 365 to 350. Sticky bombs 77 to 80. Left alone: truck, mech and scattergun (their win rates are even), launcher (its XP is over the mean).
+
+### G4: the check of those four steps, 40 full matches (seeds 92100-92139, commit 768096f, none lost)
+This build also has what else was merged after c09213a, so it isn't those four numbers alone.
+```
+fit, 40 matches: vehicle      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+ball                         49   15.0  2.1   1.3   0.39  0.11   3.7            8591    370
+truck                        46   14.5  2.0   1.0   0.19  0.11   1.8            9253    329
+heli                         48   14.3  1.9   1.0  -0.82  0.11  -7.7            6692    199
+bike                         41   12.5  1.8   0.0  -0.04  0.11  -0.4            7260    312
+hover                        45   11.1  1.7  -0.8   0.08  0.11   0.8            7354    299
+car                          47   10.9  1.6  -0.9  -0.09  0.11  -0.8            7752    310
+mech                         44   10.0  1.6  -1.5   0.28  0.11   2.5            8715    315
+
+fit, 40 matches: weapon       n   win%  +-     z     lv    +-     z   dmg/min units rivals
+sniper                       71   16.1  2.0   2.0  -0.04  0.09  -0.4            2478    261
+disc                         73   14.6  1.8   1.3   0.32  0.09   3.4            5098    117
+arc                          71   14.6  1.8   1.3  -0.28  0.10  -3.0            1307    115
+flame                        72   13.2  1.6   0.4  -0.01  0.09  -0.1            1828     89
+rifle                        74   12.2  1.5  -0.2   0.48  0.09   5.1            1732    178
+launcher                     64   11.8  1.5  -0.5   0.35  0.10   3.6            5580     41
+swarm                        76   11.5  1.4  -0.7   0.00  0.09   0.0            2856    130
+scatter                      70   11.3  1.4  -0.8  -0.42  0.10  -4.4             992    140
+sticky                       69    8.7  1.2  -2.6  -0.41  0.09  -4.4            7606     39
+```
+**The four steps did nothing that can be measured.** XP before and after, +-1: helicopter -7.8 and -8.2%, rifle +5.4 and +4.8, ball +4.1 and +3.9, sticky bombs -3.6 and -4.1. The helicopter's damage to rivals (202 and 198 a minute) and knockouts (6.1 and 6.0) are the same too, so the idea that speed is what it lacks is not confirmed: its cause is open.
+Win rates: 8.7 to 16.1%. Only sticky bombs are beyond |z| 2.5 (8.7 +-1.2; in G3 11.7 +-1.0). The helicopter wins 14.3 +-1.9: less XP doesn't cost it matches. XP and place hardly go together in full matches (correlation 0.14 to 0.19).
+
+The helicopter's speed is back at 23 (it didn't help, and it was once called too fast). Rifle, ball and sticky bombs keep their steps. No more tuning on XP.
+
+### Start bases, before and after they were evened out (b8afcf1)
+Win% and mean place by base. G3 (120 matches, before, +-3.0 and +-.21), G4 (40 matches, after, +-5.2 and +-.36):
+| base | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| G3 win% | 7.5 | 15.8 | 8.3 | 20.0 | 10.0 | 12.5 | 8.3 | 17.5 |
+| G3 place | 5.42 | 4.32 | 4.83 | 3.83 | 4.72 | 4.15 | 4.65 | 4.07 |
+| G4 win% | 12.5 | 12.5 | 22.5 | 10.0 | 15.0 | 10.0 | 15.0 | 2.5 |
+| G4 place | 4.58 | 4.50 | 4.03 | 4.58 | 4.50 | 4.97 | 4.10 | 4.75 |
+
+Spread of the places against chance (chi square on 7, over 14.1 is unlikely by chance): 36.6 before, 4.6 after. The wins: 15.2 and 7.2. With 40 matches a base can still be off by half a place without showing.
