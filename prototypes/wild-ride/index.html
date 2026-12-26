@@ -1782,6 +1782,7 @@ function createSim(RAPIER,opt={}){
         if(v.loose&&v.hitAcc>7&&S.t>v.loose-5.7){explodeVehicle(v,'crash');continue}
         const thr=v.d.crash[0];
         if(v.hitAcc>thr){const x=Math.min(v.hitAcc,Math.max(len(v.lastV),...S.vehicles.filter(o=>o!==v&&dxz(o.pos,v.pos)<9).map(o=>len(o.vel)))*1.15+2);v.hitCool=.35;v.hitAcc=0;v.trk=v.tw=null;ev('crash',{dv:x,p:{...v.body.translation()},id:v.id,type:v.type});v.lastCrash=x;
+          if(v.d.heli&&x>11){const n=V(wr(a.x-v.lastV.x),0,wr(a.z-v.lastV.z)),l=len(n);if(l>6){v.body.setLinvel(add(mul(a,.4),V(n.x/l*9,2,n.z/l*9)),true);v.pun=S.t+.45}} // it bounces off and flies on
           crashHurt(v,(1-.25*S.R(v.o,'ram'))*Math.max(0,x-thr+1)**1.35*v.d.crash[1])}}
     }
     S.input.mx=S.input.my=0;
