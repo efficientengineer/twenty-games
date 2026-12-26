@@ -1,15 +1,15 @@
 // Saw disc. Hold shows the way, let go throws: it runs along the ground, cuts through what it meets, bounces off walls, and flies home to wherever you are by then.
 // A press while it is out calls it back. Let go just as it lands in your hand and the next throw is hot.
 MOD('disc',{
-  wp:{disc:{vs:[1.6,.4],dmg:47,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
+  wp:{disc:{vs:[1.5,.5],dmg:47,rate:2,range:80,sp:0,bot:42,est:.65,n:'Saw disc',spd:66,bn:3,keep:.85,hot:1.25,hotT:.35,re:.45,fatW:1.1,pull:8,min:20}},
   cards:{disc:{t:'gun',n:'Saw disc',d:'Cuts through everything, bounces and comes back. Called back early: half damage',i:'disc'},
     guided:{t:'wa',q:'disc',n:'On a wire',d:'The saw flies where you look, and twice as far',i:'crit'},
-    bite:{t:'wa',q:'disc',n:'Chainsaw',d:'Sticks in vehicles and big units and keeps cutting',i:'skull'},
+    bite:{t:'wa',q:'disc',n:'Chainsaw',d:'Sticks in what survives the first cut, then flies on',i:'skull'},
     juggle:{t:'wa',q:'disc',n:'Juggler',d:'Each well-timed catch in a row: more damage, faster throws',i:'crown'},
     orbit:{t:'wa',q:'disc',n:'Satellite',d:'The saw circles you until you throw it again',i:'shield'},
-    halt:{t:'wa',q:'disc',mt:1,n:'Blender',d:'Click again: it stops and shreds. Once more: it returns',i:'nova'},
+    halt:{t:'wa',q:'disc',mt:1,n:'Blender',d:'Press again: it stops, pulls units in and shreds them',i:'nova'},
     tnt:{t:'wa',q:'disc',mt:1,n:'Powder saw',d:'Blasts at every bounce and when you call it back',i:'mines'}},
-  sim(X){const {S,P,PL,GUN,WP,RAPIER,world,map,ENEMY,DT,rand,ev,foes,foesNear,AUG,each,area,spotOf,open,land1,rideOf,gunStats,gunOf,groundAt,rayGround,trainRay,pCross,pMap,pVec,strikeAt,G,SOLID}=X,W=WP.disc,H=.65,
+  sim(X){const {S,P,PL,GUN,WP,RAPIER,world,map,ENEMY,DT,rand,ev,foes,foesNear,AUG,each,area,spotOf,open,land1,rideOf,gunStats,gunOf,groundAt,rayGround,trainRay,pCross,pMap,pVec,strikeAt,exec,G,SOLID}=X,W=WP.disc,H=.65,
     D=S.discs=[],st=S.discMe={h:0,lt:-9,dn:0,tap:0,q:0,cd:0,hotT:0,wait:0,hot:0},
     home=i=>{const v=rideOf(i);if(v)return v.alive===false?null:V(v.pos.x,v.pos.y+v.d.half[1]*.6,v.pos.z);if(i===S.me)return P.alive&&!P.out?V(P.pos.x,P.pos.y+1.1,P.pos.z):null;const a=PL[i].av;return a?.on?V(a.x,a.y+1.1,a.z):null},
     flat=d=>{const l=Math.hypot(d.x,d.z);return l>.05?V(d.x/l,0,d.z/l):null},
@@ -30,18 +30,19 @@ MOD('disc',{
     if(!q.g){if((q.pt=(q.pt||0)-1)<0){q.pt=4;q.mk=null;let b=1e9;foesNear(q.i,q.p.x,q.p.z,60,(k,o,x,z)=>{if(k==='c'||q.see.has(k+(k==='p'?o:o.id)))return;const X=wr(x-q.p.x),Z=wr(z-q.p.z),f=X*e.x+Z*e.z;if(f<3||f>l-4||f>b||Math.abs(X*e.z-Z*e.x)>Math.min(W.pull,f*.5))return;b=f;q.mk=[k,o]})}
       const s=q.mk&&!q.see.has(q.mk[0]+(q.mk[0]==='p'?q.mk[1]:q.mk[1].id))&&spotOf(q.mk);if(s){const m=V(wr(s.x-q.p.x),s.y-q.p.y,wr(s.z-q.p.z));if(dot(m,e)>1.5)e=norm(m)}}
     q.d=e;const p=add(q.p,mul(q.d,L));p.y=Math.max(p.y,Math.max(map.hfast(p.x,p.z),0)+H);q.p=p;q.t+=DT;return false};
-  const burst=(q,r=6)=>{if(q.s.a!=='tnt'||q.g)return;ev('boom',{p:q.p,r});area(q.i,q.p,r,q.s.dmg*.5*(q.hot?W.hot:1),q.s)};
+  const burst=(q,r=7)=>{if(q.s.a!=='tnt'||q.g)return;ev('boom',{p:q.p,r});S.src='disc';area(q.i,q.p,r,q.s.dmg*.7*(q.hot?W.hot:1),q.s);S.src=''};
   const steer=q=>{let g;if(q.tg){g=spotOf(q.tg);if(!g)return}else{const A=P.vehicle?S.aim:{o:S.eye(),d:S.look()};if(!A||q.i!==S.me)return;const l=Math.hypot(wr(q.p.x-A.o.x),q.p.y-A.o.y,wr(q.p.z-A.o.z))+16;g=add(A.o,mul(A.d,l))}
     const e=norm(V(wr(g.x-q.p.x),g.y-q.p.y,wr(g.z-q.p.z))),k=dot(e,q.d);if(k<-.2&&q.tg)return;const a=Math.acos(clamp(k,-1,1)),t=Math.min(1,3.2*DT/(a||1));q.d=norm(add(mul(q.d,1-t),mul(e,t)));if(q.sk){if(q.d.y>.04){q.sk=0}else q.d=flat(q.d)||q.d}};
   // hanging in the air (Blender) or stuck in something (Chainsaw). True while it lasts
-  const hold=q=>{if(q.g)return q.md===1;if(S.t>q.hu||q.rc>1)return false;if(q.st){const s=(q.st[0]!=='e'||q.st[1].hp>0&&!q.st[1].dead)&&(q.st[0]!=='v'||q.st[1].alive!==false&&S.vehicles.includes(q.st[1]))&&spotOf(q.st);if(!s)return false;q.p=V(s.x,s.y+.3,s.z)}
-    if(S.t<q.ht)return true;q.ht=S.t+.2;const D=q.s.dmg*(q.hot?W.hot:1);if(q.st)land1(q.i,q.s,...q.st,q.p,D*.7,q.d);else foesNear(q.i,q.p.x,q.p.z,9,(k,o,x,z,r)=>{if(k==='c')return;const c=spotOf([k,o]);if(c&&Math.hypot(wr(x-q.p.x),wr(z-q.p.z))<5.2+r&&Math.abs(c.y-q.p.y)<3.5)land1(q.i,q.s,k,o,V(c.x,c.y,c.z),D*.45,q.d)});ev('dgrind',{p:q.p});return true};
+  const hold=q=>{if(q.g)return q.md===1;if(S.t>q.hu||q.rc>1)return false;if(q.st){const s=(q.st[0]!=='e'||q.st[1].hp>0&&!q.st[1].dead)&&(q.st[0]!=='v'||q.st[1].alive!==false&&S.vehicles.includes(q.st[1]))&&spotOf(q.st);if(!s){if(q.ret||q.rc)return false;q.st=null;q.md=q.hu=0;return true}q.p=V(s.x,s.y+.3,s.z)}
+    if(S.t<q.ht)return true;q.ht=S.t+.2;const D=q.s.dmg*(q.hot?W.hot:1);if(q.st)land1(q.i,q.s,...q.st,q.p,D*.7,q.d);else{let n=0;foesNear(q.i,q.p.x,q.p.z,14,(k,o,x,z,r)=>{if(k==='c')return;const c=spotOf([k,o]);if(c&&Math.hypot(wr(x-q.p.x),wr(z-q.p.z))<5.2+r&&Math.abs(c.y-q.p.y)<3.5)land1(q.i,q.s,k,o,V(c.x,c.y,c.z),D*.45,q.d);else if(k==='e'&&n<6&&o.hp>0&&!((q.tk|0)%2)){const X=wr(q.p.x-x),Z=wr(q.p.z-z),l=Math.hypot(X,Z)||1,c=['kn','e',o.id,+(X/l*6).toFixed(1),+(Z/l*6).toFixed(1)];n++;q.i===S.me?S.cmd(c):exec(q.i,c)}});q.tk=(q.tk|0)+1}ev('dgrind',{p:q.p});return true};
   const close=q=>{const s=spotOf(q.tg);return !!s&&Math.hypot(wr(s.x-q.p.x),s.y-q.p.y,wr(s.z-q.p.z))<3.5};
-  const circle=(q,h)=>{const a=S.t*5.5+q.i,R=(rideOf(q.i)?.d.half[2]||1)+3.4;q.p=V(h.x+Math.cos(a)*R,h.y,h.z+Math.sin(a)*R);q.p.y=Math.max(h.y,map.hfast(q.p.x,q.p.z)+H);q.d=V(-Math.sin(a),0,Math.cos(a));q.sp=0;if(q.g||S.t<q.ht)return;q.ht=S.t+.35;let n=0;foesNear(q.i,h.x,h.z,R+4,(k,o,x,z,r)=>{if(k==='c')return;const c=spotOf([k,o]);if(c&&Math.hypot(wr(x-h.x),wr(z-h.z))<R+1.4+r&&Math.abs(c.y-h.y)<3.5){n=1;land1(q.i,q.s,k,o,V(c.x,c.y,c.z),q.s.dmg*.3,q.d)}});if(n)ev('dgrind',{p:q.p})};
-  const turn=S.discTurn=q=>{if(q.ret){q.md=0;q.st=null;return}if(q.s.a==='halt'&&!q.g&&!q.hu){q.hu=S.t+2.2;q.ht=0;q.md=1;q.rc=q.rc?1:0;return}q.md=0;q.st=null;burst(q);q.ret=1;q.rt=0;q.sp=22;q.k=q.rc?.5:1;q.see.clear();ev('dturn',{p:q.p})};
+  const circle=(q,h)=>{const a=S.t*5.5+q.i,R=(rideOf(q.i)?.d.half[2]||1)+3.4;q.p=V(h.x+Math.cos(a)*R,h.y,h.z+Math.sin(a)*R);q.p.y=Math.max(h.y,map.hfast(q.p.x,q.p.z)+H);q.d=V(-Math.sin(a),0,Math.cos(a));q.sp=0;if(q.g||S.t<q.ht)return;q.ht=S.t+.35;let n=0;foesNear(q.i,h.x,h.z,R+4,(k,o,x,z,r)=>{if(k==='c')return;const c=spotOf([k,o]);if(c&&Math.hypot(wr(x-h.x),wr(z-h.z))<R+1.4+r&&Math.abs(c.y-h.y)<3.5){n=1;land1(q.i,q.s,k,o,V(c.x,c.y,c.z),q.s.dmg*.45,q.d)}});if(n)ev('dgrind',{p:q.p})};
+  const turn=S.discTurn=q=>{if(q.ret){q.md=0;q.st=null;return}if(q.s.a==='halt'&&!q.g&&!q.hu){q.hu=S.t+2.5;q.ht=0;q.md=1;q.rc=q.rc?1:0;return}q.md=0;q.st=null;burst(q);q.ret=1;q.rt=0;q.sp=22;q.k=q.rc?clamp(.5+(q.path-W.min)/50,.5,1):1; // called back early it is still slow: half the damage at 20 m, all of it from 45 m
+    q.see.clear();ev('dturn',{p:q.p})};
   // everyone the blade touched between a and b, nearest first
   const touch=(i,a,b,f)=>{const dx=wr(b.x-a.x),dy=b.y-a.y,dz=wr(b.z-a.z),L=dx*dx+dy*dy+dz*dz||1;foesNear(i,b.x,b.z,8,(k,o,x,z,r,air)=>{if(k==='c')return;const X=wr(x-a.x),Z=wr(z-a.z);if(X*X+Z*Z>400)return;const s=spotOf([k,o]);if(!s)return;let y=s.y,h=1;if(k==='e'){const E=ENEMY[o.type];if(E.air)h=E.r;else{h=E.h/2+.2;y=o.y+E.h/2}}else if(k==='v'){y=o.pos.y+.2;h=o.d.half[1]+.6;r=o.d.half[2]*.75}const Y=y-a.y,t=clamp((X*dx+Y*dy+Z*dz)/L,0,1);if((X-dx*t)**2+(Z-dz*t)**2<(r+W.fatW)**2&&Math.abs(Y-dy*t)<h+.35)f(k,o,V(a.x+X,y,a.z+Z),t)})};
-  const cut=(q,a)=>touch(q.i,a,q.p,(k,o,p)=>{const id=k+(k==='p'?o:o.id);if(q.see.has(id))return;if(q.ret&&!open(a.x,a.y+.4,a.z,p,1))return;q.see.add(id);const at=V(p.x,q.p.y,p.z);land1(q.i,q.s,k,o,at,q.s.dmg*q.k*(q.hot?W.hot:1),q.d);q.k=Math.max(.4,q.k*W.keep);ev('dcut',{p:at,hot:q.hot,big:k==='v'});if(q.s.a==='bite'&&!q.hu&&(k==='v'||k==='e'&&ENEMY[o.type].hp>=400)){q.st=[k,o];q.hu=S.t+1.6;q.ht=S.t+.2;q.md=1}});
+  const cut=(q,a)=>touch(q.i,a,q.p,(k,o,p)=>{const id=k+(k==='p'?o:o.id);if(q.see.has(id))return;if(q.ret&&!open(a.x,a.y+.4,a.z,p,1))return;q.see.add(id);const at=V(p.x,q.p.y,p.z);land1(q.i,q.s,k,o,at,q.s.dmg*q.k*(q.hot?W.hot:1),q.d);q.k=Math.max(.4,q.k*W.keep);ev('dcut',{p:at,hot:q.hot,big:k==='v'});if(q.s.a==='bite'&&!q.hu&&!q.ret&&(k!=='e'||o.hp>0&&!o.dead)){q.st=[k,o];q.hu=S.t+1.6;q.ht=S.t+.2;q.md=1}});
   const things=q=>{for(let j=0;j<S.booms.length;j++){const b=S.booms[j];if(b.up&&Math.abs(wr(b.x-q.p.x))<2&&Math.abs(wr(b.z-q.p.z))<2&&Math.abs(b.y+.6-q.p.y)<1.8)strikeAt('b',j,1)}
     for(const M of S.mines)if(M.o!==q.i&&Math.abs(wr(M.x-q.p.x))<12&&Math.abs(wr(M.z-q.p.z))<12)for(let j=0;j<5;j++)if(!(M.d>>j&1)){const m=S.mineAt(M,j);if(Math.hypot(wr(m.x-q.p.x),wr(m.z-q.p.z))<1.8&&Math.abs(m.y-q.p.y)<2)strikeAt('m',M.n*5+j,200)}};
   const make=(i,s,o,d,v,hot,far)=>{const u=v?dot(v.vel,d):0;return{i,s,p:o,d,hd:flat(d)||flat(v?qrot(v.q,V(0,0,-1)):V(0,0,-1))||V(1,0,0),sp:Math.max(40,W.spd*(s.rate/W.rate)*(hot?1.2:1)+Math.max(0,u)*.8),max:s.range,path:0,t:0,n:0,k:1,sk:0,vy:0,ret:0,rt:0,see:new Set(),hot,far}};
@@ -57,11 +58,11 @@ MOD('disc',{
       const go=hot=>{st.hot=hot;st.wait=st.q=st.hotT=0;g.cool=Math.min(g.cool,0);return true};
       if(st.q>T)return go(1);if(up){if(T<st.hotT)return go(1);st.wait=1}if(st.wait&&T>=st.cd&&g.cool<=0)return go(0);return false},
     fire({i,s,o,d,v,g}){const [m,e]=aimed(s,o,d,v);throwIt(i,s,m,e,v,st.hot,0);g.cool=0},
-    bot({i,p,v,W:s,T,s:at,o,far}){if(D[i]&&D[i].md!==2||S.t<(p.dcT||0))return;const t=far/W.spd,u=T[0]==='v'?T[1].vel:T[0]==='e'?{x:T[1].vx||0,z:T[1].vz||0}:{x:0,z:0},sk=S.skill(i),e=[.08,.045,.008][sk]*far,q=V(wr(at.x-o.x)+u.x*t+(rand()-.5)*e,at.y-o.y,wr(at.z-o.z)+u.z*t+(rand()-.5)*e);throwIt(i,s,o,norm(q),v,rand()<(sk>1?.95:s.a==='juggle'?.75:sk?.4:.15)&&S.t<(p.dcT||0)+.7?1:0,far);if('guided halt tnt'.includes(s.a))D[i].tg=T}};
+    bot({i,p,v,W:s,T,s:at,o,far}){if(D[i]&&D[i].md!==2||S.t<(p.dcT||0))return;const t=far/W.spd,u=T[0]==='v'?T[1].vel:T[0]==='e'?{x:T[1].vx||0,z:T[1].vz||0}:{x:0,z:0},e=[.08,.045,.008][S.skill(i)]*far,q=V(wr(at.x-o.x)+u.x*t+(rand()-.5)*e,at.y-o.y,wr(at.z-o.z)+u.z*t+(rand()-.5)*e);throwIt(i,s,o,norm(q),v,p.dhot&&S.t<p.dcT+W.hotT?1:0,far);D[i].one=T[0]!=='e'||!(T.n>1);if(s.a==='guided'||s.a==='halt')D[i].tg=T}};
   // where a throw would go now
   S.discPath=()=>{const v=P.vehicle;if(!S.input.fire||!P.alive||P.out||v&&(!S.aim||v.d.jet)||gunOf(S.me)!=='disc')return null;const s=gunStats(),[m,e]=aimed(s,v?S.aim.o:S.eye(),v?S.aim.d:S.look(),v),q=make(S.me,s,m,e,v,0,0),L=[q.p],B=[],hit=[];
     while(q.path<q.max-1&&q.n<=W.bn&&L.length<90){const a=q.p,r=fly(q,2*DT);if(r==='b'){B.push(q.p);if(q.n>W.bn)break}L.push(q.p);if(r==='p')break;touch(S.me,a,q.p,(k,o,p)=>{if(hit.length<12&&!hit.some(h=>h[1]===o))hit.push([p,o,k==='v'?o.d.half[2]:k==='e'?ENEMY[o.type].r+.5:1])})}return{L,B,hit}};
-  const caught=q=>{if(q.s.a==='orbit'&&!q.g){q.md=2;q.ht=0;q.hot=0}else D[q.i]=null;if(q.g)return;if(q.i===S.me){st.cd=S.t+W.re/(q.s.rate/W.rate);st.hotT=S.t+W.hotT;if(gunOf(S.me)==='disc'&&st.q>S.t)st.cd=0}else PL[q.i].dcT=S.t+W.re/(q.s.rate/W.rate);ev('dcatch',{p:q.p,own:q.i===S.me})};
+  const caught=q=>{if(q.s.a==='orbit'&&!q.g){q.md=2;q.ht=0;q.hot=0}else D[q.i]=null;if(q.g)return;if(q.i===S.me){st.cd=S.t+W.re/(q.s.rate/W.rate);st.hotT=S.t+W.hotT;if(gunOf(S.me)==='disc'&&st.q>S.t)st.cd=0}else{const p=PL[q.i],v=rideOf(q.i),sk=S.skill(q.i),w=rand()<(sk>1?.95:sk?q.s.a==='juggle'?.8:.65:.2)?0:W.re/(q.s.rate/W.rate);p.dhot=!w;p.dcT=S.t+w;if(v&&gunOf(q.i)==='disc')v.gt=w}ev('dcatch',{p:q.p,own:q.i===S.me})};
   Object.assign(AUG,{
     guided:{stat(i,s){s.dmg*=1.1;s.range=150;s.bot=70}},
     bite:{stat(i,s){s.dmg*=.9}},
@@ -70,7 +71,7 @@ MOD('disc',{
   const r4=x=>Math.round(x*4);
   return{
     step(){for(let i=0;i<D.length;i++){const q=D[i];if(!q)continue;const h=home(i);if(!h){D[i]=null;ev('dlost',{p:q.p});if(i===S.me)st.cd=S.t+1;continue}
-      const a=q.p;if(q.md===2){if(!q.g&&S.waOf(i,'disc')!=='orbit')D[i]=null;else circle(q,h);continue}if(q.md===1){if(hold(q)){if(q.er){q.p=add(q.p,mul(q.er,.12));q.er=mul(q.er,.88)}}else turn(q);continue}if(q.ret){if(back(q,h)){caught(q);continue}}else{if(q.s.a==='guided'&&!q.g)steer(q);const r=fly(q,DT);if(r==='b'){q.see.clear();burst(q);ev('dbounce',{p:q.p,n:q.n})}else if(r==='s')ev('dskim',{p:q.p});if(q.n>W.bn||q.path>=q.max-.5||q.rc&&q.path>=W.min||q.far&&!q.g&&(q.path>q.far+(S.skill(i)>1?2:12)||(q.s.a==='halt'||q.s.a==='tnt')&&close(q)))turn(q)}
+      const a=q.p;if(q.md===2){if(!q.g&&S.waOf(i,'disc')!=='orbit')D[i]=null;else circle(q,h);continue}if(q.md===1){if(hold(q)){if(q.er){q.p=add(q.p,mul(q.er,.12));q.er=mul(q.er,.88)}}else turn(q);continue}if(q.ret){if(back(q,h)){caught(q);continue}}else{if(q.s.a==='guided'&&!q.g)steer(q);const r=fly(q,DT);if(r==='b'){q.see.clear();burst(q);ev('dbounce',{p:q.p,n:q.n})}else if(r==='s')ev('dskim',{p:q.p});if(q.n>W.bn||q.path>=q.max-.5||q.rc&&q.path>=W.min)turn(q);else if(q.far&&!q.g&&!q.rc&&(q.path>q.far+(q.one?2:12)||q.s.a==='halt'&&close(q)||q.s.a==='tnt'&&q.path>q.far+1))q.rc=1}
       if(Math.abs(q.p.x-wr(q.p.x))+Math.abs(q.p.z-wr(q.p.z))>1)q.p=V(wr(q.p.x),q.p.y,wr(q.p.z));
       if(q.g){if(q.er){const e=mul(q.er,.12);q.p=add(q.p,e);q.er=sub(q.er,e)}}else{cut(q,a);if(i===S.me)things(q)}}},
     // your disc, and the bots' if this page runs them: owner, place, heading, pitch, speed, state
