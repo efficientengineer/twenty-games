@@ -52,8 +52,8 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   whiteh:{g:'arc',f:c=>{const d=dps(c,{D:14,sec:5,air:0,type:'runner'})[0];return{still:d,burns:c.S.burn.size}},ok:(a,b)=>x(a.still,b.still)>1.1&&a.burns>0&&!b.burns},
   // disc
   guided:{g:'disc',f:c=>{c.pin={...AIR};c.unit('flyer',0,40);c.unit('flyer',26,70);c.tick(20);let n=0;c.fire=1;c.tick(240,c=>{const q=c.S.discs[c.i];c.T=q&&!q.ret&&q.path>20?1:0});return{turned:c.D[1]}},h:c=>({at100:dps(c,{D:c.seat?65:110,sec:8})[0]}),ok:(a,b)=>c0.seat?a.at100>b.at100:a.turned>20&&b.turned<10&&a.at100>10&&b.at100<1},
-  bite:{g:'disc',f:c=>{c.pin={};c.car('truck',0,22);c.tick(20);c.fire=1;c.tick(480);return{dps:c.D[0]/8}},ok:(a,b)=>x(a.dps,b.dps)>1.3},
-  juggle:{g:'disc',f:c=>{let m=0;const d=dps(c,{D:22,sec:12,warm:c.seat?1:11})[0];return{dps:d,streak:c.p.jug||0}},ok:(a,b)=>x(a.dps,b.dps)>1.15&&(c0.seat||a.streak>=4)},
+  bite:{g:'disc',f:c=>{c.pin={};c.car('truck',0,22);c.tick(20);c.fire=1;const T=c.seat?30:8;c.tick(T*60);return{dps:c.D[0]/T}},ok:(a,b)=>x(a.dps,b.dps)>1.3},
+  juggle:{g:'disc',f:c=>{let m=0;const d=dps(c,{D:22,sec:c.seat?40:12,warm:c.seat?1:11})[0];return{dps:d,streak:c.p.jug||0}},ok:(a,b)=>x(a.dps,b.dps)>1.15&&(c0.seat||a.streak>=4)},
   orbit:{g:'disc',f:c=>{c.pin={...AIR};c.unit('flyer',0,30);c.unit('flyer',4,0);c.unit('flyer',0,-4.5);c.tick(20);c.fire=1;c.tick(90);c.fire=0;const q=c=>{if(c.seat)c.p.dcT=1e9};c.tick(120,q);c.zero();c.tick(180,q);return{around:(c.D[1]+c.D[2])/3}},ok:(a,b)=>a.around>10&&b.around<2},
   halt:{g:'disc',f:c=>{c.halt=q=>q.path>17;const d=dps(c,{D:20,sec:8,others:[[3,21],[-3,21]]});return{all:d[0]+d[1]+d[2]}},ok:(a,b)=>x(a.all,b.all)>1.4},
   tnt:{g:'disc',f:c=>{c.back=31;const d=dps(c,{D:30,sec:8,others:[[4,33],[-4,33]]});return{beside:d[1]+d[2],bursts:c.n.boom||0}},ok:(a,b)=>a.bursts>0&&(c0.seat||a.beside>b.beside+3)},
