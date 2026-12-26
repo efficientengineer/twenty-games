@@ -95,7 +95,7 @@ MOD('mech',{
           f.L=loc(f.x,f.y,f.z)})}
       // it leans into the way it goes
       const k=1-Math.exp(-dt*7),lx=air?clamp(u.y/40,-.35,.35)*(v.airB?0:1):clamp(-lu.z/60,-.12,.3)+ch*.16,lz=clamp(lu.x/70,-.2,.2);G.px=lerp(G.px,-lx,k);G.pr=lerp(G.pr,-lz,k);
-      const by=-G.sq+(sp>.8&&!air&&!v.ic?Math.abs(Math.sin(G.ph*Math.PI*2))*.07:0)+(ch>=1?(Math.random()-.5)*.035:0),bm=m.bm;bm.position.y=by;bm.rotation.set(G.px,0,G.pr+(sp>.8&&!air?Math.sin(G.ph*Math.PI*2)*.035:0));
+      const by=-G.sq+(sp>.8&&!air&&!v.ic?Math.abs(Math.sin(G.ph*Math.PI*2))*.07:0)+(ch>=1?(Math.random()-.5)*.035:0),bm=m.bm;bm.position.y=by;for(const c of m.children)if(c!==bm&&!m.legs.some(l=>l.includes(c)))c.position.y=(c.userData.y0??=c.position.y)+by;bm.rotation.set(G.px,0,G.pr+(sp>.8&&!air?Math.sin(G.ph*Math.PI*2)*.035:0));
       // two bones, the knee points backwards
       G.f.forEach((f,i)=>{const l=m.legs[i],hp=V(f.s*HX,HY+by,0);let t=add(f.L,V(0,.26,0)),d=sub(t,hp),D=len(d)||.01;if(D>L1+L2-.03){d=mul(d,(L1+L2-.03)/D);D=L1+L2-.03;t=add(hp,d)}D=Math.max(D,.35);const n=mul(d,1/D),a=(L1*L1-L2*L2+D*D)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-a*a));let o=sub(V(0,.15,1),mul(n,dot(V(0,.15,1),n)));o=norm(o);const kn=add(add(hp,mul(n,a)),mul(o,h));
         bone(l[0],hp,kn);bone(l[1],kn,t);l[2].position.set(t.x,t.y-.26,t.z);l[2].rotation.set(air?.5-clamp(-u.y/20,0,.5):f.sw?-.35*Math.sin(frac(G.ph+i*.5)*6.28):0,0,0)})}
