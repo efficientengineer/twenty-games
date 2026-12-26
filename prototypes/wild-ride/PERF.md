@@ -17,6 +17,8 @@ Measured on a 4-core server. Chromium there draws in software, so for the graphi
 
 One run each, seed 90001 for the rules, seven minutes into a match for the pictures. Times on the page move by about a third from run to run; the counts don't.
 
+With the first new vehicles and weapons merged (hovercraft, ball, mech, missiles, arc gun, discs, sticky bombs) a step takes 3.8 / 3.9 / 2.8 ms early, middle and late. The same game with only the first simulation commit takes 4.2 / 4.7 / 4.0.
+
 ## Ranked, biggest first
 | # | What it was | Before | After | How |
 |---|---|---|---|---|
