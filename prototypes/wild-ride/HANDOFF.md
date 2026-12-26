@@ -6,7 +6,8 @@ A copy of `../eight-bases` turned into a card game on wheels: Vampire Survivors 
 - Eight players, eight bases, everyone for themselves. No owned squads, no vehicles or upgrades lying on the map.
 - **Levels** (`LV`, `CARDS`): each level is one pick of three cards. 1 how you move, 2 what you drive, 3 what you shoot, 5 a special on the middle mouse button, the rest mixed. `ca` = card and rank, `ln` = level picks made, `pn` = all picks made, `au` = augments owed (rarity). `tok` what is owed, `S.offer` the cards shown, `take` the host's check. Order `pk`.
 - **Weapons** (`WP`, `gunStats`): fired with the mouse from every vehicle. Rank 3 plus the matching kit card (`e`) evolves it.
-- **Raiders** (`PACKS`): neutral packs over the whole map, the steady XP. They grow with the clock.
+- **Raiders** (`PACKS`): neutral packs over the whole map, the steady XP. They grow with the clock. `map.packs`: about 136 spots, one every 60 m or so beside every road and track, back 25 s after they fall.
+- **Tunnels** (`map.tunnels`, `tubeOf`): one on every base's road to the crater, an XP crate inside every 45 s. The loops are gone; `rideEnd` is what is left of them, for the ice slide.
 - **Catch-up**: behind the average level gives faster XP, a fourth card and one reroll.
 - **Vehicles**: health in `VEH`, recharge of Q after losing one in `QT`. Q carries damage over, so it is no free repair.
 - **Portals are domes on a shaft** down to the ground (`pDep`), or whole orbs more than 7 m up: only the middle line counts. In from any side, out of the other one the same way; two on one spot turn you about (`pPair` makes a disc facing the viewer or the mover, so the old plane code still does the rest). They stand 9 m off a wall. A dive that comes out near the ground turns into speed along it (`pFling`).
