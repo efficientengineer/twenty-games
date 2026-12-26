@@ -3,7 +3,7 @@
 const BALL={R:1.25,top:32,boost:40,max:56,push:9.5,kick:27,turn:18,dig:34,brake:24,roll:.45,hot:20,bounce:.62,up:.65,down:.35};
 MOD('ball',{
   veh:{ball:{name:'Ball',mass:3000,half:[1.1,1.1,1.1],hub:-.65,com:0,hp:385,mountPos:[[0,1.62,.55]],seat:[0,1.3,.1],grip:1,cam:[7,3],
-    tree:13,treeLoss:.1,treeHurt:0,crash:[99,0],ramD:4.2,plow:.25,unitD:[1.2,.12],rmD:4.6,shove:.6,dot:11,skid:.3,snd:[38,2.4],qt:4,slot:1,look:1,
+    tree:13,treeLoss:.1,treeHurt:0,crash:[99,0],ramD:4.2,plow:.25,unitD:[1.2,.12],rmD:4.6,shove:.6,dot:11,skid:.3,snd:[38,2.4],qt:4,slot:0,look:1,
     how:'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll where you look <kbd>Mouse</kbd> aim and shoot <kbd>R</kbd> zoom <kbd>Space</kbd> brake, hard turn <kbd>Shift</kbd> boost <kbd>F</kbd> get out'}},
   cards:{ball:{t:'veh',n:'Ball',d:'Slow to start, hard to stop. Bowls over what it hits',i:'ball'},
     // Overwatch's Piledriver, on call and again and again
