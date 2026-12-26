@@ -551,7 +551,7 @@ MOD('mech',{
     kanga:{t:'va',q:'mech',n:'Kangaroo',d:'Leap again right after landing: further and harder each time',i:'bolt'}},
   sim(X){const {S,P,map,h,DT,ev,TUNE,VEH,ENEMY}=X,H=1.5,D=VEH.mech,FALL=1.35,A=Math.PI/180,flat=v=>V(v.x,0,v.z),has=(v,k)=>S.R(v.o,k),row=v=>has(v,'kanga')&&v.cn||0;
     Object.assign(X.AUG,{sprung:{},magma:{},kanga:{},
-      highgr:{hit(i,s,k,o,p,D){const v=X.rideOf(i),e=v?v.pos.y-p.y-4:0;if(e>0)X.deal(i,k,o,D*Math.min(.9,e/14),'gun')}},
+      highgr:{hit(i,s,k,o,p,D){const v=X.rideOf(i),e=v?v.pos.y-p.y-4:0;if(e>0){X.deal(i,k,o,D*Math.min(.9,e/14),'gun');S.sig(i,'highgr',e>4?p:0)}}},
       brace:{stat(i,s){if(X.rideOf(i)?.ch>.25)s.rate*=1.5},hurt(i,v,d,why){if(v.ch>.25&&why!=='crash')return d*.5}}});
     // the arc of a leap, the same sums as the flight: points every .06 s until it meets the ground
     const arc=S.mechArc=(p,u,g=TUNE.gravity)=>{const L=[p],t=.06;let q=p,w=u;for(let i=0;i<110;i++){w=V(w.x,w.y-g*(w.y<0?FALL:1)*t,w.z);q=add(q,mul(w,t));const y=Math.max(map.hfast(q.x,q.z),-.5)+H;if(q.y<y&&i>2){q.y=y;L.push(q);break}L.push(q)}return L};
@@ -728,7 +728,7 @@ MOD('old',{
         hit(i,s,k,o,p,D){if(!'evp'.includes(k))return;const id=k+(k==='p'?o:o.id)+'_'+i;if(S.burn.has(id))deal(i,k,o,D*.8);S.burn.set(id,{i,k,o,t:S.t+4,d:9*atkOf(i)})}},
       blue:{stat(i,s){s.range*=2.2;s.bot*=2.1;s.thin=.4;s.dmg*=1.1}},
       after:{stat(i,s){s.dmg*=1.3},shot(i,s,o,d,v){if(i===S.me&&v)kick(v,mul(d,.16))}},
-      backb:{hit(i,s,k,o,p,D){const v=rideOf(i),a=v?v.pos:P.pos;let f;if(k==='v')f=qrot(o.q,V(0,0,-1));else if(k==='e'&&o.vx!=null&&Math.hypot(o.vx,o.vz)>.5)f=V(o.vx,0,o.vz);if(f&&f.x*wr(p.x-a.x)+f.z*wr(p.z-a.z)>.35*Math.hypot(f.x,f.z)*dxz(p,a))deal(i,k,o,D)}},
+      backb:{hit(i,s,k,o,p,D){const v=rideOf(i),a=v?v.pos:P.pos;let f;if(k==='v')f=qrot(o.q,V(0,0,-1));else if(k==='e'&&o.vx!=null&&Math.hypot(o.vx,o.vz)>.5)f=V(o.vx,0,o.vz);if(f&&f.x*wr(p.x-a.x)+f.z*wr(p.z-a.z)>.35*Math.hypot(f.x,f.z)*dxz(p,a)){deal(i,k,o,D);S.sig(i,'backb',p)}}},
       napalm:{shot(i,s,o,d){const h=H(i,'nap');if(S.t<h.t)return;h.t=S.t+.22;const r=s.range*(.45+rand()*.5),x=wr(o.x+d.x*r+rand()*3-1.5),z=wr(o.z+d.z*r+rand()*3-1.5),y=map.hfast(x,z);if(o.y-y<14)S.fire.push({x,y:y+.3,z,o:i,t:S.t+4,d:15*atkOf(i)})}},
       pyre:{stat(i,s){let n=0;for(const b of S.burn.values())if(b.i===i&&S.t<b.t)n++;s.dmg*=1+.12*Math.min(n,8)}},
       // launcher
@@ -764,6 +764,68 @@ MOD('old',{
       diveb:{tick(i,v){if(v&&v.vel.y<-5&&!v.ground)H(i,'div').t=S.t+1.2},stat(i,s){if(H(i,'div').t>S.t)s.dmg*=2}}});
   },
   view({puff,V,S,tone,distVol}){return{ev(e,p,vol){if(e.k!=='flares')return;for(let i=0;i<26;i++){const a=i*.9;puff(p,V(Math.cos(a)*11,3+i%5,Math.sin(a)*11),i%2?'#ffe08a':'#ff7a2a',.7,1.4,{grav:7})}tone(1400,500,.2,.2*vol)}}}
+})
+// ---- mods/signs.js
+// Signs: what every augment and combination looks like. One row for each card in SG, one InstancedMesh for all of it.
+//   Color says what it does to you: R hits harder, Y faster, B protects, G repairs, O fire and blasts, C lightning, P grips and cuts.
+//   A part on the vehicle: you hold it. Its color fills up while it charges and shines while it works. Shards circling the vehicle: something strong is on. A pennant on the mast: a combination
+// SG.card=[color, part, state, big]. state(i,p,v,h): 0 to 1, over 1 while it works. h: what the card keeps in PL[i].h. A number: lit that long after S.sig(i,card). big: shards
+const SG=(()=>{const T=()=>SGS.t,on=x=>x?2:0,cd=(h,n,u)=>T()<(h?.u||-1)?2:1-clamp(((h?.t||0)-T())/n,0,1),air=(i,p,v)=>on(SGS.airOf(i)),still=v=>v&&v.speed<5;let SGS;return{set S(s){SGS=s},
+  saw:['R','twin'],far:['R','long'],semi:['Y','twin'],trick:['R','wing',air,1],rail:['C','long'],rico:['C','coil'],slug:['R','drum'],flak:['O','rack'],auto:['Y','drum'],breach:['P','plate'],recoil:['R','jet'],dragon:['O','tank'],
+  fork:['C','coil'],melt:['O','coil',(i,p)=>SGS.arc?.[i].h],siphon:['C','lamp',(i,p)=>{const a=SGS.arc?.[i];return a&&T()<a.siT?SGS.gunOf(i)==='arc'?a.si:a.si?2:0:0},1],lockdn:['P','coil'],aircool:['B','fin',(i,p,v)=>on(v&&v.speed>18||SGS.airOf(i))],whiteh:['O','lamp',(i,p,v)=>on(still(v))],
+  guided:['P','dish'],bite:['P','blade'],juggle:['P','blade',(i,p)=>(p.jug||0)>=5?2:(p.jug||0)/5],orbit:['P','blade'],halt:['P','blade'],tnt:['O','bomb'],
+  spin:['Y','drum',(i,p,v,h)=>{const n=h?clamp(h.n-Math.max(0,T()-h.t-.35)*1.2,0,1):0;return n>.8?2:n}],tracer:['R','long',(i,p,v,h)=>h&&T()-h.t<2.5?h.n>=12?2:h.n/12:0],driveby:['R','fin',(i,p,v)=>v?v.speed>26?2:clamp((v.speed-6)/22,0,.9):0,1],adren:['G','tank',.3],hard:['C','coil'],blastr:['O','drum'],
+  fball:['O','bomb'],blue:['B','long'],after:['O','jet'],backb:['R','twin',.5],napalm:['O','tank'],pyre:['O','tank',i=>{let n=0;for(const b of SGS.burn.values())if(b.i===i&&T()<b.t)n++;return n>4?2:n/5},1],
+  direct:['R','long'],airst:['Y','wing',(i,p,v)=>on(SGS.airOf(i)||v?.d.heli),1],rjump:['O','jet'],prox:['O','dish'],bouncer:['O','bomb'],barrage:['O','rack'],
+  hair:['Y','bomb'],field:['P','rack'],weight:['P','plate'],batter:['R','spike'],fence:['C','coil'],domino:['O','rack'],
+  laser:['R','dish'],wolf:['O','rack'],javelin:['R','long'],sleeper:['P','bomb'],battery:['Y','rack',(i,p)=>T()<p.swB?2:clamp((p.swb||0)*2,0,1),1],skyh:['Y','wing',(i,p)=>on(T()<p.swA),1],
+  piled:['P','spike',(i,p,v,h)=>on(h?.on)],spind:['Y','jet',(i,p,v,h)=>h?h.on>T()?2:h.n:0],superb:['O','spike'],thick:['B','plate',.5],scrap:['P','plate',(i,p,v,h)=>h?Math.min(1,h.n/24):0],
+  sidew:['R','fin',(i,p,v)=>{if(!v||v.speed<12)return 0;const r=qrot(v.q,V(1,0,0));return on(Math.abs(dot(v.vel,r))>v.speed*.75)},1],ghosts:['B','wing',(i,p,v,h)=>cd(h,2.5),1],layer:['O','bomb',(i,p,v,h)=>cd(h,1.2)],hang:['R','wing',(i,p,v,h)=>on(h?.on),1],press:['O','coil',(i,p,v,h)=>h?h.n>=2.9?2:h.n/3:0,1],
+  sprung:['Y','jet',(i,p,v)=>v&&!v.ground?v.dj?0:1:0],magma:['O','jet'],highgr:['R','dish',.5],brace:['B','plate',(i,p,v)=>on(v?.ch>.25),1],kanga:['Y','jet',(i,p,v)=>v?.cn>2?2:(v?.cn||0)/3],
+  showoff:['R','lamp',(i,p,v,h)=>on(h?.t>T()),1],jink:['B','fin',(i,p,v)=>on(v?.speed>22)],rocketb:['O','jet',(i,p,v)=>on(v?.boosting&&!v.ground)],escape:['B','lamp',(i,p,v,h)=>cd(h,40),1],buzz:['P','blade',(i,p,v)=>on(v?.speed>15)],
+  drift:['R','jet',(i,p,v,h)=>h?h.t>T()?2:Math.min(1,h.n/1.6):0,1],gunner:['R','twin'],wedge:['P','spike'],shockb:['C','coil',(i,p)=>cd(p.h?.sho2,4)],topg:['Y','jet',(i,p,v,h)=>h?h.n>.9?2:h.n:0,1],
+  fort:['B','plate',(i,p,v,h)=>h?h.n>.6?2:h.n:0,1],plow:['O','spike'],react:['B','spike',(i,p,v,h)=>h?Math.min(1,h.n/130):0],depot:['G','tank',(i,p,v)=>on(v&&v.speed<7&&v.hp<v.maxHp)],train:['Y','jet',(i,p,v,h)=>h?h.n>.9?2:h.n:0],
+  bay:['O','bomb'],gship:['R','twin',(i,p,v,h)=>h?h.n>.5?2:h.n:0,1],gust:['P','fin',(i,p,v)=>on(v&&v.alt>=2&&v.alt<=16)],flares:['B','lamp',(i,p,v,h)=>cd(h,9)],diveb:['R','wing',(i,p,v,h)=>on(h?.t>T()),1],
+  acrobat:['B',0,(i,p,v)=>on(v&&!v.ground&&v.air>.2),1],ignite:['O',0,(i,p,v)=>on(v?.speed>17),1],broad:['R',0],airraid:['O',0],siegem:['R',0,(i,p,v,h)=>h?h.n>1.5?2:h.n/1.5:0,1],driveb:['R',0,(i,p,v,h)=>on(h?.on>T()),1],thunder:['P',0],keg:['O',0],
+  draw:['R',0,(i,p)=>on(p.swT&&T()-p.swT<3&&p.swU!==p.swT),1],pinball:['C',0],storm:['C',0,(i,p,v,h)=>h?Math.min(1,h.n/10):0],above:['Y',0,air,1],wrecker:['G',0,.6],ghostr:['R',0,(i,p,v,h)=>{const n=T()-(h?.t??0);return n>4?2:n/4},1],army:['G',0]}})();
+// what a card keeps its state under in PL[i].h, where it isn't its first three letters
+const SGH={tracer:'tr',spin:'spin',drift:'dri',layer:'layer',ghosts:'ghosts',hang:'hang',press:'press',fort:'fort',driveb:'dvb'};
+MOD('signs',{
+  sim(X){const {S,PL,R,CARDS,AUG,ev,rideOf}=X;let n=0,wrapped=0,msg='';SG.S=S;S.airOf=X.airOf;S.gunOf??=X.gunOf;
+    const list=p=>{if(p.sgc===p.ca)return p.sgL;p.sgc=p.ca;const L=p.sgL=Object.keys(p.ca||{}).filter(k=>SG[k]&&'wa va co'.includes(CARDS[k].t)),old=p.sg;p.sg={};for(const k of L)p.sg[k]=old?.[k]||0;p.sgn=(p.sgn||0)+1;return L};
+    // card k of player i did its work just now. p: where
+    S.sig=(i,k,p)=>{(PL[i].sf??={})[k]=S.t;if(p)ev('sgpop',{p,c:SG[k][0],own:i===S.me})};
+    return{step(){if(!wrapped){wrapped=1;for(const [k,f] of [['adren','hit'],['thick','hurt'],['wrecker','ram']])if(AUG[k]?.[f]){const o=AUG[k][f];AUG[k][f]=(i,...a)=>{S.sig(i,k);return o(i,...a)}}}
+        if(++n%6)return;msg='';for(const p of PL){const i=p.i,was=p.sgc,L=list(p);if(was!==p.ca){const c=p.sgK??=new Set();for(const k of L)if(CARDS[k].t==='co'&&!c.has(k)){c.add(k);const v=rideOf(i),q=v?v.pos:p.av;if(q&&S.t>1)ev('sgnew',{p:{x:q.x,y:q.y,z:q.z},c:SG[k][0],i,own:i===S.me})}}
+          if(!L.length||!(i===S.me||S.auth&&p.bot))continue;const v=rideOf(i),g=X.gunOf(i);let m='',any=0;for(const k of L){const [,,f]=SG[k],C=CARDS[k];let x=0;if(f&&(v||C.t!=='va')&&(C.t!=='va'||v.type===C.q)&&(C.t!=='wa'||C.q===g||k==='siphon'))x=typeof f==='number'?S.t-(p.sf?.[k]??-9)<f?2:0:f(i,p,v,p.h?.[SGH[k]||k.slice(0,3)])||0;const d=x>1?9:Math.floor(clamp(x,0,1)*8);p.sg[k]=d;m+=d;any|=d}
+          if(any&&msg.length<110)msg+=(msg?' ':'')+i+m}},
+      out(){return msg?[msg]:null},
+      in(seat,x){if(!x){const p=PL[seat];if(p&&!p.bot)for(const k in p.sg)p.sg[k]=0;return}const see=new Set();for(const m of String(x[0]).split(' ')){const p=PL[+m[0]];if(!p||p.i===S.me)continue;see.add(p.i);const L=list(p);if(L.length===m.length-1)L.forEach((k,j)=>p.sg[k]=+m[j+1]||0)}}}},
+  view(Y){const {THREE,scene,cam,puff,tone,noise,blast,LOW,TOUCH,ICON,$}=Y,N=LOW||TOUCH?260:520,FAR=LOW||TOUCH?80:130,HEX={R:0xff4326,Y:0xffcf26,B:0x3fa9ff,G:0x4fdc5c,O:0xff8414,C:0x52ecff,P:0xc070ff},CSS=Object.fromEntries(Object.entries(HEX).map(([k,v])=>[k,'#'+v.toString(16)])),NOTE={R:520,Y:700,B:390,G:620,O:460,C:820,P:330};
+    // parts: boxes [w,h,d, x,y,z, 1 colored, turn about z]. They stand on y=0 and point to -z
+    const D=0x2b3238,PART={twin:[[.5,.16,.5,0,.1,.1],[.16,.16,.7,-.14,.24,-.15,1],[.16,.16,.7,.14,.24,-.15,1]],long:[[.24,.18,.5,0,.1,.25],[.12,.12,1.3,0,.26,-.2],[.2,.2,.18,0,.26,-.75,1],[.2,.2,.12,0,.26,-.35,1]],drum:[[.42,.42,.36,0,.25,.2,1,.785],[.14,.14,.8,0,.25,-.3]],coil:[[.12,.8,.12,0,.4,0],[.36,.1,.36,0,.25,0,1],[.32,.1,.32,0,.45,0,1],[.26,.1,.26,0,.65,0,1]],tank:[[.34,.34,.8,0,.22,0,1],[.38,.38,.1,0,.22,-.25],[.38,.38,.1,0,.22,.25]],rack:[[.6,.5,.5,0,.28,.05],[.2,.18,.2,-.14,.16,-.18,1],[.2,.18,.2,.14,.16,-.18,1],[.2,.18,.2,-.14,.4,-.18,1],[.2,.18,.2,.14,.4,-.18,1]],
+        wing:[[.12,.2,.4,0,.1,0],[.9,.07,.4,.42,.3,.05,1,.4]],fin:[[.08,.55,.7,0,.28,.05],[.1,.14,.74,0,.55,.1,1]],spike:[[.2,.3,.9,0,.12,0],[.34,.16,.16,.2,.14,-.3,1,.785],[.34,.16,.16,.2,.14,0,1,.785],[.34,.16,.16,.2,.14,.3,1,.785]],plate:[[.12,.6,1.1,.05,.2,0],[.14,.14,1.14,.06,.32,0,1]],jet:[[.34,.34,.6,0,.2,0],[.26,.26,.16,0,.2,.34,1]],bomb:[[.4,.4,.4,0,.24,0],[.12,.16,.12,0,.5,0,1],[.44,.1,.44,0,.24,0,1]],dish:[[.1,.4,.1,0,.2,0],[.55,.08,.5,0,.48,-.05,1,.35],[.1,.2,.1,0,.6,-.05]],blade:[[.1,.62,.62,.05,.22,0,1],[.12,.24,.24,.06,.22,0]],lamp:[[.34,.12,.34,0,.06,0],[.26,.26,.26,0,.24,0,1]]},
+    // where they sit. w: the two weapon parts, x mirrored. v: the vehicle's, on both sides. c: the mast. s: size
+      AT={bike:{w:[.27,.12,.62],v:[.24,-.12,.2],c:[-.2,.45,.92],s:.55},car:{w:[.52,.3,1.45],v:[.97,.02,.1],c:[-.85,.35,1.9],s:.85},truck:{w:[.75,.8,2.3],v:[1.38,.1,.4],c:[-1.2,.75,2.9],s:1.2},heli:{w:[.62,.55,.9],v:[.98,-.2,.2],c:[-.5,.5,1.2],s:.9},hover:{w:[.72,.34,.5],v:[1.05,-.05,.1],c:[-.85,.3,1.5],s:.8},ball:{w:[.62,1.25,.35],v:[1.18,.1,0],c:[-.75,1.1,.6],s:.8},mech:{w:[.68,1.95,.05],v:[1.12,.55,.1],c:[-.75,1.3,.7],s:.85}};
+    const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),N),M4=()=>new THREE.Matrix4(),VM=M4(),TM=M4(),c=new THREE.Color(),dark=new THREE.Color(D),FC=Object.fromEntries(Object.entries(HEX).map(([k,v])=>[k,new THREE.Color(v)])),E=new THREE.Euler(),Q=new THREE.Quaternion(),P1=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1);im.frustumCulled=false;im.setColorAt(0,c);im.count=0;im.visible=false;for(const a of [im.instanceMatrix,im.instanceColor])a.setUsage(THREE.DynamicDrawUsage);scene.add(im);
+    const R1={start:0,count:0},R2={start:0,count:0},pose={};for(const t in VEH)pose[t]=(v,m)=>{v.mdl=m};
+    // the boxes of a build, placed on the vehicle once: only when its cards change
+    const make=(p,v)=>{const A=AT[v.type]||AT.car,L=[],C=Y.S.CARDS,put=(k,part,x,y,z,flip,s)=>{for(const [w,h,d,a,b,e,col,r] of PART[part]){const m=M4();E.set(0,0,(r||0)*flip);m.compose(P1.set(x+a*s*flip,y+b*s,z+e*s),Q.setFromEuler(E),S1.set(w*s,h*s,d*s));L.push({m,k:col?k:'',f:FC[SG[k][0]]})}};
+      const g=Object.keys(p.ca).filter(k=>C[k].t==='gun');let n=0;for(const k of p.sgL){const t=C[k].t,part=SG[k][1];if(t==='wa'){const s=g.indexOf(C[k].q)?1:-1;put(k,part,A.w[0]*s,A.w[1],A.w[2],s,A.s)}else if(t==='va'){if(C[k].q===v.type)for(const s of [-1,1])put(k,part,A.v[0]*s,A.v[1],A.v[2],s,A.s)}else{if(!n){const m=M4();m.compose(P1.set(A.c[0],A.c[1]+.75*A.s,A.c[2]),Q.identity(),S1.set(.07*A.s,1.5*A.s,.07*A.s));L.push({m,k:'',f:dark})}const m=M4();m.compose(P1.set(A.c[0],A.c[1]+(1.4-.3*n)*A.s,A.c[2]+.36*A.s),Q.identity(),S1.set(.06*A.s,.24*A.s,.66*A.s));L.push({m,k,f:FC[SG[k][0]]});n++}}
+      v.sgM=L;v.sgn=p.sgn;v.sgp=p};
+    const st=document.createElement('style');st.textContent='#sgr{display:flex;gap:5px;justify-content:flex-end;min-height:0;margin-bottom:5px}#sgr:empty{display:none}#sgr i{position:relative;width:28px;height:28px;border-radius:6px;background:#0d151bcc;box-sizing:border-box;border:2px solid #fff3;overflow:hidden}#sgr i u{position:absolute;left:0;right:0;bottom:0;height:100%;background:var(--c);opacity:.55;transform-origin:bottom}#sgr svg{position:absolute;left:2px;top:2px;width:20px;height:20px;fill:#fff}#sgr i.on{border-color:#fff;box-shadow:0 0 9px var(--c)}#sgr i.on u{opacity:1}#sgr i.on svg{fill:#10181f}.touch #sgr{justify-content:center}.touch #sgr i{width:24px;height:24px}.touch #sgr svg{width:16px;height:16px}';document.head.append(st);
+    const row=document.createElement('div');row.id='sgr';$('br').prepend(row);let sig=-1,pips=[],hT=0,own=null;
+    const hud=S=>{const p=S.players[S.me];if(p.sgn!==sig||own!==p){sig=p.sgn;own=p;row.textContent='';pips=(p.sgL||[]).filter(k=>SG[k][2]).map(k=>{const e=document.createElement('i');e.style.setProperty('--c',CSS[SG[k][0]]);e.title=S.CARDS[k].n;e.innerHTML='<u></u><svg viewBox="0 0 24 24"><path d="'+(ICON[S.CARDS[k].i]||'')+'"/></svg>';row.append(e);return{k,e,u:e.firstChild,x:-1,t:0}})}
+      for(const q of pips){const x=p.sg[q.k];if(x===q.x)continue;if(x===9&&q.x>=0&&S.t-q.t>1.2&&typeof SG[q.k][2]!=='number'){q.t=S.t;const f=NOTE[SG[q.k][0]];tone(f,f*1.5,.09,.1,'triangle')}if((x===9)!==(q.x===9)||q.x<0)q.e.className=x===9?'on':'';q.x=x;q.u.style.transform='scaleY('+Math.min(1,x/8)+')'}};
+    let n=0;const add1=(m,k,f,p,v,beat)=>{if(n>=N)return;im.setMatrixAt(n,TM.multiplyMatrices(VM,m));if(!k)c.copy(dark);else{const x=typeof SG[k][2]==='function'||typeof SG[k][2]==='number'?p.sg[k]:-1;c.copy(f).multiplyScalar(x<0?.9:x===9?beat:.34+.06*x)}im.setColorAt(n++,c)};
+    return{pose,
+      draw(){const S=Y.S;n=0;const cp=cam.position,beat=1.55+.35*Math.sin(S.t*11),far=FAR*FAR;
+        for(const v of S.vehicles){const p=S.players[v.o],g=v.mdl;if(!p?.sgL?.length||!g||!g.visible||v.d.jet||!(v.driver||v.remote)||v.type!==S.vehOf(v.o))continue;const x=wr(g.position.x-cp.x),z=wr(g.position.z-cp.z),y=g.position.y-cp.y;if(x*x+y*y+z*z>far)continue;if(v.sgn!==p.sgn||v.sgp!==p)make(p,v);VM.compose(P1.set(cp.x+x,g.position.y,cp.z+z),g.quaternion,S1.set(1,1,1));for(const b of v.sgM)add1(b.m,b.k,b.f,p,v,beat);
+          let q=0,f0='';for(const k of p.sgL){if(p.sg[k]!==9||!SG[k][3]||SG[k][0]===f0||q>1)continue;f0=SG[k][0];const A=AT[v.type]||AT.car,r=v.d.half[0]*.7+v.d.half[2]*.55+.5+q*.25,z1=v===S.player.vehicle?.55:1,sp=q?-3.2:3.2;for(let j=0;j<3&&n<N;j++){const a=S.t*sp+j*2.094+q;E.set(a*1.7,a,.78);TM.compose(P1.set(cp.x+x+Math.cos(a)*r,g.position.y+.35+q*.5+.15*Math.sin(S.t*4+j*2),cp.z+z+Math.sin(a)*r),Q.setFromEuler(E),S1.set((.2*A.s+.05)*z1,(.2*A.s+.05)*z1,(.42*A.s+.1)*z1));im.setMatrixAt(n,TM);im.setColorAt(n++,c.copy(FC[f0]).multiplyScalar(beat))}q++}}
+        im.count=n;im.visible=n>0;if(n){const a=im.instanceMatrix,b=im.instanceColor;R1.count=n*16;R2.count=n*3;a.updateRanges.length=b.updateRanges.length=0;a.updateRanges.push(R1);b.updateRanges.push(R2);a.needsUpdate=b.needsUpdate=true}
+        if(S.t<hT-1||S.t>hT){hT=S.t+.1;hud(S)}},
+      ev(e,p,vol){if(e.k==='sgpop'){if(vol<.02)return;for(let i=0;i<5;i++)puff(p,Y.rv(7),CSS[e.c],.3,.3,{a:1,grav:0});if(e.own)tone(NOTE[e.c]*2,NOTE[e.c]*2.6,.06,.09,'triangle')}
+        else if(e.k==='sgnew'){if(vol<.02)return;blast(p,6,HEX[e.c],.45);for(let i=0;i<(LOW?10:22);i++){const a=i*.9;puff(add(p,V(0,.6,0)),V(Math.cos(a)*9,3+i%4,Math.sin(a)*9),i%3?CSS[e.c]:'#ffffff',.55,.8,{a:1,grav:4})}if(!e.own){tone(440,460,.2,.14*vol,'triangle');tone(660,690,.25,.14*vol,'triangle',.09)}}}}}
 })
 // ---- mods/sticky.js
 // Sticky bombs. Hold to lay them, let go and they stay, press again and all of them go off. Your own blast throws you but never hurts you
