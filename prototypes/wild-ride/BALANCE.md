@@ -422,3 +422,33 @@ Vehicle with weapon and pairs of weapons (first 160 matches): as spread as chanc
 - It is seldom close. Within 45 m of a rival it spends about 29 s in six minutes, the others 50 s, and a shot from under 25 m does up to twice what one from 25 to 45 m does. In one set of four matches it fought at 64 m on average, bike and car at 38 to 45.
 - It can't choose its fights: 23 m/s against rivals at 30 and more. Bots that boost towards a rival didn't help (rival damage 191 to 114 a minute in four matches, noisy), so that is out again.
 - So what is left is the vehicle: it lacks speed to catch or leave, not damage.
+
+### G3: full length, build c09213a, 120 matches on two machines (seeds 92000-92059 and 92200-92259), none lost
+lv is total XP against the match's mean, in tenths (1 = 10% more).
+```
+fit, 120 matches: vehicle     n   win%  +-     z     lv    +-     z   dmg/min units rivals
+ball                        139   13.5  1.4   0.7   0.41  0.08   5.1            8670    405
+bike                        133   13.5  1.5   0.7  -0.04  0.08  -0.5            7486    312
+mech                        142   12.8  1.4   0.2   0.25  0.08   3.2            8306    360
+truck                       142   12.5  1.3   0.0   0.26  0.08   3.3            8770    316
+hover                       135   12.2  1.3  -0.3  -0.08  0.08  -1.0            7686    314
+car                         130   11.7  1.3  -0.6  -0.02  0.08  -0.3            7638    311
+heli                        139   11.4  1.3  -0.8  -0.78  0.08  -9.8            6894    203
+
+fit, 120 matches: weapon      n   win%  +-     z     lv    +-     z   dmg/min units rivals
+rifle                       218   14.5  1.2   1.8   0.54  0.09   5.8            1795    187
+flame                       211   14.2  1.2   1.5   0.15  0.09   1.6            1681     91
+scatter                     221   13.1  1.1   0.6  -0.25  0.09  -2.7             836    141
+sniper                      216   13.1  1.1   0.6   0.03  0.09   0.3            2814    304
+disc                        207   12.7  1.1   0.2  -0.05  0.09  -0.5            4231     77
+arc                         209   12.3  1.1  -0.2  -0.23  0.09  -2.4            1108    111
+sticky                      218   11.7  1.0  -0.7  -0.36  0.09  -3.8            6358     42
+swarm                       213   11.1  1.0  -1.4  -0.02  0.09  -0.2            2859    137
+launcher                    207   10.3  0.9  -2.2   0.20  0.09   2.1            4538     36
+```
+- Win rates: nothing beyond |z| 2.2 (launcher 10.3). Vehicles 11.4 to 13.5, weapons 10.3 to 14.5. No cell and no pair stands out.
+- XP beyond |z| 2.5: helicopter -7.8%, rifle +5.4%, ball +4.1%, sticky bombs -3.6%, truck +2.6%, mech +2.5%, scattergun -2.5%. 
+- The start base still matters more than any of it: base 3 wins 20%, base 0 7.5% (+-3).
+- Two of 960 seats were BLIND (up to 103 s). Not looked into.
+
+Changed, small steps, only where the win rate leans the same way as the XP: helicopter speed 23 to 24.4 (32 with boost, the bike does 36), because speed is what it lacks (see above), not damage. Rifle damage 13 to 12.5. Ball health 365 to 350. Sticky bombs 77 to 80. Left alone: truck, mech and scattergun (their win rates are even), launcher (its XP is over the mean).
