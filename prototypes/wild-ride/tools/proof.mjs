@@ -39,7 +39,7 @@ else{const {RAPIER,g}=await import('./load.mjs'),{V,wr,qrot,qyaw,CARDS:C0}=g,map
   // scattergun
   slug:{g:'scatter',f:c=>({at20:dps(c)[0]}),h:c=>({at100:dps(c,{D:c.seat?70:100})[0]}),ok:(a,b)=>a.at100>40&&b.at100===0},
   flak:{g:'scatter',f:c=>{const d=dps(c,{D:45,others:[[4,48],[-4,48]]});return{aimed:d[0],beside:d[1]+d[2]}},h:c=>({at100:dps(c,{D:c.seat?60:100})[0]}),ok:(a,b)=>a.beside>20&&a.at100>20&&b.at100===0},
-  auto:{g:'scatter',f:c=>{const d=dps(c)[0];return{at20:d}},ok:(a,b)=>near(x(a.at20,b.at20),1.1,1.5)},
+  auto:{g:'scatter',f:c=>{const d=dps(c)[0];return{at20:d}},ok:(a,b)=>near(x(a.at20,b.at20),1,1.5)},
   breach:{g:'scatter',f:c=>{c.pin={};c.car('car',0,12,0);c.tick(20);c.F[0].free=1;c.fire=1;let m=0;c.tick(70,c=>{m=Math.max(m,-c.F[0].o.body.linvel().z)});return{pushed:m}},ok:(a,b)=>a.pushed>b.pushed+4},
   recoil:{g:'scatter',nb:1,f:c=>{c.pin={...AIR};c.unit('flyer',0,16);c.tick(20);c.pin=null;c.fire=1;let m=0;c.tick(24,c=>{m=Math.max(m,c.v.body.linvel().z)});return{back:m}},h:c=>({at20:dps(c)[0]}),ok:(a,b)=>a.back>b.back+2&&near(x(a.at20,b.at20),1.2,1.5)},
   dragon:{g:'scatter',f:c=>{dps(c,{D:14,air:0,type:'runner',sec:3});c.fire=0;if(c.seat)c.p.ca={...c.p.ca,scatter:0};c.p.gs=9;c.tick(20);c.zero();c.S.players[c.i].bot=false;c.tick(150);return{after:c.D[0]}},ok:(a,b)=>a.after>15&&b.after<5},

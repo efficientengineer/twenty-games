@@ -12,6 +12,8 @@ What was asked: three or more new vehicles, four or more new weapons, own augmen
 6. Docs, final checks, artifact.
 
 ## State
+End of the seven hours. Built: hovercraft, ball, mech; saw disc, sticky bombs, missile pod, arc gun; 35 vehicle and 54 weapon augments, 15 combinations. Order of the balance: plain (G1 142, G2 210, G3 120, G4 40 full matches) until win rates were within chance, then augments (H2 120, G5). Two rounds of a strict reviewer: 14 findings, then 8 big and 17 small ones; all worked through, what's left is in HANDOFF.md, Known gaps. Speed in six passes: PERF.md, table at the top. The briefs below are kept as they were given.
+
 
 ## Brief for the nine agents, round 1
 Read MODS.md, HANDOFF.md (skim) and the parts of index.html you need. Branch from `origin/claude/funny-darwin-s34iqf`; push to your own branch.
