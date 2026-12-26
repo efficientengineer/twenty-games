@@ -7,7 +7,7 @@ typedef struct{V3 p,up;float yaw,ph,bend,air,st,du,fl,dust;i8 h[4];u8 on;}Look; 
 typedef struct{V3 p,v;float t,l,s,g,gr;u8 c[4],tile,add;}Puff;
 typedef struct{V3 p;float t,v;u8 c[4];}Num;
 typedef struct{i16 a,b;float t;u8 sky;}Feed;
-typedef struct{int scr,me,view,np,touch,fps,showmap,sound,locked,pick,wide,grow;float w,h,s,W,H,dpr,t,acc,al,yaw,pit,D,fov,shake,endT,koT,koBy,slow,hitT,spin;V3 cam,fw;float orb;int bare;int in,dk;float dx,dz,dr,fade;u32 dseen;u32 keys,seen;float vf;float VP[16],f[5][4];Match m;Look a[NP],b[NP];
+typedef struct{int scr,me,view,np,touch,fps,showmap,sound,locked,pick,wide,grow;float w,h,s,W,H,dpr,t,acc,al,yaw,pit,D,fov,shake,endT,koT,koBy,slow,hitT,spin;V3 cam,fw;float orb;int bare;int in,dk,by;float dx,dz,dr,fade;u32 dseen;u32 keys,held,seen;float vf;float VP[16],f[5][4];Match m;Look a[NP],b[NP];
   int aimK,aimB;V3 aimP;Puff pf[1024];int npf;Num nm[24];int nnm;Feed fd[6];int nfd;
   struct{int id,b;float x,y;}tc[8];float sx,sy,ox,oy;int st,quads,draws,tris;float cx,cy;}Client;
 extern Client C;

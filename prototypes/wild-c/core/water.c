@@ -51,7 +51,7 @@ static void put(float x,float z,float r,float yaw,int k,float ph,float jaw,float
 static void pop(float x,float z,float r,float g,float l,const u8*c,int k){__typeof__(Pf[0])*p=Pf+npf++%96;p->x=x;p->z=z;p->r=r;p->g=g;p->l=l;p->t=0;p->k=k;__builtin_memcpy(p->c,c,3);}
 static const u8 WH[4]={255,255,255},LIME[4]={206,232,96},PINK[4]={238,96,104};
 // what happened in the water: sound and rings
-void w_events(void){Drop*D=&C.m.d;for(;C.dseen<D->ne;C.dseen++){DEv*e=D->e+C.dseen%64;float x=dw(e->x-C.dx),z=dw(e->z-C.dz),v=cl(1.2f-sq(x*x+z*z)/14,0,1);if(!C.in||v<=0)continue;int me=e->a==C.dk;switch(e->k){
+void w_events(void){Drop*D=&C.m.d;for(;C.dseen<D->ne;C.dseen++){DEv*e=D->e+C.dseen%64;float x=dw(e->x-C.dx),z=dw(e->z-C.dz),v=cl(1.2f-sq(x*x+z*z)/14,0,1);if(e->k==DE_DIE&&e->a==C.dk&&C.view==C.me)C.by=e->b>=0?D->c[e->b].who:-1;if(!C.in||v<=0)continue;int me=e->a==C.dk;switch(e->k){
   case DE_EAT:if(me){s_tone(420+R1_()*160,900,.06f,.14f,1);pop(e->x,e->z,.3f,2,.25f,e->b<0?LIME:PINK,5);}break;
   case DE_BITE:pop(e->x,e->z,.7f,2,.3f,WH,5);s_noise(.12f,900,200,.45f*v);s_tone(200,70,.14f,.35f*v,1);if(me||e->b==C.dk)C.shake=mx(C.shake,.35f);break;
   case DE_DIE:pop(e->x,e->z,e->v,2.2f,.4f,PINK,5);s_tone(300,60,.25f,.3f*v,1);if(e->a==C.dk)C.shake=.7f;break;
