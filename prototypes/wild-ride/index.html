@@ -472,7 +472,7 @@ MOD('hover',{
       if(f&&!J&&v.boost>.35&&v.ground&&!v.shL&&(S.t-(v.dmgT||-9)<.2||RK(v.o,'layer')&&E.l<30||RK(v.o,'hang')&&dxz2(f,p)<45)&&S.t>(v.dgT||0)){v.dgT=S.t+(RK(v.o,'ghosts')||RK(v.o,'layer')||RK(v.o,'hang')?2.2:6);const l=to(f);w={x:-l.z*B.s,z:l.x*B.s};shift=1;jump=0;B.s=-B.s}
       if(f&&RK(v.o,'press')&&!(a.rev>0)){const l=to(f).l,n=PL[v.o].h?.press?.n||0;if(l<13&&n<2.5&&S.t>(v.prT||0)){w={x:0,z:0};jump=1;shift=0}else if(n>=2.5)v.prT=S.t+4}
       const F=f&&to(f);a.hv={x:w.x,z:w.z,jump,shift,y:F?yawOf(F):Math.hypot(w.x,w.z)>.1?yawOf(w):v.hy}}
-    const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),kick=(i,k,v,cd)=>{const h=H(i,k);if(!v?.kT||v.kT===h.k||S.t<h.t)return 0;h.k=v.kT;h.t=S.t+cd;return h};
+    const H=(i,k)=>((PL[i].h??={})[k]??={t:0,n:0}),kick=(i,k,v,cd)=>{const h=H(i,k);if(!v?.kT||v.kT===h.k)return 0;h.k=v.kT;if(S.t<h.t)return 0;h.t=S.t+cd;return h};
     Object.assign(AUG,{
       sidew:{stat(i,s){const v=X.rideOf(i);if(!v||v.speed<12)return;const r=qrot(v.q,V(1,0,0));if(Math.abs(dot(v.vel,r))>v.speed*.75)s.dmg*=1.5}},
       ghosts:{tick(i,v,mine,at){const h=mine&&kick(i,'ghosts',v,2.5);if(h)h.u=S.t+.9},hurt(i,v,d,why){if(why!=='crash'&&S.t<H(i,'ghosts').u)return 0}},
@@ -691,7 +691,7 @@ MOD('old',{
     driveby:{t:'wa',q:'rifle',n:'Drive-by',d:'Up to 75% more damage the faster you go',i:'bolt'},
     adren:{t:'wa',q:'rifle',n:'Adrenaline',d:'Hits refill your boost and repair you',i:'heart'},
     hard:{t:'wa',q:'rifle',mt:1,n:'Hard light',d:'Bullets jump to two more rivals',i:'emp'},
-    blastr:{t:'wa',q:'rifle',mt:1,n:'Explosive rounds',d:'Every bullet sets off a small blast',i:'nova'},
+    blastr:{t:'wa',q:'rifle',mt:1,n:'Explosive rounds',d:'Every bullet sets off a small blast. Bullets hit 28% weaker',i:'nova'},
     fball:{t:'wa',q:'flame',n:'Fireball',d:'Throws fireballs up to 75 m. Double damage to what burns',i:'launcher'},
     blue:{t:'wa',q:'flame',n:'Blue flame',d:'A narrow flame that reaches twice as far',i:'pierce'},
     after:{t:'wa',q:'flame',nb:1,n:'Afterburner',d:'+30% damage. The flame pushes you the other way',i:'jet'},
@@ -702,8 +702,8 @@ MOD('old',{
     airst:{t:'wa',q:'launcher',n:'Sky barrage',d:'In the air: fires three times as fast',i:'strike'},
     rjump:{t:'wa',q:'launcher',n:'Blast jump',d:'+25% damage. Your own blasts throw you up',i:'jet'},
     prox:{t:'wa',q:'launcher',n:'Proximity fuse',d:'Explodes near rivals, aircraft too. +30% damage',i:'flak'},
-    bouncer:{t:'wa',q:'launcher',mt:1,n:'Bouncer',d:'Bounces twice and explodes each time',i:'mines'},
-    barrage:{t:'wa',q:'launcher',mt:1,n:'Carpet',d:'Throws five grenades side by side',i:'arsenal'},
+    bouncer:{t:'wa',q:'launcher',mt:1,n:'Bouncer',d:'Bounces twice and explodes each time. Blasts 28% weaker',i:'mines'},
+    barrage:{t:'wa',q:'launcher',mt:1,n:'Carpet',d:'Throws five grenades side by side, each 30% weaker. Reloads slower',i:'arsenal'},
     showoff:{t:'va',q:'bike',n:'Show-off',d:'Land a trick: +60% damage for 8 s',i:'crown'},
     jink:{t:'va',q:'bike',n:'Hard to hit',d:'Going fast, shots do 40% less to you',i:'shield'},
     rocketb:{t:'va',q:'bike',n:'Rocket bike',d:'Boost in the air to fly where you point',i:'jet'},
@@ -739,7 +739,7 @@ MOD('old',{
       fball:{stat(i,s){s.dmg*=4.3;s.rate*=.16;s.range=75;s.bot=48;s.rad=4;s.v0=70;s.lift=1;s.g=5},
         fire({s,o,d}){S.shots.push({...lob(o,d,s),dmg:s.dmg,r:s.rad,s,fb:1});ev('thump')},aid:()=>null,
         bot({i,W,T,s,d,D,p}){if(rand()<.35)return;const q={x:s.x,y:s.y,z:s.z};ev('boom',{p:q,r:W.rad*.7});area(i,q,W.rad,d*.8);AUG.fball.hit(i,W,T[0],T[1],q,d)},
-        hit(i,s,k,o,p,D){if(!'evp'.includes(k))return;const id=k+(k==='p'?o:o.id)+'_'+i;if(S.burn.has(id))deal(i,k,o,D*.8);S.burn.set(id,{i,k,o,t:S.t+4,d:9*atkOf(i)})}},
+        hit(i,s,k,o,p,D){if(!'evp'.includes(k))return;const id=k+(k==='p'?o:o.id)+'_'+i;if(S.burn.has(id))deal(i,k,o,D*.8);S.burn.set(id,{i,k,o,t:S.t+4,d:9*atkOf(i),w:s.k})}},
       blue:{stat(i,s){s.range*=2.2;s.bot*=2.1;s.thin=.4;s.dmg*=1.1}},
       after:{stat(i,s){s.dmg*=1.3},shot(i,s,o,d,v){if(i===S.me&&v)kick(v,mul(d,.16))}},
       backb:{hit(i,s,k,o,p,D){const v=rideOf(i),a=v?v.pos:P.pos;let f;if(k==='v')f=qrot(o.q,V(0,0,-1));else if(k==='e'&&o.vx!=null&&Math.hypot(o.vx,o.vz)>.5)f=V(o.vx,0,o.vz);if(f&&f.x*wr(p.x-a.x)+f.z*wr(p.z-a.z)>.35*Math.hypot(f.x,f.z)*dxz(p,a)){deal(i,k,o,D);S.sig(i,'backb',p)}}},
@@ -1040,7 +1040,7 @@ MOD('swarm',{
           let b=tail;for(let j=0;j<H.length;j++){if(!j)continue;const e=H[j];rod(n++,e,b,(.15*(1-j/TR)+.03)*G,m.lost?0x9aa0a5:j<2?0xffd9a0:0xe9edf0);b=e}
           if(W.toMe(m)&&k<12)mark(k++,m.p,.9,0,0xff3a28)}
         const g=S.gun.sw,on=g&&S.t-g.at<.1&&P.alive&&!P.out;
-        if(on&&g.on){const seen=new Map();for(const t of g.L){const p=spot(S,t);if(!p||k>22)continue;const j=seen.get(t.o)||0;seen.set(t.o,j+1);mark(k++,p,p.r+.8+j*.3,0,g.L.length>=g.s.tubes?0xff4a38:0xffb13a)}if(g.c){const p=spot(S,g.c),f=clamp(g.t/(g.s.lock*(g.L.length?1:1.8)),0,1);if(p)mark(k++,p,(p.r+.8)*(3-2*f),(1-f)*2,0xffffff)}}
+        if(on&&g.on){const seen=new Map();for(const t of g.L){const p=spot(S,t);if(!p||k>22)continue;const j=seen.get(t.o)||0;seen.set(t.o,j+1);if(j)continue;mark(k++,p,p.r+.8+.08*g.L.filter(q=>q.o===t.o).length,0,g.L.length>=g.s.tubes?0xff4a38:0xffb13a)}if(g.c){const p=spot(S,g.c),f=clamp(g.t/(g.s.lock*(g.L.length?1:1.8)),0,1);if(p)mark(k++,p,(p.r+.8)*(3-2*f),(1-f)*2,0xffffff)}}
         im.count=n;im.visible=n>0;br.count=k;br.visible=k>0;if(n){im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}if(k){br.instanceMatrix.needsUpdate=true;br.instanceColor.needsUpdate=true}
         hc.style.display=on?'block':'none';if(on){const r=Math.tan(g.cone)/Math.tan(cam.fov*DEG/2)*hc.parentNode.clientHeight+'px',T=g.s.tubes,cd=S.gun.cool>0?1-S.gun.cool/(g.cd||1):1;if(hc.r!==r){hc.r=r;ci.style.width=ci.style.height=r}const cl=g.on?g.L.length>=T?'full':'on':'';if(hc.className!==cl)hc.className=cl;ci.style.opacity=S.gun.cool>0?.35:1;for(let j=0;j<12;j++){const b=pips[j],s=j>=T?'':g.on&&j<g.L.length?'#ffb13a':cd*T>=j+1||cd>=1?'#fff':'#fff3';if(b.s!==s){b.s=s;b.style.display=s?'':'none';b.style.background=s;b.style.left=(j-T/2)*10+'px'}}}
         const B=P.alive&&!P.out&&(me?W.inbound('v',me):W.inbound('p',S.me)),key=me?'v'+me.id:'p'+S.me,pt=!B&&P.alive&&(S.players.some(p=>p.bot&&p.sw?.L.some(t=>t.id===key))||W.PT.some(L=>L?.includes(key)));hw.style.display=B||pt?'block':'none';bt-=dt;
@@ -1081,7 +1081,7 @@ MOD('zcombo',{
       siegem:{tick(i,v){const h=H(i,'sie');h.n=v&&v.speed<4?h.n+DT:0},stat(i,s){if(H(i,'sie').n>1.5){s.dmg*=1.5;s.pierce=Math.max(s.pierce,5)}}},
       driveb:{tick(i,v,mine,at){const h=H(i,'dvb');if(!v||v.speed<15||S.t<h.t)return;for(const o of S.vehicles)if(o.o!==i&&o.driver&&dxz(o.pos,at)<13){h.t=S.t+5;h.on=S.t+4;return}},stat(i,s){if(H(i,'dvb').on>S.t)s.dmg*=s.rate>3?2:3},shot(i,s){const h=H(i,'dvb');if(h.on>S.t)h.on=Math.min(h.on,S.t+(s.rate>3?1:0))}},
       thunder:{burst(i,s,p,r){const h=H(i,'thu');if(S.t<h.t)return;h.t=S.t+.6;for(const o of S.vehicles){if(o.o===i||!o.driver)continue;const X=wr(o.pos.x-p.x),Z=wr(o.pos.z-p.z),l=Math.hypot(X,Z);if(l<r+5)jolt(i,o,X/(l||1)*15,Z/(l||1)*15)}}},
-      keg:{hit(i,s,k,o,p,D){const id=k+(k==='p'?o:o.id)+'_'+i,b=S.burn.get(id),h=H(i,'keg');if(!b||S.t>b.t||s.k===h.w||S.t<h.t)return;h.t=S.t+.25;S.burn.delete(id);ev('boom',{p,r:5});area(i,p,7,70*atkOf(i))},stat(){}},
+      keg:{hit(i,s,k,o,p,D){const id=k+(k==='p'?o:o.id)+'_'+i,b=S.burn.get(id),h=H(i,'keg');if(!b||S.t>b.t||s.k===b.w||S.t<h.t)return;h.t=S.t+.25;S.burn.delete(id);ev('boom',{p,r:5});area(i,p,7,70*atkOf(i))},stat(){}},
       draw:{stat(i,s){const p=PL[i];if(p.swT&&S.t-p.swT<3&&p.swU!==p.swT)s.dmg*=s.rate>3?1.7:2},shot(i,s){const p=PL[i];if(!p.swT||p.swU===p.swT)return;if(s.rate<=3||S.t-p.swT>1.5)p.swU=p.swT}},
       pinball:{},
       storm:{hit(i,s,k,o,p,D){const h=H(i,'sto');h.n+=s.rate>5?.5:1;if(h.n<10||S.t<h.t)return;h.n=0;h.t=S.t+.4;ev('zap',{o:{x:p.x+2,y:p.y+40,z:p.z},e:p,t:i,big:1});ev('boom',{p,r:4});area(i,p,7,120*atkOf(i))}},
@@ -1896,8 +1896,8 @@ function createSim(RAPIER,opt={}){
   // what a player's cards add up to
   // what the mods hook into. GUN: weapons, DRV: vehicles, AUG: cards, HK: every mod
   const HK=S.HK=[],GUN=S.GUN={},DRV=S.DRV={},AUG=S.AUG={},hooks=i=>{const p=PL[i];if(!p?.ca)return[];if(p.hkc!==p.ca){p.hkc=p.ca;p.hk=Object.keys(p.ca).filter(k=>AUG[k])}return p.hk};
-  // calls hook h of every card player i holds. A vehicle's augment only works in that vehicle
-  const each=S.each=(i,h,...a)=>{for(const k of hooks(i)){const f=AUG[k][h];if(f&&(CARDS[k].t!=='va'||rideOf(i)?.type===CARDS[k].q))f(i,...a,R(i,k))}};
+  // calls hook h of every card player i holds. A vehicle's augment only works in that vehicle, a weapon's only on that weapon's shots
+  const each=S.each=(i,h,...a)=>{for(const k of hooks(i)){const f=AUG[k][h];const C=CARDS[k];if(f&&(C.t==='va'?rideOf(i)?.type===C.q:C.t!=='wa'||h!=='hit'&&h!=='shot'&&h!=='burst'||C.q===a[0].k))f(i,...a,R(i,k))}};
   // need: one of each. 'a|b' takes either
   const met=S.met=(C,c)=>C.need.every(n=>n.split('|').some(q=>c[q]));
   // how far a set of cards is with every combination: have (parts in place), miss (for each missing part, the cards that still fit), on, open (all missing parts fit into free places at once).
@@ -1921,6 +1921,8 @@ function createSim(RAPIER,opt={}){
   // everything that works by itself. Hook tick runs on every page: mine says whether to deal damage. Every page plays it for everyone, only the page that controls a player deals its damage
   let auT=0;function autoStep(){S.src='';const tick=(auT+=DT)>=.4;if(tick)auT=0;
     for(const p of PL){const i=p.i;if(!alive(i)||!p.ca)continue;const v=rideOf(i),on=v||p.av?.on,at=v?v.pos:p.av,mine=i===S.me&&P.alive||S.auth&&p.bot,A=atkOf(i);if(!on||!at)continue;let n;
+      // a new ride starts fresh: only cooldowns stay
+      if(p.hv!==v?.id){p.hv=v?.id;for(const k in p.h)p.h[k]={t:p.h[k].t,k:p.h[k].k,n:0}}if(v)v.topK=1;
       if(v&&(n=S.R(i,'trail'))&&v.speed>12&&(v.ground||v.remote&&at.y-map.hfast(at.x,at.z)<2)&&(!p.tl||dxz(p.tl,at)>2.6)){p.tl={x:at.x,z:at.z};S.fire.push({x:at.x,y:at.y-.7,z:at.z,o:i,t:S.t+2.2+n,d:11*n*A});if(S.fire.length>220)S.fire.shift()}
       if((n=S.R(i,'pulse'))&&S.t>(p.puT||0)){p.puT=S.t+4*cdOf(i);const r=10+2.5*n;ev('pulse',{p:{...at},r,o:i});if(mine)area(i,at,r,34*n*A)}
       if((n=S.R(i,'tesla'))&&S.t>(p.teT||0)){p.teT=S.t+.8;let q=null,D=24;foesNear(i,at.x,at.z,D,(k,o,x,z)=>{if(k==='c')return;const l=Math.hypot(wr(x-at.x),wr(z-at.z))-(k==='e'?0:6);if(l<D){D=l;q=[k,o]}});const s=q&&spotOf(q);if(s){ev('zap',{o:V(at.x,at.y+1,at.z),e:V(s.x,s.y,s.z),t:i,big:1});if(mine)deal(i,q[0],q[1],26*n*A)}}
@@ -2915,7 +2917,7 @@ let S,vm=new Map(),tm=new Map(),em=new Map(),coreM=[],ghost=null,placing=null,ru
 const pool={};
 function newGame(seat,auth){
   for(const g of PR.values())scene.remove(g);PR.clear();for(const m of [...vm.values(),...tm.values(),...coreM,...ghosts.filter(Boolean)])m.parent?.remove(m);vm.clear();tm.clear();coreM=[];ghosts=[];for(const q of SK.values())for(const m of [q.ring,q.beam,q.pin,...q.jets])scene.remove(m);SK.clear();for(const q of FK.values())scene.remove(q.d,q.r);FK.clear();for(const g of MK.values())scene.remove(g);MK.clear();for(let i=0;i<SCN;i++)SCO.setMatrixAt(i,ZERO);SCO.instanceMatrix.needsUpdate=true;wt=0;FIRE=[];sa.fill(0);sg.attributes.al.needsUpdate=true;
-  if(S)S.world.free();S=window.S=createSim(RAPIER,{map,setup:SETUP,me:seat,auth,seed:TEST?7:undefined});S.ease=TOUCH?1.8:1;S.players[seat].bot=false;buildProps();ended=false;setPlacing(null);idle.g.forEach(g=>scene.remove(g));
+  if(S){S.shotM?.forEach(m=>scene.remove(m));S.world.free()}S=window.S=createSim(RAPIER,{map,setup:SETUP,me:seat,auth,seed:TEST?7:undefined});S.ease=TOUCH?1.8:1;S.players[seat].bot=false;buildProps();ended=false;setPlacing(null);idle.g.forEach(g=>scene.remove(g));
   for(const c of S.cores){const g=new Group();g.position.set(c.x,c.y,c.z);const col=c.o.color;B(5,.8,5,0x73787d,0,.4,0,g);const b=B(3.2,4.4,3.2,mat(col,{emissive:col,emissiveIntensity:.25}),0,3,0,g);C(.12,.12,16,0xe8e8e2,0,10,0,g);const f=B(3.4,1.8,.08,mat(col,{emissive:col,emissiveIntensity:.35}),1.75,17,0,g);g.b=b;g.f=f;bake(g,'core');scene.add(g);coreM.push(g)}
   const P=S.player,o=map.outposts[seat],w=S.lane(seat,S.rivals(seat)[0]),q=w[3];P.pos=V(lerp(o.x,w[2].x,.55),0,lerp(o.z,w[2].z,.55));P.pos.y=map.height(P.pos.x,P.pos.z);P.yaw=Math.atan2(-(wr(q.x-P.pos.x)),-(wr(q.z-P.pos.z)));S.enter(S.makeVehicle('bike',P.pos.x,P.pos.z,P.yaw));
   P.curp=P.prev=null;CP=null;S.step();camYaw=P.yaw;HN=null;HG=2;KT={};for(const g of GOALS)g.hold=0;hush();names();$('hud').style.display='block';$('cards').style.visibility='';$('start').style.display=$('end').style.display='none';running=true;last=0;acc=0;held=false;tick(performance.now());navigator.userActivation?.isActive===false?pause():lock()}
