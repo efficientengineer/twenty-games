@@ -13,7 +13,7 @@ if(cmd==='one'){const {RAPIER,g}=await import('./load.mjs'),who=F[0],s=+F[1],nw=
   const S=g.createSim(RAPIER,{map:g.buildMap(),seed:s*31,fast,fix,skill:SK}),P=S.player,I=S.input;if(!nw){P.puppet=true;P.pos.y=-30}else S.players[S.me].bot=false;
   const N0=nw?[S.me]:[0,1,2,3,4,5,6,7],R=N0.map(i=>({i,sk:SK[i],bd:{},km:[],veh:V[i],lv:{},d:[],kill:0,ev:[],lvm:[],last:0,gap10:0,gap20:0,gap30:0,dead:0})),by=new Map(R.map(r=>[r.i,r])),hp=[],fell=[],see=new Set();let ct=0;
   const HC={};S.probe=(b,k,d,sq)=>{const r=by.get(b);if(k==='c'){const h=HC[b]??=[0,0];h[sq?0:1]+=d}if(r&&!sq&&k!=='c')r.act=S.t};let fd=0;const C0=S.cores.map(c=>c.hp);
-  const tick=(r,ref)=>{const p=S.players[r.i],L=S.level(r.i);for(let n=2;n<=L;n++)r.lv[n]??=+S.t.toFixed(1);const m=S.t/60|0;if(r.lvm.length<=m)r.lvm[m]=L;
+  const tick=(r,ref)=>{if(!S.cores[r.i].alive)return;const p=S.players[r.i],L=S.level(r.i);for(let n=2;n<=L;n++)r.lv[n]??=+S.t.toFixed(1);const m=S.t/60|0;if(r.lvm.length<=m)r.lvm[m]=L;
     let hit=0;const v=nw?P.vehicle:S.vehicles.find(v=>v.bot&&v.o===r.i);
     if(!nw){if(r.v&&!r.v.alive){r.d.push([+S.t.toFixed(1),r.v.why||'?',r.by??-1,r.lh??-1]);r.v=null}else if(v&&v!==r.v){r.v=v;r.by=r.lh=null}if(r.v){r.lh=S.vh[r.v.id]??r.lh;r.by=S.tookBy?.(r.v.id)[0]??r.lh}}
     else{if(r.al&&!P.alive)r.d.push([+S.t.toFixed(1),P.why||'?',p.ko]);r.al=P.alive;if(r.v&&!r.v.alive){r.wr=(r.wr||0)+1;r.v=null}else if(v)r.v=v}
