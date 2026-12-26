@@ -383,3 +383,7 @@ Share of its time a living bot has a target, same match before and after the fix
 - Both were helicopters over a guarded place. Bots leave a fixed guard alone when it is more than 13 m above or below them, and they circled about 15 m up, so they flew round it for up to 116 s without a shot. Over a guard they now stay 7 to 10 m above it. Same two seeds and two more on the new build: the longest time without a target is 26 s (32 seats).
 - Four full matches on that build: level 10 at minute 3.5, 20 at 10.2, 30 at 17.3 (first seat 15.8, last 18.9; 31 of 32 get there). The match lasts 20.8 minutes, so 16% of it, the last three and a half minutes, is played without a new card from levels.
 - `arena.mjs` now records total XP and these times; with them the fit uses XP against the match's mean instead of the level.
+
+### G1: plain, full length, build 88e4261 (bots that keep shooting after tricks)
+100 matches (balance/G1-*.jsonl). Hovercraft 15.2 and missile pod 15.1 are the only ones past z 2; the rest lies between 10.6 (helicopter) and 13.9 (flamethrower), +-1. Changes: hovercraft health 345 to 320 (it was raised on bad data), missiles 32 to 30.
+Where a seat starts matters more: base 0 wins 4%, base 5 21%. Being worked on.
