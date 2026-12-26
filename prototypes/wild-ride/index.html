@@ -1670,7 +1670,8 @@ function createSim(RAPIER,opt={}){
       for(const v of [...S.vehicles]){if(v.parked||!v.alive)continue;const inp=v.emp?NOIN:v.driver&&P.vehicle===v?S.input:v.ai||NOIN;
         v.d.jet?jet(v,inp):DRV[v.type]?DRV[v.type](v,inp):v.d.heli?fly(v,inp):drive(v,inp);v.lastV=v.body.linvel()}
       world.step();
-      for(const v of [...S.vehicles]){if(v.parked||!v.alive)continue;const a=v.body.linvel(),dy=a.y-v.lastV.y+TUNE.gravity*h,dv=len(V(wr(a.x-v.lastV.x),dy*(dy>0&&v.upY>.6&&!v.d.heli?.3:1),wr(a.z-v.lastV.z)));if(DRV[v.type]?.hit){DRV[v.type].hit(v,a);continue}v.hitAcc=(v.hitAcc||0)*.82+dv;
+      for(const v of [...S.vehicles]){if(v.parked||!v.alive)continue;{const w=v.body.angvel(),l=len(w);if(l>14)v.body.setAngvel(mul(w,14/l),true)} // no hit sends it whirling
+        const a=v.body.linvel(),dy=a.y-v.lastV.y+TUNE.gravity*h,dv=len(V(wr(a.x-v.lastV.x),dy*(dy>0&&v.upY>.6&&!v.d.heli?.3:1),wr(a.z-v.lastV.z)));if(DRV[v.type]?.hit){DRV[v.type].hit(v,a);continue}v.hitAcc=(v.hitAcc||0)*.82+dv;
         if(v.d.jet){if(v.hot&&v.hitAcc>10)explodeVehicle(v,'crash');continue}
         if(v.hitCool>0){v.hitCool-=h;continue}
         if(v.loose&&v.hitAcc>7&&S.t>v.loose-5.7){explodeVehicle(v,'crash');continue}
