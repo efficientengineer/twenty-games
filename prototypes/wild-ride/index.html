@@ -3,7 +3,9 @@
 <title>Wild ride</title>
 <meta name="claude:search" content="A rough 3D multiplayer game prototype: eight drivers on a world that wraps around. You start on a bike, pick a weapon, and every level is a choice of cards: how you move, what you drive, and later troops that march on your neighbours. Objectives give augments in gold, silver and bronze. Last base standing wins.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#9cc3dc;color:#fff;font:500 18px/1.25 "Barlow Condensed","Arial Narrow",Arial,sans-serif;user-select:none;-webkit-user-select:none}
@@ -89,7 +91,7 @@ ul.goal{margin:0 0 18px;padding-left:20px;font-size:20px;line-height:1.5}p.goal{
 <div id="hud"><div id="low"></div><div id="hurt"></div>
 <div id="tl"><div id="clock"></div><div id="log"></div></div><div id="say" class="box" aria-live="polite"><span></span><b></b></div><div id="near"></div><div id="fuse"></div><div id="dart" class="box"><i></i><span></span><b></b><em></em></div><div id="far"></div><div id="ping"><i></i><span></span><b></b></div>
 <canvas id="compass" width="1120" height="128"></canvas>
-<div id="tr" class="box"><canvas id="mini" width="580" height="580"></canvas><div id="mkey"><kbd>Tab</kbd></div></div><div id="comb"></div><div id="hint" class="box" style="display:none"></div><canvas id="big" width="1400" height="1400"></canvas><div id="sched" class="box"></div><div id="mine" class="box bld"></div>
+<div id="tr" class="box"><canvas id="mini" width="580" height="580"></canvas><div id="mkey"><kbd>Tab</kbd></div></div><div id="comb"></div><div id="hint" class="box" style="display:none"></div><canvas id="big" width="1" height="1"></canvas><div id="sched" class="box"></div><div id="mine" class="box bld"></div>
 <svg id="cross" viewBox="0 0 26 26"><path d="M13 2v7M13 17v7M2 13h7M17 13h7" stroke="#fff" stroke-width="2"/><circle cx="13" cy="13" r="1.4" fill="#fff"/></svg><svg id="hitm" viewBox="-30 -30 60 60"><path class="b" stroke-width="8" d="M-19-19l9 9M19-19l-9 9M-19 19l9-9M19 19l-9-9"/><path stroke-width="4.500" d="M-19-19l9 9M19-19l-9 9M-19 19l9-9M19 19l-9-9"/></svg><div id="kr"></div><div id="took"></div><div id="dirs"></div><div id="rng"></div><div id="pcd"><i></i></div><div id="xp"></div><div id="toast" aria-live="polite"></div>
 <div id="msgs"></div><div id="prompt"></div>
 <div id="bl" class="box"><div id="own"></div><div id="lvb"><b id="lvn">1</b><div class="bar" id="xpb"><i></i></div></div><div id="hps"><span id="hpi"></span><div class="bar" id="hpb"><i></i></div><b id="hpt"></b><span class="vh" id="vhi"></span><div class="bar vh" id="vhb"><i></i></div><b class="vh" id="vht"></b><span class="vh" id="bsi"></span><div class="bar vh" id="boostb"><i></i></div></div></div>
@@ -104,7 +106,7 @@ ul.goal{margin:0 0 18px;padding-left:20px;font-size:20px;line-height:1.5}p.goal{
 <div id="spr"><div><b id="spdh"></b><pre id="spdt"></pre><button id="spdx">Close</button></div></div>
 <div id="paused"><div><span class="desk">Click to play</span><span class="phone">Tap to play</span><small id="ptxt"></small><div class="box bld" id="pbld"></div><div class="box"><p class="phone">Left thumb: drive, and the Fire button above it. Right thumb: drag to look, also while you hold a button. The icons by the left Fire button: one swaps weapons, the other is your special. Tap it, aim, tap Use.</p><p class="desk"><b>On foot</b> <span id="hfoot"></span></p><p class="desk"><b id="hrn">Bike</b> <span id="hride"></span></p><label class="set" style="margin-bottom:14px">Sound <input id="vol" type="range" min="0" max="100"><span id="volt"></span></label><button id="vce" class="alt"></button><button id="sav" class="alt"></button><button id="shk" class="alt"></button><button id="mtb" class="alt">Fight report</button> <button id="spt" class="alt">Speed test (ends this match)</button> <button id="quit" class="alt"></button></div><pre id="mt"></pre></div></div>
 <div id="end"><div><h2></h2><pre></pre><button id="again">Play again</button><button id="endfree" class="alt">Back to the start</button></div></div>
-<div id="tune"></div><div id="fail"><div></div></div><div id="load">Loading the 3D and physics engines…</div>
+<div id="tune"></div><div id="fail"><div></div></div><div id="load">Loading…</div>
 <script>
 // ===== GAME RULES. No drawing in here: bots run this file's functions without graphics. =====
 const TUNE = {
@@ -1206,7 +1208,7 @@ function buildMap(){
   // every base is 413 m from both. Three roads of 316 m join each to its neighbours. Between the two rings lie two squares of four bases: one holds the island, the other the camp with the sky island over it.
   // Camp and island always offer the same things at the same time, 223 m from the bases around them, so every base has one of the two next door. The mountain and crater are for all eight
   const CELL=2.5,N=SIZE/CELL,W=N+1,HALF=SIZE/2,R=rng(7),TOP=42;
-  const perm=Array.from({length:4096},()=>R()),md=i=>(i%N+N)%N;
+  const perm=Array.from({length:4096},()=>R()),md=i=>i>=0&&i<N?i:(i%N+N)%N;
   // smooth noise with n waves across the world, so it joins up at the seams
   const vn=(n,x,z,s=0)=>{x=x/SIZE*n;z=z/SIZE*n;const xi=Math.floor(x),zi=Math.floor(z),f=x-xi,g=z-zi,m=a=>(a%n+n)%n,p=(a,b)=>perm[(m(a)*73+m(b)*911+s*157)%4096];
     const u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(p(xi,zi),p(xi+1,zi),u),lerp(p(xi,zi+1),p(xi+1,zi+1),u),v)*2-1};
@@ -2754,7 +2756,8 @@ let THREE,RAPIER;
 try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')))throw 0}catch{fail('This page needs WebGL 2, and this browser did not start it. Try another browser or turn on hardware acceleration.');throw new Error('no webgl')}
 try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js')}catch(e){fail('The 3D library (three.js) did not load. Check the connection and reload.');throw e}
 // Rapier frees its own small objects. Without a FinalizationRegistry it doesn't also tell the garbage collector about every one of them
-try{const F=globalThis.FinalizationRegistry;globalThis.FinalizationRegistry=undefined;try{RAPIER=await import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs')}finally{globalThis.FinalizationRegistry=F}RAPIER=RAPIER.default?.World?RAPIER.default:RAPIER;const w=console.warn;console.warn=()=>{};await RAPIER.init();console.warn=w}catch(e){fail('The physics engine (Rapier) did not start. Check the connection and reload.');throw e}
+// It is most of the download, so the world is built meanwhile. Who presses Play before it is there waits for it
+const RP=(async()=>{let R;try{const F=globalThis.FinalizationRegistry;globalThis.FinalizationRegistry=undefined;try{R=await import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs')}finally{globalThis.FinalizationRegistry=F}R=R.default?.World?R.default:R;const w=console.warn;console.warn=()=>{};await R.init();console.warn=w;RAPIER=R}catch(e){fail('The physics engine (Rapier) did not start. Check the connection and reload.');throw e}})();
 const LOW=new URLSearchParams(location.search).has('low');let TOUCH=matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('touch');document.body.classList.toggle('touch',TOUCH);
 const {Color,Vector3,Quaternion,Group,Mesh,Object3D}=THREE;
 // three.js draws every see-through shape with two sides twice and looks its shader up again each time. Once is enough here
@@ -2835,11 +2838,11 @@ function paintGround(){tc.width=tc.height=TX;
   // fields
   for(const [x,z,w,d,a] of map.fields){const [X,Y]=P(x,z);c.fillStyle=a;c.fillRect(X,Y,w*k,d*k);c.strokeStyle='#0002';c.lineWidth=.5*k;for(let i=0;i<w;i+=2.2){c.beginPath();c.moveTo(X+i*k,Y);c.lineTo(X+i*k,Y+d*k);c.stroke()}}
   // steep ground turns to rock
-  const im=c.getImageData(0,0,TX,TX),D=im.data,st=TX/map.N;
+  const rk=document.createElement('canvas');rk.width=rk.height=map.N;const rc=rk.getContext('2d'),im=rc.createImageData(map.N,map.N),D=im.data; // one dot a square, laid over the grass
   for(let z=0;z<map.N;z++)for(let x=0;x<map.N;x++){const wx=x*map.CELL-map.HALF+1.2,wz=z*map.CELL-map.HALF+1.2,n=map.nfast(x,z).y,h=map.hfast(wx,wz),q=map.cells.reduce((m,c)=>c.m?m:Math.min(m,Math.hypot(wx-c.x,wz-c.z)),99);
     let t=sstep(.92,.78,n)*.85,cr=150,cg=138,cb=112;if(h>30){t=Math.max(t,sstep(30,37,h)*.9);cr=188;cg=186;cb=180}if(q<60){t=sstep(60,46,q)*.92;cr=206;cg=160;cb=112}if(h<2.6&&q>60){t=Math.max(t,sstep(2.6,.8,h)*.9);cr=196;cg=178;cb=128}if(t<=0)continue;
-    for(let j=0;j<st;j++)for(let i=0;i<st;i++){const o=((z*st+j|0)*TX+(x*st+i|0))*4;D[o]=lerp(D[o],cr,t);D[o+1]=lerp(D[o+1],cg,t);D[o+2]=lerp(D[o+2],cb,t)}}
-  c.putImageData(im,0,0);c.lineCap='round';c.lineJoin='round';
+    D.set([cr,cg,cb,t*255],(z*map.N+x)*4)}
+  rc.putImageData(im,0,0);c.imageSmoothingEnabled=false;c.drawImage(rk,0,0,TX,TX);c.imageSmoothingEnabled=true;c.lineCap='round';c.lineJoin='round';
   const line=(p,w,col,dash)=>{c.strokeStyle=col;c.lineWidth=w*k;c.setLineDash((dash||[]).map(d=>d*k));for(const [ox,oy] of T9){c.beginPath();p.pts.forEach((s,i)=>{const [x,y]=P(s.x,s.z);c[i?'lineTo':'moveTo'](x+ox*TX,y+oy*TX)});c.stroke()}c.setLineDash([])};
   const each=(t,f)=>map.paths.filter(p=>p.type===t).forEach(f);
   each('trail',p=>{line(p,5.5,'#a99b6455');line(p,3.6,'#b39d6a');line(p,.5,'#94804f')});
@@ -3095,7 +3098,7 @@ function hitFrame(dt){lowCue(dt);const H=$('hitm').style,R=$('kr').style,F=HF;F.
 const hinted={};let xpN=0,xpT=0,tkT=0,lvT=0,gunK=0,hurtA=0;
 const vyaw=v=>{const f=qrot(v.q,V(0,0,-1));return Math.atan2(-f.x,-f.z)},heading=v=>v.air>.12&&!v.d.heli&&Math.hypot(v.vel.x,v.vel.z)>4?Math.atan2(-v.vel.x,-v.vel.z):vyaw(v);
 $('mtb').onclick=e=>{e.stopPropagation();const m=$('mt'),on=m.style.display!=='block';m.style.display=on?'block':'none';$('paused').classList.toggle('rep',on);if(on){m.textContent=!window.S?'Start a match first.':S.auth?S.report():'The player who started the match has the report.';if(S?.auth)navigator.clipboard?.writeText(S.report()).catch(()=>{})}};$('mt').onclick=e=>e.stopPropagation();
-function end(k){ended=true;setPlacing(null);const s=S.stats;names();$('end').querySelector('h2').textContent=k==='won'?'Your base stands':S.players[S.winner].name+' won';
+function end(k){ended=true;overT=S.t;setPlacing(null);const s=S.stats;names();$('end').querySelector('h2').textContent=k==='won'?'Your base stands':S.players[S.winner].name+' won';
   $('end').querySelector('pre').textContent='Fell, in order: '+(s.lostCores.map(i=>S.players[i].name).join(', ')||'nobody')+'.\nThe match took '+Math.round(S.t/60)+' minutes.\nPrizes: '+S.players.map(p=>p.name+' '+p.got).join(', ')+'.\nLevels: '+S.players.map(p=>p.name+' '+S.level(p.i)).join(', ')+'.\nKills: '+S.players.map(p=>p.name+' '+p.kills).join(', ')+'.';$('again').textContent=NET.on?'Back to the lobby':'Play again';$('endfree').style.display=NET.on?'none':'';
   setTimeout(()=>{if(!ended)return;held=false;$('paused').style.display='none';$('end').style.display='grid';document.exitPointerLock?.()},1800)}
 // ---- tuning
@@ -3198,12 +3201,14 @@ const _t4=new THREE.Matrix4();
 // phones draw 60 times a second at most, 30 with the battery saver or when they can't hold 60 (HALF). A whole number of screen refreshes each, so it stays even: 45 on a 90 Hz screen. A paused game stands still: a few pictures a second will do
 let SAVE=false;try{SAVE=localStorage.getItem('wr-save')==='1'}catch{}let rfN=0,rfL=0,rfH=16.7,rfB=16.7,AIM=60;const rfD=[],hops=(h,cap)=>Math.max(1,Math.ceil(1000/h/cap-.15));
 let TEST=null;
-function frame(now){requestAnimationFrame(frame);if(window.HOLD)return;rfD.push(now-rfL);rfL=now;if(rfD.length>40){rfH=Math.max(4,rfD.sort((a,b)=>a-b)[20]);rfD.length=0;rfB=Math.max(6,Math.min(rfB,rfH))}
-  const still=S&&!NET.on&&held,cap=still?8:(!running||ended)&&TOUCH?30:SAVE||TOUCH&&S&&!S.player.alive&&!TEST||HALF&&TOUCH?30:TOUCH?60:0;if(cap&&++rfN<hops(rfH,cap))return;rfN=0;AIM=cap?1000/rfB/hops(rfB,cap):48;const t=performance.now();TEST?.go(now);tick(now);const w=performance.now()-t;cpuT+=(w-cpuT)*.05;TEST?.add(now,w)}
+function frame(now){
+  // a still picture needs no 60 calls a second: ten, so that going on is felt at once
+  const still=S&&!NET.on&&!TEST&&(held||ended&&S.t>overT+4);if(still)setTimeout(()=>requestAnimationFrame(frame),100);else requestAnimationFrame(frame);if(window.HOLD)return;if(still)rfD.length=0;rfD.push(now-rfL);rfL=now;if(rfD.length>40){rfH=Math.max(4,rfD.sort((a,b)=>a-b)[20]);rfD.length=0;rfB=Math.max(6,Math.min(rfB,rfH))}
+  const looks=S&&!TEST&&(!S.player.alive||$('big').style.display==='block'||OF&&(S.player.vehicle?.speed||0)<3),cap=still?3:!running||ended?TOUCH?20:30:SAVE||TOUCH&&(looks||HALF)?30:TOUCH?60:0;if(cap&&++rfN<(still?3:hops(rfH,cap)))return;rfN=0;AIM=cap?1000/rfB/hops(rfB,cap):48;const t=performance.now();TEST?.go(now);tick(now);const w=performance.now()-t;cpuT+=(w-cpuT)*.05;TEST?.add(now,w)}
 let SHK=1;try{SHK=+(localStorage.getItem('wr-shake')??(matchMedia('(prefers-reduced-motion:reduce)').matches?0:1))}catch{}
 // too slow for 3 seconds: something gives way. First what nobody sees (fewer dots when the card is slow, slower maps and fewer far units when the scripts are, cpuT), then every second picture, and only if 30 can't be held either shadows and sharpness: a steady 30 looks calmer than a jumping 45 and saves battery, a blurry picture is seen all the time
 // back to 60 for a try after two quiet minutes. Not held for five minutes: down again, and twice as long to the next try, so it never flips back and forth
-let HALF=false,quiet=0,WAITS=120,tryT=0;function pace(bad,now){
+let overT=0,HALF=false,quiet=0,WAITS=120,tryT=0;function pace(bad,now){
   if(!bad){slow=0;if(++quiet>=300&&tryT){tryT=0;WAITS=120}if(HALF&&!SAVE&&quiet>=WAITS&&cpuT<11){HALF=false;tryT=now;quiet=0;fpsN=fpsT=0}return}
   if(++slow<3)return;slow=quiet=0;const cpu=cpuT>660/AIM;
   if(tryT){tryT=0;HALF=true;WAITS=Math.min(1920,WAITS*2)}else if(cpu&&!LITE)lite(1);else if(!cpu&&!q)setQ(1);else if(TOUCH&&!HALF&&!SAVE)HALF=true;else if(cpu&&LITE<2)lite(2);else if(q<3)setQ(q+1)}
@@ -3217,7 +3222,7 @@ document.addEventListener('visibilitychange',()=>{if(A.on)document.hidden&&(!NET
 window.CAM=cam;window.RENDERER=renderer;window.PACE=()=>({q,LITE,HALF,AIM:Math.round(AIM),FPS:Math.round(FPS),WAITS,cpu:+cpuT.toFixed(1)});window.INFO=()=>JSON.stringify(renderer.info.render);window.TICK=tick;function tick(now){const dt=clamp(last?(now-last)/1000:.016,0,.1);last=now;
   fpsN++;fpsT+=(now-(frame.l??now))/1000;frame.l=now;if(fpsT>1){window.FPS=fpsN/fpsT;if(running&&!LOW&&!window.HOLD&&document.hasFocus()&&!held&&S?.player.alive)pace(FPS<AIM*.92,now);else slow=0;fpsN=fpsT=0}
   if(!S){idle(now);return}
-  const paused=!NET.on&&!TEST&&(held||running&&!ended&&!(locked||dragMode)&&$('tune').style.display!=='block');if(!running&&S&&!ended){idle(now);return}let a=1;
+  const paused=!NET.on&&!TEST&&(held||ended&&S.t>overT+4||running&&!ended&&!(locked||dragMode)&&$('tune').style.display!=='block');if(!running&&S&&!ended){idle(now);return}let a=1;
   if(!paused){acc+=dt;let n=0;while(acc>=S.DT&&n<6){readInput();S.step();netStep();acc-=S.DT;n++;while(S.events.length)handle(S.events.shift());if(!S)return}if(acc>S.DT)acc=0;a=acc/S.DT}
   draw(dt,a,paused);hud(dt);if((swT+=dt)>8){swT=0;sweep()}}
 let swT=0;
@@ -3474,7 +3479,7 @@ const D0=150,D1=SIZE*Math.SQRT1_2,DOMES={},dome=W=>DOMES[W]??=(()=>{const big=W>
   const a=Float32Array.from(U),b=Float32Array.from(B),id=Uint32Array.from(I),lv=Uint8Array.from(L);
   return{A,squash,draw(cx,cz,yaw){const C=Math.cos(yaw),Q=Math.sin(yaw),ox=cx+ME+SIZE*2,oz=cz+ME+SIZE*2;for(let k=0;k<id.length;k++){const l=lv[k],w=SIZE>>l,X=((ox+a[k]*C+b[k]*Q)|0)%SIZE>>l,Z=((oz-a[k]*Q+b[k]*C)|0)%SIZE>>l;out[id[k]]=mip[l][Z*w+X]}x.putImageData(im,0,0);return c}}})();
 const mapYaw=()=>{const f=cam.getWorldDirection(v3);return Math.atan2(-f.x,-f.z)};
-const drawBig=()=>{const b=$('big');if(b.width<1400)b.width=b.height=1400;drawMap(b.getContext('2d'),1400,1.15,1)};
+const drawBig=()=>{const b=$('big');if(b.width<9){b.width=b.height=TOUCH?1000:1400;if(TOUCH)b.getContext('2d').scale(1/1.4,1/1.4)}drawMap(b.getContext('2d'),1400,1.15,1)};
 function drawMap(c,W,z,big,Q0){const H=W/2,RR=H-12,dm=dome(W),yaw=Q0?Q0.yaw:mapYaw(),C=Math.cos(yaw),Q=Math.sin(yaw),k=dm.A*RR/D0,pt=(x,y)=>{const a=wr(x-me.x),b=wr(y-me.z),d=Math.hypot(a,b)||1,m=dm.squash(d)*RR/d;return[H+(a*C-b*Q)*m,H+(a*Q+b*C)*m]},turn=(x,z,ux,uz)=>{const [a,b]=pt(x-ux*4,z-uz*4),[d,e]=pt(x+ux*4,z+uz*4);return Math.atan2(e-b,d-a)},me=Q0||S.player.pos,far=(x,y)=>Math.hypot(wr(x-me.x),wr(y-me.z)),IN=(x,y,m=300)=>big||far(x,y)<m,Z=(x,y)=>z*(1.06-.4*dm.squash(far(x,y))**2);c.lineJoin='round';c.textAlign='center';c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(H,H,RR,0,7);c.clip();c.drawImage(Q0?Q0.c:dm.draw(wr(me.x),wr(me.z),yaw),H-RR,H-RR,2*RR,2*RR);
   {const g=c.createRadialGradient(H*.8,H*.7,RR*.05,H,H,RR);g.addColorStop(0,'#ffffff24');g.addColorStop(.55,'#ffffff06');g.addColorStop(.8,'#00000020');g.addColorStop(1,'#000806b0');c.fillStyle=g;c.fillRect(0,0,W,W)}c.restore();
   c.strokeStyle='#10181f';c.lineWidth=W/58;c.beginPath();c.arc(H,H,RR,0,7);c.stroke();c.strokeStyle='#a9b5ab';c.lineWidth=W/190;c.stroke();
@@ -3836,7 +3841,7 @@ function testEnd(b){const T=TEST;TEST=null;for(const k of ['KeyW','KeyA','KeyD']
   LITE=b[1];HALF=b[2];setQ(b[0])}
 $('spt').onclick=e=>{e.stopPropagation();speedTest()};$('spt0').onclick=()=>speedTest();$('spdx').onclick=()=>{$('spr').style.display='none'};
 function leaveMatch(out){hush();$('cards').style.visibility='hidden';running=false;ended=false;$('hud').style.display=$('end').style.display=$('paused').style.display='none';held=false;document.exitPointerLock?.();if(NET.on){NET.host=false;NET.seats=Array(NP).fill(0);NET.j=Date.now();NET.room.presence({s:null,m:null,c:null,j:NET.j});if(out)$('lback').onclick()}$('start').style.display='grid'}
-$('online').onclick=goOnline;$('solo').onclick=()=>{audio();NET.on=false;newGame(0,true)};$('lback').onclick=()=>{NET.on=false;NET.room?.presence({in:null});$('lobby').style.display='none';$('modes').style.display='block'};
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(RAPIER||!b)return;e.stopImmediatePropagation();if(b.was)return;b.was=b.textContent;b.textContent='Loading…';RP.then(()=>{b.textContent=b.was;b.was='';if(RAPIER)b.click()})},true);$('online').onclick=goOnline;$('solo').onclick=()=>{audio();NET.on=false;newGame(0,true)};$('lback').onclick=()=>{NET.on=false;NET.room?.presence({in:null});$('lobby').style.display='none';$('modes').style.display='block'};
 $('again').onclick=()=>NET.on?leaveMatch():newGame(0,true);$('endfree').onclick=()=>{leaveMatch()};
 // ---- start screen: a slow look over the valley
 const VW=(()=>{const c=map.cells[0],d=(r,a)=>({x:c.x+Math.cos((c.a+a)*DEG)*r,z:c.z+Math.sin((c.a+a)*DEG)*r}),e=d(150,186),p=d(141,184);return{c,e,p}})();
@@ -3848,5 +3853,5 @@ function idle(now){const t=now/1000,{e,p,c}=VW;cam.position.set(e.x+Math.sin(t*.
 $('load').style.display='none';$('start').style.display='grid';saver(SAVE);unitMesh('runner',256);
 // one of every kind of paint that comes up later, never thrown away: so no shader is built, or built again, in the middle of a fight
 {const g=new THREE.BoxGeometry(1,1,1),b=o=>new THREE.MeshBasicMaterial(o),W=new Group();g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(72),3));for(const m of [b({fog:false}),b({transparent:true,depthWrite:false,side:2,fog:false,toneMapped:false}),b({transparent:true,side:2,fog:false}),b({transparent:true,side:2}),b({transparent:true}),b({side:2}),glow(0xffffff,.5),flame(0xffffff,.5),mat(0xffffff,{flatShading:true,fog:false}),mat(0xffffff,{flatShading:true}),mat(0xffffff,{flatShading:true,vertexColors:true}),mat(0xffffff,{side:2}),IM])W.add(new Mesh(g,m));W.visible=false;scene.add(W)}
-renderer.compile(scene,cam);window.READY=true;requestAnimationFrame(frame);
+renderer.compile(scene,cam);requestAnimationFrame(frame);RP.then(()=>{window.READY=true});
 </script></body></html>
