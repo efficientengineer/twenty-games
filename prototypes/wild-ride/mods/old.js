@@ -51,7 +51,7 @@ MOD('old',{
       hard:{hit(i,s,k,o,p,D){const see=new Set([o]);let at=p;for(let n=R(i,'pinball')?5:2;n--;){let q=null,M=26;foesNear(i,at.x,at.z,26,(k,e,x,z)=>{if(k==='c'||see.has(e))return;const l=Math.hypot(wr(x-at.x),wr(z-at.z));if(l<M){const c=spotOf([k,e]);if(c&&open(at.x,at.y+.6,at.z,c,1)){M=l;q=[k,e,c]}}});if(!q)return;see.add(q[1]);ev('zap',{o:at,e:{x:q[2].x,y:q[2].y,z:q[2].z},t:i});deal(i,q[0],q[1],D*.6,'gun');at=q[2]}}},
       blastr:{stat(i,s){s.dmg*=.72},hit(i,s,k,o,p,D){ev('boom',{p,r:1.6});area(i,p,4.5,D*.65,s)}},
       // flamethrower
-      fball:{stat(i,s){s.dmg*=4.3;s.rate*=.16;s.range=75;s.bot=48;s.rad=4;s.v0=70;s.lift=1;s.g=5;s.lob=1},
+      fball:{stat(i,s){s.dmg*=4.3;s.rate*=.16;s.range=75;s.bot=48;s.vs=[.8,.5];s.rad=4;s.v0=70;s.lift=1;s.g=5;s.lob=1},
         fire({s,o,d}){S.shots.push({...lob(o,d,s),dmg:s.dmg,r:s.rad,s,fb:1});ev('thump')},aid:()=>null,
         hit(i,s,k,o,p,D){if(!'evp'.includes(k))return;const id=k+(k==='p'?o:o.id)+'_'+i;if(S.burn.has(id))deal(i,k,o,D*.8);lit(i,k,o,9*atkOf(i),4,s.k)}},
       blue:{stat(i,s){s.range*=2.2;s.bot*=2.1;s.thin=.4;s.dmg*=1.1}},
@@ -64,7 +64,7 @@ MOD('old',{
       airst:{stat(i,s){if(airOf(i))s.fast+=1}},
       rjump:{stat(i,s){s.dmg*=1.25},burst(i,s,p,r){const v=rideOf(i);if(i!==S.me||!v)return;const X=wr(v.pos.x-p.x),Y=v.pos.y+1-p.y,Z=wr(v.pos.z-p.z),l=Math.hypot(X,Y,Z)||1;if(l<r+3)kick(v,mul(V(X/l*.7,-0+Math.max(.8,Y/l),Z/l*.7),-1.7*(1.2-l/(r+3)*.6)/v.d.shove))}},
       prox:{stat(i,s){s.prox=5;s.rad*=1.15;s.dmg*=1.3}},
-      bouncer:{stat(i,s){s.bn=2;s.dmg*=.72},shot(i,s,o,d,v){}},
+      bouncer:{stat(i,s){s.bn=2;s.vs=[2.4,.4];s.dmg*=.72},shot(i,s,o,d,v){}},
       barrage:{stat(i,s){s.shots=5;s.dmg*=.7;s.rate*=.75;s.bw=2.6}},
       // bike
       showoff:{trick(i){H(i,'sho').t=S.t+8},stat(i,s){if(H(i,'sho').t>S.t)s.dmg*=1.6}},
