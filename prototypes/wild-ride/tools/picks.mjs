@@ -3,7 +3,7 @@
 import {RAPIER,g} from './load.mjs';const A=process.argv.slice(2),o=k=>+(A.find(a=>a.startsWith(k+'='))||'').split('=')[1],M=o('min')||8,C=g.CARDS;
 const S=g.createSim(RAPIER,{map:g.buildMap(),seed:+A[0]*31,fast:1});S.player.puppet=true;S.player.pos.y=-30;const P=S.players,me=S.me;
 const BIG='jugger berserk siege over'.split(' '),NEW='multi chain burn boom turret trail pulse runner brute flyer hunter gyank iboom tesla quake phoenix moon kami steal walkers'.split(' '),AGAIN='multi chain walkers'.split(' '),
-  kind=(k,n)=>'mv veh sp wa va'.includes(C[k].t)?'N':C[k].t==='gun'?n&&!(n===3&&C[k].e)?'s':'N':NEW.includes(k)&&(!n||AGAIN.includes(k))?'N':BIG.includes(k)?'B':'s';
+  kind=(k,n)=>'mv veh sp wa va'.includes(C[k].t)?C[k].t==='sp'&&n?'s':'N':C[k].t==='gun'?n&&!(n===3&&C[k].e)?'s':'N':NEW.includes(k)&&(!n||AGAIN.includes(k))?'N':BIG.includes(k)?'B':'s';
 const L=P.map(()=>[]),was=P.map(p=>({...p.ca})),H=P.map(()=>null),val={N:2,B:1,s:0};
 while(S.t<M*60&&S.phase==='play'){P[me].pkT=1e9;for(const p of P){const T=S.tok(p.i);const id=T&&p.pn+T.k+(T.r??'');if(T&&H[p.i]?.id!==id){const l=S.offer(p.i).l;H[p.i]={id,pn:p.pn,T,at:S.t,lv:S.level(p.i),l:l.map(k=>[k,kind(k,p.ca[k]||0)])}}}
   const h=H[me];if(h&&h.pn===P[me].pn&&S.t>h.at+1.5&&h.l.length){const b=[...h.l].sort((x,y)=>val[y[1]]-val[x[1]])[0];S.pick(b[0])}
