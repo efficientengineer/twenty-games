@@ -56,7 +56,7 @@ static void draw(F now){F dT=clamp(now-DR.T,0,.05);DR.T=now;Player*p=&P;F as=(F)
       e[1]+=2.35;ww=-dot(z,e);rTag[i][0]=(dot(x,e)*f/as/ww*.5+.5)*vw;rTag[i][1]=(.5-dot(y,e)*f/ww*.5)*vh;rTag[i][2]=ww;}
     int c=0,at_[5];FOR(i,5){at_[i]=c;memcpy(PCa+c*20,PC[i],nPC[i]*80);c+=nPC[i];}memcpy(PCa+c*20,sh_,nS*80);gsub(B_PI,0,PCa,(c+nS)*80);
     gprog(G_PIECE);vao(V_PM);// on the ice all six stay close together: the others get coarser limbs
-    if(THM!=T_ICE)n1=nPC[1];FOR(i,5)if(nPC[i]){inst(at_[i]);dai(TRIS,PMat[i],PMat[i+1]-PMat[i],i==1?n1:nPC[i]);}if(nPC[1]>n1){inst(at_[1]+n1);dai(TRIS,PMat[6],PMat[7]-PMat[6],nPC[1]-n1);}
+    if(THM!=T_ICE)n1=nPC[1];FOR(i,5)if(nPC[i]){int j=i==3&&THM==T_DIRT?6:i;inst(at_[i]);dai(TRIS,PMat[j],PMat[j+1]-PMat[j],i==1?n1:nPC[i]);}if(nPC[1]>n1){inst(at_[1]+n1);dai(TRIS,PMat[6],PMat[7]-PMat[6],nPC[1]-n1);}
     if(w>.5){DR.x=dot(x,q)*f/as/w*.5+.5;DR.y=.5-dot(y,q)*f/w*.5;}
     cap(BLEND,1);dmask(0);cap(CULL,0);inst(c);dai(TRIS,PMat[5],60,nS);
     // the burning track: a ribbon of the last places the board has been

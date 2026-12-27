@@ -5,7 +5,7 @@ static const Course C_ICE_[2]={
 #include "ice_world.h"
 // bt: how long the stick has been back; e: edges, -1..1; ln: how far he leans; sk: how much the skates slide; ph: where the legs are, half a turn is one push; rm: how well the stick keeps time with them, tc: since its last swing, sd: to which side; w: push shown, crs: crossing over, tu: tuck, br: stop, gt: since the landing; wl: since the boards; cv: the hollow under him
 static struct{F bt,bo,e,ln,sk,ph,rm,tc,w,crs,tu,br,gt,wl,dr,wk;int sd,fly,hold;}IC;
-static SM void ez(F*a,F b,F k){*a+=(b-*a)*(1-exp(-k));}
+static SM void icEz(F*a,F b,F k){*a+=(b-*a)*(1-exp(-k));}
 static SM F imet(F k,F x){return k*x>0?1+k*x:1/(1+fabs(k*x));}
 // YD: how long each of the others still keeps away after a touch
 // the coach's first picture, the stick from side to side, comes back here in the time of the legs, until that has worked once
@@ -35,7 +35,7 @@ static void iceMove(F dt){F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp
     // swinging the stick from side to side sets the pace of the legs: a push lasts about half a second
     if(sd_&&sd_!=IC.sd){int ok=IC.sd&&IC.tc>.2&&IC.tc<.85;IC.rm=ok?mn(1,IC.rm+.3):IC.rm*.5;if(ok)IC.ph=sd_>0?PI:0;IC.sd=sd_;IC.tc=0;if(IC.rm>.85&&!beat_){beat_=1;won_(0,2);}}if(IC.tc>.85)IC.rm=mx(0,IC.rm-1.6*dt);
     // edges: with the stick let go he follows an easy bend by himself, no more. Over the limit the skates let go: he slides wide and loses speed
-    ez(&IC.e,sx*(1-.5*IC.rm*(IC.tc<.6)),9*dt);if(P.press)IC.e=P.bal*.35+sx*.2;F al=IC.e*Am*1.12+clamp(need-psi*l*2.2,-6.5,6.5)*(1-fabs(IC.e));
+    icEz(&IC.e,sx*(1-.5*IC.rm*(IC.tc<.6)),9*dt);if(P.press)IC.e=P.bal*.35+sx*.2;F al=IC.e*Am*1.12+clamp(need-psi*l*2.2,-6.5,6.5)*(1-fabs(IC.e));
     IC.sk=clamp(IC.sk+(fabs(al)>Am&&IC.bo==0&&l>8?1.8:-4)*dt,0,1);al*=1-.2*IC.sk;F w=clamp(al/mx(l,1),-3.2,3.2);{F W_=ihw(k)-.5,f=.12+ss(5,10,l)*1.2;psi=clamp(psi+w*dt,-mn(1.3,f+.3*mx(0,P.x+W_)),mn(1.3,f+.3*mx(0,W_-P.x)));}
     // leaning on the boards he scrapes along them, and it costs
     int sc=psi*IC.bo>0;if(sc)psi=0;
@@ -43,25 +43,25 @@ static void iceMove(F dt){F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp
     // the legs: strong from a standstill, nothing left at top speed. In time with the stick they reach further, and stepping over in a bend pushes too
     if(go){dv=4.6*fabs(sin(IC.ph))*mx(0,1-l/18.7)+6.4*IC.rm*mx(0,1-l/25);}if(c)dv+=2.6*mx(0,1-l/23);if(low&&cv>0)dv+=mn(3,cv*.12);if(bst>0||SC.on)dv+=2.6;
     // right behind somebody the air is thin
-    F dr=1;if(rLen)FOR(i,NRV){F d=rv[i].q-rGo();if(d>1.4&&d<9&&fabs(rv[i].x-P.x)<1.1)dr=.7;}ez(&IC.dr,dr,5*dt);
+    F dr=1;if(rLen)FOR(i,NRV){F d=rv[i].q-rGo();if(d>1.4&&d<9&&fabs(rv[i].x-P.x)<1.1)dr=.7;}icEz(&IC.dr,dr,5*dt);
     dv-=.12+l*l*(tuck?.0062:.0076)*IC.dr*(1-.05*UP_[0])+IC.sk*4.5+(br?12:0)+(sc?mn(1.6,l*.14):0);l=mx(0,l+dv*dt);v[0]=l*sin(psi);v[2]=l*cos(psi);v[1]=-(n[0]*v[0]+n[2]*v[2])/n[1];
-    F ta=psi+(br?(psi+IC.e<0?-1.2:1.2):clamp(IC.e*.12+sgn(IC.e)*IC.sk*.45,-.6,.6));ez(&P.a,ta,12*dt);ez(&IC.ln,clamp(atan2(al,G*.8),-1.02,1.02),10*dt);
-    #define EASE(a,b) ez(&a,(b),9*dt)
+    F ta=psi+(br?(psi+IC.e<0?-1.2:1.2):clamp(IC.e*.12+sgn(IC.e)*IC.sk*.45,-.6,.6));icEz(&P.a,ta,12*dt);icEz(&IC.ln,clamp(atan2(al,G*.8),-1.02,1.02),10*dt);
+    #define EASE(a,b) icEz(&a,(b),9*dt)
     EASE(IC.w,go&&!c?mn(1,.45+.55*IC.rm+.5*(l<12)):0);EASE(IC.crs,c?1:0);EASE(IC.tu,low?1:0);EASE(IC.br,br?1:0);
     if(br||IC.sk>.25){if(rnd()<.8)chips(br?4:2,br?(P.a>0?3:-3):-sgn(IC.e)*3.5,3.4);}else if(go&&fabs(sin(IC.ph))>.93&&rnd()<.3+.7*IC.rm)chips(1+(IC.rm>.6),sin(IC.ph)>0?2:-2,1.2+IC.rm);
     if(rel||P.jb>0){if(P.jb>0)P.ch=mx(P.ch,P.jc);push(1+2.5*mx(0,1-l/18)/mx(4,l));if(!P.press&&!P.kept)bankCombo();hop(n,0,tk);}}
   else if(!P.fall){IC.rm=mx(0,IC.rm-.4*dt);IC.ln*=exp(-6*dt);if(rel){if(P.off<.12&&P.air<.13)hop(n,0,tk);else{P.jb=.16;P.jc=P.ch;P.ch=0;}}
     if(P.air>.03){int g=P.grab>=0;// thrown off a lip he turns nothing until the stick has been let go once: it was held for the bend or the tuck
       if(fabs(sx)<.25&&fabs(sy)<.35)IC.hold=0;if(IC.hold&&!g)sx=sy=0;F X=fabs(sx)<.25?0:sx,Y=fabs(sy)<.35||(!P.fv&&P.ttg<.55)||(g&&fabs(P.fv)<2)?0:sy;
-      if(X&&P.air>.12)ez(&P.sv,X*SP->spin*(1+.05*UP_[3]),5*dt);else{F a=rnd0((P.spin+P.sv*.12)/PI)*PI;P.sv+=((a-P.spin)*90-P.sv*16)*dt;}
-      if(Y)ez(&P.fv,Y*SP->flip*(1+.05*UP_[3]),4*dt);else{F a=rnd0((P.flip+P.fv*.2)/TAU)*TAU;P.fv+=((a-P.flip)*60-P.fv*13)*dt;}P.spin+=P.sv*dt;P.flip+=P.fv*dt;}
+      if(X&&P.air>.12)icEz(&P.sv,X*SP->spin*(1+.05*UP_[3]),5*dt);else{F a=rnd0((P.spin+P.sv*.12)/PI)*PI;P.sv+=((a-P.spin)*90-P.sv*16)*dt;}
+      if(Y)icEz(&P.fv,Y*SP->flip*(1+.05*UP_[3]),4*dt);else{F a=rnd0((P.flip+P.fv*.2)/TAU)*TAU;P.fv+=((a-P.flip)*60-P.fv*13)*dt;}P.spin+=P.sv*dt;P.flip+=P.fv*dt;}
     // in the air he keeps to the track by himself
     v[0]+=(clamp(k*l*l,-9,9)-v[0]*.8+sx*2.5)*dt;}
   P.jb-=dt;onSnow=snow;}
 // what the ear hears of the skates: the lean of a bend, and each push
 static void iceAfter(F dt){if(!P.air)IC.hold=0;P.lean=P.air||P.g.r?0:clamp(IC.ln+IC.w*.5*sin(IC.ph),-1,1);}
 // low and close behind, over his shoulder into the bend; it tips with him
-static void iceView(F dt,F sx){F*v=P.v,l=hyp(v[0],v[2]),e=1-exp(-6*dt),k=irow(IK,P.s),A=l>2?atan2(v[0],v[2]):0;ez(&camA,clamp(A*.8,-.8,.8)+k*2.5,5*dt);P.up=lerp(P.up,clamp(P.y-P.gy,0,5),e);F D=(tall?4.7:3.5)+l*.035+P.up*.35,s=P.s-cos(camA)*D,w=ihw(irow(IK,s))-.5,x=clamp(P.x-sin(camA)*D,-w,w),g=iG(x,s)-SL*s;
+static void iceView(F dt,F sx){F*v=P.v,l=hyp(v[0],v[2]),e=1-exp(-6*dt),k=irow(IK,P.s),A=l>2?atan2(v[0],v[2]):0;icEz(&camA,clamp(A*.8,-.8,.8)+k*2.5,5*dt);P.up=lerp(P.up,clamp(P.y-P.gy,0,5),e);F D=(tall?4.7:3.5)+l*.035+P.up*.35,s=P.s-cos(camA)*D,w=ihw(irow(IK,s))-.5,x=clamp(P.x-sin(camA)*D,-w,w),g=iG(x,s)-SL*s;
   cam[0]=lerp(cam[0],x,1-exp(-16*dt));cam[2]=s;F y=P.y+(tall?2.3:1.5)+.3*(g-P.y)+P.up*.1;cam[1]=lerp(cam[1]+v[1]*dt,y,1-exp(-9*dt));cam[1]=mx(cam[1],g+1.25);
   P.look=lerp(P.look,(iG(0,P.s+11)-SL*(P.s+11)-P.y+SL*7)*.55+(tall?-.1:.55)-P.up*.2,e);P.roll=lerp(P.roll,P.air||P.g.r?0:-IC.ln*.17,e);P.fov=lerp(P.fov,(SC.on?.06:0)+clamp((l-13)*.018,0,.24),e);P.shk*=exp(-9*dt);}
 // ---- the others: they skate the short way round (wide, in to the middle of the bend, wide again), brake for the hairpins, and use their shoulders
@@ -81,12 +81,12 @@ static void iceRiv(F dt){F me=rGo();
     if(!r->air)r->v+=clamp(vt-r->v,-9*dt,(3.6+mx(0,gr)*G*.9)*dt);F T=clamp(turnAt(s+5)-.7*turnAt(s+32),-1,1)*.62+r->lane*.42,want=clamp((clamp(T,-1,1)*w-r->x)*2,-4.5,4.5);
     // they leave him an arm's length of room, or wait behind him, but in a hairpin there is none. After a touch they keep away for a while
     YD[i]-=dt;{F o=r->x-P.x,z=YD[i]>0?2.6:1.8;if((kk<.05||YD[i]>0)&&fabs(d)<3.5&&fabs(o)<z){if(d<0)r->v-=5*dt;want=mx(want*sgn(o),(z-fabs(o))*3)*sgn(o);}}
-   if(!r->air)ez(&r->vx,want,(r->fall?1.2:4)*dt);
+   if(!r->air)icEz(&r->vx,want,(r->fall?1.2:4)*dt);
     FOR(j,i){Riv*o=rv+j;F a=r->x-o->x;if(fabs(r->q-o->q)<1.2&&fabs(a)<.8){F z=(a<0?-1:1)*(.8-fabs(a))*7;r->vx+=z*dt*8;o->vx-=z*dt*8;}}
     r->q+=r->v*m*dt;r->x+=r->vx*dt;if(fabs(r->x)>w){r->x=sgn(r->x)*w;if(fabs(r->vx)>3){r->v*=.93;r->vx*=-.35;if(fabs(d)<50)FOR(z,8)puff(r->x,iG(r->x,s)-SL*(P.s+d)+rnd(),P.s+d,-sgn(r->x)*rnd()*3,rnd()*2,r->v*.5);}else r->vx=0;}
     F s1=20+r->q,g=iG(r->x,s1),up=(g-r->h)/dt;if(r->air){r->air+=dt;r->hv-=G*dt;r->h+=r->hv*dt;r->spin+=r->sv*dt;if(r->h<=g){r->h=g;r->air=r->spin=r->sv=0;r->hv=up;}}
     else if(r->hv-G*dt>up+.9){r->air=.01;r->hv+=rnd()*1.5;F a=2*(r->h-iG(r->x,s1+12)+r->hv*.4)/G,Ta=.4+sqrt(mx(0,a));r->sv=Ta>.75&&rnd()<.35?(rnd()<.5?-1:1)*TAU/Ta:0;}else{r->hv=up;r->h=g;}
-    ez(&r->a,atan2(r->vx,r->v),8*dt);ez(&r->lean,clamp(atan2(k*r->v*r->v+(want-r->vx)*3,G*.8),-1,1),7*dt);ez(&r->on,(r->air>.12),9*dt);
+    icEz(&r->a,atan2(r->vx,r->v),8*dt);icEz(&r->lean,clamp(atan2(k*r->v*r->v+(want-r->vx)*3,G*.8),-1,1),7*dt);icEz(&r->on,(r->air>.12),9*dt);
     F dx=r->x-P.x,dy=r->h-SL*(P.s+d)-P.y;if(!P.fall&&!P.g.r&&fabs(d)<1.25&&fabs(dx)<.78&&fabs(dy)<1.5)check(r,dx,d);}}
 // ---- the body. FT_: where each foot goes beside its place under the hip: ahead, up, out, toes out
 static const F GO_[]={-.16,.64,0,.86,0,0,.34,.62,-.42,.34,.62,.42,0,0,0,0},TK_[]={-.26,.47,0,1.22,0,0,.50,.46,-.16,-.30,.80,.12,0,0,0,0};

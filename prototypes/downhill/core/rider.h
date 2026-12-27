@@ -7,8 +7,8 @@ static F OR[4]={1,.27,.06,1},DN[4]={.17,.19,.27,1},BD[4]={1,.80,.08,2.13};static
 static const f32 LK[8][3][3]={{{1,.27,.06},{.17,.19,.27},{1,.80,.08}},{{.10,.72,.52},{.16,.17,.24},{1,.45,.10}},{{.42,.13,.62},{.80,.78,.74},{.95,.78,.10}},{{.09,.09,.11},{.09,.09,.11},{1,.97,.92}},{{.95,.33,.52},{.20,.22,.40},{.25,.80,.90}},{{.55,.80,.10},{.14,.15,.18},{.95,.25,.50}},{{.93,.95,.98},{.30,.42,.62},{.95,.20,.10}},{{.98,.68,.10},{.30,.10,.08},{.98,.80,.30}}};
 EX(wear)void wear(int i){FOR(k,3){OR[k]=LK[i][0][k];DN[k]=LK[i][1][k];BD[k]=LK[i][2][k];}}
 // the pieces of a frame, by mesh: 0 box, 1 rounded box, 2 limb, 3 snowboard, 4 round slab. A piece is a matrix and a colour
-static f32 PC[5][110][20],PCa[400*20];static int nPC[5];
-static void boxM(const F*m,const F*c,int q){if(nPC[q]>=110)return;f32*o=PC[q][nPC[q]++];FOR(i,4)FOR(j,4)o[i*4+j]=Rr_[j]*m[i*4]+Rr_[4+j]*m[i*4+1]+Rr_[8+j]*m[i*4+2]+Rr_[12+j]*m[i*4+3];FOR(i,4)o[16+i]=c[i];}
+static f32 PC[5][150][20],PCa[400*20];static int nPC[5],rLow=1;
+static void boxM(const F*m,const F*c,int q){if(q==1)q=rLow;if(nPC[q]>=150)return;f32*o=PC[q][nPC[q]++];FOR(i,4)FOR(j,4)o[i*4+j]=Rr_[j]*m[i*4]+Rr_[4+j]*m[i*4+1]+Rr_[8+j]*m[i*4+2]+Rr_[12+j]*m[i*4+3];FOR(i,4)o[16+i]=c[i];}
 static void ap(const F*m,F x,F y,F z,F*o){FOR(i,3)o[i]=m[i]*x+m[4+i]*y+m[8+i]*z+m[12+i];}
 static void ident(F*m,F x,F y,F z){FOR(i,16)m[i]=i%5==0;m[12]=x;m[13]=y;m[14]=z;}
 static void turn(F*m,int ax,F a){F c=cos(a),s=sin(a);int i=(ax+1)%3*4,j=(ax+2)%3*4;FOR(q,3){F u=m[i+q],w=m[j+q];m[i+q]=u*c+w*s;m[j+q]=w*c-u*s;}}
