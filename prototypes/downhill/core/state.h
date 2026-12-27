@@ -26,5 +26,5 @@ static int nm(const char*s){FOR(i,nNm)if(same(NM[i],s))return i;if(nNm>=320)retu
 // snow dust
 #define PN 420
 static f32 pp[PN*4],pv[PN*3];static int pi;static void puff(F x,F y,F s,F a,F b,F c){int i=pi=(pi+1)%PN;pp[i*4]=x;pp[i*4+1]=y;pp[i*4+2]=-s;pp[i*4+3]=1;pv[i*3]=a;pv[i*3+1]=b;pv[i*3+2]=-c;}
-static F spd(void){return hyp3(P.v[0],P.v[1],P.v[2]);}static void push(F k){FOR(i,3)P.v[i]*=k;}
+static __attribute__((noinline)) F spd(void){return hyp3(P.v[0],P.v[1],P.v[2]);}static __attribute__((noinline)) void push(F k){FOR(i,3)P.v[i]*=k;}
 static F gh(F x,F s){return bil(B,x,s)-SL*s;}

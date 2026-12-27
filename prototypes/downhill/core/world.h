@@ -16,8 +16,9 @@ static f32 B[W*R];static u8 RQ[W*R],T2[TW*TRH],SB[360000]__attribute__((aligned(
 static unsigned short hf(F x){union{f32 f;unsigned u;}v={.f=(f32)x};unsigned s=v.u>>16&0x8000,m=v.u&0x7fffffff;return m<0x38800000?s:s|((m+0x1000-0x38000000)>>13);}
 static F rq(int k){return RQ[k]*(1.6/240)-.6;}
 static F ramp(F x,F s){int i=(int)clamp((x+HW)/C_+.5,0,W-1),j=(int)(md(s,LOOP)/C_+.5)%R;return rq(j*W+i);}
-static F perm[4096];static long long sd=11;static F gen(void){sd=sd*16807%2147483647;return sd/2147483647.;}
-static F vn(F x,F s,F l,int k){int n=(int)rnd0(LOOP/l);x=x/l+50;s=md(s,LOOP)/LOOP*n;int a=(int)floor(x),b=(int)floor(s);F f=x-a,g=s-b;
+// snow: metres inside the piste (sports/snow_world.h)
+static F groom(F x,F s);static F perm[4096];static long long sd=11;static F gen(void){sd=sd*16807%2147483647;return sd/2147483647.;}
+static __attribute__((noinline))F vn(F x,F s,F l,int k){int n=(int)rnd0(LOOP/l);x=x/l+50;s=md(s,LOOP)/LOOP*n;int a=(int)floor(x),b=(int)floor(s);F f=x-a,g=s-b;
 #define PM_(i,j) perm[((i)*73+((j)%n)*911+k*157)%4096]
   F u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(PM_(a,b),PM_(a+1,b),u),lerp(PM_(a,b+1),PM_(a+1,b+1),u),v)*2-1;}
 // How the run is laid out: it only turns in the bends below, and between them it goes straight down. A jump has 40 m of straight before its foot and lands before the next bend begins, so the way ahead is always in sight; one canyon a round, at the end of the longest straight
@@ -43,7 +44,8 @@ static F pfX(int i){return PF[imod(i,NPF)][0]+(i<0?-1:i/NPF)*LOOP;}static F pfY(
 static F prof(F s){s=md(s,LOOP);int i=NPF-1;while(pfX(i)>s)i--;F h=pfX(i+1)-pfX(i),t=(s-pfX(i))/h,q=t*t,c=q*t;return pfY(i)*(2*c-3*q+1)+pfY(i+1)*(3*q-2*c)+h*(PM0[i]*(c-2*q+t)+PM0[(i+1)%NPF]*(c-q));}
 static F bil(const f32*A,F x,F s){F f=clamp((x+HW)/C_,0,W-1.001),g=md(s,LOOP)/C_;int i=(int)f,j=((int)g)%R;F u=f-i,v=g-(int)g;int a=j*W+i,b=(j+1)%R*W+i;return(A[a]*(1-u)+A[a+1]*u)*(1-v)+(A[b]*(1-u)+A[b+1]*u)*v;}
 // ---- stamps: every feature is a small shape added to the map. PUT runs its body over the points near x,s: k the point, u and v metres from the middle
-#define PUT(X0,S0,RX,RS) {F x_=X0,s_=S0,rx_=RX,rs_=RS;int i0=(int)mx(0,ceil((x_-rx_+HW)/C_)),i1=(int)mn(W-1,floor((x_+rx_+HW)/C_)),j0=(int)ceil((s_-rs_)/C_),j1=(int)floor((s_+rs_)/C_);for(int j=j0;j<=j1;j++)for(int i=i0;i<=i1;i++){int k=imod(j,R)*W+i;F u=i*C_-HW-x_,v=j*C_-s_;
+static struct{int i0,i1,j0,j1;}PB;static __attribute__((noinline))void put4(F x,F s,F rx,F rs){PB.i0=(int)mx(0,ceil((x-rx+HW)/C_));PB.i1=(int)mn(W-1,floor((x+rx+HW)/C_));PB.j0=(int)ceil((s-rs)/C_);PB.j1=(int)floor((s+rs)/C_);}
+#define PUT(X0,S0,RX,RS) {F x_=X0,s_=S0;put4(x_,s_,RX,RS);int i0=PB.i0,i1=PB.i1,j0=PB.j0,j1=PB.j1;for(int j=j0;j<=j1;j++)for(int i=i0;i<=i1;i++){int k=imod(j,R)*W+i;F u=i*C_-HW-x_,v=j*C_-s_;
 #define END_ }}
 // the paint of a ramp: the numbers go on below 0 outside it, so that its edge comes out straight between the coarse points. 255: nothing painted yet
 static void paint(int k,F v){int q=(int)rnd0((clamp(v,-.6,1)+.6)*150);RQ[k]=RQ[k]==255||q>RQ[k]?q:RQ[k];}

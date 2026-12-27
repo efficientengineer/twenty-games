@@ -3,7 +3,8 @@ static F over(F w){F o=w-(SC.on?6:0)-SP->top-UP_[0]*.9-(bst>0?5:0);return o>0?o*
 static int onSnow;
 // the strip of snow behind the rider: a row is wiped as he comes to it. tkA..tkB: rows to send to the chip, tkJ the furthest one so far
 static int tkA=0,tkB=TRH-1,tkJ=1<<30;
-static void track(int on){int j=(int)floor(P.s/C_*TQ+.5)+4,c=0;if(j<tkJ-TRH||j>tkJ+TRH)tkJ=j-1;for(;tkJ<j;c=1)memset(T2+imod(++tkJ,TRH)*TW,0,TW);if(!on&&!c)return;j-=4;F X=(P.x+HW)/C_*TQ,Y=P.s/C_*TQ;int i=(int)clamp(floor(X)-1,0,TW-4),J=(int)floor(Y)-1;if(on)FOR(b,4)FOR(a,4){int k=imod(J+b,TRH)*TW+i+a;F v=255*clamp(1.6-hyp(i+a-X,(J+b-Y)*.6),0,1);if(v>T2[k])T2[k]=(u8)v;}
+static F trW=1.6;// how wide it is, for the sports that change it
+static void track(int on){int j=(int)floor(P.s/C_*TQ+.5)+4,c=0;if(j<tkJ-TRH||j>tkJ+TRH)tkJ=j-1;for(;tkJ<j;c=1)memset(T2+imod(++tkJ,TRH)*TW,0,TW);if(!on&&!c)return;j-=4;F X=(P.x+HW)/C_*TQ,Y=P.s/C_*TQ;int i=(int)clamp(floor(X)-1,0,TW-4),J=(int)floor(Y)-1;if(on)FOR(b,4)FOR(a,4){int k=imod(J+b,TRH)*TW+i+a;F v=255*clamp(trW-hyp(i+a-X,(J+b-Y)*.6),0,1);if(v>T2[k])T2[k]=(u8)v;}
   if(tkB<tkA){tkA=J;tkB=j+4;}else{if(J<tkA)tkA=J;if(j+4>tkB)tkB=j+4;}if(tkB-tkA>=TRH){tkA=0;tkB=TRH-1;}}
 // the camera pulls back and looks down when the snow is far below
 static void view(F dt,F sx){F*v=P.v,l=hyp(v[0],v[2]),A=l>3?atan2(v[0],v[2]):0,h=clamp(P.y-P.gy-1,0,14),e=1-exp(-4*dt),q=1-exp(-7*dt);camA+=(A*.75-camA)*(1-exp(-3.2*dt));P.up=lerp(P.up,h,e);F D=(tall?7.4:6.2)+l*.05+P.up*.42,x=P.x-sin(camA)*D,s=P.s-cos(camA)*D,y=P.y+(tall?4.2:2.7)+P.up*.22+SL*(P.s-s);
