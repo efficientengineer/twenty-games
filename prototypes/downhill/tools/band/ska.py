@@ -18,8 +18,8 @@ SONGS={
  bass1='A1 A1 C#2 E2 A2 F#2 E2 D2 | C#2 E2 G#2 C#3 B2 G#2 E2 D#2 | D2 D2 F#2 A2 D3 C#3 B2 G#2 | A2 E2 A2 C#3 E3 C#3 A2 A#2 | B2 F#2 B2 D3 C#3 B2 A2 E2 | D2 F#2 A2 D3 B2 A2 F#2 D#2 | E2 E2 G#2 B2 E3 D3 B2 G#2 | E2 G#2 B2 D3 C#3 B2 G#2 F#2',
  bass2='A2 A2 E2 A2 C#3 A2 E2 D2 | C#2 C#2 G#2 C#3 E3 C#3 B2 A2 | D3 A2 D3 F#3 E3 D3 B2 G#2 | A2 C#3 E3 C#3 A2 A2 . . | B2 B2 D3 F#3 D3 B2 A2 G#2 | C#3 G#2 F2 G#2 C#3 B2 G#2 F2 | F#2 F#2 A2 C#3 F#3 E3 C#3 F#2 | E2 E2 G#2 B2 E3 D3 C#3 G#2',
  intro=('A A D E A F#m D E',{1,3,5},
-  'E5 . E5 F#5 E5 . C#5 A5~ | - - E5 . C#5 . B4 C#5 | D5 . D5 E5 D5 . A4 F#5~ | - - E5 . D5 . C#5 B4 | '
-  'E5 . E5 F#5 E5 . C#5 A5~ | - - E5 . C#5 . A4 F#5/ | - . F#5 G#5 A5 . F#5 . | E5> - - . . . E4 G#4'),
+  'E5 . E5 C#5 E5 . F#5 A5~ | - - E5 . C#5 . B4 C#5 | D5 . D5 A4 D5 . E5 F#5~ | - - E5 . D5 . C#5 B4 | '
+  'E5 . E5 C#5 E5 . F#5 A5~ | - - E5 . C#5 . A4 F#5/ | - . F#5 G#5 A5 . F#5 . | E5> - - . . . E4 G#4'),
  verse1=('A C#m D A Bm D E E',{1},
   'A4 . A4 A4 - B4 . C#5 | - - B4 G#4 - B4 - . | A4 . A4 D5 - C#5 - B4 | - - C#5~ - . . . . | '
   'D5 . D5 D5 - C#5 . D5 | - D5 C#5 B4 A4 - . . | E5~ - - D5 - - B4 - | B4~ - - - . . . .',
@@ -29,7 +29,7 @@ SONGS={
   'A4 - - C#5 - - F#5 - | F#5~ - - - - - E5 D5 | D5 - E5 - F#5 - F#5 - | G#5> . . . . E4 C#5 D5'),
  chorus1=('A A D E F#m D Bm E',{1,3,5,7},
   'E5 - - E5 - D5 - E5 | - - A5~ - - . . . | D5 - - D5 - E5 - G#5 | - - E5~ - - . C#5 D5 | '
-  'E5 - - E5 - D5 - F#5 | - - A5~ - - . . . | F#5 - F#5 - E5 - D5 E5 | - - - - - . C#5 D5',
+  'E5 - - E5 - C#5 - F#5 | - - A5~ - - . . . | F#5 - F#5 - E5 - D5 E5 | - - - - - . C#5 D5',
   '. . . . . . . . | . . . . . C#5! E5! A5v | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . D5! F#5! A5v | . . . . . . . . | . . . . . . . .'),
  chorus1b=('A A C#7 F#m D E A A',{1,3,5},
   'E5 - - E5 - D5 - E5 | - - A5~ - - . D5 E5 | F5 - - F5 - C#5 - F#5 | - - - - - . F#5 G#5 | '
@@ -87,6 +87,8 @@ SONGS={
  solo=('F#m D Bm E C#m D E F#',(),
   '. C#5 F#5 A5 . F#5 G#5 A5 | F#5 - - D5 - E5 D5 A4 | B4 D5 - F#5 E5 D5 B4 D5 | E5~ - - G#5 - E5 - . | '
   'G#5 E5 C#5 E5 G#5 A5 G#5 E5 | F#5 D5 A4 D5 F#5 A5 B5 A5 | G#5 - B5 - G#5 E5 F#5 G#5 | A#5~ - - - . F#4 B4 D#5'),
+ shoutbreak=('B A G F#',(),
+  '. . . . . F#4 B4 D#5 | . . . . . E4 A4 C#5 | . . . . . D5 E5 G5 | F#5 - - . . . . .','oi . . oi . . . . | oi . . oi . . . . | hey . hey . hey . . . | go . . go . . . .'),
  chorus3='chorus1',
  last=('A D F#m B7 D Dm A A',(),
   'C#5 C#5 - A5~ - - - E5 | F#5 - - D5 - - . . | C#5 C#5 - A5~ - - - G#5 | F#5 - - D#5 - - F#5 G#5 | '
@@ -250,7 +252,7 @@ class Ska(Band):
             v=vel+(.07 if s.beat_(i,d)>=2 else -.04 if d==1 else 0)+.006*(p-72)
             art={'!':'stac','>':'','/':'slide','*':'bend','~':'vib','v':'fall'}.get(a,'vib' if d>=5 else '')
             for q in ((p,p-12) if octave else (p,)): s.add(who,i,.55 if a=='!' else d*.97 if not g else d-.12,q,v+(.08 if a=='>' else 0),art)
-    def horns(s,m,mode='block',vel=.8,who=('trumpet','tenor','trombone'),top=81):
+    def horns(s,m,mode='block',vel=.8,who=('trumpet','tenor','trombone'),top=84):
         "block: three part under the tune. octave: trumpet and tenor on it, trombone below. mix: octaves, long notes in chords. Above `top` the trumpet takes the next chord note down"
         hi=max([x[2] for x in m]+[0])+s.tr; top-=max(0,s.tr)
         for k,(i,d,p,a) in enumerate(m):
@@ -263,6 +265,7 @@ class Ska(Band):
                 if x>72 or y>68: x,y=y,x-12
                 if y<43: y+=12
             else: x=p-12 if hi>74 else p; y=p-12 if hi<=82 else p-24      # one choice for the whole tune
+            if x+s.tr>75: x,y=y,x-12
             if y+s.tr>70: y-=12
             v=vel+(.07 if s.beat_(i,d)>=2 else -.05 if d==1 else 0)
             art={'!':'stac','>':'acc','v':'fall','*':'scoop','/':'scoop'}.get(a,'ten' if d>=4 else 'acc' if i%2 and d>2 else 'stac' if d==1 and g else '')
@@ -286,12 +289,13 @@ class Ska(Band):
     def open(s,nm,tr):
         "start a section of the sheet; returns the tune"
         x=s.X[nm]; x=s.X[x] if isinstance(x,str) else x
-        k=ORDER.index(nm) if nm in ORDER else 99; y=s.X[ORDER[k+1] if k<len(ORDER)-1 else 'verse1']; s.home=(s.X[y] if isinstance(y,str) else y)[0].split()[0]      # what the bass walks to
+        k=s.order.index(nm) if nm in s.order else 99; y=s.X[s.order[k+1] if k<len(s.order)-1 else 'verse1']; s.home=(s.X[y] if isinstance(y,str) else y)[0].split()[0]      # what the bass walks to
         s.tr=tr; s.x=x; s.sec(nm,x); return s.tune(x[2])
     def say(s,i,w,v=.85): s.add('gang',i,2,None,v,w)
     def part(s,m,a,b): return [x for x in m if a<=x[0]<b]
     def song(s):
         s.X=X=dict(SONGS[s.seed],count=('E',(),'. . . . . . . .')); s.bpm=X['bpm']; s.key=moved(X.get('home','A'),X['tr']); k0=X['tr']; f1,f2=X['feels']; k1=k0+X['lift']; P=s.part; t=s.tune
+        s.order=[y for x in ORDER for y in((x,'shoutbreak') if x=='solo' and 'shoutbreak' in X else (x,))]
         s.open('count',k0)
         for i,w in enumerate('one two three four'.split()): s.add('rim',i*2,.9,None,.9); s.say(i*2,w,.9)
         s.add('snare',7,.9,None,.95,'flam')
@@ -344,17 +348,18 @@ class Ska(Band):
                 for q,p in zip(('trumpet','tenor','trombone'),(top,x,y)):
                     if q in w: s.add(q,n*8+i,.7,p,.72,'stac')
         s.line('bass',7,'F#2 F#2 F#2 F#2 - . . .'); s.say(61,'go',.95)
+        if 'shoutbreak' in X: s.shouts(s.open('shoutbreak',k0))      # down four steps to the fifth of the new key
         # last two choruses, a step up: all in, then the new top line and the end
         m=s.open('chorus3',k1); s.wall(8,{3:'beat',7:'half'},bright=True); s.lead(m,.96,octave=True); s.horns(sorted(m+[x for x in A if x[0]<32]),'block',.9); s.pad(0,8,m=m); s.ups(0,7,.6,0,.45)
         m=s.open('last',k1); s.wall(7,{3:'half',5:'beat'},bright=True,start=False); s.lead(m,1); s.horns(m,'block',.93); s.pad(0,7,m=m); s.ups(0,7,.6,0,.45)
         for i in(56,59,62): s.hit(i,1 if i<62 else 4); s.say(i,'hey',.95)
         for n in(4,5,6):
             for i in(2,6): s.say(n*8+i,'hey' if n%2==0 else 'oi',.8)
-        s.line('bass',7,'A2> . . A2> . . A1 -'); s.horns([(56,1,76,'>'),(59,1,76,'>'),(62,2,81,'v')],'block',1,top=82); s.lead([(56,1,81,'>'),(59,1,81,'>'),(62,2,81,'')],1,octave=True)
+        s.line('bass',7,'A2> . . A2> . . A1 -'); s.horns([(56,1,76,'>'),(59,1,76,'>'),(62,2,81,'v')],'block',1); s.lead([(56,1,81,'>'),(59,1,81,'>'),(62,2,81,'')],1,octave=True)
         for i,p in((57,50),(57.5,50),(58,47),(60,47),(60.5,43),(61,43)): s.add('tom',i,.9,p,.88)
         # one bar to leave with
         s.X=dict(X,fill=('E',(),'. . . . . . . .')); s.open('fill',k0); s.fill(0,'bar',2); s.add('crash',0,5,None,.9,'acc'); s.line('bass',0,'E2 . E2 . E2 E2 F#2 G#2')
-        return dict(s.out(),order=ORDER)
+        return dict(s.out(),order=s.order)
     def shouts(s,m):
         "crowd and band hits against floor tom; bass and guitar answer in the gaps"
         w=s.x[3].replace('|',' ').split()

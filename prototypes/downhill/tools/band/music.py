@@ -3,7 +3,7 @@ import random
 PC={'C':0,'C#':1,'D':2,'D#':3,'E':4,'F':5,'F#':6,'G':7,'G#':8,'A':9,'A#':10,'B':11}
 NN='C C# D D# E F F# G G# A A# B'.split()
 QU={'':(0,4,7),'m':(0,3,7),'7':(0,4,7,10),'m7':(0,3,7,10)}
-RANGE={'trumpet':(54,82),'tenor':(44,75),'trombone':(40,70)}
+RANGE={'trumpet':(54,84),'tenor':(44,75),'trombone':(40,70)}
 PARTS='kick snare rim hatc hato ride crash tom perc bass gclean gdist glead organ piano trumpet tenor trombone melodica gang'.split()
 PITCHED=PARTS[9:-1]
 name=lambda m:NN[m%12]+str(m//12-1)
