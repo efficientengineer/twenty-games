@@ -6,7 +6,7 @@ float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float ns(v
 float bx(float v,float a,float b,float f){return clamp((v-a)/f+.5,0.,1.)*clamp((b-v)/f+.5,0.,1.);}
 void main(){float l=length(r),sh=step(127.5,m),M=m-128.*sh;
 // what hangs between the camera and the skater thins out
-if(l<6.&&(M<.5||M>10.5)&&w.y>1.6&&l<(M>10.5?6.:4.2)&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))>=l*(M>10.5?.17:.26)-.2)discard;float near=1.-smoothstep(18.,70.,l),L=lamp*lamp;vec3 N=normalize(n),v=r/l,b=c.rgb,em=vec3(0.);b*=1.12;vec2 p=w.xz,f=fwidth(p)*.75+.001;float u=abs(N.x)>.5?w.z:w.x,fu=fwidth(u)*.8+.001,fy=fwidth(w.y)*.8+.001,gl=0.,q=mod(w.z,112.),X=abs(w.x);
+if(l<6.&&(M<.5||M>10.5||abs(M-7.)<.5)&&w.y>1.6&&l<(M>10.5?6.:4.2)&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))>=l*(M>10.5?.17:.26)-.2)discard;float near=1.-smoothstep(18.,70.,l),L=lamp*lamp;vec3 N=normalize(n),v=r/l,b=c.rgb,em=vec3(0.);b*=1.12;vec2 p=w.xz,f=fwidth(p)*.75+.001;float u=abs(N.x)>.5?w.z:w.x,fu=fwidth(u)*.8+.001,fy=fwidth(w.y)*.8+.001,gl=0.,q=mod(w.z,112.),X=abs(w.x);
 if(M>.5&&M<4.5){float g=ns(p*7.)*near,y=ns(p*vec2(.31,.23));b*=.93+.10*y+.08*g;
  if(M<1.5){float w_=0.;w_=bx(X,.0,.07,f.x)*step(.5,fract(q/8.))*step(q,94.)*step(X,1.);w_=max(w_,bx(X,4.05,4.15,f.x)*step(q,93.)*.7);
   w_=max(w_,(bx(q,97.,100.,f.y)+bx(q,107.,110.,f.y))*bx(fract(w.x/1.1),.25,.75,f.x/1.1)*step(X,6.4));w_=max(w_,bx(q,95.3,95.8,f.y)*step(X,6.4));b=mix(b,vec3(.88),w_*(.75+.25*ns(p*3.)));
@@ -23,7 +23,9 @@ else if(M>5.5&&M<6.5){float s=floor(c.a*255.+.5),z=u/4.2,i=floor(z),e=fract(z)*4
 else if(M>6.5&&M<7.5){float s=abs(N.x)>.5?fract(w.y*4.):fract((abs(w.x)>9.?w.z*.625:w.x*2.));b*=1.-.35*step(.5,s)*step(9.,abs(w.x))-.12*bx(s,.94,1.,.05)*near;if(abs(w.x)<9.)b*=.92+.12*ns(p*vec2(9.,1.));}
 else if(M>7.5&&M<8.5)gl=.5;
 else if(M>8.5&&M<9.5){float a=ns(p*vec2(.10,.5)+vec2(p3*.25,p3*.35)),e=ns(p*vec2(.35,1.7)-vec2(p3*.4,0.));N=normalize(vec3((a-.5)*.16,1.,(e-.5)*.18));b=vec3(.03,.16,.22);gl=1.3;}
-else if(M>9.5&&M<10.5)em=b*(.30+L*1.1);
+else if(M>9.5&&M<10.5){// signs carry a column of letters
+ if(abs(N.z)>.5&&w.y>4.3&&X>9.){vec2 z=vec2(u*7.,w.y*7.),e=fract(vec2(w.y/.7,0.));b=mix(b,vec3(.98,.96,.9),step(.42,h2(floor(z)))*bx(e.x,.14,.86,fy/.7)*bx(fract((X-.15)/.9),.2,.8,fu)*near);}
+ em=b*(.30+L*1.1);}
 else if(M>10.5)b*=.78+.44*ns(vec2(u*5.,w.y*5.));
 if(gl>0.){vec3 R=reflect(v,N);float F=.10+.7*pow(1.-max(dot(-v,N),0.),4.);em+=gl*(mix(hzC,skyC,clamp(R.y*1.6,0.,1.))*F+sunC*1.3*pow(max(dot(R,sun),0.),50.)*(1.-sh));}
 float k=max(dot(N,sun),0.);if(sh>.5)k*=.18;vec3 e=b*(sunC*(k+.16)+skyC*(.80+.30*N.y+.14*N.x))+em;
