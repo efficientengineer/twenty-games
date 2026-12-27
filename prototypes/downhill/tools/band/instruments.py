@@ -102,7 +102,7 @@ def one(a):
     pre=min(o,int((.018 if wind else .0012)*SR));x=x[o-pre:o-pre+int(mx*SR)].copy()
     p=None
     if kind!='rel':p=pitch(x,SR,n,.09 if wind else .05,.5 if kind=='stac' else 1.6 if wind or ins=='piano' else .6)
-    l=np.sort(env(x[:int(.7*SR)],.03))[-int(.15*SR)] if wind else rms(x[pre:pre+int(.25*SR)])
+    l=np.sort(env(x[:int(.7*SR)],.03))[-int((.04 if kind=='stac' else .15)*SR)] if wind else rms(x[pre:pre+int(.25*SR)])
     if l<1e-6:return None
     k=min(pre,int(.006*SR)) if wind else min(pre,30)
     if k:x[:k]*=np.linspace(0,1,k)

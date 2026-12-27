@@ -6,7 +6,7 @@ let sd=11;const rnd=()=>{sd=sd*16807%2147483647;return sd/2147483647};const perm
 const vn=(x,s,l,k)=>{const n=Math.round(LOOP/l);x=x/l+50;s=md(s,LOOP)/LOOP*n;const a=Math.floor(x),b=Math.floor(s),f=x-a,g=s-b,p=(i,j)=>perm[(i*73+(j%n)*911+k*157)%4096],u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(p(a,b),p(a+1,b),u),lerp(p(a,b+1),p(a+1,b+1),u),v)*2-1};
 const mid=s=>12*Math.sin(TAU*2*s/LOOP)+4*Math.sin(TAU*5*s/LOOP+1),half=s=>45+7*Math.sin(TAU*3*s/LOOP);
 // the long shape of the slope: flatter where you ride up to a jump, steeper where you land. A smooth curve through these [s, height] points
-const PF=[[0,2],[60,2.5],[125,3.5],[190,-1.5],[290,.5],[325,2],[352,1],[424,-8],[552,-4],[600,-1],[700,2.5],[732,3],[750,1.6],[824,-13],[900,-7],[1000,1],[1070,5],[1100,3],[1186,-11],[1240,-6],[1300,-3],[1345,1],[1370,.3],[1430,-4],[1465,-1]];
+const PF=[[0,2],[60,2.5],[125,3.5],[190,-1.5],[290,.5],[325,2],[352,1],[424,-8],[552,-4],[600,-1],[700,2.5],[732,3],[756,1.2],[812,-14],[900,-7],[1000,1],[1070,5],[1100,3],[1186,-11],[1240,-6],[1300,-3],[1345,1],[1370,.3],[1430,-4],[1465,-1]];
 const prof=(()=>{const n=PF.length,X=i=>PF[md(i,n)][0]+Math.floor(i/n)*LOOP,Y=i=>PF[md(i,n)][1],D=i=>(Y(i+1)-Y(i))/(X(i+1)-X(i)),M=PF.map((_,i)=>{const a=D(i-1),b=D(i);return a*b<=0?0:2*a*b/(a+b)});return s=>{s=md(s,LOOP);let i=n-1;while(X(i)>s)i--;const h=X(i+1)-X(i),t=(s-X(i))/h,q=t*t,c=q*t;return Y(i)*(2*c-3*q+1)+Y(i+1)*(3*q-2*c)+h*(M[i]*(c-2*q+t)+M[(i+1)%n]*(c-q))}})();
 for(let j=0;j<R;j++){const s=j*C,z=prof(s),m=mid(s),w=half(s);for(let i=0;i<W;i++){const x=i*C-HW,d=Math.abs(x-m)-w;let h=z+vn(x,s,60,0)*1.5+vn(x,s,19,1)*.28;if(d>-10){const q=d+10;h+=q<30?q*q*.022:19.8+(q-30)*1.3;h+=vn(x,s,9,2)*ss(8,20,q)*1.8}B[j*W+i]=h}}
 // ---- stamps: every feature is a small shape added to the map. put runs f over the points near x,s
@@ -26,13 +26,13 @@ const pull=(x,s)=>{for(const [X,a,b,w,k] of walls){const v=md(s-a,LOOP);if(v>b-a
 const bumps=(s,o,l,w)=>put(at(s,o),s,w,l/2,(k,u,v)=>{B[k]+=.8*Math.sin(u*.7)*Math.sin(v*.5)*ss(0,6,l/2-Math.abs(v))*ss(0,4,w-Math.abs(u))});
 const rollers=(s,o,n,w,h=1.3,g=15)=>put(at(s,o),s,w+4,n*g/2,(k,u,v)=>{const t=(v+n*g/2)/g;B[k]+=h*(.5-.5*Math.cos(t*TAU))*(1-ss(w-3,w+4,Math.abs(u)))});
 // a kicker with its landing hill, which starts right behind the lip: small, middle, big, huge. b: how long the way down is
-const jump=(s,o,z,sh,b)=>{const [l,h,w,a,b0,h2]=[[11,1.7,4.5,38,44,2],[13,2.4,5,42,50,3],[19,4.4,7,46,54,5.2],[29,7,8.5,52,64,8.2]][z];b??=b0;kicker(s,o,l,h,w,sh,a+b*.7);const r=ramps[ramps.length-1];put(r.x+r.sh*a,r.s+(a+b)/2,w+9+b*Math.abs(r.sh),(a+b)/2,(k,u,v)=>{v+=(b-a)/2;const t=v<0?1+v/a:1-v/b;B[k]+=h2*(v<0?ss(0,1,t):t*t*(1.8-.8*t))*(1-ss(w-2,w+7,Math.abs(u-r.sh*v)))})};
+const jump=(s,o,z,sh,b)=>{const [l,h,w,a,b0,h2]=[[11,1.7,4.5,25,42,2.2],[13,2.4,5,28,48,3.1],[19,4.4,7,32,54,5],[29,7,8.5,34,68,7.6]][z];b??=b0;kicker(s,o,l,h,w,sh,a+b*.7);const r=ramps[ramps.length-1];put(r.x+r.sh*a,r.s+(a+b)/2,w+9+b*Math.abs(r.sh),(a+b)/2,(k,u,v)=>{v+=(b-a)/2;const t=v<0?1+v/a:1-v/b;B[k]+=h2*(v<0?ss(0,1,t):t*t*(1.8-.8*t))*(1-ss(w-2,w+7,Math.abs(u-r.sh*v)))})};
 const drop=(s,h)=>{s=Math.round(s/C)*C;keep.push([0,s-22,s+4,HW],[0,s+25,s+50,HW,1]);put(0,s-30,HW,30,(k,u,v)=>{v-=30;B[k]+=h*ss(-60,-10,v);if(v>-3&&Math.abs(u-mid(s))<half(s)-6)RM[k]=Math.max(RM[k],.75)})};
 const spine=(s,o,l,w,h)=>put(at(s,o),s,w+6,l/2,(k,u,v)=>{const q=(u-(mid(s+v)-mid(s)))/w;if(q*q<1)B[k]+=h*(1-q*q)**2*ss(0,l*.3,l/2-Math.abs(v))});
 // the run: a park. Jumps across all lanes, then rails across all lanes, and again. The rails are in rails.js
 rollers(47,0,2,9);jump(112,-24,0);jump(130,0,0);jump(121,23,1);
 quarter(248,80,-1,3.6);bumps(268,25,46,9);
-jump(312,-23,1);jump(327,0,2,undefined,42);jump(320,24,1);
+jump(312,-23,1);jump(327,0,2,undefined,52);jump(320,24,1);
 pipe(488,0,140,12.5,4.2);
 spine(612,-24,86,9,4.2);quarter(612,84,1,3.6);jump(662,3,0);
 drop(735,5);kicker(735,0,13,1.7,5.5);

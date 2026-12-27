@@ -1,7 +1,7 @@
 // ---- the band: stems that play in step, sections chosen by how the ride goes, all timed on the audio clock
 const MUS=(()=>{
   const DIR='music/',ST=['rhythm','skank','horns','drive','dub'],enc={},q={style:'ska',heat:0,air:0,fall:0,low:0};
-  let M=null,L=11.163,ml=null,want=0,gen=0,C=null,N=null,lead=0,live=[],gs=null,alt=null,busy=0,tm=0,turn=0,rep=0,bust=0,spec=0,combo=0,pop=0,pf=0,up=0,lay={},on=true,seen=-1;
+  let M=null,L=11.163,ml=null,want=0,gen=0,C=null,N=null,lead=0,live=[],gs=null,alt=null,busy=0,tm=0,turn=0,rep=0,stay=0,bust=0,spec=0,combo=0,pop=0,pf=0,up=0,lay={},on=true,seen=-1;
   try{on=localStorage.getItem('dh-music')!=='0'}catch{}
   const now=()=>C.currentTime,to=(p,v,k=.05,at=0)=>{p.cancelScheduledValues(at||now());p.setTargetAtTime(v,at||now(),k)},snap=x=>Math.round(x*C.sampleRate)/C.sampleRate;
   const get=f=>enc[f]||(enc[f]=fetch(DIR+f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).then(b=>{if(!b)delete enc[f];return b}));
@@ -19,8 +19,8 @@ const MUS=(()=>{
   const load=(st,name,all)=>{const o={st,name,b:{},ok:0},F=M.styles[st][name],one=async k=>{const a=await get(F[k].f);if(!a||o.drop)return;try{o.b[k]=await C.decodeAudioData(a.slice(0))}catch{}},K=ST.filter(k=>F[k]);
     o.p=(async()=>{if(all)await Promise.all(K.map(one));else for(const k of K)await one(k);o.ok=Object.keys(o.b).length?1:-1})();return o};
   const hot=()=>combo>=3||q.heat>.45;
-  // what comes next; changes nothing, so it can be asked again until the last moment
-  const pick=()=>{const s=style(),A=secs(s),c=live.length&&live[live.length-1],p=c&&c.st===s?c.name:'',f=c?fam(c.name):'',i=A.indexOf(p),nx=p&&A[i+1]&&fam(A[i+1])===f?A[i+1]:'',
+  // a style stays for two sections at least; what comes next; changes nothing, so it can be asked again until the last moment
+  const pick=()=>{const c=live.length&&live[live.length-1],s=c&&stay<2?c.st:style(),A=secs(s),p=c&&c.st===s?c.name:'',f=c?fam(c.name):'',i=A.indexOf(p),nx=p&&A[i+1]&&fam(A[i+1])===f?A[i+1]:'',
       AL={breakdown:['breakdown','bridge','version'],bridge:['bridge','version','solo'],solo:['solo','bridge','version','chorus'],chorus:['chorus'],verse:['verse'],intro:['intro','verse']};
     if(!c)return[s,find(A,AL[turn?'verse':'intro'],'')];
     const w=bust&&f!=='breakdown'?'breakdown':spec?(f==='solo'?'chorus':'solo'):hot()?(f==='chorus'&&!nx?'solo':'chorus'):nx?f:f==='verse'?(turn%3===0?'bridge':'chorus'):f==='bridge'||f==='version'||f==='solo'?'chorus':'verse';
@@ -39,12 +39,12 @@ const MUS=(()=>{
     const w=pick(),same=o=>o&&o.st===w[0]&&o.name===w[1];
     if(!gs)gs=load(...w);else if(rem<3.2&&!same(gs)&&!alt)alt=load(...w);
     if(rem>.9)return;let o=same(gs)&&gs.ok>0?gs:alt&&alt.ok>0?alt:null;if(!o&&rem<.45)o=gs.ok>0?gs:{st:c.st,name:c.name,b:c.b};if(!o)return;
-    const late=x+.03-end;rep=o.name===c.name&&o.st===c.st?rep+1:1;if(fam(o.name)==='verse'&&fam(c.name)!=='verse')turn++;if(/breakdown|bridge|version/.test(o.name))bust=0;
+    const late=x+.03-end;rep=o.name===c.name&&o.st===c.st?rep+1:1;stay=o.st===c.st?stay+1:1;if(fam(o.name)==='verse'&&fam(c.name)!=='verse')turn++;if(/breakdown|bridge|version/.test(o.name))bust=0;
     if(gs!==o)gs.drop=1;if(alt&&alt!==o)alt.drop=1;gs=alt=null;
     // a tab that slept past the line: join the grid where it is now
     if(late>0){let T=end;while(x>T+L-1)T+=L;live.push(play(o,T,x+.03-T))}else live.push(play(o,snap(end)))};
   const begin=async()=>{if(busy||!on)return;busy=1;const g=++gen;try{audio();if(!SND||!await man())return;if(g!==gen)return;if(!C){C=SND.c;await probe();nodes()}
-      turn=rep=bust=0;const o=load(...(live=[],pick()),1);await o.p;if(g!==gen||!want||o.ok<0)return;const T=snap(now()+.08);seen=-1;live=[play(o,T)];rep=1;turn=1;pf=up=0;for(const [p,v] of [[N.hp.frequency,10],[N.lp.frequency,20000],[N.dry.gain,1],[N.send.gain,0]])to(p,v,.01);
+      turn=rep=bust=0;const o=load(...(live=[],pick()),1);await o.p;if(g!==gen||!want||o.ok<0)return;const T=snap(now()+.08);seen=-1;live=[play(o,T)];rep=stay=1;turn=1;pf=up=0;for(const [p,v] of [[N.hp.frequency,10],[N.lp.frequency,20000],[N.dry.gain,1],[N.send.gain,0]])to(p,v,.01);
       to(N.out.gain,1,.01);layers(T);clearInterval(tm);tm=setInterval(tick,120)}catch{}finally{busy=0;if(want&&on&&g!==gen)begin()}};
   const halt=k=>{gen++;clearInterval(tm);if(C&&live.length){const v=live,x=now();to(N.out.gain,0,k);live=[];for(const o of v)for(const {s} of o.src)try{s.stop(x+k*6)}catch{}}gs=alt=null};
   const beat=()=>L/(live.length&&cur().st==='ska'?32:16);
