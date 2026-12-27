@@ -2,8 +2,8 @@
 const [audio,thud,SFX]=(()=>{
   const B={},A=440,TAU2=Math.PI*2,sin=Math.sin,exp=Math.exp,PEN=[0,2,4,7,9],nt=i=>2**((PEN[(i%5+5)%5]+12*Math.floor(i/5))/12);let c,X,n=0,lastT=0,gr=null,wet=null;
   const G=(v,d)=>{const g=c.createGain();g.gain.value=v;if(d)g.connect(d);return g};
-  // short recordings made once, a few milliseconds each, after the first tap
-  const mk=(k,len,fn,loop)=>()=>{const r=24000,m=len*r|0,b=c.createBuffer(1,m,r),d=b.getChannelData(0);let pk=.001;for(let i=0;i<m;i++){d[i]=fn(i/r);pk=Math.max(pk,Math.abs(d[i]))}for(let i=0;i<m;i++)d[i]*=.9/pk*(loop?1:Math.min(1,(m-i)/200));B[k]=b};
+  // short recordings made once, while the page waits for the first tap: 1.5 ms of work at a time, so that no picture comes late
+  const mk=(k,len,fn,loop)=>{const r=24000,m=len*r|0;let b,d,i=0,pk=.001;return()=>{if(!b){b=new AudioBuffer({length:m,sampleRate:r});d=b.getChannelData(0)}for(const e=Math.min(m,i+64);i<e;i++){d[i]=fn(i/r);pk=Math.max(pk,Math.abs(d[i]))}if(i<m)return;for(i=0;i<m;i++)d[i]*=.9/pk*(loop?1:Math.min(1,(m-i)/200));B[k]=b;return 1}};
   const lpn=k=>{let y=0;return()=>y+=(Math.random()*2-1-y)*k};
   const jobs=()=>{const a=lpn(.12),b=lpn(.35),e=lpn(.7),h=lpn(.5);let pa=0;const R=1/24000,hz=(f,o)=>sin(TAU2*f*o);
     const rail=[[880,1],[1109,.6],[1760,.7],[2637,.55],[3520,.4],[4978,.3],[6271,.2]],ice=[[1760,.6],[2637,.8],[3951,.6],[5274,.5],[7040,.3]];
@@ -42,8 +42,9 @@ const [audio,thud,SFX]=(()=>{
       const m=c.sampleRate*2,b=c.createBuffer(1,m,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;
       const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(MUS.on?.64:0,lim),mus=G(.74,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
       SND={c,b,out:lim,fx,mus,f:{frequency:{value:0}},g:{gain:{value:0}}};c.resume();
-      const J=jobs(),go=()=>{const j=J.shift();if(j){j();setTimeout(go,12)}};go();setTimeout(seats,3000);setInterval(step,50);
+      setTimeout(seats,3000);setInterval(step,50);
       document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():SITE.busy||window.HOLD||c.resume());for(const k of ['pointerdown','pointerup','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden&&!SITE.busy&&!window.HOLD)c.resume()},{passive:true})}catch{SND=null}};
+  try{const J=jobs(),go=()=>{const e=performance.now()+1.5;while(J.length&&performance.now()<e)if(J[0]())J.shift();if(J.length)setTimeout(go,8)};setTimeout(go,60)}catch{}
   // the crowd: real recordings, one reaction at a time, never the same one twice running
   const CR={aww:[1,2,3],boo:[1,2,3]},raw={},said={};let hush=0;
   const seats=()=>{for(const k in CR)for(const i of CR[k]){const f='crowd-'+k+'-'+i;raw[f]=fetch('music/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}for(const f in raw)raw[f].then(a=>a&&c.decodeAudioData(a)).then(b=>{if(b)B[f]=b}).catch(()=>{})};

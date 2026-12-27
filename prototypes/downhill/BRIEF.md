@@ -1,7 +1,7 @@
 # Downhill loop: combo game + our own band
 
 ## The game
-A two minute run down a mountain that repeats every 1500 m (about three rounds). Score is points, not distance. You string tricks into one combo, land it to bank it, fall and lose it. Where you rode last round, rails of ice rise along your exact line (grind them) with purple ice between them (dodge or clear it), so every round has more to combo on and more to fall over. Third-wave ska band plays by day, reggae at sunset, dub at night; the band follows the combo.
+A run of 3:20 (it was two minutes; Poki counts plays over 3) down a mountain that repeats every 1500 m (about three rounds). Score is points, not distance. You string tricks into one combo, land it to bank it, fall and lose it. Where you rode last round, rails of ice rise along your exact line (grind them) with purple ice between them (dodge or clear it), so every round has more to combo on and more to fall over. Third-wave ska band plays by day, reggae at sunset, dub at night; the band follows the combo.
 
 ## What the research says (and what we do with it)
 | Finding | Source | Here |
@@ -15,7 +15,7 @@ A two minute run down a mountain that repeats every 1500 m (about three rounds).
 | OlliOlli World made failed landings cost speed and the combo, not a restart | en.wikipedia.org/wiki/OlliOlli_World | a fall costs combo, special, about a second |
 | OlliOlli rewards a well timed landing | en.wikipedia.org/wiki/OlliOlli | "Clean" landing pays more and gives speed |
 | Fun over realism in physics and levels | en.wikipedia.org THPS1 | same |
-| Goals inside a two minute run, need not be done in one run; letters to collect; named gaps | en.wikipedia.org THPS1, THPS2 | S K A letters, six goals, named gaps |
+| Goals inside a timed run, need not be done in one run; letters to collect; named gaps | en.wikipedia.org THPS1, THPS2 | S K A letters, six goals, named gaps |
 | Ska: offbeat upstroke skank, walking bass, horns lead. One drop: kick+cross-stick on 3, beat 1 empty. Rockers: plus kick on each quarter. Steppers: kick on each eighth (of the reggae count). Bubble organ fills around the skank. Dub: parts drop in and out, echo and spring reverb, bass forward | en.wikipedia.org Ska, Reggae, One_drop_rhythm, Ska_stroke, Dub_music | groove templates |
 | Layers that play in sync, sections switched on a bar line | construct.net, duskosound.com (excerpts) | stems and sections |
 Unverified, own judgment: tempos (172 / 86 / 86), all point values, balance tuning, chord choices.

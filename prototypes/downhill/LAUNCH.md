@@ -24,6 +24,10 @@ Ads earn nothing before release and are not needed for the tests. Exclusive deal
 | No debug code | Removed by tools/poki.py |
 | Thumbnail 628 x 628+, no text, no border, moving pose, not close to #83FFE7; animated one too | Stills in `store/` (tools/thumb.mjs), animated one (short video) only at soft release |
 
+## Play time
+A run is 3:20 of clock, so one finished run passes 3 minutes without menus or pauses. Poki: loops "of around 3 minutes perform best" (guide/engagement), "3 minutes is the bar to advance, not the target" (guide/player-fit-test); how they count pauses and menus is not published. The 25 % line then needs a quarter of players to finish. The average still needs people to stay or ride again: 60 % finishing and 40 % leaving after a minute gives 144 s.
+To keep the middle alive: noon, dusk, night and a sunrise in the last 30 s; a goal that is done is replaced at once; your line comes back every round.
+
 ## SDK calls
 `init` → `gameLoadingFinished` → `gameplayStart` on the first input. End of run or pause: `gameplayStop`. Going back into play: `commercialBreak`, then `gameplayStart`. Reward chosen: `rewardedBreak`, pay only on success. Sound and keys off during ads. Never the same call twice in a row. `measure` for the first minute, runs in a row and offers. `shareableURL` can carry a score to beat.
 

@@ -359,7 +359,7 @@ class Ska(Band):
         for i,p in((57,50),(57.5,50),(58,47),(60,47),(60.5,43),(61,43)): s.add('tom',i,.9,p,.88)
         # one bar to leave with
         s.X=dict(X,fill=('E',(),'. . . . . . . .')); s.open('fill',k0); s.fill(0,'bar',2); s.add('crash',0,5,None,.9,'acc'); s.line('bass',0,'E2 . E2 . E2 E2 F#2 G#2')
-        return dict(s.out(),order=s.order)
+        return dict(s.out(),order=s.order[:s.order.index('bridge')]+s.order[1:])
     def shouts(s,m):
         "crowd and band hits against floor tom; bass and guitar answer in the gaps"
         w=s.x[3].replace('|',' ').split()

@@ -2,7 +2,7 @@
 const G=21,K={},ip={x:0,y:0,j:0,t:0};let P={},run=0,t=0,cam=[0,0,0],camA=0,fps=[],SND=null;
 const gh=(x,s)=>bil(P.inv>0?B:H,x,s)-SL*s,spd=()=>Math.hypot(P.v[0],P.v[1],P.v[2]),push=k=>{const v=P.v;v[0]*=k;v[1]*=k;v[2]*=k};
 const over=w=>{const o=w-(SC.on?40:34);return o>0?o*1.1:0};
-let clean=0;function reset(){hz.length=0;if(!clean){H.set(B);HM.fill(0);T2.fill(0);normals(0,W-1,0,R-1);dirty.push([0,W-1,0,R-1]);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*TQ,R*TQ,gl.RED,gl.UNSIGNED_BYTE,T2)}clean=0;lineReset();railReset();
+let clean=0;function reset(){const I=hz.filter(h=>h.g>0);for(const h of I)h.g=0;for(const h of I)stamp(h);hz.length=0;if(!clean){T2.fill(0);TK[0]=TK[2]=1e9;TK[1]=TK[3]=-1e9;gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*TQ,R*TQ,gl.RED,gl.UNSIGNED_BYTE,T2)}clean=0;lineReset();railReset();
   P={x:mid(20),s:20,y:0,v:[0,0,16],a:0,air:0,spin:0,flip:0,ch:0,inv:2,fall:0,d:0,lap:0,e:0,red:0,sw:0,lean:0,n:[0,1,0],gap:0,gy:0,ttg:0,off:9,jb:0,jt:0,cv:0,ox:0,oy:0,sy:0,stuck:0,smash:0,shk:0,up:0,look:0,roll:0,fov:0};P.y=P.gy=gh(P.x,P.s);t=0;cam=[P.x,P.y+5,P.s-7];camA=0;fps=[];trickReset();lineBack();for(let s=2;s<20;s+=3)thAdd(P.x,s,gh(P.x,s));hzStart()}
 function hurt(why){const p=P;if(p.fall||!run)return;if(p.grind)grindOff();if(p.press)pressOff();grabOff();bustCombo();p.inv=1.9;p.bl=1;p.fall=.9;p.red=.22;p.spin=p.flip=p.sv=p.fv=p.ch=p.jb=0;p.rail0=null;const l=spd();push(Math.max(11,l*.5)/(l||1));p.v[1]=Math.max(p.v[1],3);if(why==='Tree')p.v[0]=Math.sign(mid(p.s)-p.x)*8;for(let i=0;i<40;i++)puff(p.x,p.y+.5,p.s,(Math.random()-.5)*9,Math.random()*7,p.v[2]*.6+(Math.random()-.5)*9);p.shk=.5;emit('fall',{why})}
 // off the snow or a rail: n is the way up
@@ -58,7 +58,7 @@ function step(dt){t+=dt;const p=P,v=p.v;p.inv-=dt;if(p.inv<=0&&p.inv>-dt*2&&bil(
   trickStep(dt,{x:sx,y:sy,j:jp,t:tk});
   p.lean+=(clamp(p.press?p.bal*.8:sx,-1,1)-p.lean)*(1-Math.exp(-7*dt));p.d+=v[2]*dt;p.e+=Math.max(0,v[2])*dt;
   if(p.e>3){p.e-=3;const q=(md(p.s,LOOP)/3|0)*2;LT[q]=p.x;LT[q+1]=p.y+SL*p.s-bil(B,p.x,p.s);thAdd(p.x,p.s,p.y);lineAdd(p.x,p.s,p.y,p.fall||p.grind?1:0,p.d)}
-  if(snow&&!p.grind){const X=(p.x+HW)/C*TQ+.5,Y=p.s/C*TQ+.5,i=clamp(Math.floor(X)-1,0,W*TQ-4),j=Math.floor(Y)-1,F=T2;for(let b=0;b<4;b++)for(let a=0;a<4;a++){const k=md(j+b,R*TQ)*W*TQ+i+a;F[k]=Math.max(F[k],255*clamp(1.5-Math.hypot(i+a-X,(j+b-Y)*.6),0,1))}if((p.tn=(p.tn||0)+1)%2)sub(2,W*TQ,Uint8Array,gl.RED,gl.UNSIGNED_BYTE,1,F,i,i+3,j-3,j+3,R*TQ)}
+  if(snow&&!p.grind){const X=(p.x+HW)/C*TQ+.5,Y=p.s/C*TQ+.5,i=clamp(Math.floor(X)-1,0,W*TQ-4),j=Math.floor(Y)-1,F=T2;for(let b=0;b<4;b++)for(let a=0;a<4;a++){const k=md(j+b,R*TQ)*W*TQ+i+a;F[k]=Math.max(F[k],255*clamp(1.5-Math.hypot(i+a-X,(j+b-Y)*.6),0,1))}if(TK[3]-j>99){upload();TK[0]=i;TK[1]=i+3;TK[2]=j;TK[3]=j+3}else{TK[0]=Math.min(TK[0],i);TK[1]=Math.max(TK[1],i+3);TK[2]=Math.min(TK[2],j);TK[3]=Math.max(TK[3],j+3)}}
   // the ice comes up while you ride at it, five seconds away
   for(const h of hz){const d=wr(h.s-p.s);if(h.g<1&&(h.up||wake(d))){h.up=1;h.u=Math.min(1,(h.u||0)+dt*1.1);h.g=h.u>=1?1:1-(1-h.u)**3*Math.cos(h.u*5);if(h.g===1||(t*120+.5&1))stamp(h)}if(d<0&&h.d>0&&d>-5)icePast(h,h.x-p.x);h.d=d}
   railStep(dt);

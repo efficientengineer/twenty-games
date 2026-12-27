@@ -36,7 +36,7 @@ const MUS=(()=>{
     while(live.length>1&&x>live[0].T+live[0].len+1.7)live.shift();
     if(rem>7)return;const i=after(pos);if(!nxt)nxt=seq[i]===c.name?{...c,ok:1}:load(song,seq[i]);
     // the song is over and so is the run: let the last chord ring, unless a combo is still going
-    if(c.fin){if(combo&&rem<-.2&&nxt.ok>0){pos=i;live.push(play(nxt,snap(x+.05)));nxt=null}return}if(rem<=.9&&want==='run'&&i<=pos&&!combo&&SC.left<4){c.fin=1;return}
+    if(c.fin){if(combo&&rem<-.2&&nxt.ok>0){pos=i;live.push(play(nxt,snap(x+.05)));nxt=null}return}if(rem<=.9&&want==='run'&&i<=pos&&!combo&&SC.left<6){c.fin=1;return}
     if(rem>.9||nxt.ok<1&&rem>.4)return;const o=nxt.ok>0?nxt:c;if(o!==nxt)nxt.drop=1;pos=i;nxt=null;
     // a tab that slept past the line: join the grid where it is now
     if(x+.03>end){let T=end;while(x>T+o.len-1)T+=o.len;live.push(play(o,T,x+.03-T))}else live.push(play(o,snap(end)))};
