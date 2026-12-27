@@ -1,0 +1,2 @@
+// ---- sand and earth
+GROUND(3,``,`float a=ns(w*vec2(1.1,.35)),b=ns(w*4.)*near,rt=smoothstep(.55,.75,ns(vec2(w.x*1.7,w.y*.045)))*(1.-smoothstep(hw-6.,hw,ax));c=mix(vec3(.80,.53,.30),vec3(.66,.38,.20),a*.8);c*=1.-.22*rt-.14*b;c=mix(c,vec3(.93,.70,.44),smoothstep(hw-3.,hw+6.,ax)*.55);float rk=1.-smoothstep(.34,.55,n.y);c=mix(c,mix(vec3(.58,.27,.15),vec3(.80,.46,.27),pow(.5+.5*sin(y*1.3+sin(w.x*.3+w.y*.2)*1.2),2.)),rk);c*=1.-t*.42;`);

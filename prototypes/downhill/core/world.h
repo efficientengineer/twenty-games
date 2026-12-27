@@ -4,7 +4,6 @@
 #define R 1792
 #define LOOP 2240.
 #define HW 80.
-#define SL .32
 static inline F wr(F d){return d-LOOP*rnd0(d/LOOP);}
 // T2 is the track behind the rider: a strip of 160 m that goes round, 4 points for one of the map. SB is where shapes and slopes are worked out on their way to the graphics chip. RQ is the paint of the ramps, in bytes
 #define TQ 4

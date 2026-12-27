@@ -63,6 +63,7 @@ static void riderDraw(const F*BM,F now,const Player*me){Player p;if(run)p=*me;el
   if(!run){pose(1,fw_?bk?BK0:SK0:IDLE);T_[HY]+=.01*sin(now*2.38);}
   // a fall: over and over with loose arms, back on the board as it ends
   F tum=0;if(fall>0){if(!fseed){fm=mx(fall,.5);fseed=1+md(P.s*7.3,50);}F f=clamp(1-fall/fm,0,1),w=(bk?.35:1)*(1-ss(.72,1,f)),q=t*14+fseed,a[16]={-.1,.52,0,1.0,.3*sin(q*.5),.5*sin(q*.7),.3+.4*sin(q),.8+.5*sin(q*1.3),-.5,.2+.4*sin(q*1.1+2),.8+.5*cos(q*.9),.5,.10,.4*sin(q*.8),.3*sin(q*.6),.3};pose(w,a);F z=1-mn(1,f/.86);tum=TAU*(l>16?2:1)*(1-z*z);}else fseed=0;
+  if(GM->pose)GM->pose(me,now);
   F qk=1-exp(-(gr||gi>=0||fall?17:12)*dt);if(first){memcpy(S_,T_,sizeof S_);first=0;sq=sv_=0;}else FOR(i,NP)S_[i]+=(T_[i]-S_[i])*qk;
   FOR(i,2){F h=dt/2;sv_+=(-150*sq-15*sv_)*h;sq+=sv_*h;}sq=clamp(sq,-.30,.14);
   // root: tumble and flips about the middle of the body, carving about the board's edge

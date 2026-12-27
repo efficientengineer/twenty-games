@@ -1,7 +1,7 @@
 // ---- one picture. A run goes through the day: noon, dusk, night, and the sun comes up as it ends. The menu flies slowly down the mountain, the end screen swings round the rider, a run looks over the rider's shoulder
 static int mode,cw=800,ch=600;static F vw=800,vh=600;static F eye[3];static f32 VM[16];
 static struct{F x,y,on,fire,s,w,T,e,fy,fs;int n;}DR;
-static struct{f32 VP[16],eye[3],lamp,sun[3],ex,sunC[3],p1,skyC[3],p2,hzC[3],p3,cv[128][4];}LI;
+static struct{f32 VP[16],eye[3],lamp,sun[3],ex,sunC[3],p1,skyC[3],p2,hzC[3],p3,q[4],cv[128][4];}LI;
 // the bends: for every 4 m from 32 behind the eye, where the middle of the run lies (to the right, ahead), how far it has turned, how fast it turns. The same sum as bd() in js/gl.js
 static F inX(F x,F k){return k*x>0?x/(1+k*x):x;}
 static F bend(F x,F y,F ds,F*o){F i=clamp(ds*.25+8,0,126.99);int k=(int)i;F f=i-k;f32*a=LI.cv[k],*b=LI.cv[k+1];F q=lerp(a[2],b[2],f),X=inX(x,lerp(a[3],b[3],f));o[0]=lerp(a[0],b[0],f)+X*cos(q)-LI.ex;o[1]=y;o[2]=-(lerp(a[1],b[1],f)-X*sin(q));return q;}
@@ -39,10 +39,10 @@ static void draw(F now){F dT=clamp(now-DR.T,0,.05);DR.T=now;Player*p=&P;F as=(F)
   F S0=-eye[2],day=1-SC.left/RUN,e=lerp(CR->day0,CR->day1,ss(.1,.95,day)),dk=ss(-.35,.35,e),du=exp(-e*e/.09),sun[]={-.62,.24+.42*dk,-.5},sC[3],sk[3],hz[3],zen[3],sd_[3],dc[3];norm(sun);
   mix3(c0,c1,dk,sC);mix3(sC,c2,du*.62,sC);mix3(d0,d1,dk,sk);mix3(sk,d2,du*.4,sk);mix3(h0,h1,dk,hz);mix3(hz,h2,du*.62,hz);mix3(z0,z1,dk,zen);mix3(zen,z2,du*.45,zen);{static const F TN[5][6]={{1,1,1,1,1,1},{1.04,.97,.92,1,.95,.95},{.98,1.04,1.02,.8,1.1,1.12},{1.2,.98,.78,1.5,1.05,.9},{.9,1,1.12,1,1,1.1}};FOR(i,3){hz[i]*=TN[THM][i];zen[i]*=TN[THM][3+i];}}
   if(e>-.45){sd_[0]=-.27;sd_[1]=.01+.24*ss(-.45,.9,e);sd_[2]=-1;mix3(g0,g1,ss(-.1,.6,e),dc);F k=ss(-.45,-.38,e);FOR(i,3)dc[i]*=k;}else{sd_[0]=.25;sd_[1]=.27;sd_[2]=-1;F k=ss(-.47,-.62,e);dc[0]=.8*k;dc[1]=.86*k;dc[2]=k;}norm(sd_);
-  memcpy(LI.VP,VM,64);FOR(i,3){LI.eye[i]=eye[i];LI.sun[i]=sun[i];LI.sunC[i]=sC[i];LI.skyC[i]=sk[i];LI.hzC[i]=hz[i];}{F q=head(S0),c=cos(q),s=sin(q);LI.sun[0]=sun[0]*c+sun[2]*s;LI.sun[2]=-sun[0]*s+sun[2]*c;}LI.lamp=1-dk;LI.p1=p->s;LI.p2=THM;LI.p3=md(now,600);ubo(&LI);
-  gscene();cap(DEPTH,1);cap(CULL,1);cap(BLEND,0);dmask(1);int r0=(int)floor(S0/C_/2)*2;gprog(G_GROUND);ui(U_ROW0,r0);u1(U_HWD,CR->hw);ground(&G1_,r0);ground(&G2_,r0);
+  memcpy(LI.VP,VM,64);FOR(i,3){LI.eye[i]=eye[i];LI.sun[i]=sun[i];LI.sunC[i]=sC[i];LI.skyC[i]=sk[i];LI.hzC[i]=hz[i];}{F q=head(S0),c=cos(q),s=sin(q);LI.sun[0]=sun[0]*c+sun[2]*s;LI.sun[2]=-sun[0]*s+sun[2]*c;}LI.lamp=1-dk;LI.p1=p->s;LI.p2=THM;LI.p3=md(now,600);LI.q[0]=SL;LI.q[1]=CR->hw;ubo(&LI);
+  gscene();cap(DEPTH,1);cap(CULL,1);cap(BLEND,0);dmask(1);int r0=(int)floor(S0/C_/2)*2;if(GM->ground)GM->ground(r0);else{gprog(G_WORLD+THM);ui(U_ROW0+THM*4,r0);ground(&G1_,r0);ground(&G2_,r0);}
   F q[3],rq=bend(p->x,p->y-eye[1],p->s+eye[2],q),px=q[0],pz=q[2],w=-dot(z,q);
-  gprog(G_MANY);u1(U_D,!mode?0:w);nearby(&TR_,S0);nearby(&BG_,S0);nearby(&FL_,S0);nearby(&LF_,S0);railDraw();hoopDraw();
+  gprog(G_MANY);u1(U_D,!mode?0:w);nearby(&TR_,S0);nearby(&BG_,S0);nearby(&FL_,S0);nearby(&LF_,S0);railDraw();hoopDraw();if(GM->draw)GM->draw();
   if(mode){// the board lies on the snow, or level in the air: eased from one to the other
     DR.on+=((p->air>.12)-DR.on)*(1-exp(-9*dT));M4 BM;memset(nPC,0,sizeof nPC);static f32 sh_[NRV+1][20];int nS=1;F h=p->a+p->spin;bodyM(p,DR.on,q,rq,BM);
     int show=!(p->bl&&p->inv>0&&p->inv<1.4&&!p->fall&&run&&md(t*12,2)<.6);if(show)riderDraw(BM,now,p);shade(p,q,rq,sh_[0]);

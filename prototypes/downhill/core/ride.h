@@ -1,6 +1,6 @@
 // ---- the rider: how the board moves. Tricks and points are in tricks.h
 static F over(F w){F o=w-(SC.on?6:0)-SP->top-UP_[0]*.9-(bst>0?5:0);return o>0?o*1.1:0;}
-static F lastLean;
+static int onSnow;
 // the strip of snow behind the rider: a row is wiped as he comes to it. tkA..tkB: rows to send to the chip, tkJ the furthest one so far
 static int tkA=0,tkB=TRH-1,tkJ=1<<30;
 static void track(int on){int j=(int)floor(P.s/C_*TQ+.5)+4,c=0;if(j<tkJ-TRH||j>tkJ+TRH)tkJ=j-1;for(;tkJ<j;c=1)memset(T2+imod(++tkJ,TRH)*TW,0,TW);if(!on&&!c)return;j-=4;F X=(P.x+HW)/C_*TQ,Y=P.s/C_*TQ;int i=(int)clamp(floor(X)-1,0,TW-4),J=(int)floor(Y)-1;if(on)FOR(b,4)FOR(a,4){int k=imod(J+b,TRH)*TW+i+a;F v=255*clamp(1.6-hyp(i+a-X,(J+b-Y)*.6),0,1);if(v>T2[k])T2[k]=(u8)v;}
@@ -8,7 +8,7 @@ static void track(int on){int j=(int)floor(P.s/C_*TQ+.5)+4,c=0;if(j<tkJ-TRH||j>t
 // the camera pulls back and looks down when the snow is far below
 static void view(F dt,F sx){F*v=P.v,l=hyp(v[0],v[2]),A=l>3?atan2(v[0],v[2]):0,h=clamp(P.y-P.gy-1,0,14),e=1-exp(-4*dt),q=1-exp(-7*dt);camA+=(A*.75-camA)*(1-exp(-3.2*dt));P.up=lerp(P.up,h,e);F D=(tall?7.4:6.2)+l*.05+P.up*.42,x=P.x-sin(camA)*D,s=P.s-cos(camA)*D,y=P.y+(tall?4.2:2.7)+P.up*.22+SL*(P.s-s);
   cam[0]=lerp(cam[0],x,1-exp(-14*dt));cam[2]=s;cam[1]=lerp(cam[1]+v[1]*dt,y,q);cam[1]=mx(cam[1],bil(B,cam[0],s)-SL*s+1.3);P.look=-P.up*.42-(tall?1.6:0);P.roll=lerp(P.roll,P.air||P.g.r?0:-P.lean*.055,e);P.fov=lerp(P.fov,(SC.on?.09:0)+mx(0,l-26)*.004,e);P.shk*=exp(-9*dt);}
-static void reset(void){memset(T2,0,sizeof T2);tkA=0;tkB=TRH-1;tkJ=(int)(20/C_*TQ);railReset();hoopReset();memset(&P,0,sizeof P);P.x=mid(20);P.s=20;P.v[2]=16;P.inv=2;P.n[1]=1;P.off=9;P.y=P.gy=gh(P.x,P.s);P.tree=-1;t=0;cam[0]=P.x;cam[1]=P.y+5;cam[2]=P.s-7;camA=0;trickReset();raceReset();}
+static void reset(void){memset(T2,0,sizeof T2);tkA=0;tkB=TRH-1;tkJ=(int)(20/C_*TQ);railReset();hoopReset();memset(&P,0,sizeof P);P.x=mid(20);P.s=20;P.v[2]=16;P.inv=2;P.n[1]=1;P.off=9;P.y=P.gy=gh(P.x,P.s);P.tree=-1;t=0;cam[0]=P.x;cam[1]=P.y+5;cam[2]=P.s-7;camA=0;trickReset();raceReset();if(GM->start)GM->start();}
 static void dust(int n,F up,F a,F b,F c,F d){FOR(i,n){F x=(rnd()-.5)*a;puff(P.x,P.y+up,P.s,x,rnd()*b,P.v[2]*c+(d?(rnd()-.5)*d:0));}}
 // a tree only costs speed: snow falls off it and it pushes you back to the run
 static void bump(void){F*v=P.v;push(.7);v[0]=sgn(mid(P.s)-P.x)*7;P.a=atan2(v[0],v[2]);P.inv=.5;P.bl=0;P.shk=.25;FOR(i,24){F h=P.y+1.5+rnd()*2,a=(rnd()-.5)*7;puff(P.x,h,P.s,a,rnd()*3,v[2]*.6);}ev(E_BUMP,0,0,0,0);}
@@ -17,7 +17,8 @@ static void hurt(const char*why){if(P.fall||!run)return;if(P.g.r)grindOff();if(P
 static void hop(const F*n,int r,int tk){F*v=P.v,u=SP->pop+P.ch*(4.4+.35*UP_[1])+(SC.on?.8:0);P.fl=!r&&ramp(P.x,P.s)<.1;FOR(i,3)v[i]+=n[i]*u;ev(E_JUMP,P.ch,0,0,0);P.ch0=P.ch;P.held=P.tp;pressOff();P.kept=0;P.ch=0;P.jb=0;P.y+=.05;P.air=.01;P.off=9;P.airB=CB.base;
   // a direction held while the jump winds up is wound up too: it turns at once
   if(fabs(P.sx)>.25)P.sv=P.sx*(2.5+P.ch0*3.5);if(fabs(P.sy)>.35&&P.ch0>.3)P.fv=P.sy*6;}
-static void step(F dt){t+=dt;F*v=P.v;needle(dt);
+// one step of the common ride down a slope
+static void ride_(F dt){F*v=P.v;needle(dt);
   // a bend carries the rider to its outside, onto the wall there
   if(!P.g.r){F a=kap(P.s)*v[2]*dt*.15,x=v[0]-v[2]*a;v[2]+=v[0]*a;v[0]=x;P.a-=a;}
  P.inv-=dt;P.fall=mx(0,P.fall-dt);F sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp=in.j,tk=in.t,rel=P.jp&&!jp;P.jp=jp;P.sy=sy;P.sx=sx;if(jp)P.ch=mn(1,P.ch+dt*2.4);int snow=0;static const F UP[3]={0,1,0};
@@ -59,10 +60,13 @@ static void step(F dt){t+=dt;F*v=P.v;needle(dt);
           if(Y)P.fv+=(Y*SP->flip*(g?.87:1)*(1+.05*UP_[3])-P.fv)*(1-exp(-4*dt));else{F a=rnd0((P.flip+P.fv*.2)/TAU)*TAU;P.fv+=((a-P.flip)*50-P.fv*12)*dt;}P.spin+=P.sv*dt;P.flip+=P.fv*dt;}
         v[0]+=sx*(P.grab<0&&P.air>.1?3.4:4)*dt;if(gap>.3){F w=pull(P.x,P.s);if(w&&sx*w>=0)v[0]+=w*dt;}}
       P.jb-=dt;}}
-  trickStep(dt,sx,sy,tk);P.lean+=(clamp(P.press?P.bal*.8:sx,-1,1)-P.lean)*(1-exp(-7*dt));P.d+=v[2]*dt;P.e+=mx(0,v[2])*dt;
+  onSnow=snow;}
+// one step of everything
+static void step(F dt){t+=dt;(GM->move?GM->move:ride_)(dt);F*v=P.v,sx=P.sx,sy=P.sy;int tk=in.t,snow=onSnow;trickStep(dt,sx,sy,tk);P.lean+=(clamp(P.press?P.bal*.8:sx,-1,1)-P.lean)*(1-exp(-7*dt));P.d+=v[2]*dt;P.e+=mx(0,v[2])*dt;
   rlT+=dt;track(snow&&!P.g.r);hoopStep(dt);raceStep(dt);
   FOR(i,PN)if(pp[i*4+3]>0){pp[i*4+3]-=dt*1.5;pv[i*3+1]-=9*dt;FOR(a,3)pp[i*4+a]+=pv[i*3+a]*dt;}
-  view(dt,sx);
+  if(GM->after)GM->after(dt);(GM->view?GM->view:view)(dt,sx);
   // once round: everything moves back up by one mountain
-  if(P.s>LOOP){P.s-=LOOP;P.y+=SL*LOOP;P.gy+=SL*LOOP;cam[2]-=LOOP;cam[1]+=SL*LOOP;P.lap++;tkJ-=(int)(LOOP/C_*TQ);tkA-=(int)(LOOP/C_*TQ);tkB-=(int)(LOOP/C_*TQ);FOR(i,PN){pp[i*4+2]+=LOOP;pp[i*4+1]+=SL*LOOP;}ev(E_ROUND,P.lap,0,0,0);}
+  if(P.s>LOOP){P.s-=LOOP;P.y+=SL*LOOP;P.gy+=SL*LOOP;cam[2]-=LOOP;cam[1]+=SL*LOOP;P.lap++;tkJ-=(int)(LOOP/C_*TQ);tkA-=(int)(LOOP/C_*TQ);tkB-=(int)(LOOP/C_*TQ);FOR(i,PN){pp[i*4+2]+=LOOP;pp[i*4+1]+=SL*LOOP;}}
+  {int l=(int)((rGo()+20)/CR->lap);if(l>P.rnd){P.rnd=l;ev(E_ROUND,l,0,0,0);}}
   P.red=mx(0,P.red-dt);if(SP->snap>4)P.sw=0;if(run&&SC.left<=0&&!CB.live&&(P.fall||(!P.air&&!P.g.r))){run=0;SC.b0=SC.b0;ev(E_END,0,0,0,0);}}

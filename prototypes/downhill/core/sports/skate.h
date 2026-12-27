@@ -1,0 +1,6 @@
+// ---- skateboard
+static const Course C_SKATE[3]={
+ {SKATEB,T_CITY,33,2,.75,.3,.32,LOOP,"S80 R140,3 X120,22 T150,55 J140,0,1 H160,2 X120,26 R150,1 T140,-60 J150,1,3 P170,0,11 X120,30 R140,4 T130,50,2 J150,1,1 R130,2"},
+ {SKATEB,T_CITY,36,3,-.7,-1,.32,LOOP,"S70 J140,1,1 T140,-65 R170,3 X130,34 P190,0,12 T140,60,2 X120,28 J160,2,2 H180,2 T150,-55 R150,4 X130,40 J150,1,8 T140,50 R110,1"},
+ {SKATEB,T_CITY,40,5,.12,-.35,.32,LOOP,"S70 P200,0,14 J150,2,2 H200,3 T140,55 P180,-1,10 X130,45 J160,2,1 T140,-60 H190,2 J160,2,10 C330 T140,45 R130,3"}};
+static const Game GM_SKATE={.sp={3.1,9.5,6.3,23,33,.0061,10.6,7.8,1.5,1.4,PI,0,{"Kickflip","Heelflip","Impossible","Shove-it","360 flip"},{"50-50","Boardslide","Nosegrind","5-0","Bluntslide"},{"Manual","Nose manual"}}};

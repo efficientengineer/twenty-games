@@ -1,6 +1,6 @@
 // ---- the career: races, prize money, the shop, and the one save of it all
 // name, rounds, how fast the rivals are, first prize; each has its own course (core/courses.h, same order). The first three get to the next one
-const RACES=[['Bunny slope',3,34.2,400],['Curb cut',3,33,500],['First swell',3,32,700],['Dust bowl',3,35.2,800],['Cold snap',3,35.4,1100],['Canyon cup',3,35.5,1500],['Night shift',3,35,1800],['Big set',3,35,2100],['Red mesa',3,37.5,2500],['Blade alley',3,38,3200],['The channel',3,37.5,4000],['Downhill final',3,39,6000]],LAP=2240,SPORT=['Snowboard','Skateboard','Surf','Dirt bike','Ice skates'],spo=i=>SPORT[C.sport(i)],
+const RACES=[['Bunny slope',3,34.2,400],['Curb cut',3,33,500],['First swell',3,32,700],['Dust bowl',3,35.2,800],['Cold snap',3,35.4,1100],['Canyon cup',3,35.5,1500],['Night shift',3,35,1800],['Big set',3,35,2100],['Red mesa',3,37.5,2500],['Blade alley',3,38,3200],['The channel',3,37.5,4000],['Downhill final',3,39,6000]],SPORT=['Snowboard','Skateboard','Surf','Dirt bike','Ice skates'],spo=i=>SPORT[C.sport(i)],
  PAY=[1,.6,.4,.2,.1,.05],PLACE=['1st','2nd','3rd','4th','5th','6th'],
  // rivals: name, clothes
  RIVALS=[['Rudy',1],['Dot',4],['Skank Hank',3],['Moe',2],['Lil Brass',7],['Vera',5],['Two Tone Tom',3],['Bones',6],['Penny',4],['Duke',2]],
@@ -14,7 +14,7 @@ if(window.claude)(async()=>{try{const [db,us]=await Promise.all([claude.use('db'
   if(d&&d.d&&!HAD){const back=()=>{if(run||gate&&!d.d['dh-save']){setTimeout(back,1e3);return}let ok=0;try{for(const k in d.d)localStorage.setItem(k,d.d[k]);ok=localStorage.getItem('dh-save')&&!sessionStorage.getItem('dh-back');sessionStorage.setItem('dh-back','1')}catch{}if(ok)location.reload()};back()}else if(d||!s.metadata?.fromCache)far=q}catch{}})();
 try{navigator.storage?.persist?.()}catch{}
 // before a run: i is the race, -1 a trick run
-const raceUp=()=>{ups();if(RC>=0)CO_=RC;C.course(CO_);if(RC<0){C.race(0,0);return}const r=RACES[RC];for(let i=0;i<5;i++){const [n,l]=RIVALS[(RC*3+i)%RIVALS.length];say_(n);C.rival(i,l)}C.race(r[1]*LAP,r[2])};
+const raceUp=()=>{ups();if(RC>=0)CO_=RC;C.course(CO_);if(RC<0){C.race(0,0);return}const r=RACES[RC];for(let i=0;i<5;i++){const [n,l]=RIVALS[(RC*3+i)%RIVALS.length];say_(n);C.rival(i,l)}C.race(r[1]*C.courseLap(RC),r[2])};
 let RES=null;on('done',d=>{RES=d});
 // a race is over: prize by place, half of it on a race already won, and a little for the tricks
 const raceEnd=()=>{const r=RACES[RC],d=RES;if(!d)return{race:RC,place:0,cash:0,score:SC.score};const old=CA.best[RC],prize=Math.round(r[3]*PAY[d.place-1]*(old?.[0]===1?.5:1)),tr=Math.round(trickPay(SC.score));pay(prize+tr);const nt=!old||d.time<old[1];CA.best[RC]=[Math.min(old?.[0]??9,d.place),nt?d.time:old[1]];const open=d.place<4&&RC===CA.race&&RC<RACES.length-1;if(open)CA.race++;save();return{race:RC,place:d.place,time:d.time,nt:nt&&!!old,prize,tr,cash:prize+tr,open,score:SC.score}};

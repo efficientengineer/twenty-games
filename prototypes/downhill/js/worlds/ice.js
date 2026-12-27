@@ -1,0 +1,3 @@
+// ---- an ice track
+GROUND(4,``,`float a=ns(w*vec2(.5,.12)),sc=smoothstep(.80,.93,ns(w*vec2(5.,.35)+a*4.))*near;c=mix(vec3(.60,.80,.95),vec3(.42,.66,.90),a);c=mix(c,vec3(.95),sc*.35);float wl=smoothstep(hw-3.2,hw-2.8,ax);vec3 bd_=mix(vec3(.96),mix(vec3(1.,.27,.07),vec3(.09,.10,.16),step(.5,fract(w.y/48.))),step(.55,fract(w.y/12.)));
+ c=mix(c,vec3(.95,.10,.12),ln(fract(w.y/80.)*80.-40.,.45,fw.y)*(1.-wl)*.8);c=mix(c,vec3(.05,.28,.85),max(ln(fract(w.y/80.)*80.-20.,.3,fw.y),ln(ax-hw*.5,.14,fw.x))*(1.-wl)*.75);c=mix(c,bd_,wl*(1.-smoothstep(hw+5.,hw+5.4,ax)));c=mix(c,vec3(.86,.92,1.)*(.9+.1*a),smoothstep(hw+5.,hw+5.4,ax));c=mix(c,vec3(1.),t*.75);gl=(1.-wl)*.55;`);

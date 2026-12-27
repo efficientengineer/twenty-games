@@ -1,0 +1,7 @@
+// pictures at set places: K=<course> node pic.mjs w h out s,s,s... (metres, over all laps) -> one sheet $OUT/<out>.png, rider pushed there by stepping with a simple bot
+import {open,OUT} from './serve.mjs';import fs from 'fs';import {execSync} from 'child_process';const [,,w='844',h='390',out='a',at='60,200,300,470,600,690,730,770,900']=process.argv,crs=+(process.env.K||0),o=await open({w:+w,h:+h,dpr:1,q:'&hold',store:{'dh-goals':'{"n":3}','dh-score':'5000','dh-music':'0'}}),{p,E}=o;
+await p.evaluate('window.requestAnimationFrame=()=>0;RC='+crs+';CO_=RC;GO();NAV=0');let i=0;for(const a of at.split(',')){const d=await p.evaluate(a=>{let n=0;while(SCORE.d+20<a&&n++<30000){CORE.input(0,0,0,0);STEP(1/60);if(n%6===0)CORE.draw(performance.now()/1000)}for(let k=0;k<3;k++)CORE.draw(performance.now()/1000+k/60);return[cv.toDataURL('image/jpeg',.85),SCORE.d,SCORE.speed,SCORE.air]},+a);fs.writeFileSync(`${OUT}/${out}_${i++}.jpg`,Buffer.from(d[0].split(',')[1],'base64'));console.log(a,d.slice(1).map(q=>q.toFixed(1)).join(' '))}
+console.log(E.filter(q=>!/ReadPix/.test(q)).join('\n').slice(0,900));fs.writeFileSync(OUT+'/'+out+'.py',`from PIL import Image
+f=[Image.open('${OUT}/${out}_%d.jpg'%i) for i in range(${i})];w,h=f[0].size;k=${+w>500?.62:.5};w=int(w*k);h=int(h*k);c=${+w>500?3:6};s=Image.new('RGB',(w*c,h*-(-len(f)//c)))
+for i,a in enumerate(f):s.paste(a.resize((w,h)),(i%c*w,i//c*h))
+s.save('${OUT}/${out}.png')`);execSync('python3 '+OUT+'/'+out+'.py');process.exit()

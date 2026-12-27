@@ -1,0 +1,5 @@
+import {open,OUT} from './serve.mjs';import fs from 'fs';const k=+process.argv[2],o=await open({w:420,h:420,q:'&hold',store:{'dh-goals':'{"n":3}','dh-score':'5000','dh-music':'0'}}),{p,E}=o;
+const r=await p.evaluate(k=>{window.requestAnimationFrame=()=>0;RC=k;GO();const out=[],snap=()=>{const u=CORE.mode;CORE.mode(2);for(let q=0;q<22;q++)CORE.draw(9+q*.05+out.length);out.push(cv.toDataURL('image/jpeg',.9));CORE.mode(1)};
+ const go=(n,x,y,j,t)=>{for(let i=0;i<n;i++){CORE.input(x,y,j,t);STEP(1/60);CORE.draw(performance.now()/1000)}};go(60,0,0,0,0);snap();go(30,1,0,0,0);snap();go(40,0,0,1,0);snap();
+ for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1],[0,0]]){let n=0;go(90,0,0,0,0);while(SCORE.air>0&&n++<300)go(1,0,0,0,0);go(40,0,0,1,0);go(2,0,0,0,0);n=0;go(8,0,0,0,0);go(2,x,y,0,0);go(17,x,y,0,1);snap();go(60,0,0,0,0)}return out},k).catch(e=>{console.log(e.message);return[]});
+r.forEach((d,i)=>fs.writeFileSync(`${OUT}/cl${k}_${i}.jpg`,Buffer.from(d.split(',')[1],'base64')));console.log(k,r.length,E.filter(q=>!/ReadPix/.test(q)).join('\n').slice(0,600));process.exit()
