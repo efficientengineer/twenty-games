@@ -33,7 +33,7 @@ static F half(F s){return lerp(halfB(s),6.5,pinch(s));}
 static F chasm(F s){FOR(i,nNDL){F d=wr(s-NDL[i]);if(d>.1&&d<CHL)return d/CHL;}return-1;}
 static F lipOf(F s){F q=0,b=1e9;FOR(i,nNDL)if(fabs(wr(s-NDL[i]))<b){b=fabs(wr(s-NDL[i]));q=NDL[i];}return q;}
 // the bends: from, to, how far round in degrees, right is plus. All of the game lives along the middle of the run, s and x; only the picture, the bank of the snow and a light pull to the outside know that it turns
-static F BENDS[14][3];static int nBend;static F HE[R+1];
+static F BENDS[32][3];static int nBend;static F HE[R+1];
 static F kap(F s){s=md(s,LOOP);F k=0;FOR(i,nBend){const F*b=BENDS[i];F l=b[1]-b[0],u=(s-b[0])/l;if(u>0&&u<1)k+=b[2]*PI/180/l/.6*ss(0,.4,mn(u,1-u));}return k;}
 static F head(F s){F g=md(s,LOOP)/C_;int i=(int)g;return lerp(HE[i],HE[i+1],g-i);}
 static F at(F s,F o){return mid(s)+o;}

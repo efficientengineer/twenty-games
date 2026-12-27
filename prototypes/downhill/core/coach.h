@@ -13,9 +13,9 @@ static int need(void){Player*p=&P;F a=fabs(p->spin)+fabs(p->flip);if(!run)return
   if(p->air>.05){if(a>1&&p->ttg<.6&&(fabs(p->sx)>.2||fabs(p->sy)>.3))return 4;if(CO.N[2]<2)return p->air>.3&&p->ttg>.3&&a<.7?3:-1;if(CO.N[5]<2)return(p->ttg>.6&&p->grab<0)||p->grab>=0?6:-1;return CB.live&&best>15e4&&p->ttg<.7?7:-1;}
   if(CB.live&&best>15e4)return 7;CO.rd=rampT();return CO.rd<.35?p->ch?2:-1:CO.rd<2.3?1:t<9?0:-1;}
 static int act(int i){return i==0?A_SL:i==1||i==7?A_DN:i==3?A_RT:i==5?P.bal>0?A_LT:A_RT:i==6?P.ttg>.45?A_DN:A_UP:A_UP;}
-static void coach(F dT,F now){if((!run&&CO.cur<0)||(CO.tk=(CO.tk+1)%6)==0){if(run){if(fabs(P.sx)>.25&&(CO.st+=.1)>.6)won_(0,2);if(touch&&runs<2){if(!jOn&&(CO.N[0]>1||t>2||CO.cur==1)){jOn=1;jP=.32;}if(!tOn&&((CO.N[2]>0&&t>9)||t>25)){tOn=1;tP=.32;}}}
+static void coach(F dT,F now){if((!run&&CO.cur<0)||(CO.tk=(CO.tk+1)%6)==0){if(run){if(fabs(P.sx)>.25&&CR->sport!=BLADES&&(CO.st+=.1)>.6)won_(0,2);if(touch&&runs<2){if(!jOn&&(CO.N[0]>1||t>2||CO.cur==1)){jOn=1;jP=.32;}if(!tOn&&((CO.N[2]>0&&t>9)||t>25)){tOn=1;tP=.32;}}}
     int i=need();if(i>=0&&!(CO.N[CWI[i]]<2&&CO.S[i]<10))i=-1;if(i<0&&!P.fall&&t-CO.up<.7)i=CO.cur;if(nSQ&&i!=5)i=-1;if(i!=CO.cur){CO.cur=i;CO.up=t;if(i>=0){CO.S[i]++;CO.shut=i;}}}
-  int i=CO.cur;CO.al=clamp(CO.al+(i>=0?dT:-dT)/.15,0,1);if(!run&&i==0)P.lean=sin(now*3.6)*.8;if(CO.al<=0)return;if(i<0)i=CO.shut;int a=act(i),g=i==0||(i>2&&i<6)?0:i<3?1:2;F x=vw/2,y=vh-(i==5&&vh<560?38:96),wob=sin(now*3.6);
+  int i=CO.cur;CO.al=clamp(CO.al+(i>=0?dT:-dT)/.15,0,1);if(!run&&i==0)P.lean=sin(now*3.6)*.8;if(CO.al<=0)return;if(i<0)i=CO.shut;int a=act(i),g=i==0||(i>2&&i<6)?0:i<3?1:2;F x=vw/2,y=vh-(i==5&&vh<560?38:96),wob=sin(now*(CR->sport==BLADES?6.8:3.6));
   if(touch){if(g){x=LAY[g*3-3];y=LAY[g*3-2];}else if(ST_.on){x=ST_.x;y=ST_.y-(i==5?0:118);}else{x=vw*(vw>vh?.15:.25);y=vh-(vw>vh?118:170);}}
   oA=CO.al;F e=1-exp(-18*dT),tx=a==A_SL?wob*36:a==A_LT?-36:a==A_RT?36:a==A_UP?20:0,ty=a==A_UP?34:0,ts=a==A_DN?.93+.07*cos(now*9):a==A_UP?1.18:1,tr=a==A_UP?-.14:0;if(a==A_SL)e=1;CO.hx+=(tx-CO.hx)*e;CO.hy+=(ty-CO.hy)*e;CO.hs+=(ts-CO.hs)*(a==A_DN?1:e);CO.hr+=(tr-CO.hr)*e;
   if(touch){if(g){F s=1+mn(1.5,(i==1||i==2)&&CO.rd<9?CO.rd*1.1:0);sprC(S_CIRC,x,y,s,WH_);}else{sprC(S_RING,x,y,1,WH_);sprC(S_KNOB,x+CO.hx,y,1,WH_);}
