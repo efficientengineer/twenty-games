@@ -21,25 +21,26 @@ SONGS={
   'E5 . E5 F#5 E5 . C#5 A5~ | - - E5 . C#5 . B4 C#5 | D5 . D5 E5 D5 . A4 F#5~ | - - E5 . D5 . C#5 B4 | '
   'E5 . E5 F#5 E5 . C#5 A5~ | - - E5 . C#5 . A4 F#5/ | - . F#5 G#5 A5 . F#5 . | E5> - - . . . E4 G#4'),
  verse1=('A C#m D A Bm D E E',{1},
-  'A4 . A4 A4 - B4 . C#5 | - - B4 G#4 - B4 - . | A4 . A4 D5 - C#5 - B4 | - - A4 - . . . . | '
-  'D5 . D5 D5 - C#5 . D5 | - - A4 D5 - E5 - . | E5~ - - D5 - - B4 - | B4~ - - - . . . .',
+  'A4 . A4 A4 - B4 . C#5 | - - B4 G#4 - B4 - . | A4 . A4 D5 - C#5 - B4 | - - C#5~ - . . . . | '
+  'D5 . D5 D5 - C#5 . D5 | - D5 C#5 B4 A4 - . . | E5~ - - D5 - - B4 - | B4~ - - - . . . .',
   '. . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . C#5! E5! . E5v | - . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . B4! D5! . E5v'),
  pre1=('Bm C#m D E F#m D Bm E',(),
   'F#4 - - B4 - - D5 - | C#5~ - - - - - . . | A4 - - D5 - - F#5 - | E5~ - - - - - . . | '
-  'A4 - - C#5 - - F#5 - | F#5~ - - - - - E5 D5 | D5 - E5 - F#5 - F#5 - | G#5> . . . . E4 A4 B4'),
+  'A4 - - C#5 - - F#5 - | F#5~ - - - - - E5 D5 | D5 - E5 - F#5 - F#5 - | G#5> . . . . E4 C#5 D5'),
  chorus1=('A A D E F#m D Bm E',{1,3,5,7},
-  'C#5 - - C#5 - B4 - C#5 | - - E5~ - - - C#5 B4 | A4 - - A4 - B4 - C#5 | - - B4~ - - . A4 B4 | '
-  'C#5 - - C#5 - B4 - D5 | - - F#5~ - - - E5 D5 | D5 - D5 - D5 - C#5 B4 | - - - - - . A4 B4'),
+  'E5 - - E5 - D5 - E5 | - - A5~ - - . . . | D5 - - D5 - E5 - G#5 | - - E5~ - - . C#5 D5 | '
+  'E5 - - E5 - D5 - F#5 | - - A5~ - - . . . | F#5 - F#5 - E5 - D5 E5 | - - - - - . C#5 D5',
+  '. . . . . . . . | . . . . . C#5! E5! A5v | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . D5! F#5! A5v | . . . . . . . . | . . . . . . . .'),
  chorus1b=('A A C#7 F#m D E A A',{1,3,5},
-  'C#5 - - C#5 - B4 - C#5 | - - E5~ - - - D5 E5 | F5 - - F5 - C#5 - F#5 | - - - - - . F#5 G#5 | '
-  'A5 - - A5 - G#5 - F#5 | - - E5~ - - - C#5 B4 | A4~ - - - - - . . | . . . . . . . .'),
+  'E5 - - E5 - D5 - E5 | - - A5~ - - . D5 E5 | F5 - - F5 - C#5 - F#5 | - - - - - . F#5 G#5 | '
+  'A5 - - A5 - G#5 - B5 | - - G#5~ - - . F#5 G#5 | A5~ - - - - - . . | . . . . . . . .'),
  hornbreak=('F#m D Bm E',{1,2},
   'A5> . A5! F#5 A5 . E5 F#5 | - - D5 . F#5! . E5 B4 | - . B4! D5 F#5 . E5 D5 | E5v - - . . E4! F#4! G#4'),
  verse2=('A C#m D A Bm C#7 F#m E',{1},
   'A4 . A4 A4 - B4 . C#5 | - - B4 G#4 - B4 - . | A4 . A4 D5 - C#5 - E5 | - - C#5 - . . . . | '
   'D5/ . D5 D5 - C#5 . B4 | - - C#5 F5 - - C#5 - | F#5~ - - E5 - C#5 - A4 | B4~ - - - . . . .',
   '. . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . E5! F#5 A5! . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . B4! D5 E5! G#5'),
- pre2=('Bm C#m D E',(),'B4 - - D5 - - F#5 - | E5~ - - - - - . . | D5 - E5 - F#5 - F#5 - | G#5> . . . . E4 A4 B4'),
+ pre2=('Bm C#m D E',(),'B4 - - D5 - - F#5 - | E5~ - - - - - . . | D5 - E5 - F#5 - F#5 - | G#5> . . . . E4 C#5 D5'),
  chorus2='chorus1b',
  bridge=('F#m C#m Bm D F#m A D E',(),
   '. . . . . . . . | '*3+'F#5> . . F#5> . . . . | C#5~ - - - - - B4 C#5 | E5~ - - - - - - - | F#5~ - - - - - E5 F#5 | G#5~ - - - - . . .',
@@ -47,36 +48,37 @@ SONGS={
   'F#2 - - F#2 - . A2 C#3 | A2 - - A2 - . C#3 E3 | D2 - - D2 - . F#2 A2 | E2 E2 E2 E2 E2 . . .'),
  solo=('D E C#m F#m Bm G E F#',(3,),
   '. F#5 - D5 F#5 A5 F#5 D5 | E5 - - B4 - D5 C#5 B4 | C#5 . G#5 - E5 - C#5 F#5 | - - F#5 C#5 - A4 - . | '
-  'F#5 D5 B4 D5 F#5 G#5 A5 B5* | - - G5! B5 - A5 G5 D5 | E5 G#5 B5 G#5 E5 F#5 G#5 A#5 | - - - - . F#4 B4 C#5'),
+  'F#5 D5 B4 D5 F#5 G#5 A5 B5* | - - G5! B5 - A5 G5 D5 | E5 G#5 B5 G#5 E5 F#5 G#5 A#5 | - - - - . F#4 D#5 E5'),
  chorus3='chorus1',
  last=('A A C#7 F#m D E A A',{1,3,5},
-  'C#5 - - C#5 - B4 - C#5 | - - E5~ - - - D5 E5 | F5 - - F5 - C#5 - F#5 | - - - - - . F#5 G#5 | '
+  'E5 - - E5 - D5 - E5 | - - A5~ - - . D5 E5 | F5 - - F5 - C#5 - F#5 | - - - - - . F#5 G#5 | '
   'A5 - - A5 - B5 - C#6* | - - B5 - A5 - G#5 - | A5~ - - - - - - - | . . . . . . . .')),
 # minor verse, the chorus breaks out into the major; sounds in G minor / B flat, then a step up
-2:dict(home='F#m',bpm=202,tr=1,lift=2,feels=('tight','off'),
+2:dict(home='F#m',cries=('hey','go'),bpm=202,tr=1,lift=2,feels=('tight','off'),
  intro=('F#m F#m D E F#m A D C#7',{1,3,5},
-  'C#5 F#5 . E5 F#5 . C#5 A5~ | - - G#5 F#5 . E5 . C#5 | D5 F#5 . E5 F#5 . D5 B5~ | - - A5 G#5 . F#5 . E5 | '
+  'C#5 F#5 . E5 F#5 . C#5 A5~ | - - G#5 F#5 . E5 . C#5 | D5 F#5 . E5 F#5 . D5 G#5~ | - - A5 G#5 . F#5 . E5 | '
   'C#5 F#5 . E5 F#5 . C#5 A5~ | - - G#5 A5 . E5 . C#5 | D5 F#5 . A5 F#5 . E5 D5 | F5> - - C#5! . . . .'),
  verse1=('F#m F#m Bm F#m D A Bm C#7',(),
   '. F#4 A4 . C#5 - B4 A4 | B4 - A4 - F#4 - - . | . B4 D5 . D5 - C#5 B4 | C#5~ - - - . . . . | '
-  '. D5 D5 . D5 - C#5 D5 | E5 - - C#5 A4 - - . | . B4 C#5 . D5 - C#5 B4 | C#5~ - - - . . . .',
+  '. D5 D5 . D5 - C#5 D5 | E5 - - C#5 A4 - - . | D5 - - C#5 - - B4 - | C#5 - F5~ - . . . .',
   '. . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . C#5! . E5! F#5v | - . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . C#5! F5! . G#5v'),
  pre1=('D E A F#m D E C#7 C#7',(),
-  'D5 - - - F#5 - - - | E5~ - - - - - . . | C#5 - - - E5 - - - | F#5~ - - - - - . . | '
-  'D5 - - F#5 - - A5 - | G#5~ - - - - - F#5 E5 | F5 - F5 - G#5 - G#5 - | G#5> . . . . E4 A4 C#5'),
- chorus1=('A E F#m C#m D A Bm E',{5},
-  'E5~ - - - - C#5 - A4 | B4~ - - - - . A4 B4 | C#5~ - - - - A4 - F#4 | G#4~ - - - - . F#4 G#4 | '
-  'A4 - - A4 - B4 - C#5 | - - E5~ - - - C#5 A4 | D5 - D5 - D5 C#5 B4 - | B4~ - - - - . A4 C#5'),
- chorus1b=('A E F#m C#7 D E A A',(),
-  'E5~ - - - - C#5 - A4 | B4~ - - - - . B4 C#5 | C#5~ - - - - F#5 - E5 | F5~ - - - - . F#5 G#5 | '
-  'A5~ - - - - F#5 - D5 | E5 - - E5 - D5 - B4 | A4~ - - - - - . . | . . . . . . . .'),
- hornbreak=('F#m E D C#7',{1,2},
-  'F#5! F#5! . C#5 F#5 . A5 G#5 | - - F#5! E5 . B4 . F#5 | - . E5! D5 . A4 D5 E5 | F5v - - . . . . .'),
+  'A4 - - - D5 - - - | B4~ - - - - - . . | A4 - - - C#5 - - - | C#5~ - - - - - . . | '
+  'D5 - - D5 - - F#5 - | E5~ - - - - - D5 E5 | F5 - F5 - G#5 - G#5 - | G#5> . . . . E4 A4 B4'),
+ chorus1=('A D F#m E D A Bm E',(),
+  'C#5 C#5 - A5~ - - - E5 | F#5 - - D5 - . . . | C#5 C#5 - A5~ - - - F#5 | G#5 - - E5 - . . . | '
+  'D5 D5 - A5~ - - - F#5 | E5 - - C#5 - . . . | D5 D5 - F#5 - - B5~ - | - - G#5 - - - . .',
+  '. . . . . . . . | . . . . . A4! D5! F#5v | . . . . . . . . | . . . . . B4! E5! G#5v | . . . . . . . . | . . . . . A4! C#5! E5v | . . . . . . . . | . . . . . . . .'),
+ chorus1b=('A D F#m B7 D Dm A A',(),
+  'C#5 C#5 - A5~ - - - E5 | F#5 - - D5 - - . . | C#5 C#5 - A5~ - - - G#5 | F#5 - - D#5 - - F#5 G#5 | '
+  'A5 A5 - F#5 - - D5 - | A5 A5 - F5 - - D5 - | E5~ - - - - - . . | . . . . . . . .'),
+ hornbreak=('F#m E D C#7',(),
+  '. . . . . F#4 A4 C#5 | . . . . . E4 G#4 B4 | . . . . . D5 E5 F#5 | F5 - - . . . . .','oi . . oi . . . . | oi . . oi . . . . | oi . oi . hey . . . | hey . . hey . . . .'),
  verse2=('F#m F#m Bm F#m D E C#7 C#7',(),
   '. F#4 A4 . C#5 - B4 A4 | B4 - A4 - F#4 - - . | . B4 D5 . D5 - E5 F#5 | C#5~ - - - . . . . | '
-  '. D5 D5 . D5 - C#5 D5 | E5 - - D5 B4 - - . | . C#5 D5 . C#5 - B4 G#4 | C#5~ - - - . . . .',
+  '. D5 D5 . D5 - C#5 D5 | E5 - - D5 B4 - - . | C#5 - - C#5 - - B4 - | C#5 - F5~ - . . . .',
   '. . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . F#5! A5 . F#5 | - . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . F5! G#5 . B5'),
- pre2=('D E C#7 C#7',(),'D5 - - F#5 - - A5 - | G#5~ - - - - - F#5 E5 | F5 - F5 - G#5 - G#5 - | G#5> . . . . E4 A4 C#5'),
+ pre2=('D E C#7 C#7',(),'D5 - - D5 - - F#5 - | E5~ - - - - - D5 E5 | F5 - F5 - G#5 - G#5 - | G#5> . . . . E4 A4 B4'),
  chorus2='chorus1b',
  bridge=('G D A E G D Bm E',(),
   '. . . . . . . . | '*3+'E5> . . G#5> . . . . | B4~ - - - - - C#5 D5 | F#5~ - - - - - E5 D5 | F#5~ - - - - - G#5 A5 | B5~ - - - - . . .',
@@ -86,34 +88,35 @@ SONGS={
   '. C#5 F#5 A5 . F#5 G#5 A5 | F#5 - - D5 - E5 D5 A4 | B4 D5 - F#5 E5 D5 B4 D5 | E5~ - - G#5 - E5 - . | '
   'G#5 E5 C#5 E5 G#5 A5 G#5 E5 | F#5 D5 A4 D5 F#5 A5 B5 A5 | G#5 - B5 - G#5 E5 F#5 G#5 | A#5~ - - - . F#4 B4 D#5'),
  chorus3='chorus1',
- last=('A E F#m C#7 D E A A',(),
-  'E5~ - - - - C#5 - A4 | B4~ - - - - . B4 C#5 | C#5~ - - - - F#5 - E5 | F5~ - - - - . F#5 G#5 | '
-  'A5~ - - - - B5 - C#6* | B5 - - B5 - A5 - G#5 | A5~ - - - - - - - | . . . . . . . .')),
+ last=('A D F#m B7 D Dm A A',(),
+  'C#5 C#5 - A5~ - - - E5 | F#5 - - D5 - - . . | C#5 C#5 - A5~ - - - G#5 | F#5 - - D#5 - - F#5 G#5 | '
+  'A5 A5 - F#5 - - A5 - | A5 A5 - B5 - - B5 - | C#6~ - - - - - - - | . . . . . . . .')),
 # sunny, tune on the beat over an old style verse, chorus starts away from home; sounds in G, then A
-3:dict(bpm=192,tr=-2,lift=2,feels=('trad','tight'),
+3:dict(old=True,cries=('hey','hey'),bpm=192,tr=-2,lift=2,feels=('off','tight'),
  intro=('D E C#m F#m Bm E A A',(),
   'F#5! F#5! . A5 - F#5 . E5 | G#5 - - E5 - B4 . . | E5! E5! . G#5 - E5 . C#5 | F#5 - - C#5 - A4 . . | '
   'D5! D5! . F#5 - D5 . B4 | G#5 - F#5 - E5 - D5 - | C#5 . E5 . A5~ - - - | - - - . . . E5 D5'),
  verse1=('A Bm C#m D A F#m B7 E',(),
-  'C#5 - E5 - C#5 - A4 - | B4 - - D5 - - . . | C#5 - E5 - G#5 - E5 - | F#5 - - D5 - - . . | '
-  'E5 E5 - C#5 - A4 - C#5 | F#5~ - - E5 - C#5 - . | D#5 - F#5 - A5 - F#5 - | G#5~ - - - . . . .',
+  'C#5 C#5 - C#5 - B4 A4 - | B4 - - D5 - - . . | C#5 C#5 - C#5 - B4 G#4 - | D5 - - A4 - - . . | '
+  'E4 A4 - A4 - B4 C#5 - | C#5~ - - B4 - A4 - . | B4 B4 - B4 - C#5 D#5 - | E5~ - - - . . . .',
   '. . . . . . . . | . . . . . . F#5! D5! | . . . . . . . . | . . . . . . A5! F#5! | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . B4! E5! . G#5v'),
  pre1=('F#m C#m D A Bm C#7 D E',(),
-  'A4 - - - C#5 - - - | G#4 - C#5 - E5 - - - | F#5~ - - - - - E5 D5 | E5~ - - - - - . . | '
-  'D5 - - D5 - - F#5 - | F5 - - F5 - - G#5 - | A5 - A5 - A5 - F#5 - | E5> . . . . A4 B4 C#5'),
+  'A4 - - - C#5 - - - | G#4 - C#5 - E5 - - - | D5~ - - - - - C#5 B4 | C#5~ - - - - - . . | '
+  'B4 - - B4 - - D5 - | C#5 - - C#5 - - F5 - | F#5 - F#5 - F#5 - D5 - | E5> . . . . A4 B4 C#5'),
  chorus1=('D A E F#m D A Bm E',{1,3},
-  'D5 - - D5 - - C#5 E5~ | - - - - C#5 - A4 - | B4 - - B4 - - A4 C#5~ | - - - - - . A4 C#5 | '
-  'F#5 - - F#5 - - E5 D5 | E5~ - - - C#5 - A4 - | D5 - D5 - D5 C#5 B4 - | B4~ - - - . A4 B4 C#5'),
- chorus1b=('D A E C#7 D E A A',{1,3},
-  'D5 - - D5 - - C#5 E5~ | - - - - C#5 - A4 - | B4 - - B4 - - C#5 F5~ | - - - - - . F#5 G#5 | '
-  'A5 - - F#5 - - D5 F#5 | E5~ - - D5 - - B4 - | A4~ - - - - - . . | . . . . . . . .'),
+  'D5 - - D5 - - C#5 E5~ | - - - - C#5 - A4 - | B4 - - B4 - - A4 C#5~ | - - - . . . A4 C#5 | '
+  'F#5 - - F#5 - - E5 D5 | E5~ - - - C#5 - A4 - | F#5 - - F#5 - - E5 F#5 | G#5~ - - - . A4 B4 C#5',
+  '. . . . . . . . | . . . . . . . . | . . . . . . . . | . . . C#5! F#5! A5v . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . .'),
+ chorus1b=('D A E C#7 F#m E A A',{1,3},
+  'D5 - - D5 - - C#5 E5~ | - - - - C#5 - A4 - | B4 - - B4 - - C#5 G#5~ | - - - - - . G#5 F#5 | '
+  'A5 - - A5 - - G#5 F#5 | E5 - - B4 - - E5 - | C#5~ - - - - - . . | . . . . . . . .'),
  hornbreak=('A G D E',(),
   'E5! E5! . C#5 E5 . A5 - | G5! . D5 . B4 . D5 G5 | F#5! F#5! . D5 F#5 . A5 - | G#5v - - . . . B4! D5'),
  verse2=('A Bm C#m D A F#m D E',(),
-  'C#5 - E5 - C#5 - A4 - | B4 - - D5 - - . . | C#5 - E5 - G#5 - E5 - | F#5 - - D5 - - . . | '
-  'E5 E5 - C#5 - A4 - C#5 | F#5~ - - E5 - C#5 - . | A5 - - F#5 - D5 - F#5 | E5~ - - - . . . .',
+  'C#5 C#5 - C#5 - B4 A4 - | B4 - - D5 - - . . | C#5 C#5 - C#5 - B4 G#4 - | D5 - - A4 - - . . | '
+  'E4 A4 - A4 - B4 C#5 - | C#5~ - - B4 - A4 - . | A4 A4 - D5 - C#5 D5 - | B4~ - - - . . . .',
   '. . . . . . . . | . . . . . . F#5! B5 | - . . . . . . . | . . . . . . A5! D6 | - . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . E5! G#5 . B5'),
- pre2=('Bm C#7 D E',(),'D5 - - D5 - - F#5 - | F5 - - F5 - - G#5 - | A5 - A5 - A5 - F#5 - | E5> . . . . A4 B4 C#5'),
+ pre2=('Bm C#7 D E',(),'B4 - - B4 - - D5 - | C#5 - - C#5 - - F5 - | F#5 - F#5 - F#5 - D5 - | E5> . . . . A4 B4 C#5'),
  chorus2='chorus1b',
  bridge=('Bm F#m G D Bm F#m G E',(),
   '. . . . . . . . | '*3+'F#5> . . F#5> . . . . | D5~ - - - - - C#5 D5 | F#5~ - - - - - - - | G5~ - - - - - F#5 G5 | G#5~ - - - - . . .',
@@ -123,9 +126,9 @@ SONGS={
   '. A4 C#5 E5 - F#5 E5 C#5 | D5 F#5 - A5 - F#5 D5 - | D#5 . F#5 A5 - F#5 D#5 B4 | E5~ - - G#5 - B4 - . | '
   'C#5 F#5 A5 F#5 C#5 A4 C#5 F#5 | F5 G#5 B5 G#5 F5 C#5 F5 G#5 | A5 F#5 D5 F#5 A5 B5 C#6 D6* | C#6~ - - - . B4 C#5 D#5'),
  chorus3='chorus1',
- last=('D A E C#7 D E A A',{1,3},
-  'D5 - - D5 - - C#5 E5~ | - - - - C#5 - A4 - | B4 - - B4 - - C#5 F5~ | - - - - - . F#5 G#5 | '
-  'A5 - - A5 - - B5 C#6* | B5~ - - A5 - - G#5 - | A5~ - - - - - - - | . . . . . . . .')),
+ last=('D A E C#7 F#m E A A',{1,3},
+  'D5 - - D5 - - C#5 E5~ | - - - - C#5 - A4 - | B4 - - B4 - - C#5 G#5~ | - - - - - . G#5 F#5 | '
+  'C#6 - - C#6 - - B5 A5 | B5~ - - G#5 - - E5 - | A5~ - - - - - - - | . . . . . . . .')),
 }
 ORDER='count intro verse1 pre1 chorus1 chorus1b hornbreak verse2 pre2 chorus2 bridge solo chorus3 last'.split()
 
@@ -232,11 +235,14 @@ class Ska(Band):
                         for p in (r,r+7,r+12): s.add('gdist',k,7.6,p,vel,'open')
                 else:
                     for p in (r,r+7,r+12): s.add('gdist',k,.95,p,vel+(.1 if hit else -.08),'open')
-    def pad(s,a,b,vel=.42):
+    def pad(s,a,b,vel=.42,m=()):
+        "held organ; leaves out a note a half step from a held note of the tune m"
         near=66
         for n in range(a,b):
             v=inv(s.H.at(n*8),54,70,near); near=v[-1]
-            for p in v: s.add('organ',n*8,7.7,p,vel,'hold')
+            t={q%12 for i,d,q,_ in m if d>1 and i<n*8+7 and i+d>n*8}
+            for p in v:
+                if not {(p+1)%12,(p-1)%12}&t: s.add('organ',n*8,7.7,p,vel,'hold')
     # ---- the singer and the horns
     def lead(s,m,vel=.86,octave=False,who='glead'):
         for k,(i,d,p,a) in enumerate(m):
@@ -257,6 +263,7 @@ class Ska(Band):
                 if x>72 or y>68: x,y=y,x-12
                 if y<43: y+=12
             else: x=p-12 if hi>74 else p; y=p-12 if hi<=82 else p-24      # one choice for the whole tune
+            if y+s.tr>70: y-=12
             v=vel+(.07 if s.beat_(i,d)>=2 else -.05 if d==1 else 0)
             art={'!':'stac','>':'acc','v':'fall','*':'scoop','/':'scoop'}.get(a,'ten' if d>=4 else 'acc' if i%2 and d>2 else 'stac' if d==1 and g else '')
             for w,q in zip(('trumpet','tenor','trombone'),(p,x,y)):
@@ -289,26 +296,32 @@ class Ska(Band):
         for i,w in enumerate('one two three four'.split()): s.add('rim',i*2,.9,None,.9); s.say(i*2,w,.9)
         s.add('snare',7,.9,None,.95,'flam')
         # intro: everybody at once on the riff, stop, two notes into the verse
-        m=s.open('intro',k0); s.beat('double',0,8,{3:'beat',7:'half'},{4}); s.bass(0,8,'drive'); s.power(0,8,upto=60); s.pad(0,7); s.lead(m,.9,octave=True); s.horns(P(m,0,58),'octave',.84)
-        s.say(56,'hey',.95)
+        m=s.open('intro',k0)
+        if X.get('old'):       # eight clean bars of old ska: brushed offbeats, walking bass, piano, horns alone on the tune
+            s.beat('trad',0,8,{3:'flam',7:'half'}); s.bass(0,8,'walk',.86); s.ups(0,8,.78,.5,.55); s.horns(P(m,0,61),'octave',.86); s.lead(P(m,61,64),.85)
+        else: s.beat('double',0,8,{3:'beat',7:'half'},{4}); s.bass(0,8,'drive'); s.power(0,8,upto=60); s.pad(0,7); s.lead(m,.9,octave=True); s.horns(P(m,0,58),'octave',.84)
+        s.say(60 if X.get('old') else 56,'hey',.95)
         # verse 1: clean upstrokes, open hats between the beats, walking bass, lead guitar sings, horns answer
-        m=s.open('verse1',k0); s.beat(f1,0,8,{3:'flam',7:'beat'}); s.lay(X.get('bass1'),.88); s.ups(0,8,.76,.45); s.lead(m,.9); s.horns(t(s.x[3]),'block',.82)
+        m=s.open('verse1',k0); s.beat(f1,0,8,{3:'flam',7:'beat'}); s.lay(X.get('bass1'),.88); s.ups(0,8,.76,.45)
+        if X.get('old'): s.power(4,8,'pm',.7,upto=62)
+        s.lead(m,.9); s.horns(t(s.x[3]),'block',.82)
         # pre 1: floor tom and muted fifths open up, long horns, all stop on the last bar
         m=s.open('pre1',k0); s.build(m,8)
         # chorus 1: the wall. Guitar in octaves; horns first only hold and answer, then take the tune
-        m=s.open('chorus1',k0); s.wall(8,{3:'beat',7:'beat'}); s.lead(m,.94,octave=True); s.horns([x for x in m if x[1]>=3],'block',.8); s.pad(0,8)
-        m=s.open('chorus1b',k0); s.wall(7,{3:'flam'},start=False); s.lead(m,.94,octave=True); s.horns(m,'octave',.86); s.pad(0,6); s.tag(6,7)
+        m=s.open('chorus1',k0); s.wall(8,{3:'beat',7:'beat'}); s.lead(m,.94,octave=True); A=t(s.x[3]); s.horns(sorted([x for x in m if x[1]>=3]+A),'block',.84); s.pad(0,8,m=m)
+        m=s.open('chorus1b',k0); s.wall(7,{3:'flam'},start=False); s.lead(m,.94,octave=True); s.horns(m,'octave',.86); s.pad(0,6,m=m); s.tag(6,7)
         # horn break: brass and drums, guitars stab
-        m=s.open('hornbreak',k0); s.beat('double',0,4,{3:'half'}); s.bass(0,4,'drive',.92); s.horns(P(m,0,28),'octave',.95); s.power(0,3,'open',.8); s.lead(P(m,28,32),.85)
-        for i in(0,3):
+        m=s.open('hornbreak',k0); sh=len(s.x)>3
+        if sh: s.shouts(m)
+        else: s.beat('double',0,4,{3:'half'}); s.bass(0,4,'drive',.92); s.horns(P(m,0,28),'octave',.95); s.power(0,3,'open',.8); s.lead(P(m,28,32),.85); s.ups(0,3,.7,.45); s.say(24,'hey',.95)
+        for i in(0,3) if not sh else ():
             for p in(40,47,52): s.add('gdist',24+i,.8,p,.95,'stac')
-        s.ups(0,3,.7,.45); s.say(24,'hey',.95)
         # verse 2: trumpet and sax sing, guitar answers; tight hats, muted fifths, a stop before the second half
         m=s.open('verse2',k0); s.beat(f2,0,8,{1:'flam',3:'stop',5:'beat',7:'half'}); s.lay(X.get('bass2'),.9); s.ups(0,8,.74,.4,.42); s.power(0,4,'pm',.62); s.horns(m,'unison',.92,('trumpet','tenor')); s.lead(t(s.x[3]),.86)
         for n in range(4,8): s.add('trombone',n*8,7.3,min((p for p in range(52,64) if p%12 in tones(s.H.at(n*8))),key=lambda p:abs(p-57)),.42,'ten')
         m=s.open('pre2',k0); s.build(m,4)
         # chorus 2: three part horns, crash ridden all through
-        m=s.open('chorus2',k0); s.wall(7,{3:'half'},bright=True); s.lead(m,.95,octave=True); s.horns(m,'block',.86); s.pad(0,6); s.ups(0,6,.6,0,.45); s.tag(6,7,2)
+        m=s.open('chorus2',k0); s.wall(7,{3:'half'},bright=True); s.lead(m,.95,octave=True); s.horns(m,'block',.86); s.pad(0,6,m=m); s.ups(0,6,.6,0,.45); s.tag(6,7,2)
         # bridge: the bass alone, two hits, then half time and wide
         m=s.open('bridge',k0)
         for n,x in enumerate(s.x[3].split('|')): s.line('bass',n,x,.97)
@@ -332,16 +345,25 @@ class Ska(Band):
                     if q in w: s.add(q,n*8+i,.7,p,.72,'stac')
         s.line('bass',7,'F#2 F#2 F#2 F#2 - . . .'); s.say(61,'go',.95)
         # last two choruses, a step up: all in, then the new top line and the end
-        m=s.open('chorus3',k1); s.wall(8,{3:'beat',7:'half'},bright=True); s.lead(m,.96,octave=True); s.horns(m,'block',.9); s.pad(0,8); s.ups(0,7,.6,0,.45)
-        m=s.open('last',k1); s.wall(7,{3:'half',5:'beat'},bright=True,start=False); s.lead(m,1); s.horns(m,'block',.93); s.pad(0,7); s.ups(0,7,.6,0,.45)
+        m=s.open('chorus3',k1); s.wall(8,{3:'beat',7:'half'},bright=True); s.lead(m,.96,octave=True); s.horns(sorted(m+[x for x in A if x[0]<32]),'block',.9); s.pad(0,8,m=m); s.ups(0,7,.6,0,.45)
+        m=s.open('last',k1); s.wall(7,{3:'half',5:'beat'},bright=True,start=False); s.lead(m,1); s.horns(m,'block',.93); s.pad(0,7,m=m); s.ups(0,7,.6,0,.45)
         for i in(56,59,62): s.hit(i,1 if i<62 else 4); s.say(i,'hey',.95)
         for n in(4,5,6):
             for i in(2,6): s.say(n*8+i,'hey' if n%2==0 else 'oi',.8)
-        s.line('bass',7,'A2> . . A2> . . A1 -'); s.horns([(56,1,76,'>'),(59,1,76,'>'),(62,2,81,'v')],'block',1,top=83); s.lead([(56,1,81,'>'),(59,1,81,'>'),(62,2,81,'')],1,octave=True)
+        s.line('bass',7,'A2> . . A2> . . A1 -'); s.horns([(56,1,76,'>'),(59,1,76,'>'),(62,2,81,'v')],'block',1,top=82); s.lead([(56,1,81,'>'),(59,1,81,'>'),(62,2,81,'')],1,octave=True)
         for i,p in((57,50),(57.5,50),(58,47),(60,47),(60.5,43),(61,43)): s.add('tom',i,.9,p,.88)
         # one bar to leave with
         s.X=dict(X,fill=('E',(),'. . . . . . . .')); s.open('fill',k0); s.fill(0,'bar',2); s.add('crash',0,5,None,.9,'acc'); s.line('bass',0,'E2 . E2 . E2 E2 F#2 G#2')
         return dict(s.out(),order=ORDER)
+    def shouts(s,m):
+        "crowd and band hits against floor tom; bass and guitar answer in the gaps"
+        w=s.x[3].replace('|',' ').split()
+        for i,x in enumerate(w):
+            if x!='.': s.hit(i,1); s.say(i,x,.97); s.add('bass',i,.8,28+(chord(s.H.at(i))[0]-4)%12,.95,'stac')
+            elif i<27 and i%2==0: s.add('tom',i,.9,43,.75); s.add('kick',i,.9,None,.8)
+        s.lead(m,.95,octave=True)
+        for i,d,p,a in m: s.add('bass',i,d*.9,p-24,.85)
+        s.fill(3,'half',3,False)
     def lay(s,x,vel):
         "a written bass line, or one made up"
         if x:
@@ -361,4 +383,4 @@ class Ska(Band):
         for i in(0,3): s.hit(n+i)
         s.line('bass',b,'A2> . . A2> . A2 G#2 F#2' if k else 'A2> . . A2> . E2 F#2 G#2'); s.fill(b,'half',k,False)
         for i in(1,2): s.add('hatc',n+i,.8,None,.7)
-        s.say(n,'oi',.9); s.say(n+3,'oi',.95)
+        a,b=s.X.get('cries',('oi','oi')); s.say(n,a,.9); s.say(n+3,b,.95)
