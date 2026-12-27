@@ -9,12 +9,14 @@ static void mPose(const void*m,F now){const Player*p=m;int me=p==&P,air=p->air>.
   T_[BR]=air&&!gr?p->spin*.62:0;
   FOR(e,2){F s=e?1:-1,q=r*s>0?w:0,to[]={.52*q,-.27*q,s*.36*q};FOR(i,3)mFt[e][i]=me?mFt[e][i]+(to[i]-mFt[e][i])*k:to[i];}}
 static void mPart(F x,F y,F z,F a,F b,F c,F r,const F*col,int me){memcpy(M_,Bm,sizeof M_);shift(M_,x,y,z);turn(M_,2,r);FOR(i,3){M_[i]*=a;M_[4+i]*=b;M_[8+i]*=c;}boxM(M_,col,me);}
+// boxes of the bike in cm: middle, size, tilt (rad/100), colour, whether light plays on it. The last ones belong to the front end
+static const signed char MPT[][9]={{6,50,0,38,34,25,0,0,1},{15,72,0,18,26,19,-25,1,1},{27,88,0,44,27,33,-42,2,1},{-30,99,0,92,9,19,5,3,1},{-42,80,0,42,24,25,22,4,0},{-86,103,0,52,4,19,-24,2,0},{33,52,0,6,52,10,32,1,0},{-5,38,0,7,4,52,0,5,0},{80,80,0,66,4,16,-6,2,0},{58,99,0,4,25,23,38,4,0},{60,100,0,3,13,7,38,3,0},{43,115,0,7,7,24,0,2,0}};
+static void mParts(int a,int b){static const F EN[]={.26,.27,.30,1},AL[]={.66,.68,.72,1},HB_[]={.62,.64,.68,1};const F*C[]={EN,AL,BD,BK,WH,HB_};for(;a<b;a++){const signed char*q=MPT[a];mPart(q[0]*.01,q[1]*.01,q[2]*.01,q[3]*.01,q[4]*.01,q[5]*.01,q[6]*.01,C[q[7]],q[8]);}}
 static void mGear(void){static const F TY_[]={.055,.05,.05,1},RM[]={.10,.10,.12,1},HB_[]={.62,.64,.68,1},AL[]={.66,.68,.72,1},EN[]={.26,.27,.30,1},GD[]={.80,.62,.22,1};F r=mSus[1],f=mSus[0];
   wheel(-.70,.34+r,0,.68,.13,TY_);wheel(-.70,.34+r,0,.46,.135,RM);
   FOR(e,2){F z=e?.10:-.10;bar(-.02,.47,z,-.70,.34+r,z,.055,AL,2);}
-  mPart(.06,.50,0,.38,.34,.25,0,EN,1);mPart(.15,.72,0,.18,.26,.19,-.25,AL,1);mPart(.27,.88,0,.44,.27,.33,-.42,BD,1);mPart(-.30,.99,0,.92,.09,.19,.05,BK,1);
-  mPart(-.42,.80,0,.42,.24,.25,.22,WH,0);mPart(-.86,1.03,0,.52,.035,.19,-.24,BD,0);mPart(.33,.52,0,.06,.52,.10,.32,AL,0);
-  bar(.10,.36,.15,-.22,.66,.17,.05,GD,2);bar(-.22,.68,.17,-.74,.90,.17,.105,AL,2);mPart(-.05,.38,0,.07,.035,.52,0,HB_,0);
+  mParts(0,8);
+  bar(.10,.36,.15,-.22,.66,.17,.05,GD,2);bar(-.22,.68,.17,-.74,.90,.17,.105,AL,2);
   // the front end turns with the bars
   M4 k;memcpy(k,Bm,sizeof k);shift(Bm,.44,0,0);turn(Bm,1,-mStr);shift(Bm,-.44,0,0);wheel(.75,.35+f,0,.70,.10,TY_);wheel(.75,.35+f,0,.52,.105,RM);FOR(e,2){F z=e?.095:-.095;bar(.45,1.06,z,.75,.35+f,z,.06,e?GD:GD,2);}
-  mPart(.80,.80,0,.66,.035,.16,-.06,BD,0);mPart(.585,.99,0,.035,.25,.23,.38,WH,0);mPart(.604,1.0,0,.03,.13,.07,.38,BK,0);bar(.42,1.12,-.40,.42,1.12,.40,.036,BK,2);mPart(.43,1.15,0,.07,.07,.24,0,BD,0);memcpy(Bm,k,sizeof Bm);}
+  bar(.42,1.12,-.40,.42,1.12,.40,.036,BK,2);mParts(8,12);memcpy(Bm,k,sizeof Bm);}

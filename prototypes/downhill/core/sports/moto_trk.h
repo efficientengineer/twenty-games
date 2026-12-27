@@ -1,18 +1,19 @@
 // ---- the track: heights on a strip of 39 points across, half a metre apart, and as long as the lap. It lives in the memory of B, behind it six numbers for each row: where the middle line lies in the plane (x, z), its heading, how sharply it bends, how fast a wheel can go there, and in whoops how far it is up to the line from top to top
+#define NI static __attribute__((noinline))
 #define MC 39
 #define MA(i) (B+2240*MC+(i)*2300)
 static int mN,nMJ;static F mD,mL,mCx,mCz;static struct{F s,d;char k;}MJ[32];static const F mRX[]={-4.6,-3,-1.5,1.6,3.1};
-static F mWr(F d){return d-mL*rnd0(d/mL);}
-static F mV(int t,F s){F g=md(s,mL)/mD;int i=(int)g;f32*a=MA(t);return lerp(a[i%mN],a[(i+1)%mN]+(t==2&&i+1>=mN?TAU:0),g-i);}
-static F mKap(F s){return mV(3,s);}static F mVc(F s){return mV(4,s);}
+NI F mWr(F d){return d-mL*rnd0(d/mL);}
+NI F mV(int t,F s){F g=md(s,mL)/mD;int i=(int)g;f32*a=MA(t);return lerp(a[i%mN],a[(i+1)%mN]+(t==2&&i+1>=mN?TAU:0),g-i);}
+NI F mKap(F s){return mV(3,s);}NI F mVc(F s){return mV(4,s);}
 // a point of the strip in the plane; gives back the heading there
-static F mPlan(F s,F x,F*o){F g=md(s,mL)/mD;int i=(int)g,j=(i+1)%mN;F f=g-i,h=mV(2,s);o[0]=lerp(MA(0)[i%mN],MA(0)[j],f)+x*cos(h);o[1]=lerp(MA(1)[i%mN],MA(1)[j],f)+x*sin(h);return h;}
-static F mBil(F x,F s){F f=clamp((x+9.5)*2,0,MC-1.001),g=md(s,mL)/mD;int i=(int)f,j=(int)g;F u=f-i,v=g-j;const f32*a=B+j%mN*MC+i,*b=B+(j+1)%mN*MC+i;return(a[0]*(1-u)+a[1]*u)*(1-v)+(b[0]*(1-u)+b[1]*u)*v;}
+NI F mPlan(F s,F x,F*o){F g=md(s,mL)/mD;int i=(int)g,j=(i+1)%mN;F f=g-i,h=mV(2,s);o[0]=lerp(MA(0)[i%mN],MA(0)[j],f)+x*cos(h);o[1]=lerp(MA(1)[i%mN],MA(1)[j],f)+x*sin(h);return h;}
+NI F mBil(F x,F s){F f=clamp((x+9.5)*2,0,MC-1.001),g=md(s,mL)/mD;int i=(int)f,j=(int)g;F u=f-i,v=g-j;const f32*a=B+j%mN*MC+i,*b=B+(j+1)%mN*MC+i;return(a[0]*(1-u)+a[1]*u)*(1-v)+(b[0]*(1-u)+b[1]*u)*v;}
 // the land the track lies on: hills by day, the floor of a stadium at night
-static F mLand(F x,F z){return NITE?0:3.4*sin(x*.021+1)*cos(z*.024)+1.5*sin(x*.047-z*.029);}
+NI F mLand(F x,F z){return NITE?0:3.4*sin(x*.021+1)*cos(z*.024)+1.5*sin(x*.047-z*.029);}
 // a mound at u metres from its foot: the way up is hollow and ends in a sharp lip, the way down is straight with a soft foot
 static F mUp(F t){return t*(.4+.6*t);}
-static F mMound(F u,F f,F top,F d,F h){if(u<=0||u>=f+top+d)return 0;return h*(u<f?mUp(u/f):u<f+top?1:pow(1-(u-f-top)/d,1.3));}
+NI F mMound(F u,F f,F top,F d,F h){if(u<=0||u>=f+top+d)return 0;return h*(u<f?mUp(u/f):u<f+top?1:pow(1-(u-f-top)/d,1.3));}
 static F mShape(char k,F u,F l,F h){F q;switch(k){
   case'A':return mMound(u,7,l-7-h*2.6,h*2.6,h);
   case'D':return mx(mMound(u,7,.5,3.4,h),mMound(u-(l-h*2.6-4.5),4,.5,h*2.6,h*.95));
@@ -55,7 +56,7 @@ static void mVert(MVx*o,F x,F y,F z,F nx,F nz,F h,F a,F b){F l=sqrt(nx*nx+nz*nz+
 #define TG 65
 static F mTx(int i){F u=i/32.-1,q=fabs(u);return u*(NITE?95:185)+(NITE?0:sgn(u)*760*pow(q,7));}
 // how far it is to the middle line
-static F mDist(F x,F z){F b=1e9;f32*X=MA(0),*Z=MA(1);for(int i=0;i<mN;i+=8){F a=X[i]-x,c=Z[i]-z,d=a*a+c*c;if(d<b)b=d;}return sqrt(b);}
+NI F mDist(F x,F z){F b=1e9;f32*X=MA(0),*Z=MA(1);for(int i=0;i<mN;i+=8){F a=X[i]-x,c=Z[i]-z,d=a*a+c*c;if(d<b)b=d;}return sqrt(b);}
 // things built by hand: n0 is where the piece began in the scratch; it is turned to the heading h and set down
 static void mSet(int n0,F x,F y,F z,F h){F c=cos(h),s=sin(h);for(int i=n0;i<sN;i+=9)FOR(j,2){f32*q=SC_+i+j*3;F a=q[0],b=q[2];q[0]=a*c-b*s+(j?0:x);q[1]+=j?0:y;q[2]=a*s+b*c+(j?0:z);}}
 static void mAt(int n0,F s,F x,F y){F p[2],h=mPlan(s,x,p);mSet(n0,p[0],y,p[1],h);}
