@@ -1,7 +1,7 @@
 // ---- everything that changes
-enum{E_JUMP=1,E_LAND,E_TRICK,E_BANK,E_BUST,E_FALL,E_SPECIAL,E_GRIND,E_LETTER,E_GAP,E_CLOCK,E_ROUND,E_NONE,E_PRESS,E_HOOP,E_THREAD,E_TEAR,E_BUMP,E_END,E_COACH,E_START,E_SHOW,E_DONE};
+enum{E_JUMP=1,E_LAND,E_TRICK,E_BANK,E_BUST,E_FALL,E_SPECIAL,E_GRIND,E_LETTER,E_GAP,E_CLOCK,E_ROUND,E_KICK,E_PRESS,E_HOOP,E_THREAD,E_TEAR,E_BUMP,E_END,E_COACH,E_START,E_SHOW,E_DONE};
 typedef struct{int kind,col,n,i0,p0,name;F len,up,s0,s1,x0,x1,t;}Rail;
-struct Player_{F x,y,s,v[3],a,air,spin,flip,ch,inv,fall,d,lap,rnd,e,red,lean,n[3],gap,gy,ttg,off,jb,jc,cv,ox,oy,sx,sy,stuck,shk,up,look,roll,fov,sv,fv,ch0,airB,grabT,grabF,pT,pF,bal,balV,ph,tb,railT,nd;int sw,bl,fl,jp,held,tp,kept,grab,spc,press,why,tree;Rail*rail0;
+struct Player_{F x,y,s,v[3],a,air,spin,flip,ch,inv,fall,d,lap,rnd,e,red,lean,n[3],gap,gy,ttg,off,jb,jc,cv,ox,oy,sx,sy,stuck,shk,up,look,roll,fov,sv,fv,ch0,airB,grabT,grabF,pT,pF,bal,balV,ph,tb,railT,nd;/* lat: a manual without the finger on Trick */int sw,bl,fl,lat,jp,held,tp,kept,grab,spc,press,why,tree;Rail*rail0;
   struct{Rail*r;F u,v,t,f;int hv,style,n;}g;};
 static Player P;
 #define MAXN 600
