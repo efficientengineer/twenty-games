@@ -5,6 +5,7 @@
 #include "hoops.h"
 #include "tricks.h"
 #include "rider.h"
+#include "race.h"
 #include "ride.h"
 #include "gl.h"
 #include "mesh.h"

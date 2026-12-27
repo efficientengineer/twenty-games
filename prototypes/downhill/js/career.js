@@ -1,0 +1,31 @@
+// ---- the career: races, prize money, the shop, and the one save of it all
+// name, rounds, how fast the rivals are, first prize. The first three get to the next one
+const RACES=[['Bunny slope',1,32.6,400],['Milk run',1,33.8,500],['Pine alley',2,35.2,700],['Half pipe dash',1,35.2,800],['Canyon cup',2,36.3,1100],['Long haul',3,36.8,1500],['Black run',2,37.2,1800],['Checker cup',1,37.2,2100],['Two chasms',2,38.2,2500],['Whiteout',3,39,3200],['King of the hill',2,39.6,4000],['Downhill final',3,40.4,6000]],
+ PAY=[1,.6,.4,.2,.1,.05],PLACE=['1st','2nd','3rd','4th','5th','6th'],
+ // rivals: name, clothes
+ RIVALS=[['Rudy',1],['Dot',4],['Skank Hank',3],['Moe',2],['Lil Brass',7],['Vera',5],['Two Tone Tom',3],['Bones',6],['Penny',4],['Duke',2]],
+ UPS=[['Speed','Faster board','Top speed and less drag'],['Pop','Stiffer tail','Higher jumps'],['Edges','Sharper edges','Tighter turns'],['Spin','Loose bindings','Faster spins and flips']],COST=[300,700,1500,3000,6000],RCOST=[0,400,700,1000,1400,1900,2500,4000];
+let CA=sto('dh-save');const HAD=!!CA;CA=Object.assign({t:0,cash:0,up:[0,0,0,0],race:0,best:{},own:[]},CA);let RC=CA.race,won$=0;
+const money=n=>'$'+num(n),owned=i=>i<=won()||CA.own.includes(i),ups=()=>CA.up.forEach((l,i)=>C.up(i,l)),pay=n=>{CA.cash+=won$=Math.round(n)},trickPay=s=>s/250;
+// a second copy next to the page's own, where the page is allowed one: a browser that forgets gets it back. The first copy wins as long as it is there
+let far=null,farT=0;const KEEP=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^dh-/.test(k)&&!/^dh-(ms|pe|pt|pr)/.test(k))o[k]=localStorage.getItem(k)}}catch{}return o},
+ save=()=>{CA.t=Date.now();sto('dh-save',CA);clearTimeout(farT);farT=setTimeout(()=>far&&far.set({t:CA.t,d:KEEP()}).catch(()=>{}),1500)};
+if(window.claude)(async()=>{try{const [db,us]=await Promise.all([claude.use('db'),claude.use('user')]),id=await us?.id();if(!db||!id)return;const q=db.doc('data/users/'+id+'/save'),s=await q.get(),d=s.exists&&s.data();
+  if(d&&d.d&&!HAD){const back=()=>{if(run||gate&&!d.d['dh-save']){setTimeout(back,1e3);return}let ok=0;try{for(const k in d.d)localStorage.setItem(k,d.d[k]);ok=localStorage.getItem('dh-save')&&!sessionStorage.getItem('dh-back');sessionStorage.setItem('dh-back','1')}catch{}if(ok)location.reload()};back()}else if(d||!s.metadata?.fromCache)far=q}catch{}})();
+try{navigator.storage?.persist?.()}catch{}
+// before a run: i is the race, -1 a trick run
+const raceUp=()=>{ups();if(RC<0){C.race(0,0);return}const r=RACES[RC];for(let i=0;i<5;i++){const [n,l]=RIVALS[(RC*3+i)%RIVALS.length];say_(n);C.rival(i,l)}C.race(r[1]*1500,r[2])};
+let RES=null;on('done',d=>{RES=d});
+// a race is over: prize by place, half of it on a race already won, and a little for the tricks
+const raceEnd=()=>{const r=RACES[RC],d=RES;if(!d)return{race:RC,place:0,cash:0,score:SC.score};const old=CA.best[RC],prize=Math.round(r[3]*PAY[d.place-1]*(old?.[0]===1?.5:1)),tr=Math.round(trickPay(SC.score));pay(prize+tr);const nt=!old||d.time<old[1];CA.best[RC]=[Math.min(old?.[0]??9,d.place),nt?d.time:old[1]];const open=d.place<4&&RC===CA.race&&RC<RACES.length-1;if(open)CA.race++;save();return{race:RC,place:d.place,time:d.time,nt:nt&&!!old,prize,tr,cash:prize+tr,open,score:SC.score}};
+// ---- the panels: shop and list of races
+const pn=$('pn'),B=(c,t,f)=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=f;return b},T=(n,c,t)=>{const e=document.createElement(n);e.className=c;e.textContent=t;return e},close_=()=>{pn.hidden=true;menuUp()},
+ panel=(t,rows)=>{const o=pn.scrollTop;pn.textContent='';const w=T('div','pw',''),h=T('div','ph','');h.append(T('h2','',t),T('b','',money(CA.cash)),B('px','Back',close_));w.append(h,...rows);pn.append(w);pn.hidden=false;pn.scrollTop=o},
+ shop=()=>panel('Shop',[...UPS.map(([n,a,b],i)=>{const l=CA.up[i],c=COST[l],e=T('div','rw',''),q=T('p','',''),p=T('span','pp','');for(let k=0;k<5;k++)p.append(T('i',k<l?'f':'',''));q.append(T('b','',a),T('small','',b),p);const y=B('bb',l>4?'Full':money(c),()=>{if(l>4||CA.cash<c)return;CA.cash-=c;CA.up[i]++;save();ups();emit('buy');shop()});y.disabled=l>4||CA.cash<c;e.append(q,y);return e}),T('h3','','Riders'),...LOOKS.map((L,i)=>{const e=T('div','rw',''),q=T('p','','');const s=T('span','sw','');L.slice(1).forEach(c=>{const k=T('i','','');k.style.background=css(c);s.append(k)});q.append(T('b','',L[0]),s);const o=owned(i),w=(GT.look|0)===i,y=B('bb',w?'On':o?'Wear':money(RCOST[i]),()=>{if(!o){if(CA.cash<RCOST[i])return;CA.cash-=RCOST[i];CA.own.push(i)}dress(i);sto('dh-goals',GT);save();emit('buy');shop()});y.disabled=w||!o&&CA.cash<RCOST[i];e.append(q,y);return e})]),
+ races=()=>panel('Races',RACES.map((r,i)=>{const b=CA.best[i],open=i<=CA.race,e=T('div','rw'+(open?'':' no'),''),q=T('p','','');q.append(T('b','',i+1+'. '+r[0]),T('small','',r[1]+(r[1]>1?' laps':' lap')+' · '+money(r[3])+(b?' · '+PLACE[b[0]-1]+' · '+clock(b[1]):'')));const y=B('bb',open?'Race':'Locked',()=>{if(!open)return;pn.hidden=true;RC=i;go()});y.disabled=!open;e.append(q,y);return e})),
+ clock=t=>(t/60|0)+':'+('0'+(t%60).toFixed(1)).slice(-4);
+// what the big button does now, and the row under it
+const menuUp=()=>{const e=UI.mode==='end';$('cs').textContent=money(CA.cash)+(e&&won$?'  +'+money(won$):'');$('go').textContent=RC<0?e?'Again':'Trick run':e&&RES&&END?.race===RC?'Again':e?'Next race':'Race';$('tr').textContent=RC<0?'Race':'Trick run';if(!e){const r=RACES[RC];$('msg').firstChild.textContent=r?r[0]+' · '+r[1]+(r[1]>1?' laps':' lap'):'Best score';$('msg').lastChild.textContent=r?'1st: '+money(r[3]):num(SC.best)}};
+$('tr').onclick=()=>{RC=RC<0?CA.race:-1;go()};$('sh').onclick=()=>shop();$('rc').onclick=()=>races();
+// the end of a race: place, time, money
+const showRace=d=>{const r=RACES[d.race];$('fs').textContent=d.place?PLACE[d.place-1]:'Not finished';$('fb').textContent=d.place?r[0]+' · '+clock(d.time)+(d.nt?' · best time':''):r[0];$('fb').className='';const [s,q]=$('nx').children;s.textContent=d.place?'Prize '+money(d.prize)+' · tricks '+money(d.tr):'No prize';q.textContent=d.open?'New race: '+RACES[CA.race][0]:d.place>3?'Top 3 opens the next race':d.place?'':'Reach the big ring';if(d.place&&d.place<4&&d.race<RACES.length-1)RC=Math.max(CA.race===d.race+1?CA.race:d.race+1,0);END=d;menuUp()};

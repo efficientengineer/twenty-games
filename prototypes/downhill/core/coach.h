@@ -33,7 +33,7 @@ static void hudDraw(F dT){nH=0;noT();if(mode==1){F x=big?20:8+sL,y=big?18:8+sT,k
       FOR(i,3){F X=x+(3+31*i+13.5)*k,Yl=y+59.5*k,q=HD.lt[i]=mx(0,HD.lt[i]-dT);int on=LT3[i].got;at_T(X,Yl,1+q/.45*.5,i==1?.052:-.07);rect(X-13.5*k,Yl-14.5*k,27*k,29*k,0,on?CY_:SC.on?0xe0171313:0xa6171313);char l[2]={"SKA"[i],0};txt(l,X-k,Yl,20*k,1,on?CK_:0x8cf0faff,0);}noT();
       Y=y+81*k;F X=x+3*k;rect(X-1.9*k,Y,128*k,15*k,3.7*k,SC.on?CO_:CK_);rect(X+1.8*k,Y+3*k,122*k*SC.special,9*k,2.2*k,CY_);if(SC.on)txt("Special",X+8*k,Y+7.5*k,11*k,0,CK_,0);}
     // the clock
-    {F z=big?1.4:1,Y=big?18:8+sT;int c=(int)mx(0,ceil(SC.left)),end=c<=10&&run;HD.ck=mx(0,HD.ck-dT);if(end)at_T(vw/2,Y,1.3+.7*(HD.ck/.42)*(HD.ck/.42),-.087*HD.ck/.42);spr(S_CLOCK,vw/2-44*z,Y,88*z,46*z,end?CO_:CW_);char*e=num(b,c/60);*e++=':';*e++='0'+c%60/10;*e++='0'+c%60%10;*e=0;txt(b,vw/2-z,Y+23*z,32*z,1,end?CW_:CK_,0);noT();
+    {F z=big?1.4:1,Y=big?18:8+sT;int c=rLen?(int)(rDone?SC.rt:t):(int)mx(0,ceil(SC.left)),end=c<=10&&run&&!rLen;HD.ck=mx(0,HD.ck-dT);if(end)at_T(vw/2,Y,1.3+.7*(HD.ck/.42)*(HD.ck/.42),-.087*HD.ck/.42);spr(S_CLOCK,vw/2-44*z,Y,88*z,46*z,end?CO_:CW_);char*e=num(b,c/60);*e++=':';*e++='0'+c%60/10;*e++='0'+c%60%10;*e=0;txt(b,vw/2-z,Y+23*z,32*z,1,end?CW_:CK_,0);noT();
       // the combo: one small line under the clock
       F nar=vw<=500?1:0,cx=nar?(138+vw-6)/2:vw/2,cy=(big?end?108:90:flat&&end?76+sT:57+sT)+14,A;HD.pop=mx(0,HD.pop-dT);
       if(CB.live&&HD.fT<=0){comma(b,rnd0(CB.base));char m[12];num(m,CB.mult);const char*nme=NM[CB.names[CB.nn-1]];F g=nar?6:9,z2=nar?12:14,w1=txw(b,21),wx=txw("\x01",15),w2=txw(m,25),w3=txw(nme,z2),X=cx-(w1+wx+w2+w3+8+g)/2;
@@ -42,6 +42,9 @@ static void hudDraw(F dT){nH=0;noT();if(mode==1){F x=big?20:8+sL,y=big?18:8+sT,k
       if(HD.fT>0){HD.fT-=dT;oA=clamp(HD.fT/.36,0,1);txt(HD.f,cx,cy,23,1,HD.fNo?CO_:CY_,CK_);oA=1;}
       if(HD.cn>0){HD.cn-=dT;F q=1-HD.cn/.39;b[0]='0'+HD.n;b[1]=0;oA=q<.4?1:1-(q-.4)/.6;txt(HD.n?b:"Go",vw/2,cy+vh*.24,23*(q<.4?3.4-2*q:2.6),1,CY_,CK_);oA=1;}
       if(HD.cT>0){HD.cT-=dT;oA=clamp(HD.cT/.26,0,1);txt(HD.why,cx,cy+25,15,1,CW_,CK_);oA=1;}}
+    // the race: place, how far to go, and who is that ahead
+    if(rLen){static const char*TH[]={"st","nd","rd","th","th","th"};int pl=(int)SC.place;F X=x+3*k,Y=(big?142:104)+sT+25*k,z=36*k;FOR(i,NRV)if(rTag[i][2]>4&&rTag[i][2]<75&&run){oA=clamp((75-rTag[i][2])/25,0,1)*.95;txt(rName[i],rTag[i][0],rTag[i][1],big?15:12,1,CW_,CK_);}oA=1;
+      num(b,pl);at_T(X+12*k,Y,1+rPop/.3*.35,0);F w=txt(b,X,Y,z,0,pl<4?CY_:CW_,CK_);txt(TH[pl-1],X+w+2,Y-7*k,16*k,0,pl<4?CY_:CW_,CK_);noT();txt("/6",X+w+22*k,Y+5*k,17*k,0,CW_,CK_);char*e=num(b,(int)SC.togo);cat(e," m to go");if(!rDone)txt(b,X,Y+31*k,14*k,0,CW_,CK_);if(rDone)txt("Finish",vw/2,vh*.3,big?64:44,1,CY_,CK_);}
     // goals: the list as the run starts, then one slip at a time
     F gx=big?24:8+sL,gy=big?160:104+sT;if(ghT>0){if(!GL_[0][0])ghT=0;ghT-=dT*(tall&&CB.live?6:1);F q=clamp(mn((4.3-ghT)/.2,ghT/.3),0,1),w=0;oA=q;dX=-40*(1-q);FOR(i,3)w=mx(w,txw(GL_[i],15));rect(gx,gy,w+40,82,0,CW_);FOR(i,3){F Y=gy+19+i*22;spr(S_BOXO,gx+12,Y-8,15,15,gDone[i]?CY_:WH_);if(gDone[i])spr(S_TICK,gx+13,Y-14,18,20,WH_);txt(GL_[i],gx+39-7,Y,15,0,CK_,0);}noT();}
     if(nSQ&&(ghT<=0||tall)){F ms=SQ[0].ms/1000*(nSQ>1?.6:1);sqT+=dT;if(sqT>=ms){sqT=0;nSQ--;memmove(SQ,SQ+1,nSQ*sizeof*SQ);}else{oA=clamp(mn(sqT/.12,(ms-sqT)/.15),0,1);F Y=116+sT+(big?34:0),X=big?20:8+sL,z=big?15:12;

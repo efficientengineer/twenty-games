@@ -21,9 +21,9 @@ const EK='scmnfd',say=q=>TOUCH?q:q.replace('Trick','J').replace('stick down','ho
 // no save yet, or one that makes no sense: the goals start afresh, what was won stays
 {let ok;try{ok=GT.q.length===3&&GT.a.length===3&&[...GT.q,...GT.b].every(q=>goalAt(q).n>0)&&[GT.n,GT.k,GT.top,GT.r,...GT.a].every(q=>q>=0)&&[GT.gaps,...Object.values(GT.h||{})].every(Array.isArray)}catch{}
 if(!ok){const o={q:[],a:[0,0,0],k:0,b:[],gaps:[]};for(const k of ['n','top','look','r','runs','x','u','b1'])o[k]=GT[k]>0?+GT[k]:0;GT=o;for(let i=0;i<3;i++)GT.q.push(goalNew(i))}GT.q.forEach((q,i)=>{if(goalUp(goalAt(q).k,i))GT.q[i]=goalNew(i)})}
-on('bank',d=>{if(d.first)GT.b1=1;const n=NAMES(1);SC.goals.forEach((g,i)=>g.re&&n.some(q=>g.re.test(q))&&goal(i));goalLook()});on('gap',d=>{if(!GT.gaps.includes(d.name))GT.gaps.push(d.name)});
+on('bank',d=>{if(d.first)GT.b1=1;if(RC>=0)return;const n=NAMES(1);SC.goals.forEach((g,i)=>g.re&&n.some(q=>g.re.test(q))&&goal(i));goalLook()});on('gap',d=>{if(!GT.gaps.includes(d.name))GT.gaps.push(d.name)});
 // the list as a run starts
-const goalsUp=()=>{SC.lines=[];goalList();SC.goals.forEach((g,i)=>{say_(g.text);C.goalLine(i,+!!g.done)});if(GT.n)C.goalShow()};on('goal',d=>{say_(d.text);C.slip(0,1500);C.rook(+(GT.n<12))});on('goalnew',d=>{say_(d.text);C.slip(1,1900)});
+const goalsUp=()=>{SC.lines=[];goalList();SC.goals.forEach((g,i)=>{say_(g.text);C.goalLine(i,+!!g.done)});if(GT.n&&RC<0)C.goalShow()};on('goal',d=>{say_(d.text);C.slip(0,1500);C.rook(+(GT.n<12))});on('goalnew',d=>{say_(d.text);C.slip(1,1900)});
 let END=null;
 // the dropped combo of the end screen goes to the bank after all: for a video
 const bankDrop=()=>{SC.score+=SC.drop;SC.top=Math.max(SC.top,SC.drop);SC.drop=0;return endSum(END.old)};
@@ -31,5 +31,5 @@ const bankDrop=()=>{SC.score+=SC.drop;SC.top=Math.max(SC.top,SC.drop);SC.drop=0;
 function endSum(old=SC.best){SC.in=0;const more=END&&END.old===old&&!run,brk=more||SC.left>RUN/2,nb=SC.score>old;if(SC.score>SC.best){SC.best=SC.score;sto('dh-score',SC.score)}GT.top=Math.max(GT.top,SC.top);if(!brk){GT.runs=(GT.runs|0)+1;const h=GT.h??={};for(const k of EK)h[k]=[...(h[k]||[]),VAL[k]()].slice(-3)}goalLook();
   const swap=(i,j)=>{GT.q[i]=!i&&GT.runs>4?goalOwn(j):goalNew(j);GT.a[i]=0};SC.goals.forEach((g,i)=>{const q=GT.q[i];if(g.done){if(!g.out){g.out=1;swap(i,i)}}else if(!brk&&++GT.a[i]>(q>=1200?0:2)){swap(i);if(q<1200)GT.b.push(q)}});GT.q.forEach((q,i)=>{if(q<1200&&goalOld(goalAt(q)))swap(i,i)});for(const k in GT.e)if(!GT.q.includes(+k))delete GT.e[k];const next=GT.q.map((q,i)=>{const g=goalAt(q);const v=g.re?0:VAL[g.k]()/g.n;g.p=v<1?v:0;g.fresh=!GT.a[i];g.i=q;return g});
   if(!more)LINESAVE();sto('dh-goals',GT);return END={score:SC.score,best:SC.best,old,nb,next,drop:SC.drop,top:SC.top,count:SC.count,letters:SC.letters,goals:SC.goals,done:SC.lines,lap:SC.lap+1,km:SC.d/1000}}
-function endRun(){END=null;const d=endSum();run=0;C.stop();emit('end',d)}
+function endRun(){END=null;let d;if(RC>=0){SC.in=0;d=raceEnd()}else{d=endSum();pay(trickPay(SC.score));save()}run=0;C.stop();emit('end',d)}
 

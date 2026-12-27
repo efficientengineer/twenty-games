@@ -11,7 +11,7 @@ static int addTrick(int n,F pts,int mult,int sp,int fresh){lastF=0;if(P.fall)ret
 static F trick(const char*s,F pts,int mult,int sp){addTrick(nm(s),pts,mult,sp,0);return lastF;}
 static F trickSw(const char*s,F pts,int mult){char b[28];cat(cat(b,P.sw?"Switch ":""),s);return trick(b,pts,mult,0);}
 static void grow(F x){CB.base+=x;fuel(x/9000);}
-static void bankCombo(void){if(!CB.live)return;F base=rnd0(CB.base),pts=base*CB.mult;int n=CB.nn,m=CB.mult;SC.score+=pts;if(pts>SC.top){SC.top=pts;lineKeep(CB.d0,P.d);memcpy(bestN,CB.names,n*2);SC.nbest=n;}SC.tc=mx(SC.tc,n);memcpy(lastN,CB.names,n*2);SC.nlast=n;int first=!SC.b1st;SC.b1st=1;comboClear();ev(E_BANK,pts,m,n,first);}
+static void bankCombo(void){if(!CB.live)return;F base=rnd0(CB.base),pts=base*CB.mult;int n=CB.nn,m=CB.mult;SC.score+=pts;if(pts>SC.top){SC.top=pts;lineKeep(CB.d0,P.d);memcpy(bestN,CB.names,n*2);SC.nbest=n;}SC.tc=mx(SC.tc,n);memcpy(lastN,CB.names,n*2);SC.nlast=n;int first=!SC.b1st;SC.b1st=1;comboClear();if(rLen)bst=mn(5,bst+clamp(pts/1000,.7,4));ev(E_BANK,pts,m,n,first);}
 static void bustCombo(void){SC.special=0;if(SC.on){SC.on=0;ev(E_SPECIAL,0,0,0,0);}if(!CB.live)return;F pts=rnd0(CB.base)*CB.mult;SC.drop=mx(SC.drop,pts);comboClear();ev(E_BUST,pts,0,0,0);}
 static void trickReset(void){comboClear();memset(ST,0,sizeof ST);memset(GS,0,sizeof GS);SC.score=SC.special=SC.on=SC.letters=SC.top=SC.count=SC.gd=SC.own=SC.od=SC.cl=SC.far=SC.f0=SC.hoops=SC.thread=SC.tc=SC.drop=SC.nbest=SC.nlast=0;SC.left=RUN;SC.sec=0;FOR(i,3)LT3[i].got=0;P.grab=-1;}
 // ---- balance: a pole that wants to tip over, faster with a bigger k

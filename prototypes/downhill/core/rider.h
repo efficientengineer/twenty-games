@@ -7,8 +7,8 @@ static F OR[4]={1,.27,.06,1},DN[4]={.17,.19,.27,1},BD[4]={1,.80,.08,2.13};static
 static const f32 LK[8][3][3]={{{1,.27,.06},{.17,.19,.27},{1,.80,.08}},{{.10,.72,.52},{.16,.17,.24},{1,.45,.10}},{{.42,.13,.62},{.80,.78,.74},{.95,.78,.10}},{{.09,.09,.11},{.09,.09,.11},{1,.97,.92}},{{.95,.33,.52},{.20,.22,.40},{.25,.80,.90}},{{.55,.80,.10},{.14,.15,.18},{.95,.25,.50}},{{.93,.95,.98},{.30,.42,.62},{.95,.20,.10}},{{.98,.68,.10},{.30,.10,.08},{.98,.80,.30}}};
 EX(wear)void wear(int i){FOR(k,3){OR[k]=LK[i][0][k];DN[k]=LK[i][1][k];BD[k]=LK[i][2][k];}}
 // the pieces of a frame, by mesh: 0 box, 1 rounded box, 2 limb, 3 snowboard, 4 round slab. A piece is a matrix and a colour
-static f32 PC[5][40][20],PCa[200*20];static int nPC[5];
-static void boxM(const F*m,const F*c,int q){if(nPC[q]>=40)return;f32*o=PC[q][nPC[q]++];FOR(i,4)FOR(j,4)o[i*4+j]=Rr_[j]*m[i*4]+Rr_[4+j]*m[i*4+1]+Rr_[8+j]*m[i*4+2]+Rr_[12+j]*m[i*4+3];FOR(i,4)o[16+i]=c[i];}
+static f32 PC[5][110][20],PCa[400*20];static int nPC[5];
+static void boxM(const F*m,const F*c,int q){if(nPC[q]>=110)return;f32*o=PC[q][nPC[q]++];FOR(i,4)FOR(j,4)o[i*4+j]=Rr_[j]*m[i*4]+Rr_[4+j]*m[i*4+1]+Rr_[8+j]*m[i*4+2]+Rr_[12+j]*m[i*4+3];FOR(i,4)o[16+i]=c[i];}
 static void ap(const F*m,F x,F y,F z,F*o){FOR(i,3)o[i]=m[i]*x+m[4+i]*y+m[8+i]*z+m[12+i];}
 static void ident(F*m,F x,F y,F z){FOR(i,16)m[i]=i%5==0;m[12]=x;m[13]=y;m[14]=z;}
 static void turn(F*m,int ax,F a){F c=cos(a),s=sin(a);int i=(ax+1)%3*4,j=(ax+2)%3*4;FOR(q,3){F u=m[i+q],w=m[j+q];m[i+q]=u*c+w*s;m[j+q]=w*c-u*s;}}
@@ -25,7 +25,7 @@ static const F P0[]={-.05,.75,.03,.36,.05,.45,.42,.98,-.52,-.34,1.02,.46,0,0,0,0
  GRIND[]={-.09,.64,0,.42,0,.40,.56,1.06,-.56,-.52,1.18,.52,0,0,0,0},WIN[]={-.02,.82,.02,.10,.02,.55,-.02,2.02,-.26,.10,.95,.50,0,0,0,0},IDLE[]={-.02,.83,.03,.12,.02,.5,.20,.86,-.40,.14,.88,.40,0,0,0,0};
 // Indy, melon, nose, tail, method: pose, then where the hand goes on the board (x across, z along), f: front hand does it, the free hand is flung out
 static const struct{F p[16],x,z;int f;}GR[]={{{-.10,.72,.02,1.02,.10,.10,-.42,1.42,-.62,0,0,0,.40,.10,.10,-.25},.15,.10,0},{{-.02,.70,0,.92,.06,-.20,0,0,0,.10,1.52,.66,.42,.16,-.18,.42},-.15,-.08,1},{{-.06,.74,-.12,.95,.40,.10,0,0,0,-.25,1.50,.78,.40,-.42,.10,0},.03,-.76,1},{{-.06,.74,.12,.95,-.40,.10,-.25,1.50,-.78,0,0,0,.40,.42,-.10,0},.03,.76,0},{{.14,.82,0,-.12,.05,-.35,0,0,0,.30,1.62,.62,.40,.10,.35,.95},-.15,-.12,1}};
-static void riderDraw(const F*BM,F now){memset(nPC,0,sizeof nPC);Player p;if(run)p=P;else{memset(&p,0,sizeof p);p.grab=-1;p.v[2]=3;p.sw=P.sw;p.lean=P.lean;}F dt=t-rlt;rlt=t;if(dt<=0||dt>.2)dt=1/60.;int air=p.air>.12,gr=p.g.r!=0,pr=p.press;F l=hyp3(p.v[0],p.v[1],p.v[2]),bal=p.bal;
+static void riderDraw(const F*BM,F now,const Player*me){Player p;if(run)p=*me;else{memset(&p,0,sizeof p);p.grab=-1;p.v[2]=3;p.sw=P.sw;p.lean=P.lean;}F dt=t-rlt;rlt=t;if(dt<=0||dt>.2)dt=1/60.;int air=p.air>.12,gr=p.g.r!=0,pr=p.press;F l=hyp3(p.v[0],p.v[1],p.v[2]),bal=p.bal;
   rsp+=(clamp((p.spin-rls)/dt/5,-1,1)-rsp)*(1-exp(-14*dt));rls=p.spin;rfp+=(clamp((p.flip-rlf)/dt/5,-1,1)-rfp)*(1-exp(-14*dt));rlf=p.flip;
   // rail stances: 0 50-50, 1 board, 2 nose, 3 tail, 4 blunt
   int st=gr?p.g.style:0;F yaw=-p.spin+(p.sw?PI:0),face=cos(yaw)>=0?1:-1,fall=p.fall;memset(T_,0,sizeof T_);pose(1,P0);

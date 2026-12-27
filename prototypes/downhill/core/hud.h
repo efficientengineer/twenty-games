@@ -18,10 +18,10 @@ static F txt(const char*s,F x,F y,F z,int al,u32 c,u32 line){F w=txw(s,z),k=z/64
 static char*comma(char*d,F n){char b[16];int q=(int)n,l=0;num(b,q);while(b[l])l++;FOR(i,l){*d++=b[i];if((l-i-1)%3==0&&i<l-1)*d++=',';}*d=0;return d;}
 // ---- the slips of the goals; the words come from the page
 #define NQ 6
-static struct{char a[64],b[24];int gap;F ms;}SQ[NQ];static int nSQ;static F sqT;static char GL_[3][64];static int gDone[3];static F ghT;static char TXB[64];EX(txb)char*txb(void){return TXB;}
+static struct{char a[64],b[24];int gap;F ms;}SQ[NQ];static int nSQ;static F sqT;static char GL_[3][64];static int gDone[3];static F ghT;EX(txb)char*txb(void){return TXB_;}
 static void cpy(char*d,const char*s,int n){while(--n&&*s)*d++=*s++;*d=0;}
-EX(slip)void slip(int gap,F ms){if(nSQ<NQ){cpy(SQ[nSQ].a,TXB,64);cpy(SQ[nSQ].b,gap?"Next goal":"Goal done",24);SQ[nSQ].gap=gap;SQ[nSQ++].ms=ms;}}
-EX(goalLine)void goalLine(int i,int done){cpy(GL_[i],TXB,64);gDone[i]=done;}EX(goalShow)void goalShow(void){ghT=4.3;}
+EX(slip)void slip(int gap,F ms){if(nSQ<NQ){cpy(SQ[nSQ].a,TXB_,64);cpy(SQ[nSQ].b,gap?"Next goal":"Goal done",24);SQ[nSQ].gap=gap;SQ[nSQ++].ms=ms;}}
+EX(goalLine)void goalLine(int i,int done){cpy(GL_[i],TXB_,64);gDone[i]=done;}EX(goalShow)void goalShow(void){ghT=4.3;}
 // ---- states of the numbers
 static struct{F shown,wait,pop,fT,cT,ck,lt[3],cn,hot,flame,buzz;int fNo,n;char f[24],why[28];}HD;static int first_=0,rook=0,muted;static F sL,sR,sT,sB;static int jOn,tOn;static F jP,tP;static struct{int on;F x,y,dx,dy;}ST_;
 static F LAY[14];static int big,flat,smal;static F low;

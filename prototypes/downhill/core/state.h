@@ -1,5 +1,5 @@
 // ---- everything that changes
-enum{E_JUMP=1,E_LAND,E_TRICK,E_BANK,E_BUST,E_FALL,E_SPECIAL,E_GRIND,E_LETTER,E_GAP,E_CLOCK,E_ROUND,E_ICEUP,E_PRESS,E_HOOP,E_THREAD,E_TEAR,E_BUMP,E_END,E_COACH,E_START,E_SHOW};
+enum{E_JUMP=1,E_LAND,E_TRICK,E_BANK,E_BUST,E_FALL,E_SPECIAL,E_GRIND,E_LETTER,E_GAP,E_CLOCK,E_ROUND,E_ICEUP,E_PRESS,E_HOOP,E_THREAD,E_TEAR,E_BUMP,E_END,E_COACH,E_START,E_SHOW,E_DONE};
 typedef struct{int kind,col,n,i0,p0,name;F len,up,s0,s1,x0,x1,t;}Rail;
 typedef struct{F x,y,s,v[3],a,air,spin,flip,ch,inv,fall,d,lap,e,red,lean,n[3],gap,gy,ttg,off,jb,jc,cv,ox,oy,sx,sy,stuck,shk,up,look,roll,fov,sv,fv,ch0,airB,grabT,grabF,pT,pF,bal,balV,ph,tb,railT,nd;int sw,bl,fl,jp,held,tp,kept,grab,spc,press,why,tree;Rail*rail0;
   struct{Rail*r;F u,v,t,f;int hv,style,n;}g;}Player;
@@ -7,7 +7,11 @@ static Player P;
 #define MAXN 600
 static struct{int live,mult,nn;F base,hold,pT,gT,gD,oD,d0;short names[MAXN];}CB;
 // read by the page too: keep in step with ST in host.js
-static struct{F score,left,special,on,letters,top,count,gd,own,od,cl,far,hoops,thread,tc,drop,f0,b0,b1,live,lap,d,speed,air,mult,nbest,nlast,b1st,rr,gaps,sec,slo,t,ch;}SC;
+static struct{F score,left,special,on,letters,top,count,gd,own,od,cl,far,hoops,thread,tc,drop,f0,b0,b1,live,lap,d,speed,air,mult,nbest,nlast,b1st,rr,gaps,sec,slo,t,ch,place,rt,togo;}SC;
+// rLen: length of the race, 0 in a trick run; bst: seconds of push left from landed tricks; UP_: what the shop sold: speed, pop, edges, spin
+static F rLen,bst,UP_[4];
+// the page leaves words here
+static char TXB_[64];
 static short bestN[MAXN],lastN[MAXN];static F best;static int gapNew[24];
 #define RUN 200.
 #define HOLD .45
