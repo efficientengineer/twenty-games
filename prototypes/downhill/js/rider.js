@@ -5,6 +5,8 @@ const HX=0,HY=1,HZ=2,TB=3,TR=4,TY=5,AX=6,AY=7,AZ=8,BXX=9,BY=10,BZ=11,LIFT=12,BP=
 const S=new Float32Array(n),T=new Float32Array(n),A=new Float32Array(16),M=new Float32Array(16),R=new Float32Array(16),R2=new Float32Array(16),Bm=new Float32Array(16);
 let sq=0,sv=0,fist=0,lt=0,fm=1,fseed=0,grab=-1,box,first=1,look=1.5;
 const OR=[1,.27,.06,1],BK=[.075,.075,.10,1],WH=[1,.97,.92,1],YE=[1,.80,.08,1],SK=[.93,.66,.48,1],CK=[1,1,1,1.105],CS=[1,1,1,1.075],BD=[1,.80,.08,2.13],GL=[.30,.85,.95,1],DN=[.17,.19,.27,1];
+const LK=[['Classic',OR,DN,BD],['Mint',[.10,.72,.52],[.16,.17,.24],[1,.45,.10]],['Plum',[.42,.13,.62],[.80,.78,.74],[.95,.78,.10]],['Two tone',[.09,.09,.11],[.09,.09,.11],[1,.97,.92]],['Rose',[.95,.33,.52],[.20,.22,.40],[.25,.80,.90]],['Lime',[.55,.80,.10],[.14,.15,.18],[.95,.25,.50]],['Snow',[.93,.95,.98],[.30,.42,.62],[.95,.20,.10]],['Gold',[.98,.68,.10],[.30,.10,.08],[.98,.80,.30]]].map(([n,...c])=>[n,...c.map(q=>q.slice(0,3))]);
+const wear=i=>{const q=LK[i];[OR,DN,BD].forEach((a,j)=>{for(let k=0;k<3;k++)a[k]=q[j+1][k]});return q[0]};
 const v3=()=>new Float32Array(3),hip=v3(),up=v3(),nk=v3(),sh=v3(),f1=v3(),f2=v3(),s1=v3(),s2=v3(),h1=v3(),h2=v3(),k=v3(),hd=v3(),fw=v3(),o1=v3(),o2=v3(),d=v3(),X=v3(),Z=v3(),g=v3();
 const ap=(m,x,y,z,o)=>{o[0]=m[0]*x+m[4]*y+m[8]*z+m[12];o[1]=m[1]*x+m[5]*y+m[9]*z+m[13];o[2]=m[2]*x+m[6]*y+m[10]*z+m[14];return o};
 const id=(m,x,y,z)=>{m.fill(0);m[0]=m[5]=m[10]=m[15]=1;m[12]=x;m[13]=y;m[14]=z;return m};
@@ -81,5 +83,5 @@ const draw=(BM,bx,p,t)=>{if(!run){calm.sw=p.sw;p=calm}box=bx;let dt=t-lt;lt=t;if
   for(let i=0;i<3;i++)hd[i]-=fw[i]*.13;for(let i=0;i<3;i++){o1[i]=nk[i]+hd[i]*.325;o2[i]=nk[i]+hd[i]*.295}bone(o1,o2,.43,.40,.0,BK,4,fw[0],fw[1],fw[2]);for(let i=0;i<3;i++){o1[i]=nk[i]+hd[i]*.375;o2[i]=nk[i]+hd[i]*.32}bone(o1,o2,.292,.272,.0,WH,4,fw[0],fw[1],fw[2]);for(let i=0;i<3;i++){o1[i]=nk[i]+hd[i]*.465;o2[i]=nk[i]+hd[i]*.37}bone(o1,o2,.285,.265,.0,BK,4,fw[0],fw[1],fw[2]);
   // scarf end in the wind
   const wv=t*11,b=Math.min(1,l/22),dx=-Math.sin(Y),dz=Math.cos(Y);for(let i=0;i<3;i++)o1[i]=nk[i]-fw[i]*.13;o2[0]=o1[0]+dx*.62*b+.09*Math.sin(wv);o2[1]=o1[1]-.42+.42*b+.09*Math.sin(wv*.8+1);o2[2]=o1[2]+dz*.62*b;bone(o1,o2,.05,.20,.0,CS,1,dz,.2,-dx)};
-const LEG=[-1,1];return{draw,R}})();
+const LEG=[-1,1];return{draw,R,LK,wear}})();
 const riderDraw=(BM,box,p,t)=>RD.draw(BM,box,p,t);

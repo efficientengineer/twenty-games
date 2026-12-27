@@ -28,11 +28,11 @@ const pull=(x,s)=>{for(const [X,a,b,w,k] of walls){const v=md(s-a,LOOP);if(v>b-a
 const bumps=(s,o,l,w)=>put(at(s,o),s,w,l/2,(k,u,v)=>{B[k]+=.8*Math.sin(u*.7)*Math.sin(v*.5)*ss(0,6,l/2-Math.abs(v))*ss(0,4,w-Math.abs(u))});
 const rollers=(s,o,n,w,h=1.3,g=15)=>put(at(s,o),s,w+4,n*g/2,(k,u,v)=>{const t=(v+n*g/2)/g;B[k]+=h*(.5-.5*Math.cos(t*TAU))*(1-ss(w-3,w+4,Math.abs(u)))});
 // a kicker with its landing hill, which starts right behind the lip: small, middle, big, huge. b: how long the way down is
-const jump=(s,o,z,sh,b)=>{const [l,h,w,a,b0,h2]=[[11,1.7,4.5,25,42,2.2],[13,2.4,5,28,48,3.1],[19,4.4,7,32,54,5],[29,7,8.5,34,68,7.6]][z];b??=b0;kicker(s,o,l,h,w,sh,a+b*.7);const r=ramps[ramps.length-1];put(r.x+r.sh*a,r.s+(a+b)/2,w+9+b*Math.abs(r.sh),(a+b)/2,(k,u,v)=>{v+=(b-a)/2;const t=v<0?1+v/a:1-v/b;B[k]+=h2*(v<0?ss(0,1,t):t*t*(1.8-.8*t))*(1-ss(w-2,w+7,Math.abs(u-r.sh*v)))})};
+const jump=(s,o,z,sh,b,wide)=>{let [l,h,w,a,b0,h2]=[[11,1.7,4.5,25,42,2.2],[13,2.4,5,28,48,3.1],[19,4.4,7,32,54,5],[29,7,8.5,34,68,7.6]][z];b??=b0;w=wide||w;kicker(s,o,l,h,w,sh,a+b*.7);const r=ramps[ramps.length-1];put(r.x+r.sh*a,r.s+(a+b)/2,w+9+b*Math.abs(r.sh),(a+b)/2,(k,u,v)=>{v+=(b-a)/2;const t=v<0?1+v/a:1-v/b;B[k]+=h2*(v<0?ss(0,1,t):t*t*(1.8-.8*t))*(1-ss(w-2,w+7,Math.abs(u-r.sh*v)))})};
 const drop=(s,h)=>{s=Math.round(s/C)*C;keep.push([0,s-22,s+4,HW],[0,s+25,s+50,HW,1]);put(0,s-30,HW,30,(k,u,v)=>{v-=30;B[k]+=h*ss(-60,-10,v);if(v>-3&&Math.abs(u-mid(s))<half(s)-6)RM[k]=Math.max(RM[k],.75)})};
 const spine=(s,o,l,w,h)=>put(at(s,o),s,w+6,l/2,(k,u,v)=>{const q=(u-(mid(s+v)-mid(s)))/w;if(q*q<1)B[k]+=h*(1-q*q)**2*ss(0,l*.3,l/2-Math.abs(v))});
 // the run: a park. Jumps across all lanes, then rails across all lanes, and again. The rails are in rails.js
-rollers(47,0,2,9);jump(112,-24,0);jump(130,0,0);jump(121,23,1);
+rollers(47,0,2,9);jump(112,-24,0);jump(130,0,0,undefined,undefined,17);jump(121,23,1);
 quarter(248,80,-1,3.6);bumps(268,25,46,9);
 jump(312,-23,1);jump(327,0,2,undefined,52);jump(320,24,1);
 pipe(488,0,140,12.5,4.2);
@@ -58,10 +58,10 @@ function stamp(h){const [rx,rs]=KIND[h.k],i0=Math.max(0,Math.ceil((h.x-rx+HW)/C)
 const inKeep=(x,s,r,rail)=>keep.some(q=>!(rail&&q[4])&&Math.abs(x-q[0])<q[3]+r&&md(s-q[1],LOOP)<q[2]-q[1]);
 const hzAdd=(x,s,k)=>{s=md(s,LOOP);if(Math.abs(x-mid(s))>half(s)-5||hz.length>160||inKeep(x,s,KIND[k][0])||railBy(x,s,KIND[k][0]*.7+1.5,12))return;hz.push({x,s,k,g:0,up:0});return 1};
 // the few that are there from the start
-const hzStart=()=>{for(let i=0,n=0;i<200&&n<8;i++){const s=170+(n+Math.random())*160;if(hzAdd(mid(s)+(Math.random()-.5)*70,s,n%4))n++}};
+const hzStart=()=>{for(let i=0,n=0;i<200&&n<(GT.n?8:2);i++){const s=(GT.n?170:1100)+(n+Math.random())*160;if(hzAdd(mid(s)+(Math.random()-.5)*70,s,n%4))n++}};
 // ---- your own line comes back: ice rails along the exact way you rode, ice in some of the gaps between them, others free. ride.js calls this about every 3 m
-let ln=[],lnG=0,lnN=0,lnH=0,lnD=0;
-const lineReset=()=>{ln=[];lnG=40;lnN=0;lnH=90;lnD=0};
+const LT=new Float32Array(1000).fill(NaN),LB=new Float32Array(1000).fill(NaN);let ln=[],lnG=0,lnN=0,lnH=0,lnD=0;
+const lineReset=()=>{ln=[];lnG=0;lnN=0;lnH=90;lnD=0};
 // a stretch of line is over: long enough, it becomes a rail and a hole follows
 const lineEnd=()=>{const n=ln.length;let L=0;for(let i=1;i<n;i++)L+=Math.hypot(ln[i][0]-ln[i-1][0],ln[i][1]-ln[i-1][1]);if(L>=23&&railAdd(ln.map(q=>[q[0],q[1],bil(B,q[0],q[1])+.7]),'ice')){lnG=++lnN%4?26:36;lnH=Math.max(lnH,lnD+(lnN%4?14:48))}ln=[]};
 // air: true when this piece of the line is no good (falling, on a rail, far off the snow)

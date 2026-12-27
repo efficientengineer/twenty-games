@@ -43,7 +43,7 @@ const [audio,thud,SFX]=(()=>{
       const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(.64,lim),mus=G(.74,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
       SND={c,b,out:lim,fx,mus,f:{frequency:{value:0}},g:{gain:{value:0}}};c.resume();
       const J=jobs(),go=()=>{const j=J.shift();if(j){j();setTimeout(go,12)}};go();setTimeout(seats,3000);setInterval(step,50);
-      document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():SITE.busy||window.HOLD||c.resume());for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden&&!SITE.busy&&!window.HOLD)c.resume()},{passive:true})}catch{SND=null}};
+      document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():SITE.busy||window.HOLD||c.resume());for(const k of ['pointerdown','pointerup','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden&&!SITE.busy&&!window.HOLD)c.resume()},{passive:true})}catch{SND=null}};
   // the crowd: real recordings, one reaction at a time, never the same one twice running
   const CR={aww:[1,2,3],boo:[1,2,3]},raw={},said={};let hush=0;
   const seats=()=>{for(const k in CR)for(const i of CR[k]){const f='crowd-'+k+'-'+i;raw[f]=fetch('music/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}for(const f in raw)raw[f].then(a=>a&&c.decodeAudioData(a)).then(b=>{if(b)B[f]=b}).catch(()=>{})};
@@ -52,16 +52,17 @@ const [audio,thud,SFX]=(()=>{
     jump:p=>{hit('snow',.16+.2*p,1.5);hit('thump',.12+.25*p,1.9)},
     land:e=>{const v=Math.min(1,Math.abs(e.vn||4)/16+Math.min(.3,(e.air||0)*.12));boom(v*.45);if(e.clean){hit('bell',.2);hit('bell',.17,1.5,c.currentTime+.05)}},
     trick:m=>hit('pan',.13,nt(Math.min(12,m||1))),
+    first:()=>{hit('rise',.3,1.5);for(const [q,r] of [[0,1],[3,1.26],[6,1.5]])hit('stab',.36,r,c.currentTime+.35+q*six());hit('bell',.25,2,c.currentTime+.35+6*six())},
     bank:p=>{const k=Math.min(12,3+Math.floor(Math.log2(1+(p||0)/400)*1.3)),t=beat(),d=six();for(let i=0;i<k;i++)hit('pan',.2+.012*i,nt(i+(k>8?0:2)),t+i*d);hit('bell',.24,1,t+k*d);hit('bell',.18,k>7?1.5:1.26,t+k*d);if(k>8)hit('stab',.3,1,t+k*d)},
     // a big combo lost is booed, any other fall gets an aww
     bust:p=>{if(p>5000)crowd('boo')},fall:()=>{lastT=0;boom(.5);hit('crash',.4);crowd('aww')},
     special:o=>{if(!o)return;hit('rise',.22);hit('stab',.45,1,c.currentTime+.5);hit('bell',.2,2,c.currentTime+.5)},
     letter:(k,all)=>{const r=[1,1.26,1.5][Math.max(0,'SKA'.indexOf(k))],t=c.currentTime;hit('bell',.3,r);hit('bell',.24,r*2,t+.087);if(all)for(let i=0;i<4;i++)hit('bell',.25,[1,1.26,1.5,2][i],t+.26+i*.087)},
     gap:()=>{const t=c.currentTime;hit('bell',.2,1.26);hit('bell',.2,1.5,t+.087)},goal:()=>{const t=beat(),d=six();[1,1.26,1.5].forEach((r,i)=>hit('pan',.28,r*2,t+i*d));hit('stab',.32,1,t+3*d)},
-    clock:l=>{hit('wood',l<4?.5:.32,l<4?1.5:1);if(l===0)hit('stab',.35,.5)},count:l=>hit('wood',.45,l?1:2),round:()=>hit('stab',.28,1)};
+    clock:l=>{hit('wood',l<4?.5:.32,l<4?1.5:1);if(l===0)hit('stab',.35,.5)},count:l=>hit('wood',.45,l?1:2),round:()=>{hit('rise',.3,1.5);hit('stab',.34,1,c.currentTime+.5);hit('bell',.2,2,c.currentTime+.5)},iceup:d=>{if(d<150){hit('clank',.12,2.4);hit('bell',.09,3)}}};
   // names of the brief; `got` may be a list, a word or true for this one letter
   const G3=e=>{const g=e.got;return Array.isArray(g)?g.length>2:typeof g==='string'?g.length>2:typeof g==='number'?g>2:typeof LETTERS==='object'&&LETTERS.length>2&&LETTERS.every(q=>q.got)};
   F.hear=on=>{const h=(k,f)=>on(k,e=>{if(SND)try{f(e||{})}catch{}});
-    h('jump',e=>F.jump(e.pow||0));h('land',F.land);h('trick',e=>F.trick(typeof CB==='object'?CB.mult:e.mult));h('bank',e=>F.bank(e.pts));h('bust',e=>F.bust(e.pts||0));h('fall',F.fall);h('special',e=>F.special(e.on));h('grind',e=>grind(e.on,e.rail));h('letter',e=>F.letter(e.c,G3(e)));h('gap',F.gap);h('goal',F.goal);h('clock',e=>F.clock(e.left));h('round',F.round);h('press',e=>e.on&&hit('snow',.12,.8))};
+    h('jump',e=>F.jump(e.pow||0));h('land',F.land);h('trick',e=>F.trick(typeof CB==='object'?CB.mult:e.mult));h('bank',e=>{F.bank(e.pts);if(e.first)F.first()});h('bust',e=>F.bust(e.pts||0));h('fall',F.fall);h('special',e=>F.special(e.on));h('grind',e=>grind(e.on,e.rail));h('letter',e=>F.letter(e.c,G3(e)));h('gap',F.gap);h('goal',F.goal);h('saved',e=>F.bank(e.pts));h('clock',e=>F.clock(e.left));h('round',F.round);h('count',e=>F.count(e.n));h('iceup',e=>F.iceup(e.d));h('press',e=>e.on&&hit('snow',.12,.8))};
   return[audio,boom,F]})();
 if(typeof on==='function')SFX.hear(on);
