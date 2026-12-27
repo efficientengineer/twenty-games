@@ -4,8 +4,8 @@ PC={'C':0,'C#':1,'D':2,'D#':3,'E':4,'F':5,'F#':6,'G':7,'G#':8,'A':9,'A#':10,'B':
 NN='C C# D D# E F F# G G# A A# B'.split()
 QU={'':(0,4,7),'m':(0,3,7),'7':(0,4,7,10),'m7':(0,3,7,10)}
 RANGE={'trumpet':(54,84),'tenor':(44,75),'trombone':(40,70)}
-PARTS='kick snare rim hatc hato ride crash tom perc bass gclean gdist glead organ piano trumpet tenor trombone melodica gang'.split()
-PITCHED=PARTS[9:-1]
+PARTS='kick snare rim hatc hato ride crash tom perc bass gclean gdist glead organ piano trumpet tenor trombone melodica gang trem clap'.split()
+PITCHED=PARTS[9:19]+['trem']
 name=lambda m:NN[m%12]+str(m//12-1)
 def note(n): k=n.rstrip('0123456789'); return PC[k]+12*(int(n[len(k):])+1)
 def root_(c): return c[:2] if c[1:2]=='#' else c[:1]
@@ -57,7 +57,7 @@ def read(t,off=0,cell=8):
             k+=1
     return [tuple(x) for x in o]
 class Band:
-    B=.5; swing=0; tr=0
+    B=.5; swing=0; tr=0; low=28
     def __init__(s,style,seed,bpm=195,key='A',home='A'): s.style=style; s.seed=seed; s.bpm=bpm; s.key=key; s.home=home; s.R=random.Random(f'{style}{seed}'); s.p={k:[] for k in PARTS}; s.secs=[]; s.off=0; s.N=0; s.hooks={}
     def sec(s,nm,X):
         s.off+=s.N; b=X[0].split(); s.push={n-1 for n in X[1]}; s.H=Harm(b,push=s.push); s.N=8*len(b); g=round(4/s.B/8)      # cells to a bar
@@ -72,13 +72,13 @@ class Band:
         if i>=s.N or i<0: return
         t=i+(s.swing if i%2==1 else 0)+lay; v=min(1,max(.05,v+s.R.uniform(-.03,.03)))
         if part in PITCHED: note+=s.tr
-        if part=='bass' and note<28: note+=12
+        if part=='bass' and note<s.low: note+=12
         s.p[part].append([round((s.off+t)*s.B,4),round(max(.12,min(d,s.N-t-.02))*s.B,4),note,round(v,3),art])
     def line(s,part,n,t,vel=.9):
         for i,d,p,a in read(t): s.add(part,n*8+i,d*.93 if a!='>' else .7,p,vel+(.05 if a=='>' or i==0 else -.04 if i%2 else 0),'stac' if a=='>' else 'slide' if a=='/' else '')
     def out(s):
         for w,ns in s.p.items():
-            ns.sort(key=lambda x:(x[0],x[2] or 0,-x[3])); o=[]; one=w!='gang' and w not in('gclean','gdist','glead','organ','piano','tom','perc')
+            ns.sort(key=lambda x:(x[0],x[2] or 0,-x[3])); o=[]; one=w not in('gang','clap') and w not in('gclean','gdist','glead','organ','piano','tom','perc')
             for x in ns:                   # one stroke or breath at a time; a repeated string stops the old note
                 q=[y for y in o[-12:] if one or y[2]==x[2]]
                 if q and x[0]-q[-1][0]<.02:

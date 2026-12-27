@@ -1,5 +1,5 @@
-"""The band's writer.   python compose.py ska 1 scores/ska.json   (style, number, file)
-ska: a written song played by the arranger in ska.py; the number picks the song. reggae, dub: reggae.py, the number is a seed.
+"""The band's writer.   python compose.py skate 1 scores/skate.json   (style, number, file)
+skate surf dirt ice snow snow2: the written songs of songs.py. reggae, dub: reggae.py, the number is a seed.
 
 score = {style,seed,bpm,key,order:[section names as played],sections:[{name,bars,chords,key}],parts:{part:[[beat,dur,note,vel,art]..]},hooks}
 Beats count from the start of the file, sections back to back in the order of `sections`; a name in `order` may come twice. A section's `key` is
@@ -16,9 +16,8 @@ Articulations (render.py may ignore any it has no sample for):
 """
 import json,sys
 def compose(style,n):
-    if style=='ska':
-        from ska import Ska
-        return Ska(style,n).song()
+    from songs import ALL
+    if style in ALL:return ALL[style]()
     import reggae; return reggae.compose(style,n)
 if __name__=='__main__':
     x=compose(sys.argv[1],int(sys.argv[2])); w=x.pop('why',{})

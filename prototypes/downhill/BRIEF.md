@@ -46,10 +46,12 @@ music.js: `MUS={start(),stop(),set({style,heat,air,fall})}` + listens to events.
 Controls. Keys: A D steer/spin, W S flip or balance, Space jump, J or K = trick. Touch: left thumb stick, right thumb: big Jump and above it Trick.
 
 ## Music pipeline (`tools/band/`, Python, runs here, not in the game)
-compose.py (style, seed -> score.json) -> render.py (score.json + sampled instruments -> stems) -> master + cut -> `music/` -> check.py (measures it).
-score.json: {style,seed,bpm,key,sections:[{name,bars,chords:[..]}],parts:{<part>:[[beat,durBeats,midiNote,velocity0to1,articulation]]}}, beats counted from the start of the song at `bpm`, sections back to back.
-Parts: kick snare rim hatc hato ride crash tom perc (note may be null), bass, gclean (skank), gdist (power chords), organ, piano, trumpet, tenor, trombone, melodica.
-Stems: `rhythm` (drums, bass), `skank` (clean guitar, organ, piano), `horns` (horns, melodica), `drive` (distorted guitar, crash, extra percussion; ska) or `dub` (echo throws and effects; reggae, dub).
-Styles: ska 172 bpm; reggae 86; dub 86. All sections last 8 ska bars = 4 reggae bars (11.163 s), keys related (A major / F# minor) so styles can follow each other on any section line. Each file carries its ring-out past the end (up to 1.5 s) which overlaps the next section; the player starts files exactly section length apart. mp3; manifest gives exact sample length so the player can work out decoder delay (extra samples at the front).
-Size: all files together under 6 MB, first style under 1.5 MB.
+compose.py (song -> score.json) -> rock.py (songs of the sports) or render.py (reggae and dub of the menu) -> `music/`. Then review.py (numbers of a song) and join.py (the song as the game plays it).
+songs.py: one song a sport, two for snow. skate 184 bpm skate punk; surf 168 tremolo guitar, tom solos; dirt 202 D-beat, breakdowns, low brass; ice 174 organ stabs, drum line, claps; snow 195 and snow2 192 the ska songs of ska.py. Written in A major / F sharp minor and moved by `tr`, so the effects of sound.js stay in key.
+drummer.py: grooves (snare, kicks: usual, answer, busy), a time hand, fills (written ones per song, recorded ones from fills.json), ghosts, stops, lateness and velocity per limb. Two hands only.
+rock.py: kit per song (KIT: snare layers, tuning, room, `d` = drums against all the rest in LU). Band and bass step back under each snare and kick. One stereo mp3 a section, 1 s of ring-out past its end that overlaps the next; files start exactly `len` samples apart.
+Why: measured, the old drums lay 6.5 to 7 LU under the band in choruses and a snare stroke lifted the mix by 1 dB; now -0.4 to +1.3 LU (drum breaks +3 to +6) and 4 to 15 dB.
+score.json: {style,sport,bpm,key,order,sections:[{name,bars,chords,key,tune,..}],parts:{<part>:[[beat,durBeats,midiNote,velocity0to1,articulation]]}}, beats counted from the start at `bpm`, sections back to back.
+manifest.json: {rate,styles:{<song>:{bpm,sport,order,<section>:{len,key,all:{f,n}}}}}; menu songs have no sport and the stems rhythm, skank, horns, dub. MUS plays the song of `C.sport` of the race.
+Size: a song at most 1.6 MB, everything under 14 MB, the first file about 40 kB.
 Samples: real recorded instruments, licence CC0, MIT, CC-BY or similar that allows a sold game; every source and licence listed in tools/band/SOURCES.md. Samples are downloaded to a cache outside the repo, never committed.
