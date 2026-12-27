@@ -42,11 +42,11 @@ const [audio,thud,SFX]=(()=>{
       const m=c.sampleRate*2,b=c.createBuffer(1,m,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;
       const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(.64,lim),mus=G(.74,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
       SND={c,b,out:lim,fx,mus,f:{frequency:{value:0}},g:{gain:{value:0}}};c.resume();
-      const J=jobs(),go=()=>{const j=J.shift();if(j){j();setTimeout(go,12)}};go();seats();setInterval(step,50);
-      document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():SITE.busy||c.resume());for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden&&!SITE.busy)c.resume()},{passive:true})}catch{SND=null}};
+      const J=jobs(),go=()=>{const j=J.shift();if(j){j();setTimeout(go,12)}};go();setTimeout(seats,3000);setInterval(step,50);
+      document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():SITE.busy||window.HOLD||c.resume());for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden&&!SITE.busy&&!window.HOLD)c.resume()},{passive:true})}catch{SND=null}};
   // the crowd: real recordings, one reaction at a time, never the same one twice running
-  const CR={aww:[1,2,3],boo:[1,2,3]},raw={},said={};let hush=0;for(const k in CR)for(const i of CR[k]){const f='crowd-'+k+'-'+i;raw[f]=fetch('music/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}
-  const seats=()=>{for(const f in raw)raw[f].then(a=>a&&c.decodeAudioData(a)).then(b=>{if(b)B[f]=b}).catch(()=>{})};
+  const CR={aww:[1,2,3],boo:[1,2,3]},raw={},said={};let hush=0;
+  const seats=()=>{for(const k in CR)for(const i of CR[k]){const f='crowd-'+k+'-'+i;raw[f]=fetch('music/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}for(const f in raw)raw[f].then(a=>a&&c.decodeAudioData(a)).then(b=>{if(b)B[f]=b}).catch(()=>{})};
   const crowd=k=>{if(!SND||c.currentTime<hush)return;const L=CR[k].filter(i=>B['crowd-'+k+'-'+i]&&i!==said[k]);if(!L.length)return;const i=said[k]=L[Math.random()*L.length|0],r=.96+Math.random()*.08,f='crowd-'+k+'-'+i;n=Math.min(n,8);if(hit(f,.8+Math.random()*.25,r,c.currentTime+.12))hush=c.currentTime+.12+B[f].duration/r};
   const F={thud:boom,grind,
     jump:p=>{hit('snow',.16+.2*p,1.5);hit('thump',.12+.25*p,1.9)},

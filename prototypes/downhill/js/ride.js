@@ -2,7 +2,7 @@
 const G=21,K={},ip={x:0,y:0,j:0,t:0};let P={},run=0,t=0,cam=[0,0,0],camA=0,fps=[],SND=null;
 const gh=(x,s)=>bil(P.inv>0?B:H,x,s)-SL*s,spd=()=>Math.hypot(P.v[0],P.v[1],P.v[2]),push=k=>{const v=P.v;v[0]*=k;v[1]*=k;v[2]*=k};
 const over=w=>{const o=w-(SC.on?40:34);return o>0?o*1.1:0};
-function reset(){hz.length=0;H.set(B);HM.fill(0);T2.fill(0);normals(0,W-1,0,R-1);dirty.push([0,W-1,0,R-1]);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*TQ,R*TQ,gl.RED,gl.UNSIGNED_BYTE,T2);lineReset();railReset();
+let clean=0;function reset(){hz.length=0;if(!clean){H.set(B);HM.fill(0);T2.fill(0);normals(0,W-1,0,R-1);dirty.push([0,W-1,0,R-1]);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*TQ,R*TQ,gl.RED,gl.UNSIGNED_BYTE,T2)}clean=0;lineReset();railReset();
   P={x:mid(20),s:20,y:0,v:[0,0,16],a:0,air:0,spin:0,flip:0,ch:0,inv:2,fall:0,d:0,lap:0,e:0,red:0,sw:0,lean:0,n:[0,1,0],gap:0,gy:0,ttg:0,off:9,jb:0,jt:0,cv:0,ox:0,oy:0,sy:0,stuck:0,smash:0,shk:0,up:0,look:0,roll:0,fov:0};P.y=P.gy=gh(P.x,P.s);t=0;cam=[P.x,P.y+5,P.s-7];camA=0;fps=[];trickReset();hzStart()}
 function hurt(why){const p=P;if(p.fall||!run)return;if(p.grind)grindOff();if(p.press)pressOff();grabOff();bustCombo();p.inv=1.9;p.bl=1;p.fall=.9;p.red=.22;p.spin=p.flip=p.sv=p.fv=p.ch=p.jb=0;p.rail0=null;const l=spd();push(Math.max(11,l*.5)/(l||1));p.v[1]=Math.max(p.v[1],3);for(let i=0;i<40;i++)puff(p.x,p.y+.5,p.s,(Math.random()-.5)*9,Math.random()*7,p.v[2]*.6+(Math.random()-.5)*9);p.shk=.5;emit('fall',{why})}
 // off the snow or a rail: n is the way up

@@ -41,7 +41,7 @@ const MUS=(()=>{
     // a tab that slept past the line: join the grid where it is now
     if(x+.03>end){let T=end;while(x>T+o.len-1)T+=o.len;live.push(play(o,T,x+.03-T))}else live.push(play(o,snap(end)))};
   // the files needed next come down one at a time while the first section plays: this song, then the next one of the other kind; not all songs, to spare a phone's data
-  const ahead=async g=>{const R=songs(want!=='run'),K=[song,...(R.length?[R[((want==='run'?menus:runs)+1)%R.length]]:[])];for(const s of K)for(const n of M[s].order)for(const k of ST){const F=M[s].sec[n][k];if(F&&!enc[F.f]){if(g!==gen)return;await get(F.f)}}};
+  const ahead=async g=>{const R=songs(want!=='run'),K=[song,...(R.length?[R[((want==='run'?menus:runs)+1)%R.length]]:[])];for(const s of K)for(const [i,n] of M[s].order.entries())for(const k of ST){while(g===gen&&(s===song?i:want==='run'?99:0)>pos+3&&pos<seq.length-3)await new Promise(r=>setTimeout(r,1000));const F=M[s].sec[n][k];if(F&&!enc[F.f]){if(g!==gen)return;await get(F.f)}}};
   // start the song for the run or the menu; what plays now goes on until the new one is ready and then fades under it
   const begin=async()=>{const g=++gen;if(busy||!on)return;busy=1;const mode=want;try{audio();if(!SND||!await man()||g!==gen)return;if(!C){C=SND.c;await probe();nodes()}
       const L=songs(mode==='run'),K=L.length?L:Object.keys(M),s=K[Math.max(0,mode==='run'?runs:menus)%K.length],O=M[s].order;let i=0;
@@ -68,7 +68,7 @@ const MUS=(()=>{
     get now(){const c=live.length&&cur();return c?{style:c.st,section:c.name,t:now()-c.T,pos,layers:lay,decoded:new Set([...live,nxt,ready].filter(Boolean).map(o=>o.b)).size,len:c.len,lead}:null}};
   api.hear=h=>{h('combo',e=>{combo=e&&e.live?e.mult||0:0});h('bank',()=>combo=0);h('bust',()=>combo=0);h('special',e=>{spec=e&&e.on?1:0});h('end',()=>{const c=live[live.length-1],left=c&&fam(c.name)==='last'?c.T+c.len-now():9;clearTimeout(wait);wait=setTimeout(()=>api.menu(),left<4?Math.max(0,left)*1000+900:0)})};
   // the first section comes down while the menu is up; a tap beside Play already starts the menu's band
-  addEventListener('load',()=>{if(on)man().then(m=>{if(!m)return;const r=songs(true)[0];if(r){const F=M[r].sec[M[r].order[0]];for(const k of ST)if(F[k])get(F[k].f)}})});
+  addEventListener('load',()=>{if(on)man().then(m=>{if(!m)return;const r=songs(true)[0];if(r){for(const n of M[r].order.slice(0,2)){const F=M[r].sec[n];for(const k of ST)if(F[k])get(F[k].f)}}})});
   addEventListener('click',e=>{if(!want&&!(e.target&&e.target.id==='go')&&!(typeof run!=='undefined'&&run))api.menu()});
   return api})();
 if(typeof on==='function')MUS.hear(on);

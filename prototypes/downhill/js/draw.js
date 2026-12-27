@@ -14,8 +14,8 @@ function draw(){if(!warmed)warm();gl.viewport(0,0,cv.width,cv.height);upload();c
    sd=nrm(e>-.45?[-.27,.01+.24*ss(-.45,.9,e),-1]:[.25,.27,-1]),dc=e>-.45?mx([1,.36,.12],[1,.95,.74],ss(-.1,.6,e)).map(q=>q*ss(-.45,-.38,e)):mx([0,0,0],[.80,.86,1],ss(-.47,-.62,e));
   const use=g=>{gl.useProgram(g.p);gl.uniformMatrix4fv(g.u('VP'),false,VM);gl.uniform3fv(g.u('eye'),eye);gl.uniform3fv(g.u('sun'),sun);gl.uniform3fv(g.u('sunC'),sunC);gl.uniform3fv(g.u('skyC'),sky);gl.uniform3fv(g.u('hzC'),hzC);gl.uniform1f(g.u('lamp'),lamp)};
   gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.depthFunc(gl.LEQUAL);
-  use(PT);gl.uniform1i(PT.u('HT'),0);gl.uniform1i(PT.u('NT'),1);gl.uniform1i(PT.u('TT'),2);gl.uniform1i(PT.u('row0'),Math.floor(S0/C/2)*2);gl.bindVertexArray(G1.v);gl.drawElements(gl.TRIANGLES,G1.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(G2.v);gl.drawElements(gl.TRIANGLES,G2.n,gl.UNSIGNED_SHORT,0);
-  use(PO);gl.bindVertexArray(TR.v);gl.drawArraysInstanced(gl.TRIANGLES,0,TR.n,trees.length);for(const q of [FL,LF]){gl.bindVertexArray(q.v);gl.drawArraysInstanced(gl.TRIANGLES,0,q.n,q.c)}
+  use(PT);gl.uniform1i(PT.u('HT'),0);gl.uniform1i(PT.u('NT'),1);gl.uniform1i(PT.u('TT'),2);const r0=Math.floor(S0/C/2)*2;gl.uniform1i(PT.u('row0'),r0);ground(G1,r0,VM,eye);ground(G2,r0,VM,eye);
+  use(PO);for(const q of [TR,FL,LF])nearby(q,S0);
   railDraw(use);
   const px=p.x-eye[0],pz=-p.s-eye[2],gy=bil(H,p.x,p.s)-SL*p.s,al=clamp(p.y-gy,0,30);
   if(menu!=='menu'){use(PB);

@@ -95,6 +95,10 @@ kbd{display:inline-block;min-width:26px;height:26px;padding:0 7px;border-radius:
 @media (max-height:740px) and (orientation:portrait) and (max-width:620px){#jump{width:94px;height:94px;right:calc(14px + var(--r));bottom:calc(14px + var(--b));font-size:24px}#trick{width:74px;height:74px;right:calc(96px + var(--r));bottom:calc(90px + var(--b));font-size:19px}#cb{bottom:calc(168px + var(--b))}#fly,#sh{bottom:calc(168px + var(--b));font-size:42px}#ca{bottom:calc(246px + var(--b))}#ca:not(.bad){bottom:calc(266px + var(--b))}#cv{font-size:38px;line-height:1.05}#cm{font-size:44px}#ho{margin-top:0}#pp{top:calc(112px + var(--t))}}
 @media (max-height:400px) and (orientation:landscape){.sheet{padding-top:52px;padding-bottom:6px}#go{height:44px;line-height:44px;font-size:28px}#msg{margin:3px 2px}.gl{font-size:13px;line-height:1.14;padding:4px 10px}.gl li:before{top:1px;width:13px;height:13px}#ky{gap:2px 9px;margin-top:5px}kbd{height:20px;line-height:20px}#fc div{max-height:1.3em}#fs{font-size:42px}}
 @media (prefers-reduced-motion:reduce){.hot #fl svg{animation:none!important}}
+/* the pause button takes the place of Full while you ride */
+#hold{right:calc(58px + var(--r));display:none}.run #hold{display:block}.run #full{display:none}@media (min-width:900px) and (min-height:560px){#hold{right:78px}}
+#pause{position:fixed;inset:0;z-index:6;background:#131317b8;display:grid;place-items:center;text-align:center}#pause[hidden]{display:none}#pause>div{width:min(300px,78vw)}#pause h1{font:italic 64px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 16px}
+#pause button{display:block;width:100%;height:62px;border:0;margin:0 0 12px;background:var(--o);color:var(--w);font:italic 32px/62px Anton,Impact,sans-serif;text-transform:uppercase;cursor:pointer;clip-path:polygon(1.2% 0,100% 7%,98.8% 100%,0 93%)}#again{background:var(--k)!important;height:50px!important;font-size:24px!important;line-height:50px!important}
 /* the live combo sits in the sky, so the landing stays in sight */
 #cb,#fly,#sh{bottom:auto!important;top:calc(116px + var(--t))!important}#sh{height:60px}#pp{top:calc(236px + var(--t))}#cv i{font-size:42px!important;align-self:center}
 @media (orientation:landscape){#cb,#fly,#sh{top:calc(64px + var(--t))!important}#pp{top:calc(88px + var(--t));left:14px;right:auto;text-align:left}}
@@ -110,6 +114,7 @@ kbd{display:inline-block;min-width:26px;height:26px;padding:0 7px;border-radius:
 <div id="fly" class="ol"></div><div id="sh"></div>
 </div>
 <div id="st"><i></i></div><div id="trick"><b>Trick</b></div><div id="jump"><i></i><b>Jump</b></div>
+<div id="pause" hidden><div><h1 class="ol">Paused</h1><button id="on">Go on</button><button id="again">Start over</button></div></div>
 <div id="menu">
 <svg id="art" viewBox="0 -8 606 606" role="img" aria-label="Downhill loop"><defs><pattern id="ckp" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M0 0h26v26H0z" fill="#fffaf0"/><path d="M0 0h13v13H0zM13 13h13v13H13z" fill="#131317"/></pattern><g id="figp"><path class="bd" d="M118 356Q132 352 150 342L432 262Q450 254 460 242"/><path class="lg" d="M284 206L198 222L226 306"/><path class="lg" d="M300 200L402 176L388 262"/><path class="ar" d="M330 98L422 78L468 4"/><path class="bo" d="M290 192L326 96"/><path class="ar" d="M306 104L246 172L300 270"/></g></defs>
 <style>#art .bd,#art .lg,#art .ar,#art .bo,#art .sf{fill:none;stroke-linejoin:round;stroke-linecap:round}.bd{stroke-width:20}.lg{stroke-width:44}.ar{stroke-width:31}.bo{stroke-width:70}.oo{stroke:#fffaf0}.oo .bd{stroke-width:38}.oo .lg{stroke-width:62}.oo .ar{stroke-width:49}.oo .bo{stroke-width:88}</style>
@@ -128,7 +133,7 @@ kbd{display:inline-block;min-width:26px;height:26px;padding:0 7px;border-radius:
 <div id="fin"><h1 class="ol">Run over</h1><div id="fs">0</div><div id="fb"></div><div id="fc"><p><span>Best combo</span><b></b></p><div></div></div><ul class="gl" id="fg"></ul></div>
 <button id="go">Play</button><div id="msg"><span>Best score</span><b>0</b></div>
 <ul class="gl" id="gm"></ul><dl id="ky"></dl><p id="how"></p></div></div></div>
-<button id="full" class="cn" hidden>Full</button><button id="mus" class="cn" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4.5V5L7 9.5z" fill="currentColor"/><path class="w" d="M15.5 9q2.2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<button id="full" class="cn" hidden>Full</button><button id="hold" class="cn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button><button id="mus" class="cn" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4.5V5L7 9.5z" fill="currentColor"/><path class="w" d="M15.5 9q2.2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <script src="js/poki.js"></script>
 <script src="js/mountain.js"></script>
 <script src="js/gl.js"></script>
