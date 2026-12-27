@@ -22,7 +22,7 @@ Ads earn nothing before release and are not needed for the tests. Exclusive deal
 | Esc or space pauses | No pause |
 | Saves progress | Best score only |
 | No debug code | Speed log must go |
-| Thumbnail 628 x 628+, no text, no border, moving pose, not close to #83FFE7; animated one too | Stills in `store/` (tools/thumb.mjs), animated one still to make |
+| Thumbnail 628 x 628+, no text, no border, moving pose, not close to #83FFE7; animated one too | Stills in `store/` (tools/thumb.mjs), animated one (short video) only at soft release |
 
 ## SDK calls
 `init` → `gameLoadingFinished` → `gameplayStart` on the first input. End of run or pause: `gameplayStop`. Going back into play: `commercialBreak`, then `gameplayStart`. Reward chosen: `rewardedBreak`, pay only on success. Sound and keys off during ads. Never the same call twice in a row. `measure` for the first minute, runs in a row and offers. `shareableURL` can carry a score to beat.
