@@ -27,17 +27,17 @@ static int railBy(F x,F s,F w,F a){FOR(q,nRL){Rail*r=RL+q;if(x<r->x0-w-3||x>r->x
 // ---- the park's own rails: kind, name, colour, up to four of (s, metres from the middle, height over the snow, where that middle is taken, where the height is taken)
 typedef struct{int kind;const char*name;int col,n;F c[4][5];}Def;
 #define P3(s,o,h) {s,o,h,-1,-1}
-static const Def DEF[]={{LOG,"Morning Wood",0,2,{P3(158,-24,.8),P3(196,-22,.9)}},{RAIL,"Handrail",1,2,{P3(172,0,.9),P3(226,-2,1.1)}},{RAIL,"The Banana",2,4,{P3(172,23,.9),P3(194,17,1),P3(216,8,1.1),P3(240,4,1)}},
+static const Def DEF[]={{LOG,"Morning Wood",0,2,{P3(158,-24,.8),P3(196,-22,.9)}},{RAIL,"Handrail",1,2,{P3(172,0,.9),P3(226,-2,1.1)}},{RAIL,"The Banana",2,4,{P3(172,23,.9),P3(194,22,1),P3(216,19.5,1.1),P3(240,16,1)}},
  {LOG,"Timber",0,2,{P3(266,3,.8),P3(298,1,.9)}},{RAIL,"Upbeat",3,2,{P3(234,-19,.9),P3(274,-21,1)}},{RAIL,"Pipe Cleaner",1,2,{{446,0,.8,488,-1},{490,0,.9,488,-1}}},
  {RAIL,"Left Coping",0,2,{{446,-14.5,.6,488,-1},{506,-14.5,.6,488,-1}}},{RAIL,"Right Coping",3,2,{{466,14.5,.6,488,-1},{526,14.5,.6,488,-1}}},
- {RAIL,"Exit Sign",2,2,{P3(560,0,.9),P3(608,2,1.1)}},{LOG,"Spinal Tap",0,2,{P3(588,-24,.7),P3(636,-24,.7)}},{RAIL,"Wrong Way",1,3,{P3(592,24,.9),P3(614,20,1),P3(640,11,1)}},
+ {RAIL,"Exit Sign",2,2,{P3(560,0,.9),P3(608,2,1.1)}},{LOG,"Spinal Tap",0,2,{P3(588,-24,.7),P3(634,-24,.7)}},{RAIL,"Wrong Way",1,3,{P3(576,24,.9),P3(596,23,1),P3(622,20,1)}},
  
- {RAIL,"Rude Rail",1,2,{P3(818,-22,.9),P3(860,-22,1)}},{LOG,"Beaver Tax",0,2,{P3(812,23,.8),P3(850,22,.9)}},{RAIL,"Lane Change",3,4,{P3(876,0,.9),P3(900,-3,1),P3(920,-8,1),P3(938,-14,1)}},
- {LOG,"Long Log",0,2,{P3(926,-22,.8),P3(982,-21,.9)}},{RAIL,"Shortcut",2,3,{P3(936,18,.9),P3(966,14,1),P3(998,9,1)}},
+ {RAIL,"Rude Rail",1,2,{P3(818,-22,.9),P3(860,-22,1)}},{LOG,"Beaver Tax",0,2,{P3(812,23,.8),P3(850,22,.9)}},{RAIL,"Lane Change",3,4,{P3(876,0,.9),P3(900,-.5,1),P3(920,-2.5,1),P3(942,-5.5,1)}},
+ {LOG,"Long Log",0,2,{P3(926,-22,.8),P3(982,-21,.9)}},{RAIL,"Shortcut",2,3,{P3(936,18,.9),P3(966,17,1),P3(998,14,1)}},
  {RAIL,"Pick It Up",1,2,{P3(1196,8,.9),P3(1252,7,1.1)}},{RAIL,"Checker Rail",3,2,{P3(1202,27,.9),P3(1242,26,1)}},
- {RAIL,"Trombone Slide",2,3,{P3(1320,5,.9),P3(1352,7,1),P3(1384,14,1.1)}},{RAIL,"Upstroke",1,3,{P3(1388,22,.9),P3(1416,16,1),P3(1442,7,1)}},{LOG,"One Drop",0,2,{P3(1392,-20,.8),P3(1446,-18,.9)}},
+ {RAIL,"Trombone Slide",2,3,{P3(1320,6,.9),P3(1352,7,1),P3(1384,10,1.1)}},{RAIL,"Upstroke",1,3,{P3(1388,21,.9),P3(1416,19.5,1),P3(1442,16,1)}},{LOG,"One Drop",0,2,{P3(1392,-20,.8),P3(1446,-18,.9)}},
  {LOG,"Floater",0,2,{{1222,-21,.8,1240,-1},{1258,-21,.9,1240,-1}}},{RAIL,"Soundcheck",2,2,{P3(70,10,.9),P3(104,10,1)}},{RAIL,"Rock Steady",3,2,{P3(1524,-22,.9),P3(1572,-24,1)}},{LOG,"Wood Stock",0,2,{P3(1530,22,.8),P3(1568,23,.9)}}};
-typedef struct{const char*name;F pts,s0,a,r0,s1,b,r1,x0,x1;}Gap;static Gap GAPS[]={{"Mind the gap",300,130,0,5,167,0,8.5},{"Banana split",400,240,4,5,281,1,9},{"Pipe dream",500,327,0,7,382,0,11},{"Long distance log",500,886,-22,5,925,-22,9},{"Short circuit",500,894,23,5,939,18,8},{"Slide show",500,1285,6,5,1319,5,8.5},{"Brass monkey",300,1384,14,4,1398,22,5},{"No spill",600,1347,-20,7,1392,-20,8},{"Encore",500,1340,24,5,1386,22,8},{"Round trip",500,1466,1,5,1500,0,8}};static int GS[NEL(GAPS)];
+typedef struct{const char*name;F pts,s0,a,r0,s1,b,r1,x0,x1;}Gap;static Gap GAPS[]={{"Mind the gap",300,130,0,5,167,0,8.5},{"Banana split",400,240,16,5,281,14,9},{"Pipe dream",500,327,0,7,382,0,11},{"Long distance log",500,886,-22,5,925,-22,9},{"Short circuit",500,894,23,5,939,18,8},{"Slide show",500,1285,6,5,1319,5,8.5},{"Brass monkey",300,1384,10,4,1398,20.5,5},{"No spill",600,1347,-20,7,1392,-20,8},{"Encore",500,1340,24,5,1386,22,8},{"Round trip",500,1466,1,5,1500,0,8}};static int GS[NEL(GAPS)];
 static struct{F x,s,h;int got;}LT3[3];
 static void park(void){int o[NEL(DEF)];FOR(i,NEL(DEF)){int j=i;while(j&&DEF[o[j-1]].c[0][0]>DEF[i].c[0][0]){o[j]=o[j-1];j--;}o[j]=i;}
   FOR(q,NEL(DEF)){const Def*d=DEF+o[q];F c[4][3];FOR(i,d->n){const F*e=d->c[i];c[i][0]=at(e[3]<0?e[0]:e[3],e[1]);c[i][1]=e[0];c[i][2]=bil(B,c[i][0],e[4]<0?e[0]:e[4])+e[2];}railAdd(c,d->n,d->kind,d->name,d->col);}

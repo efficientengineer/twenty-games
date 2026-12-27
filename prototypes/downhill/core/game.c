@@ -26,4 +26,4 @@ static F SN[9];static void share(void){FOR(i,3)SN[i]=P.v[i];SN[3]=P.a;SN[4]=P.ai
 EX(ride)void ride(F dt){if(SC.slo>0){SC.slo-=dt;dt*=SC.slo<.15?.7:.4;}F k=rnd0(dt*120);acc+=k&&fabs(dt-k/120)<.0025?k/120:dt;while(acc>1/120.-1e-4){step(1/120.);acc-=1/120.;if(!run)break;}share();}
 EX(draw)void drawIt(F now){draw(now);}
 static F SN[9];EX(snd)F*snd(void){return SN;}EX(first)void isFirst(void){first_=1;}
-EX(test)F*test(void){static F o[16];o[0]=P.x;o[1]=P.s;o[2]=P.v[2];o[3]=nH;F k=chasm(P.s);o[4]=k<0?0:P.y+SL*P.s-prof(NDL[md(P.s,LOOP)>900]);return o;}
+EX(test)F*test(void){static F o[16];o[0]=P.x;o[1]=P.s;o[2]=P.v[2];o[3]=nH;F k=chasm(P.s);o[4]=k<0?0:P.y+SL*P.s-prof(NDL[0]);return o;}

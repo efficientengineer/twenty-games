@@ -20,18 +20,19 @@ static F perm[4096];static long long sd=11;static F gen(void){sd=sd*16807%214748
 static F vn(F x,F s,F l,int k){int n=(int)rnd0(LOOP/l);x=x/l+50;s=md(s,LOOP)/LOOP*n;int a=(int)floor(x),b=(int)floor(s);F f=x-a,g=s-b;
 #define PM_(i,j) perm[((i)*73+((j)%n)*911+k*157)%4096]
   F u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(PM_(a,b),PM_(a+1,b),u),lerp(PM_(a,b+1),PM_(a+1,b+1),u),v)*2-1;}
-static F mid(F s){return 12*sin(TAU*2*s/LOOP)+4*sin(TAU*5*s/LOOP+1);}
-static F halfB(F s){return 45+7*sin(TAU*3*s/LOOP);}
+// How the run is laid out: it only turns in the bends below, and between them it goes straight down. A jump has 40 m of straight before its foot and lands before the next bend begins, so the way ahead is always in sight; one canyon a round, at the end of the longest straight
+static F mid(F s){return 0;}
+static F halfB(F s){return 42+5*sin(TAU*3*s/LOOP);}
 // the needles: the sides of the mountain close in to a slot, and out of it goes a jump over a chasm. s of the lip; the chasm is CHL metres long
-static const F NDL[]={735,1060};
+static const F NDL[]={735};
 #define CHL 66.
-static F pinch(F s){F p=0;FOR(i,NEL(NDL)){F d=wr(s-NDL[i]);p=mx(p,ss(-84,-16,d)*(1-ss(34,76,d)));}return p;}
+static F pinch(F s){F p=0;FOR(i,NEL(NDL)){F d=wr(s-NDL[i]);p=mx(p,ss(-150,-24,d)*(1-ss(14,64,d)));}return p;}
 static F half(F s){return lerp(halfB(s),6.5,pinch(s));}
 // how far into a chasm, 0..1, or -1
 static F chasm(F s){FOR(i,NEL(NDL)){F d=wr(s-NDL[i]);if(d>.1&&d<CHL)return d/CHL;}return-1;}
-// the bends: from, to, how far round in degrees, right is plus. All of the game lives along the middle of the run, s and x; only the picture and the pull to the outside know that it turns
-static const F BENDS[][3]={{170,300,60},{412,558,-75},{562,648,40},{880,972,-50},{1185,1300,60},{1396,1460,-35}};static F HE[R+1];
-static F kap(F s){s=md(s,LOOP);F k=0;FOR(i,NEL(BENDS)){const F*b=BENDS[i];F l=b[1]-b[0],u=(s-b[0])/l;if(u>0&&u<1)k+=b[2]*PI/180/l/.75*ss(0,.25,mn(u,1-u));}return k;}
+// the bends: from, to, how far round in degrees, right is plus. All of the game lives along the middle of the run, s and x; only the picture, the bank of the snow and a light pull to the outside know that it turns
+static const F BENDS[][3]={{185,298,50},{425,552,-40},{938,1020,-32},{1148,1264,60},{1394,1456,-22}};static F HE[R+1];
+static F kap(F s){s=md(s,LOOP);F k=0;FOR(i,NEL(BENDS)){const F*b=BENDS[i];F l=b[1]-b[0],u=(s-b[0])/l;if(u>0&&u<1)k+=b[2]*PI/180/l/.6*ss(0,.4,mn(u,1-u));}return k;}
 static F head(F s){F g=md(s,LOOP)/C_;int i=(int)g;return lerp(HE[i],HE[i+1],g-i);}
 static F at(F s,F o){return mid(s)+o;}
 // the long shape of the slope: flatter where you ride up to a jump, steeper where you land. A smooth curve through these [s, height] points
@@ -72,12 +73,14 @@ static void normals(void){FOR(k,W*R)RQ[k]=(u8)rnd0((RM[k]+.6)*150);FOR(j,R){int 
 // both sides of the run are a half pipe over long stretches
 static void sides(F a,F b,F h){quarter((a+b)/2,b-a,1,h);quarter((a+b)/2,b-a,-1,h);}
 static void world(void){memset(T2,0,sizeof T2);FOR(i,R)HE[i+1]=HE[i]+kap((i+.5)*C_)*C_;FOR(i,4096)perm[i]=gen();FOR(i,NPF){F a=pfD(i-1),b=pfD(i);PM0[i]=a*b<=0?0:2*a*b/(a+b);}
-  FOR(j,R){F s=j*C_,z=prof(s),m=mid(s),w=half(s),pn=pinch(s);FOR(i,W){F x=i*C_-HW,d=fabs(x-m)-w,h=z+vn(x,s,60,0)*1.5+vn(x,s,19,1)*.28;if(d>-10){F q=d+10;h+=q<30?q*q*.022:19.8+(q-30)*1.3;h+=vn(x,s,9,2)*ss(8,20,q)*1.8;}if(pn>0){F e=fabs(x-m);h+=pn*(24*ss(4,17,e)+vn(x,s,8,5)*3*ss(6,16,e));}B[j*W+i]=h;}}
+  FOR(j,R){F s=j*C_,z=prof(s),m=mid(s),w=half(s),pn=pinch(s),kb=kap(s)*11;FOR(i,W){F x=i*C_-HW,d=fabs(x-m)-w,h=z+vn(x,s,60,0)*1.5+vn(x,s,19,1)*.28-kb*clamp(x,-w-4,w+4);if(d>-10){F q=d+10;h+=q<30?q*q*.022:19.8+(q-30)*1.3;h+=vn(x,s,9,2)*ss(8,20,q)*1.8;}if(pn>0){F e=fabs(x-m);h+=pn*(24*ss(4,17,e)+vn(x,s,8,5)*3*ss(6,16,e));}B[j*W+i]=h;}}
+  // a bend leans inwards like a track: its outside is higher
   rollers(47,0,2,9);jump(112,-24,0,AUTO,0,0);jump(130,0,0,AUTO,0,17);jump(121,23,1,AUTO,0,0);
-  sides(150,302,4.2);sides(346,416,4.2);bumps(268,25,46,9);jump(312,-23,1,AUTO,0,0);jump(327,0,2,AUTO,52,0);jump(320,24,1,AUTO,0,0);
-  pipe(488,0,140,12.5,4.2);spine(612,-24,86,9,4.2);sides(560,650,4.2);sides(818,972,4.2);
-  jump(886,-22,0,AUTO,0,0);jump(894,23,1,-.12,0,0);
-  pipe(1240,-21,106,8.75,3.2);quarter(1222,176,1,4.2);sides(1364,1492,4.2);jump(1285,6,0,AUTO,0,0);
+  sides(178,304,4.2);sides(346,416,4.2);bumps(268,25,46,9);jump(312,-23,1,AUTO,0,0);jump(327,0,2,AUTO,52,0);jump(320,24,1,AUTO,0,0);
+  pipe(488,0,140,12.5,4.2);spine(612,-24,86,9,4.2);sides(556,628,4.2);sides(828,1024,4.2);
+  jump(1070,0,3,AUTO,0,17);jump(1058,-27,1,AUTO,0,0);jump(1062,27,1,AUTO,0,0);
+  jump(886,-22,0,AUTO,0,0);jump(894,23,1,AUTO,0,0);
+  pipe(1240,-21,106,8.75,3.2);quarter(1206,130,1,4.2);sides(1364,1492,4.2);jump(1285,6,0,AUTO,0,0);
   jump(1347,-20,2,AUTO,0,0);jump(1340,24,0,AUTO,0,0);bumps(1412,2,40,10);jump(1466,1,0,AUTO,0,0);
   // the chasms go right across, with a lip at the front and a far side a little lower
   FOR(z,NEL(NDL)){F l=rnd0(NDL[z]/C_)*C_,x=mid(l);KEEP(x,l-90,l+CHL+4,HW,0);PUT(0,l-9,HW,9.1)F t=(v+9)/18;if(t>1.001)continue;F e=1-ss(5,10,fabs(u-x));B[k]+=2.2*t*t*e;paint(k,mn((6.2-fabs(u-x))*.36,t*5));END_ PUT(0,l+CHL/2,HW,CHL/2-.7){F e=mn(v+CHL/2,CHL/2-v);B[k]=mn(B[k],prof(l))-(34+vn(u,l+v,14,6)*5)*(.8+.2*ss(0,12,e));}END_}

@@ -17,7 +17,7 @@ static void hop(const F*n,int r,int tk){F*v=P.v,u=5+P.ch*(4.4+.35*UP_[1])+(SC.on
   if(fabs(P.sx)>.25)P.sv=P.sx*(2.5+P.ch0*3.5);if(fabs(P.sy)>.35&&P.ch0>.3)P.fv=P.sy*6;}
 static void step(F dt){t+=dt;F*v=P.v;needle(dt);
   // a bend carries the rider to its outside, onto the wall there
-  if(!P.g.r){F a=kap(P.s)*v[2]*dt*.55,x=v[0]-v[2]*a;v[2]+=v[0]*a;v[0]=x;P.a-=a;}
+  if(!P.g.r){F a=kap(P.s)*v[2]*dt*.15,x=v[0]-v[2]*a;v[2]+=v[0]*a;v[0]=x;P.a-=a;}
  P.inv-=dt;P.fall=mx(0,P.fall-dt);F sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp=in.j,tk=in.t,rel=P.jp&&!jp;P.jp=jp;P.sy=sy;P.sx=sx;if(jp)P.ch=mn(1,P.ch+dt*2.4);int snow=0;static const F UP[3]={0,1,0};
   if(P.g.r){Rail*r=P.g.r;Hit q=railAt(r,P.g.u);if(!P.g.hv){P.g.v=mx(18,v[0]*q.dx+v[2]*q.ds);P.g.hv=1;}P.g.v=clamp(P.g.v+((SL*q.ds-q.dy)*G*.9-P.g.v*.03)*dt,17,SC.on?46:42);P.g.u+=P.g.v*dt;F gv=P.g.v;
     if(P.g.u>=r->len){F vy=(q.dy-SL*q.ds)*gv;v[0]=q.dx*gv+sx*2;v[2]=q.ds*gv;v[1]=vy+4.4;grindOff();P.y+=.05;P.air=.01;P.off=9;P.airB=CB.base;P.held=tk;}
@@ -29,7 +29,7 @@ static void step(F dt){t+=dt;F*v=P.v;needle(dt);
     F e=.6,y=gh(P.x,P.s),n[3]={gh(P.x-e,P.s)-gh(P.x+e,P.s),2*e,gh(P.x,P.s-e)-gh(P.x,P.s+e)};norm(n);F gap=P.y-y,vnn=v[0]*n[0]+v[1]*n[1]+v[2]*n[2];FOR(i,3)P.n[i]=n[i];P.gy=y;
     // the board follows small bumps; a real edge throws it off
     if(gap>0&&gap<.4&&!P.air&&vnn<(P.press?5:3.4)){P.y=y;gap=0;FOR(i,3)v[i]-=vnn*n[i];vnn=0;}
-    F gv=chasm(P.s)<0?gap:P.y-gh(mid(NDL[P.s>900]),NDL[P.s>900])+SL*(P.s-NDL[P.s>900]);P.ttg=gap>0?(vnn+sqrt(vnn*vnn+40*mx(0,gv)))/20:0;P.gap=gap;
+    F gv=chasm(P.s)<0?gap:P.y-gh(mid(NDL[0]),NDL[0])+SL*(P.s-NDL[0]);P.ttg=gap>0?(vnn+sqrt(vnn*vnn+40*mx(0,gv)))/20:0;P.gap=gap;
     if(gap<=0){snow=1;F l0=spd();P.y=y;P.gap=0;if(vnn<0)FOR(i,3)v[i]-=vnn*n[i];
       if(P.air>.12&&!P.fall){F air=P.air;int q=trickLand(-vnn);if(!q)hurt(P.grab>=0?"Let go before you land":"Bad landing");else{F l=spd();if(!l)l=1;F big=mn(4,CB.base>P.airB?(CB.base-P.airB)/200:0);
           // some of the drop turns into speed, a clean one gives more, a bad one costs
