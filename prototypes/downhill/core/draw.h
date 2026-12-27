@@ -21,7 +21,7 @@ static void hoopDraw(void){F K=hpK();FOR(i,nHO){Hoop*h=HO+i;hpA[i][0]=h->x;hpA[i
   // the finish: one big ring over the run
   hpA[nHO][0]=mid(20);hpA[nHO][1]=20;hpA[nHO][2]=bil(B,mid(20),20)+3;hpA[nHO][3]=15;hpS[nHO][0]=hpS[nHO][1]=0;hpS[nHO][2]=1;gprog(G_HOOP);u1(U_HT,hpT);u1(U_HK,K);gsub(B_HA,0,hpA,nHO*16+16);gsub(B_HS,0,hpS,nHO*16+16);vao(V_HOOP);dei(hoopIx,nHO+(rLen&&run&&SC.togo<420&&THM<T_CITY));}
 static void inst(int o){FOR(i,5)attr(B_PI,2+i,4,80,o*80+i*16,1);}
-static void hudDraw(F dT);
+static void hudDraw(F dT);static void paintDraw(void);static void paintRiv(int i,Player*z);static F rPix;
 static void mBody(const Player*p,const F*q,F rq,F*BM);
 // where a rider stands: on the snow, or level in the air, o says how much of each; and his shadow
 static void bodyM(const Player*p,F o,const F*q,F rq,F*BM){if(CR->sport==MOTO){mBody(p,q,rq,BM);return;}const F*V=p->v;F vv=V[0]*V[0]+V[2]*V[2]+.01,m[]={-V[0]*V[1],vv,V[2]*V[1]};if(p->g.r)norm(m);else{m[0]=p->n[0];m[1]=p->n[1];m[2]=-p->n[2];}
@@ -49,10 +49,10 @@ static void draw(F now){F dT=clamp(now-DR.T,0,.05);DR.T=now;Player*p=&P;F as=(F)
     DR.on+=((p->air>.12&&!stk)-DR.on)*(1-exp(-9*dT));M4 BM;memset(nPC,0,sizeof nPC);static f32 sh_[NRV+1][20];int nS=1;F h=p->a+p->spin;bodyM(p,DR.on,q,rq,BM);
     int show=!(p->bl&&p->inv>0&&p->inv<1.4&&!p->fall&&run&&md(t*12,2)<.6);if(show)riderDraw(BM,now,p);shade(p,q,rq,sh_[0]);
     // the rivals
-    FOR(i,NRV)rTag[i][2]=0;int n1=nPC[1];if(rLen&&mode==1)FOR(i,NRV){Riv*r=rv+i;F d=r->q-rGo(),e[3];if(d>230||d<-12||(THM==T_DIRT&&d<-1.2&&fabs(r->x-p->x)<1.1))continue;Player z_;memset(&z_,0,sizeof z_);Player*z1=&z_;z1->x=r->x;z1->s=p->s+d;z1->y=r->h-SL*z1->s;z1->a=r->a;z1->air=r->air;z1->spin=r->spin;z1->lean=r->lean;z1->v[0]=r->vx;z1->v[1]=r->hv-SL*r->v;z1->v[2]=r->v;z1->grab=-1;z1->g.v=0;z1->fall=0;if(GM->riv)GM->riv(i,z1);z1->ph=i;
+    FOR(i,NRV)rTag[i][2]=0;int n1=nPC[1];if(rLen&&mode==1)FOR(i,NRV){Riv*r=rv+i;F d=r->q-rGo(),e[3];if(d>230||d<-12||(THM==T_DIRT&&d<-1.2&&fabs(r->x-p->x)<1.1))continue;Player z_;memset(&z_,0,sizeof z_);Player*z1=&z_;z1->x=r->x;z1->s=p->s+d;z1->y=r->h-SL*z1->s;z1->a=r->a;z1->air=r->air;z1->spin=r->spin;z1->lean=r->lean;z1->v[0]=r->vx;z1->v[1]=r->hv-SL*r->v;z1->v[2]=r->v;z1->grab=-1;z1->g.v=0;z1->fall=0;if(GM->riv)GM->riv(i,z1);paintRiv(i,z1);z1->ph=i;
       F c=.6;z1->n[0]=gh(r->x-c,z1->s)-gh(r->x+c,z1->s);z1->n[1]=2*c;z1->n[2]=gh(r->x,z1->s-c)-gh(r->x,z1->s+c);norm(z1->n);F rr=bend(z1->x,z1->y-eye[1],z1->s+eye[2],e),ww=-dot(z,e);if(ww<(THM==T_ICE?3.4:THM==T_CITY?3.2:1))continue;bodyM(z1,r->on,e,rr,BM);skel(rSk+i);riderDraw(BM,now,z1);skel(rSk+i);shade(z1,e,rr,sh_[nS++]);
       e[1]+=2.35;ww=-dot(z,e);rTag[i][0]=(dot(x,e)*f/as/ww*.5+.5)*vw;rTag[i][1]=(.5-dot(y,e)*f/ww*.5)*vh;rTag[i][2]=ww;}
-    int c=0,at_[5];FOR(i,5){at_[i]=c;memcpy(PCa+c*20,PC[i],nPC[i]*80);c+=nPC[i];}memcpy(PCa+c*20,sh_,nS*80);gsub(B_PI,0,PCa,(c+nS)*80);
+    paintDraw();rPix=f*.5*vh;int c=0,at_[5];FOR(i,5){at_[i]=c;memcpy(PCa+c*20,PC[i],nPC[i]*80);c+=nPC[i];}memcpy(PCa+c*20,sh_,nS*80);gsub(B_PI,0,PCa,(c+nS)*80);
     gprog(G_PIECE);vao(V_PM);// on the ice all six stay close together: the others get coarser limbs
     if(THM!=T_ICE)n1=nPC[1];FOR(i,5)if(nPC[i]){int j=i==3&&THM==T_DIRT?6:i;inst(at_[i]);dai(TRIS,PMat[j],PMat[j+1]-PMat[j],i==1?n1:nPC[i]);}if(nPC[1]>n1){inst(at_[1]+n1);dai(TRIS,PMat[6],PMat[7]-PMat[6],nPC[1]-n1);}
     if(w>.5){DR.x=dot(x,q)*f/as/w*.5+.5;DR.y=.5-dot(y,q)*f/w*.5;}

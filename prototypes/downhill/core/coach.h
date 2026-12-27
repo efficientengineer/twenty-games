@@ -52,6 +52,7 @@ static void hudDraw(F dT){nH=0;noT();if(mode==1){F x=big?20:8+sL,y=big?18:8+sT,k
         // long goals go over two lines
         char l1[64];const char*s=SQ[0].a;int cut=0;if(txw(s,z)>(big?210:152)){F h=0;int i=0;while(s[i]){h+=AG[gi(s[i])][1]*z/64;if(h>(big?210:152))break;if(s[i]==' ')cut=i;i++;}}
         cpy(l1,s,64);if(cut)l1[cut]=0;F w=mx(txw(l1,z),mx(cut?txw(s+cut+1,z):0,txw(SQ[0].b,z*.83)));rect(X,Y,w+18,z*(cut?3.7:2.5),0,0xcc171313);txt(SQ[0].b,X+8,Y+z*.72,z*.83,0,CY_,0);txt(l1,X+8,Y+z*1.75,z,0,CW_,0);if(cut)txt(s+cut+1,X+8,Y+z*2.95,z,0,CW_,0);noT();}}
+    paintHud(dT);
     // thumbs
     if(run||1){if(ST_.on){sprC(S_RING,ST_.x,ST_.y,1,WH_);sprC(S_KNOB,ST_.x+ST_.dx*30,ST_.y-ST_.dy*30,1,WH_);}
       FOR(i,2){int on=i?tOn:jOn;F*q=i?&tP:&jP;*q=mx(0,*q-dT);if(!on||!touch||!run)continue;F X=LAY[i*3],Y=LAY[i*3+1],D=LAY[i*3+2],e=1-*q/.32,hit=i?in.t:in.j,s=(e<.7?e/.7*1.15:1.15-.15*(e-.7)/.3)*(hit?.93:1);oA=hit?1:.86;at_T(X,Y,s,0);sprC(i?S_TRICK:S_JUMP,X,Y,D/(i?86:108),WH_);if(!i&&P.ch>0)sprC(S_DISC,X,Y,(D-8)/100*P.ch,CK_);txt(i?"Trick":"Jump",X-1,Y,i?D*.256:D*.25,1,i?CK_:CW_,0);noT();}}

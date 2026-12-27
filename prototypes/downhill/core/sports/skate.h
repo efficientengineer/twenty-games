@@ -13,7 +13,10 @@ static NOIN void fly(int tk){P.fl=0;P.airB=CB.base;P.held=tk;P.lat=0;pressOff();
 static NOIN void sPop(F up,int tk){P.v[1]=mx(P.v[1],0)+up;ev(E_JUMP,P.ch,0,0,0);P.ch0=P.ch;fly(P.tp);P.ch=P.jb=0;P.y+=.04;P.off=9;}
 #define POP (SP->pop+P.ch*(2.7+.3*UP_[1])+(SC.on?.6:0))
 // something is in the way: up to the waist he hops onto it (from the air a little more), past the rest he is put, so that a bump never ends a line for long
-static NOIN void sHit(F d,F os,F ox,F w){F*v=P.v;const Blok*b=bk_+hB;if(d<(P.air?1.8:.9)){P.y+=d;if(d>.5)push(.85);v[1]=mx(0,v[1]);P.shk=.12;return;}
+static NOIN void sHit(F d,F os,F ox,F w){F*v=P.v;const Blok*b=bk_+hB;
+  // wedged between two of them in the air: out over the top
+  static F lt;static int n;n=P.air&&t>=lt&&t-lt<.02?n+1:0;lt=t;if(n>45){n=0;P.y+=d;v[1]=0;return;}
+  if(d<(P.air?1.8:.9)){P.y+=d;if(d>.5)push(.85);v[1]=mx(0,v[1]);P.shk=.12;return;}
   F q=md(os,SLAP);if(q>b->s0&&q<b->s1){P.x=ox;v[0]=0;P.a=0;return;}
   F L=LIM(P.s),e=P.x-(b->x0+b->x1)/2;int d_=e>0?1:-1;if(b->x1+.8>L)d_=-1;if(b->x0-.8<-L)d_=1;P.s=os;P.x+=d_*.13;v[2]=mx(6,w*.985);v[0]=0;P.a=0;if(P.inv<=0){ev(E_BUMP,0,0,0,0);P.shk=.25;}P.inv=.6;}
 static void sWall(int e){K.ws=e;K.wt=0;P.v[0]=0;P.v[1]=clamp(P.v[1],1.5,4);P.a=0;P.grab=-1;K.fT=0;P.sv=P.fv=0;P.spin=P.flip=0;trick("Wallride",200,1,0);}

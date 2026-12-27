@@ -13,6 +13,7 @@
 #include "mesh.h"
 #include "draw.h"
 #include "hud.h"
+#include "paint.h"
 #include "coach.h"
 #include "sports/snow.h"
 #include "sports/skate.h"
@@ -27,7 +28,7 @@ EX(course)void courseSet(int i){if(i==crI)return;crI=i;CR=CRS[i];GM=GMS[CR->spor
 EX(stat)void*stat(void){return&SC;}EX(rider)void*rdr(void){return&P;}EX(evs)F*evs(void){return EV[0];}EX(name)char*name(int i){return NM[i];}EX(names)short*names(int last){return last?lastN:bestN;}
 EX(again)void again(void){reset();}EX(go)void go(int n,int newb,int rk){reset();hudReset();runs=n;first_=newb;rook=rk;mode=1;run=1;gate_=0;acc=band=0;jOn=tOn=!(newb&&n<2);ev(E_START,0,0,0,0);}
 EX(mode)void setMode(int m){mode=m;}EX(stop)void stop(void){run=0;}EX(best)void setBest(F b,int b1){best=b;SC.b1st=b1;}EX(hands)void hands(int v){touch=v;}EX(mute)void mute(int v){muted=v;}EX(rook)void rookie(int v){rook=v;}
-EX(input)void input(F x,F y,int j,int k){in.x=x;in.y=y;in.j=j;in.t=k&1;in.k=k>>1&1;}EX(stick)void stick(int on,F x,F y,F dx,F dy){ST_.on=on;ST_.x=x;ST_.y=y;ST_.dx=dx;ST_.dy=dy;}EX(drop)void lift(void){P.jp=0;P.ch=0;}
+EX(input)void input(F x,F y,int j,int k){in.x=x;in.y=y;in.j=j;in.t=k&1;in.k=k>>1&1;in.p=k>>2&1;}EX(stick)void stick(int on,F x,F y,F dx,F dy){ST_.on=on;ST_.x=x;ST_.y=y;ST_.dx=dx;ST_.dy=dy;}EX(drop)void lift(void){P.jp=0;P.ch=0;}
 EX(drain)int drain(void){int n=nEv;nEv=0;return n;}
 // waiting at the top of the very first run
 EX(gate)void gate(F dt){mode=1;gate_=1;P.v[2]=0;P.v[0]=P.v[1]=0;(GM->view?GM->view:view)(dt,0);}
