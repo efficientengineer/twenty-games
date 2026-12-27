@@ -40,7 +40,7 @@ const [audio,thud,SFX]=(()=>{
   const audio=()=>{if(SND){if(c.state!=='running')c.resume();return}try{c=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});
       const lim=c.createDynamicsCompressor(),post=G(.84,c.destination);lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.14;lim.connect(post);
       const m=c.sampleRate*2,b=c.createBuffer(1,m,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;
-      const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(.64,lim),mus=G(.85,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
+      const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(.64,lim),mus=G(.74,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
       SND={c,b,out:lim,fx,mus,f:{frequency:{value:0}},g:{gain:{value:0}}};c.resume();
       const J=jobs(),go=()=>{const j=J.shift();if(j){j();setTimeout(go,12)}};go();seats();setInterval(step,50);
       document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():c.resume());for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden)c.resume()},{passive:true})}catch{SND=null}};

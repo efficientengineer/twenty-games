@@ -8,8 +8,9 @@ const MUS=(()=>{
   const get=f=>enc[f]||(enc[f]=fetch(DIR+f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).then(b=>{if(!b)delete enc[f];return b}));
   const FAM=[['pre','pre'],['last','last'],['chorusc','last'],['chorus','chorus'],['breakdown','breakdown'],['bass','break'],['break','break'],['bridge','bridge'],['version','bridge'],['solo','solo'],['intro','intro'],['count','intro'],['fill','fill']];
   const fam=n=>{n=n.toLowerCase();for(const [k,f] of FAM)if(n.includes(k))return f;return'verse'},isRun=k=>/^ska/.test(k),songs=r=>Object.keys(M).filter(k=>isRun(k)===r);
+  const rank=n=>{const i=['verse','chorus'].indexOf(fam(n));return i<0?2:i};
   // an order for a song that came without one
-  const order=(k,A)=>{if(!isRun(k))return A.filter(n=>fam(n)!=='fill').sort((a,b)=>(fam(a)==='bridge')-(fam(b)==='bridge'));const u={},o=[];for(const f of ['intro','verse','pre','chorus','break','verse','pre','chorus',A.some(n=>fam(n)==='breakdown')?'breakdown':'bridge','solo','chorus','last']){const L=A.filter(n=>fam(n)===f);if(L.length)o.push(L[(u[f]=(u[f]??-1)+1)%L.length])}return o};
+  const order=(k,A)=>{if(!isRun(k))return A.filter(n=>fam(n)!=='fill').sort((a,b)=>rank(a)-rank(b));const u={},o=[];for(const f of ['intro','verse','pre','chorus','break','verse','pre','chorus',A.some(n=>fam(n)==='breakdown')?'breakdown':'bridge','solo','chorus','last']){const L=A.filter(n=>fam(n)===f);if(L.length)o.push(L[(u[f]=(u[f]??-1)+1)%L.length])}return o};
   // {rate,styles:{ska:{bpm,order:[names],verseA:{len,key,rhythm:{f,n}..}..}}}; the first version had one `len` for all, no bpm and no order
   const man=()=>ml||(ml=fetch(DIR+'manifest.json').then(r=>r.ok?r.json():null).then(m=>{if(!m||!m.styles)throw 0;const S={};for(const k in m.styles){const s=m.styles[k],A=s.sections||s,o=S[k]={beat:60/(s.bpm||(isRun(k)?172:86)),sec:{}};for(const n in A){const e=A[n]&&{...A[n],...A[n].stems};if(e&&ST.some(t=>e[t]))o.sec[n]={...e,len:(e.len||s.len||m.len)/(m.rate||44100)}}
     o.order=(s.order||[]).filter(n=>o.sec[n]);if(!o.order.length)o.order=order(k,Object.keys(o.sec).sort());if(!o.order.length)delete S[k]}M=S;return m}).catch(()=>{ml=null;return null}));
@@ -25,9 +26,9 @@ const MUS=(()=>{
   const play=(o,T,off=0)=>{const v={...o,T,src:[]},at=snap(T+off);for(const k in o.b){const s=C.createBufferSource(),e=C.createGain();s.buffer=o.b[k];if(off){e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(1,at+.004)}s.connect(e).connect(N.bus[k]);s.start(at,lead+off);s.onended=()=>e.disconnect();v.src.push({s,e})}return v};
   const cut=(v,at,k)=>{for(const {s,e} of v.src)try{if(v.T>at){s.stop();continue}e.gain.cancelScheduledValues(at);e.gain.setTargetAtTime(0,at,k);s.stop(at+k*7)}catch{}};
   const cur=(x=now())=>{for(let i=live.length-1;i>=0;i--)if(live[i].T<=x)return live[i];return live[0]};
-  // choruses are always full; in the verses the horns answer louder and the drive comes up as the combo grows
+  // choruses are always full; the verses hold back a little and come up as the combo grows
   const layers=x=>{const c=cur(x+.14);if(!c)return;const h=spec?1:Math.max(q.heat,Math.min(1,combo/8)),v=want==='run'&&/verse|pre|break/.test(fam(c.name)),
-      g={rhythm:1,skank:v?1+.12*h:1,horns:v?.92+.2*h:1,lead:1,drive:v?.8+.3*h:1,dub:1};
+      g={rhythm:v?.9+.1*h:1,skank:v?1+.12*h:1,horns:v?.92+.2*h:1,lead:v?.9+.1*h:1,drive:v?.8+.3*h:1,dub:1};
     const k=seen===c.T?.35:.03;seen=c.T;for(const s of ST)if(Math.abs(g[s]-lay[s])>.015){lay[s]=g[s];to(N.bus[s].gain,g[s],k)}};
   // place in the song after section i: a run that outlasts the song plays the last chorus and the ending again, the menu goes round
   const after=i=>i+1<seq.length?i+1:want!=='run'?0:i&&fam(seq[i])==='last'&&/chorus|last/.test(fam(seq[i-1]))?i-1:i;
@@ -35,12 +36,12 @@ const MUS=(()=>{
     while(live.length>1&&x>live[0].T+live[0].len+1.7)live.shift();
     if(rem>7)return;const i=after(pos);if(!nxt)nxt=seq[i]===c.name?{...c,ok:1}:load(song,seq[i]);
     // the song is over and so is the run: let the last chord ring, unless a combo is still going
-    if(c.fin||rem<=.9&&want==='run'&&i<=pos&&!combo&&SC.left<4&&(c.fin=1))return;
+    if(c.fin){if(combo&&rem<-.2&&nxt.ok>0){pos=i;live.push(play(nxt,snap(x+.05)));nxt=null}return}if(rem<=.9&&want==='run'&&i<=pos&&!combo&&SC.left<4){c.fin=1;return}
     if(rem>.9||nxt.ok<1&&rem>.4)return;const o=nxt.ok>0?nxt:c;if(o!==nxt)nxt.drop=1;pos=i;nxt=null;
     // a tab that slept past the line: join the grid where it is now
     if(x+.03>end){let T=end;while(x>T+o.len-1)T+=o.len;live.push(play(o,T,x+.03-T))}else live.push(play(o,snap(end)))};
-  // the other files come down one at a time while the first section plays: this song, then the rest
-  const ahead=async g=>{const K=[song,...songs(want!=='run'),...songs(want==='run')];for(const s of K)for(const n of M[s].order)for(const k of ST){const F=M[s].sec[n][k];if(F&&!enc[F.f]){if(g!==gen)return;await get(F.f)}}};
+  // the files needed next come down one at a time while the first section plays: this song, then the next one of the other kind; not all songs, to spare a phone's data
+  const ahead=async g=>{const R=songs(want!=='run'),K=[song,...(R.length?[R[((want==='run'?menus:runs)+1)%R.length]]:[])];for(const s of K)for(const n of M[s].order)for(const k of ST){const F=M[s].sec[n][k];if(F&&!enc[F.f]){if(g!==gen)return;await get(F.f)}}};
   // start the song for the run or the menu; what plays now goes on until the new one is ready and then fades under it
   const begin=async()=>{const g=++gen;if(busy||!on)return;busy=1;const mode=want;try{audio();if(!SND||!await man()||g!==gen)return;if(!C){C=SND.c;await probe();nodes()}
       const L=songs(mode==='run'),K=L.length?L:Object.keys(M),s=K[Math.max(0,mode==='run'?runs:menus)%K.length],O=M[s].order;let i=0;
