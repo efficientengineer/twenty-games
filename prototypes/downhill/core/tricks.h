@@ -26,7 +26,7 @@ static int pick(F x,F y){return fabs(x)<.35&&fabs(y)<.35?4:fabs(x)>fabs(y)?(x>0?
 // what the air was worth so far: called on landing and when a rail catches the rider
 static void airTricks(void){int S=(int)floor((fabs(P.spin)+.6)/PI),f=(int)floor((fabs(P.flip)+.75)/TAU),on=SC.on;F a=P.air,z=P.fl?.5:1;char b[28];if(P.grab>=0||P.spc)grabOff();
   if(f){cat(cat(b,f>2?"Triple ":f>1?"Double ":""),on?(P.flip>0?"Misty flip":"Rodeo flip"):P.flip>0?"Front flip":"Backflip");trick(b,FLIP[f<4?f:4]*(on?2:1)*z,f,on);}
-  if(S){num(cat(cat(b,P.sw?"Switch ":""),P.spin>0?"Frontside ":"Backside "),S*180);trick(b,SPIN[S<7?S:7]*(on&&S>2?1.5:1)*z,1,on&&S>2);}
+  if(S){num(cat(cat(b,P.sw?"Switch ":""),CR->sport==SURF&&S==2?P.spin>0?"Air reverse ":"Alley-oop ":P.spin>0?"Frontside ":"Backside "),S*180);trick(b,SPIN[S<7?S:7]*(on&&S>2?1.5:1)*z,1,on&&S>2);}
   if(a>1.7&&(S||f||CB.live))trick("Big air",rnd0(a*100),1,0);if(!SC.b1st&&!CB.live&&a>.4&&P.d>90)trick("First air",500,1,0);P.spin-=PI*__builtin_trunc(P.spin/PI);if(S%2)P.sw^=1;}
 // 0 crash, 1 sketchy, 2 fine, 3 clean
 static int trickLand(F v){F S=P.spin/PI,f=P.flip/TAU,a=fabs(S-rnd0(S))*PI,b=fabs(f-rnd0(f))*TAU,g=P.grab>=0?P.grabT:0;if(((a>1.12||b>1)&&P.air>.7)||b>1.6||g>.4)return 0;int s0=P.sw;F b0=P.airB;airTricks();

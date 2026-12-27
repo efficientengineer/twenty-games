@@ -1,6 +1,6 @@
 // ---- the rider: 24 pieces hung on a skeleton that is worked out every frame. A pose is a row of numbers; each frame they move a bit towards the pose the moment asks for, so nothing ever snaps.
 // Body space: board along z with the nose at -z, chest towards +x, y up, metres
-enum{HX,HY,HZ,TB,TR,TY,AX,AY,AZ,BXX,BY,BZ,LIFT,BP,BW,BR,RW,GW,LEAN,NOD,FZ,NP};
+enum{HX,HY,HZ,TB,TR,TY,AX,AY,AZ,BXX,BY,BZ,LIFT,BP,BW,BR,RW,GW,LEAN,NOD,FZ,NP}/* FZ: flat on the board, feet at the tail */;
 typedef F M4[16];typedef F V3[3];
 static F S_[NP],T_[NP];static M4 Rr_,M_,Bm;static F sq,sv_,fist,rlt,fm=1,fseed,look=1.5,rls,rsp,rlf,rfp;static int grabI=-1,first=1;
 static F OR[4]={1,.27,.06,1},DN[4]={.17,.19,.27,1},BD[4]={1,.80,.08,2.13};static const F BK[]={.075,.075,.10,1},WH[]={1,.97,.92,1},YE[]={1,.80,.08,1},SK[]={.93,.66,.48,1},CK[]={1,1,1,1.105},CS[]={1,1,1,1.075};
@@ -69,11 +69,11 @@ static void riderDraw(const F*BM,F now,const Player*me){Player p;if(run)p=*me;el
   // root: tumble and flips about the middle of the body, carving about the board's edge
   memcpy(Rr_,BM,sizeof Rr_);F cy=bk?.85:.62;shift(Rr_,0,cy,0);if(tum){turn(Rr_,1,.5);turn(Rr_,0,-tum);turn(Rr_,1,-.5);}turn(Rr_,0,-p.flip);shift(Rr_,0,-cy,0);turn(Rr_,2,-S_[LEAN]);turn(Rr_,1,yaw+S_[RW]+(fw_?PI/2:0));if(!fw_&&sp==SKATEB)shift(Rr_,0,.05,0);
   F pb=S_[BP];if(bk){F x=!air?pb>0?-.66:.72:0,y=air?.6:.3;shift(Rr_,x,y,0);turn(Rr_,2,pb);shift(Rr_,-x,-y,0);ident(Bm,0,0,0);turn(Bm,0,S_[BR]);}else if(fw_){ident(Bm,0,S_[LIFT]+.06,0);turn(Bm,2,pb);turn(Bm,0,S_[BR]);}else{ident(Bm,0,S_[LIFT]+fabs(sin(pb))*(sp==SKATEB?.3:.62)*(air?0:1)+.045,0);turn(Bm,1,S_[BW]);turn(Bm,0,pb);turn(Bm,2,S_[BR]);}gear(sp);
-  F sqz=air?sq*.4:sq;V3 hip={S_[HX],mx(.34,S_[HY]+S_[LIFT]*.45+sqz)+(sp==SKATEB?.06:0),S_[HZ]},up,nk,sh,f1,o1,o2,s1,h1,g,hd,fw;F tb=clamp(S_[TB]-sqz*1.6,-.3,1.35),ct=cos(tb),tr=S_[TR];up[0]=sin(tb);up[1]=ct*cos(tr);up[2]=-ct*sin(tr);
+  F sqz=air?sq*.4:sq;V3 hip={S_[HX],mx(.34-.17*S_[FZ],S_[HY]+S_[LIFT]*.45+sqz)+(sp==SKATEB?.06:0),S_[HZ]},up,nk,sh,f1,o1,o2,s1,h1,g,hd,fw;F tb=clamp(S_[TB]-sqz*1.6,-.3,1.35),ct=cos(tb),tr=S_[TR];up[0]=sin(tb);up[1]=ct*cos(tr);up[2]=-ct*sin(tr);
   FOR(i,3)nk[i]=hip[i]+up[i]*.50;F ty=S_[TY];sh[0]=-sin(ty);sh[1]=0;sh[2]=-cos(ty);F q=sh[0]*up[0]+sh[2]*up[2];FOR(i,3)sh[i]-=q*up[i];norm(sh);
   // legs
   F gw_=S_[GW],stp=!air&&!gr&&!p.fall?sin(t*(5+l*.06))*.24*(1-ss(24,44,l)*.7)*(1-mn(1,p.ch*3)):0;int g0=grabI<0?0:grabI;const F*LG=sp==SURF?SK:DN;
-  for(int e=-1;e<2;e+=2){F fz=sp==SKATEB?.21:.29,q[3]={0,.115,e*fz};if(bk){q[0]=-.05;q[1]=.44;q[2]=e*.2;const F*f=BT[g0].f[e>0];FOR(i,3)q[i]=lerp(q[i],f[i],gw_);}else if(fw_){q[0]=e*stp;q[1]=.115+mx(0,e*stp)*.3;q[2]=e*(.17+fabs(p.lean)*.05);if(air&&gi==4)q[0]=.45;}if(sp==SKATEB&&gi>=0)q[1]=.36;
+  for(int e=-1;e<2;e+=2){F fz=sp==SKATEB?.21:.29,q[3]={0,.115,e*fz};if(bk){q[0]=-.05;q[1]=.44;q[2]=e*.2;const F*f=BT[g0].f[e>0];FOR(i,3)q[i]=lerp(q[i],f[i],gw_);}else if(fw_){q[0]=e*stp;q[1]=.115+mx(0,e*stp)*.3;q[2]=e*(.17+fabs(p.lean)*.05);if(air&&gi==4)q[0]=.45;}if(sp==SKATEB&&gi>=0)q[1]=.36;if(S_[FZ]>.01){q[0]=e*.1*S_[FZ];q[2]=lerp(q[2],.98,S_[FZ]);}
     ap(Bm,q[0],q[1],q[2],f1);o1[0]=hip[0];o1[1]=hip[1]-.03;o1[2]=hip[2]+e*.10;joint(o1,f1,.40,.40,1,.12,e*(fw_?.16:.42));bone(o1,kn,.225,.225,.05,DN,2,1,0,0);bone(kn,f1,sp==SURF?.15:.185,sp==SURF?.15:.185,.02,LG,2,1,0,0);
     memcpy(M_,Bm,sizeof M_);FOR(i,3)M_[12+i]=f1[i];shift(M_,.03,-.03,0);if(!fw_)turn(M_,1,-e*.22);M4 ft;memcpy(ft,M_,sizeof ft);FOR(i,3){M_[i]*=.33;M_[4+i]*=.17;M_[8+i]*=.17;}boxM(M_,sp==SURF?SK:bk?BK:WH,1);if(sp==BLADES){static const F S0[]={.80,.88,.98,1};memcpy(M_,ft,sizeof M_);shift(M_,.02,-.12,0);FOR(i,3){M_[i]*=.40;M_[4+i]*=.09;M_[8+i]*=.035;}boxM(M_,S0,0);}}
   // body

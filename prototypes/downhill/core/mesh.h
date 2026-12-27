@@ -56,4 +56,4 @@ static void courseMesh(void){trow(0,0,W,0,R,B);for(int j0=0;j0<R;j0+=256){FOR(y,
   nBP=0;FOR(z,nRL){Rail*r=RL+z;FOR(i,r->n+1)if(i%2==0||i==r->n){F*p=RP[r->p0+i],*a=RP[r->p0+(i?i-1:0)],*b=RP[r->p0+(i<r->n?i+1:i)],g=bil(B,p[0],p[1]),e=RLR[r->kind];int lg=r->kind==LOG;F h=p[2]-(lg?e*1.6:e)-g+.3;if(lg&&h<.35)continue;bpc(p[0],p[1],g-.3+h/2,lg,lg?.3:.1,h,lg?.3:.1,atan2(b[0]-a[0],b[1]-a[1]),0,0);}}
   static const F LT_[][6]={{0,0,1.05,1.5,.4,0},{0,0,0,1.5,.4,0},{0,0,-1.05,1.5,.4,0},{0,-.55,.52,.4,1.3,0},{0,.55,-.52,.4,1.3,0},{1,-.55,0,.42,2.5,0},{1,.12,.55,.4,1.65,-.78},{1,.12,-.55,.4,1.65,.78},{2,-.4,0,.42,2.6,-.3},{2,.4,0,.42,2.6,.3},{2,0,-.35,.9,.36,0}};
   FOR(l,3){F y=bil(B,LT3[l].x,LT3[l].s)+LT3[l].h+1;LN[l][0]=nBP;FOR(i,NEL(LT_)){const F*q=LT_[i];if(q[0]==l)bpc(LT3[l].x,LT3[l].s,y,2,q[3],q[4],.42,q[5],q[1],q[2]);}bpc(LT3[l].x,LT3[l].s,y,3,.1,26,.1,0,0,14.5);LN[l][1]=nBP-LN[l][0];}
-  gsub(B_BP,0,BP_,nBP*16);gsub(B_BQ,0,BQ_,nBP*32);gsub(B_RA,0,rlA,rlN*16);gsub(B_RD,0,rlD,rlN*16);}
+  gsub(B_BP,0,BP_,nBP*16);gsub(B_BQ,0,BQ_,nBP*32);if(rlN){gsub(B_RA,0,rlA,rlN*16);gsub(B_RD,0,rlD,rlN*16);}}
