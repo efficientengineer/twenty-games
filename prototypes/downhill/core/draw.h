@@ -23,17 +23,15 @@ static void hoopDraw(void){F K=hpK();FOR(i,nHO){Hoop*h=HO+i;hpA[i][0]=h->x;hpA[i
 static void inst(int o){FOR(i,5)attr(B_PI,2+i,4,80,o*80+i*16,1);}
 static void hudDraw(F dT);
 static void mBody(const Player*p,const F*q,F rq,F*BM);
-// surf: the board lies on the face of a wave, not on the map
-static void seaBody(const Player*,F*);static void seaUnder(const Player*,F*,F*);
 // where a rider stands: on the snow, or level in the air, o says how much of each; and his shadow
 static void bodyM(const Player*p,F o,const F*q,F rq,F*BM){if(CR->sport==MOTO){mBody(p,q,rq,BM);return;}const F*V=p->v;F vv=V[0]*V[0]+V[2]*V[2]+.01,m[]={-V[0]*V[1],vv,V[2]*V[1]};if(p->g.r)norm(m);else{m[0]=p->n[0];m[1]=p->n[1];m[2]=-p->n[2];}
-  F n[]={m[0]*(1-o),lerp(m[1],1,o),lerp(m[2],-.1,o)};norm(n);F fw[]={sin(p->a),0,-cos(p->a)},k=dot(fw,n),Fw[3],Rr[3];FOR(i,3)Fw[i]=fw[i]-k*n[i];norm(Fw);crs(Fw,n,Rr);FOR(i,3){BM[i]=Rr[i];BM[4+i]=n[i];BM[8+i]=-Fw[i];}BM[3]=BM[7]=BM[11]=0;BM[12]=q[0];BM[13]=q[1]+.02;BM[14]=q[2];BM[15]=1;{F c=cos(rq),s=sin(rq);FOR(i,3){F x=BM[i*4],z=BM[i*4+2];BM[i*4]=x*c-z*s;BM[i*4+2]=x*s+z*c;}}if(CR->sport==SURF)seaBody(p,BM);}
-static void shade(const Player*p,const F*q,F rq,f32*s){F gy=gh(p->x,p->s),al=clamp(p->y-gy,0,30),gx=(gh(p->x-.8,p->s)-gh(p->x+.8,p->s))/1.6,gs=(gh(p->x,p->s-.8)-gh(p->x,p->s+.8))/1.6,sn[]={gx,1,-gs};if(CR->sport==SURF){seaUnder(p,&gy,sn);al=clamp(p->y-gy,0,30);}norm(sn);F h=p->a+p->spin,s0[]={sin(h),0,-cos(h)},qq=dot(s0,sn),sf[3],sr[3],g=1+al*.05;FOR(i,3)sf[i]=s0[i]-qq*sn[i];norm(sf);crs(sf,sn,sr);
+  F n[]={m[0]*(1-o),lerp(m[1],1,o),lerp(m[2],-.1,o)};norm(n);F fw[]={sin(p->a),0,-cos(p->a)},k=dot(fw,n),Fw[3],Rr[3];FOR(i,3)Fw[i]=fw[i]-k*n[i];norm(Fw);crs(Fw,n,Rr);FOR(i,3){BM[i]=Rr[i];BM[4+i]=n[i];BM[8+i]=-Fw[i];}BM[3]=BM[7]=BM[11]=0;BM[12]=q[0];BM[13]=q[1]+.02;BM[14]=q[2];BM[15]=1;{F c=cos(rq),s=sin(rq);FOR(i,3){F x=BM[i*4],z=BM[i*4+2];BM[i*4]=x*c-z*s;BM[i*4+2]=x*s+z*c;}}}
+static void shade(const Player*p,const F*q,F rq,f32*s){hy_=p->y;F gy=gh(p->x,p->s),al=clamp(p->y-gy,0,30),gx=(gh(p->x-.8,p->s)-gh(p->x+.8,p->s))/1.6,gs=(gh(p->x,p->s-.8)-gh(p->x,p->s+.8))/1.6,sn[]={gx,1,-gs};norm(sn);F h=p->a+p->spin,s0[]={sin(h),0,-cos(h)},qq=dot(s0,sn),sf[3],sr[3],g=1+al*.05;FOR(i,3)sf[i]=s0[i]-qq*sn[i];norm(sf);crs(sf,sn,sr);
   FOR(i,3){s[i]=sr[i]*g*.62;s[4+i]=sn[i];s[8+i]=-sf[i]*g*1.05;}s[3]=s[7]=s[11]=0;s[12]=q[0];s[13]=gy-eye[1]+.14;s[14]=q[2];s[15]=1;rotM(s,rq);s[16]=.03;s[17]=.06;s[18]=.20;s[19]=.72-al*.018;}
 static void draw(F now){F dT=clamp(now-DR.T,0,.05);DR.T=now;Player*p=&P;F as=(F)cw/ch,l=spd();DR.w+=((run?ss(26,44,l):0)-DR.w)*(1-exp(-3*dT));
   for(int a=tkA;a<=tkB;){int m=imod(a,TRH),c=(int)mn(tkB-a+1,TRH-m);trow(2,2,TW,m,c,T2+m*TW);a+=c;}tkB=tkA-1;
   F fv=(as<1?1.32:.98)+(p->spc?.05:0),to[3];
-  if(!mode){fv=as<1?1.15:.9;F s=md(now*7+40,LOOP),x=mid(s)+5*sin(now*.11),g=bil(B,x,s)+4.6;DR.fy=DR.fs>s||!DR.fy?g:lerp(DR.fy,g,1-exp(-1.2*dT));DR.fs=s;eye[0]=x;eye[1]=mx(DR.fy,bil(B,x,s)+2)-SL*s;eye[2]=-s;to[0]=mid(s+45)+4*sin(now*.17);to[1]=eye[1]-SL*45-1;to[2]=-(s+45);}
+  if(!mode){fv=as<1?1.15:.9;F s=md(now*7+40,LOOP),x=mid(s)+5*sin(now*.11),g=(THM==T_SEA?5:bil(B,x,s))+4.6;DR.fy=DR.fs>s||!DR.fy?g:lerp(DR.fy,g,1-exp(-1.2*dT));DR.fs=s;eye[0]=x;eye[1]=mx(DR.fy,bil(B,x,s)+2)-SL*s;eye[2]=-s;to[0]=mid(s+45)+4*sin(now*.17);to[1]=eye[1]-SL*45-1;to[2]=-(s+45);}
   else if(mode==2){DR.e+=dT;F a=camA+.55*sin(DR.e*.35),D=5.4,q=as>1?2.7:0;eye[0]=p->x-sin(a)*D;eye[2]=-(p->s-cos(a)*D);eye[1]=mx(p->y+2.2,bil(B,eye[0],-eye[2])+SL*eye[2]+1);p->y=lerp(p->y,gh(p->x,p->s),1-exp(-6*dT));to[0]=p->x+cos(a)*q;to[1]=p->y+(as<1?-2.6:.8);to[2]=-p->s+sin(a)*q;}
   else{DR.e=0;F k=p->shk;eye[0]=cam[0]+k*.4*sin(now*71);eye[1]=cam[1]+k*.6*sin(now*59+1);eye[2]=-cam[2];fv+=p->fov;to[0]=p->x+sin(camA)*9;to[1]=p->y+1.5-SL*7-(as<1?2.3+1.7*clamp((780-vh)/140,0,1):1.5)+p->look;to[2]=-(p->s+cos(camA)*9);}
   F f=1/tan(fv/2),nr=.3,far=900,z[3],x[3],y[3],up[]={0,1,0};course(-eye[2]);bend(to[0],to[1]-eye[1],eye[2]-to[2],z);FOR(i,3)z[i]=-z[i];norm(z);crs(up,z,x);norm(x);crs(z,x,y);F ro=mode==1?p->roll:0;if(ro){F c=cos(ro),s=sin(ro);FOR(i,3){F X=x[i]*c+y[i]*s;y[i]=y[i]*c-x[i]*s;x[i]=X;}}
@@ -60,7 +58,7 @@ static void draw(F now){F dT=clamp(now-DR.T,0,.05);DR.T=now;Player*p=&P;F as=(F)
     if(w>.5){DR.x=dot(x,q)*f/as/w*.5+.5;DR.y=.5-dot(y,q)*f/w*.5;}
     cap(BLEND,1);dmask(0);cap(CULL,0);inst(c);dai(TRIS,PMat[5],60,nS);
     // the burning track: a ribbon of the last places the board has been
-    int sp=(SC.on||(bst>0&&THM!=T_CITY&&CR->sport!=BLADES))&&run&&CR->sport!=SURF;DR.fire+=(sp-DR.fire)*(1-exp(-(sp?6:2.5)*dT));f32*T=tp_;
+    int sp=(SC.on||(bst>0&&THM!=T_CITY&&CR->sport!=BLADES))&&run;DR.fire+=(sp-DR.fire)*(1-exp(-(sp?6:2.5)*dT));f32*T=tp_;
     if(DR.fire>.02&&run){if(!DR.n||(fabs(p->s-DR.s)>60&&fabs(p->s-DR.s)<LOOP/2)){FOR(i,88){T[i*4]=p->x;T[i*4+1]=p->y+.06;T[i*4+2]=-p->s;T[i*4+3]=0;}DR.n=1;DR.s=p->s;}if(p->s<DR.s-LOOP/2){FOR(i,88){T[i*4+2]+=LOOP;T[i*4+1]+=SL*LOOP;}DR.s-=LOOP;}
       if(hyp(p->s-DR.s,p->x-T[8]*.5-T[12]*.5)>.4){memmove(T+8,T,(44*8-8)*4);DR.s=p->s;}F rx=cos(p->a)*mx(.3,fabs(cos(h-p->a))),rz=sin(p->a)*.5;T[0]=p->x-rx*.26;T[1]=T[5]=p->y+.07;T[2]=-p->s-rz*.3;T[4]=p->x+rx*.26;T[6]=-p->s+rz*.3;FOR(i,44)T[i*8+3]=T[i*8+7]=clamp(1-(p->s+T[i*8+2])/8.5,0,1);
       gprog(G_FIRE);u1(U_FTM,md(now,100));u1(U_FU,DR.fire);gsub(B_FIRE,0,T,sizeof tp_);vao(V_FIRE);da(STRIP,0,88);}else DR.n=0;

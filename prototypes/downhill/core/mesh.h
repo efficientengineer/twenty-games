@@ -16,7 +16,7 @@ static f32 BP_[420][4],BQ_[420][8];static int nBP,LN[3][2];
 static void bpc(F x,F s,F y,F k,F w,F h,F d,F a,F ox,F oy){if(nBP>=420)return;f32*p=BP_[nBP],*q=BQ_[nBP++];p[0]=x;p[1]=s;p[2]=y;p[3]=k;q[0]=w;q[1]=h;q[2]=d;q[3]=a;q[4]=ox;q[5]=oy;q[6]=q[7]=0;}
 #define HUDQ 900
 static f32 hpA[16][4],hpS[16][4],tp_[44*8];static int hoopIx,tubeIx;
-static void meshes(void){gtex(0,W,R,0);gtex(1,W,R,1);gtex(2,TW,TRH,2);grid(&G1_,V_G1,B_G1,1,-14,96,1);grid(&G2_,V_G2,B_G2,2,96,336,0);
+static void meshes(void){gtex(0,W,R+40,0);gtex(1,W,R,1);gtex(2,TW,TRH,2);grid(&G1_,V_G1,B_G1,1,-14,96,1);grid(&G2_,V_G2,B_G2,2,96,336,0);
   // what the rider is made of: 0 box, 1 rounded box, 2 limb, 3 snowboard in metres (nose at -z), 4 round slab, 5 the disc of the shadow, 6 the rounded box with a third of the corners
   sN=0;pmEnd(0);cube(0,0,0,1,1,1,0);pmEnd(1);lathe(16,9,0);pmEnd(2);lathe(9,6,1);pmEnd(3);{F S[17][3];FOR(i,17){F u=i/8.-1,q=fabs(u),e=mx(0,(q-.72)/.28);S[i][0]=u*.82;S[i][1]=.155*(1-.13*(1-q*q))*sqrt(mx(.02,1-e*e*.98));S[i][2]=.13*e*e;}F T=.02;FOR(i,16){F*p=S[i],*q=S[i+1],a[]={-p[1],p[2]+T,p[0]},b[]={p[1],p[2]+T,p[0]},c[]={q[1],q[2]+T,q[0]},d[]={-q[1],q[2]+T,q[0]},e[]={-p[1],p[2]-T,p[0]},f[]={p[1],p[2]-T,p[0]},g[]={q[1],q[2]-T,q[0]},h[]={-q[1],q[2]-T,q[0]};
       tri(a,d,c,0);tri(a,c,b,0);tri(e,f,g,0);tri(e,g,h,0);tri(b,c,g,0);tri(b,g,f,0);tri(a,e,h,0);tri(a,h,d,0);}}pmEnd(4);

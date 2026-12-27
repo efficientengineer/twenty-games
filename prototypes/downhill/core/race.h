@@ -10,7 +10,7 @@ static void rivals_(F dt){F me=rGo();
   FOR(i,NRV){Riv*r=rv+i;F s=md(20+r->q,LOOP),d=r->q-me,vt=rSkill+r->bias+1.4*sin(t*.5+i*2.1)+clamp(-d*.045,-4,4),h0=half(s);r->fall=mx(0,r->fall-dt);if(r->fall)vt*=.6;
     if((r->lt-=dt)<0){r->lt=2.5+rnd()*4;r->lane=(rnd()*2-1)*.62;}
     if(!r->air)r->v+=clamp(vt-r->v,-9*dt,(r->v<24?9:4)*dt);F T=mid(s+r->v*.8)+r->lane*half(s+r->v*.8),w=clamp((T-r->x)*.9,-9,9);if(!r->air)r->vx+=(w-r->vx)*(1-exp(-2.6*dt));
-    r->q+=r->v*dt;r->x+=r->vx*dt;F s1=md(20+r->q,LOOP),g=bil(B,r->x,s1);
+    r->q+=r->v*dt;r->x+=r->vx*dt;F s1=md(20+r->q,LOOP),g=GM->ht?(hy_=r->h,GM->ht(r->x,s1)):bil(B,r->x,s1);
     FOR(z,nNDL){F e=wr(s1-NDL[z]);if(e>=0&&e<r->v*dt+.01&&r->fall<9){r->v=mx(r->v,40);r->hv=NVY+SL*r->v+rnd()*2;r->air=.01;r->h=g+.1;r->spin=0;r->sv=(rnd()<.5?-1:1)*TAU/1.9;r->vx+=clamp((r->lane*14-r->x)/2.2-r->vx,-3,3);}}
     if(r->air){r->air+=dt;r->hv-=G*dt;r->h+=r->hv*dt;r->spin+=r->sv*dt;if(r->h<=g&&chasm(s1)<0){r->h=g;r->hv=0;r->air=0;r->spin=r->sv=0;}}
     else{F up=(g-r->h)/dt;if(r->hv-G*dt>up+3.2&&r->hv-SL*r->v>-6){r->air=.01;r->hv+=3;F y=r->hv-SL*r->v,Ta=(y+sqrt(mx(0,y*y)+8*G))/G;r->sv=Ta>.8?(rnd()<.5?-1:1)*TAU*(Ta>1.6?2:1)/Ta:0;}else{r->hv=lerp(r->hv,up,1-exp(-20*dt));r->h=g;if(fabs(r->vx)>5&&rnd()<.3&&fabs(d)<70)puff(r->x,g-SL*(P.s+d),P.s+d,-r->vx*.3,1+rnd()*2,r->v*.7);}}
