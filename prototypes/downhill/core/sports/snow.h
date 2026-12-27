@@ -48,10 +48,8 @@ static void snMove(F dt){F*v=P.v;needle(dt);F pn=pinch(P.s);
       else if(!P.fall){SB_.sk=0;
         if(rel){if(P.off<.12&&P.air<.13){v[1]=mx(v[1],-SL*v[2]);snHop(n,tk);}else{P.jb=.16;P.jc=P.ch;P.ch=0;}}
         SB_.eg*=1-4*dt;
-        if(sy<.3)SB_.tu=0;if(P.air>.03){int g=P.grab>=0;F X=fabs(sx)<.25?0:sx,Y=SB_.tu||fabs(sy)<.35||(!P.fv&&P.ttg<.7)||(g&&fabs(P.fv)<2)?0:sy;
-          // a spin that was wound up runs on by itself, as many half turns as there is air for; the stick takes it over
-          if(X)SB_.wnd=0;
-          if(SB_.wnd&&!X){F T=mx(.10,P.ttg-.10),a=rnd0((P.spin+P.sv*T)/PI)*PI,w=P.sv+(clamp((a-P.spin)/T,-11,11)-P.sv)*(1-exp(-14*dt));twist(dt,0,Y,g);P.spin-=P.sv*dt;P.sv=w;P.spin+=w*dt;}else twist(dt,X,Y,g);}
+        // a spin that was wound up runs on by itself, as many half turns as there is air for; the stick takes it over
+        if(fabs(sx)>.25)SB_.wnd=0;if(P.air>.03&&!airTurn(dt,SB_.wnd?clamp(P.sv/7.6,-1,1):sx,sy))SB_.wnd=0;
         v[0]+=sx*(P.grab<0&&P.air>.1?3.4:4)*dt;if(gap>.3){F w=pull(P.x,P.s);if(w&&sx*w>=0)v[0]+=w*dt;}}
       P.jb-=dt;}}
   onSnow=snow;trW=1.15+1.0*SB_.sk+.9*SB_.pw;}

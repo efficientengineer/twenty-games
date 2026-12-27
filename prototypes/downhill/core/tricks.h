@@ -29,7 +29,7 @@ static void airTricks(void){int S=(int)floor((fabs(P.spin)+.6)/PI),f=(int)floor(
   if(S){num(cat(cat(b,P.sw?"Switch ":""),CR->sport==SURF&&S==2?P.spin>0?"Air reverse ":"Alley-oop ":P.spin>0?"Frontside ":"Backside "),S*180);trick(b,SPIN[S<7?S:7]*(on&&S>2?1.5:1)*z,1,on&&S>2);}
   if(a>1.7&&(S||f||CB.live))trick("Big air",rnd0(a*100),1,0);if(!SC.b1st&&!CB.live&&a>.4&&P.d>90)trick("First air",500,1,0);P.spin-=PI*__builtin_trunc(P.spin/PI);if(S%2)P.sw^=1;}
 // 0 crash, 1 sketchy, 2 fine, 3 clean
-static int trickLand(F v){F S=P.spin/PI,f=P.flip/TAU,a=fabs(S-rnd0(S))*PI,b=fabs(f-rnd0(f))*TAU,g=P.grab>=0?P.grabT:0;if(((a>1.12||b>1)&&P.air>.7)||b>1.6||g>.4)return 0;int s0=P.sw;F b0=P.airB;airTricks();
+static int trickLand(F v){F S=P.spin/PI,f=P.flip/TAU,a=fabs(S-rnd0(S))*PI,b=fabs(f-rnd0(f))*TAU,g=P.grab>=0?P.grabT:0;if(a>1.4||b>1.5||g>.4)return 0;int s0=P.sw;F b0=P.airB;airTricks();
   if(a>.6||b>.55||g>.12){if(CB.live)CB.base*=.5;return 1;}
   if(v<clamp(6+5*P.air,10,16)&&a<.25&&b<.3){if(CB.base>b0+90){SC.cl++;grow((CB.base-b0)*.25);if(P.sw&&!s0)trick("Switch landing",60,1,0);return 3;}
     // a plain jump, with no combo on: a few points for its time in the air

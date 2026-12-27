@@ -8,7 +8,7 @@ static const char*const MREC[2]={"F113 T160,13 F15 A34,24 F15 T-170,12 F25 D36,2
 #include "moto_trk.h"
 // ---- the ride. th: nose up, om: how fast it tips; c: how deep each wheel's spring is pressed, front and back; N: what the ground carries, in m/s2
 #define MSAG .065
-static F SN[11];static struct{F pq,th,om,N,rpm,gas,slip,roll,yr,sag,thL,fl,wm,top;F c[2];int yh,scr,pop;}M;
+static F SN[11];static struct{F pq,th,om,N,rpm,gas,slip,roll,yr,sag,thL,fl,wm,top;F c[2];int scr,pop;}M;
 #include "moto_rid.h"
 static void mStart(void){memset(&M,0,sizeof M);P.v[2]=2;P.x=0;P.y=P.gy=gh(0,P.s);M.c[0]=M.c[1]=MSAG;FOR(i,NRV){Riv*r=rv+i;r->v=2;r->q=0;r->x=mRX[i];r->h=gh(r->x,20);r->lane=r->x/4.4;}cam[0]=0;cam[1]=P.y+2.4;cam[2]=P.s-6;}
 // seconds to the nearest lip, behind or ahead
@@ -17,7 +17,7 @@ static F mLip(void){F b=9;FOR(i,nMJ)b=mn(b,fabs(mWr(MJ[i].s-P.s)));return b/mx(4
 static void mFall(void){F*v=P.v,m=mx(.4,1-mKap(P.s)*P.x),T=0,y;for(int i=0;i<26;i++){T+=.09;y=P.y+v[1]*T-.5*G*T*T;if(y<gh(P.x+v[0]*T,P.s+v[2]/m*T))break;}P.ttg=T-.05;F s=P.s+v[2]/m*P.ttg,x=P.x+v[0]*P.ttg;M.thL=atan2(gh(x,s+.8)-gh(x,s-.8),1.6);}
 // what the flight was worth
 static void mAir(F z){int f=(int)floor((fabs(M.fl)+1)/TAU);char b[28];if(f){cat(cat(b,f>2?"Triple ":f>1?"Double ":""),M.fl>0?"Backflip":"Front flip");trick(b,FLIP[f<4?f:4]*(SC.on?2:1),f,SC.on);}
-  if(M.wm>.8)trick(M.wm>1.12?"Big whip":"Whip",M.wm>1.12?250:150,1,0);if(M.scr&&P.air>.35)trick("Scrub",120,1,0);if(P.air>1.5&&(f||CB.live))trick("Big air",rnd0(P.air*100),1,0);
+  int S=(int)floor((fabs(P.spin)+1)/TAU);if(S){num(cat(b,P.spin>0?"Frontside ":"Backside "),S*360);trick(b,SPIN[S*2<7?S*2:7],S,0);}else if(M.wm>.8)trick(M.wm>1.12?"Big whip":"Whip",M.wm>1.12?250:150,1,0);if(M.scr&&P.air>.35)trick("Scrub",120,1,0);if(P.air>1.5&&(f||S||CB.live))trick("Big air",rnd0(P.air*100),1,0);
   if(!SC.b1st&&!CB.live&&P.air>.4&&P.d>60)trick("First air",500,1,0);else if(!CB.live&&P.air>.6){char s[28];int d=(int)rnd0(P.air*10);char*e=num(cat(s,"Air "),d/10);*e++='.';e=num(e,d%10);cat(e," s");trick(s,P.air*30,1,0);}}
 // the pop: the better the moment and the longer the press, the nearer it carries to the slope behind this jump. Off a jump it is a plain hop
 static void mPop(F q){F a=(.3+(.7+2.3*q)*P.ch)*(1+.06*UP_[1]),b=.6;int j=-1;FOR(i,nMJ){F e=fabs(mWr(MJ[i].s-P.s))/mx(4,P.v[2]);if(e<b){b=e;j=i;}}
@@ -37,13 +37,13 @@ static void mMove(F dt){F*v=P.v,k=mKap(P.s),m=mx(.3,1-k*P.x),sx=clamp(in.x,-1,1)
   if(n){gs/=n;gl/=n;}P.gy=gh(P.x,P.s);P.gap=n?0:mx(0,P.y-P.gy);
   // down again: how the wheels meet the slope decides. Along it the speed stays, flat or into the next face it goes
   if(n&&P.air){F e=M.th-atan2(gs,1);e-=TAU*rnd0(e/TAU);F vn=(gs*vf+gl*vl-v[1])/sqrt(1+gs*gs);M.th-=TAU*rnd0(M.th/TAU);
-    if(P.air>.12&&!P.fall){const char*w=P.grab>=0&&P.grabT>.4?"Let go before you land":P.air<.4?0:e<-1.1?"Over the bars":e>1.25?"Looped out":fabs(P.spin)>.95?"Crossed up":vn>23?"Too flat":0;
+    if(P.air>.12&&!P.fall){const char*w=P.grab>=0&&P.grabT>.4?"Let go before you land":P.air<.4?0:e<-1.1?"Over the bars":e>1.25?"Looped out":fabs(P.spin-TAU*rnd0(P.spin/TAU))>.95?"Crossed up":vn>23?"Too flat":0;
       if(w)hurt(w);else{F b0=CB.base;mAir(1);if(P.grab>=0)grabOff();int bad=vn>8.6||fabs(e)>.62,ok=!bad&&vn<5.2&&P.air>.5;if(bad){push(clamp(1-(vn-7)*.045,.6,.94));if(CB.live&&fabs(e)>.62)CB.base*=.6;}else if(ok&&CB.live&&(CB.base>b0+90)){SC.cl++;grow((CB.base-b0)*.25);}
         CB.hold=mx(CB.hold,HOLD);P.shk=mn(.3,mx(0,vn-3)*.028);if(P.air>.35){ev(E_LAND,P.air,ok&&M.pop,bad,vn);dust(vn>5?14:6,.1,5,2.5,.6,0);}M.om*=.4;}}
-    P.air=0;P.fv=0;M.fl=M.wm=M.scr=M.pop=0;P.spin*=.5;}
+    P.air=0;P.fv=0;M.fl=M.wm=M.scr=M.pop=0;P.sv=0;P.spin=(P.spin-TAU*rnd0(P.spin/TAU))*.5;}
   if(n&&!P.air){F q=atan2(gs,1),e=M.th-q;if(fabs(e)>.75){M.th=q+sgn(e)*.75;if(M.om*e>0)M.om=0;}}
   if(n)P.off=0;else P.off+=dt;
-  if(!n&&P.off>.05){if(!P.air){P.airB=CB.base;P.held=tk;M.fl=0;M.yh=fabs(sy)>.35?(int)sgn(sy):0;pressOff();P.kept=0;
+  if(!n&&P.off>.05){if(!P.air){P.airB=CB.base;P.held=tk;M.fl=0;P.sv=P.fv=0;pressOff();P.kept=0;
       // laid over on the lip without a preload: lower and sooner down
       if(fabs(sx)>.5&&!jp&&v[1]>3&&mLip()<.25&&P.ch<.2){v[1]*=.76;M.scr=1;}}P.air=P.off;}
   // the preload: pressed down on the way up the face, let go at the lip. Held over the lip it gives half of it
@@ -65,10 +65,10 @@ static void mMove(F dt){F*v=P.v,k=mKap(P.s),m=mx(.3,1-k*P.x),sx=clamp(in.x,-1,1)
     P.stuck=l<2.5&&!br?P.stuck+dt:0;if(P.stuck>1.2){v[2]=6;v[0]=0;P.a=0;P.stuck=0;}}
   else if(n){M.om+=((atan2(gs,1)-M.th)*40-M.om*8)*dt;P.a*=exp(-2*dt);push(1-.8*dt);}
   else if(P.air&&!P.fall){mFall();M.N=0;
-    // in the air the stick is your weight: back lifts the nose and goes on into a backflip, forward drops it to the slope you land on; to the side the back end comes round. Let go, and it settles itself
-    if(M.yh*sy<.35)M.yh=0;int g=P.grab>=0;F X=g||P.ttg<.42?0:sx,Y=fabs(sy)<.4||(g&&fabs(M.om)<2.5)||(!P.fv&&P.ttg<.45)?0:sy,a=M.th-TAU*rnd0((M.th+M.om*.18)/TAU),z=M.thL*.85;
-    if(Y&&!M.yh){P.fv=1;M.om+=(-Y*(7.4+.35*UP_[3])-M.om)*(1-exp(-4.5*dt));}else{if(M.yh)z=clamp(z-Y*.28,-.6,.7);M.om+=((z-a)*(P.fv?34:15)-M.om*(P.fv?10:6))*dt;}
-    M.fl+=M.om*dt;P.spin+=(X*1.3-P.spin)*(1-exp(-(X?4.5:7)*dt));M.wm=mx(M.wm,fabs(P.spin));v[0]+=(sx*2.6-(fabs(P.x)>4.6?sgn(P.x)*3:0))*dt;gas=sy>.35?1:.25;}
+    // the same turns as everywhere, on top of a bike that settles itself on the slope it comes down to; too little air for a whole turn sideways is a whip. M.fl: how far it has flipped, back is up
+    {int g=P.grab>=0;F T=P.ttg-.06,f=-M.fl,X=fabs(sx)<.25||g&&fabs(P.sv)<2?0:sx,Y=fabs(sy)<.35||g&&fabs(P.fv)<2?0:sy;turn1(&f,&P.fv,Y,TAU,8.4,T,.30,dt);M.th-=f+M.fl;M.fl=-f;turn1(&P.spin,&P.sv,X,TAU,7.6,T,1.15,dt);
+      F b=M.th-M.fl,z=M.thL*.85;b-=TAU*rnd0(b/TAU);M.om+=((z-b)*15-M.om*6)*dt;M.wm=mx(M.wm,fabs(P.spin));}
+    v[0]+=(sx*2.6-(fabs(P.x)>4.6?sgn(P.x)*3:0))*dt;gas=sy>.35?1:.25;}
   else if(!n)M.om*=1-2*dt;
   // off the edge it is soft; the bales stop you
   {F o=fabs(P.x)-6.3-(P.x*k<0?mn(.6,fabs(k)*12):0);if(o>0&&n){push(1-mn(.9,o*.5)*dt);v[0]-=sgn(P.x)*o*5*dt;}if(fabs(P.x)>8.3){P.x=sgn(P.x)*8.3;if(v[0]*P.x>0){if(fabs(v[0])>3&&P.inv<0){P.inv=.6;push(.8);ev(E_BUMP,0,0,0,0);P.shk=.2;}v[0]*=-.25;P.a*=.3;}}}

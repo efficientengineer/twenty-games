@@ -49,11 +49,9 @@ static void surfMove(F dt){DT_=dt;lapSync();F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp
     wcol(SF.z,&c);D=c.d;F Vb=(big_()?11.3:10.4)*q[0],z0=SF.z;
     if(P.air>0){
       // in the air: thrown up by the lip, down again onto the face
-      P.air+=dt;P.off+=dt;SF.vz*=1-.05*dt;SF.vy-=G*dt;SF.z+=SF.vz*dt;SF.X+=SF.vX*dt;SF.y+=SF.vy*dt;wcol(SF.z,&c);F h=wTop(&c,SF.X),o[2];P.gap=SF.y-h;P.gy=h;wat(&c,.45,o);P.ttg=(SF.vy+sqrt(mx(0,SF.vy*SF.vy+2*G*mx(0,SF.y-o[1]))))/G;
+      P.air+=dt;P.off+=dt;SF.vz*=1-.05*dt;SF.vy-=G*dt;SF.z+=SF.vz*dt;SF.X+=SF.vX*dt;SF.y+=SF.vy*dt;wcol(SF.z,&c);F h=wTop(&c,SF.X),o[2];P.gap=SF.y-h;P.gy=h;wat(&c,.45,o);P.ttg=(SF.vy+sqrt(mx(0,SF.vy*SF.vy+2*G*mx(0,SF.y-mn(h,o[1])))))/G;
       if(rel){P.jb=.2;P.ch=0;}
-      if(!P.fall){int g=P.grab>=0;F X=fabs(sx)<.25?0:sx,Y=fabs(sy)<.35||(!P.fv&&P.ttg<.6)||SF.hi>0||(g&&fabs(P.fv)<2)?0:sy;if(fabs(sy)<.35)SF.hi=0;
-        if(X)to_(&P.sv,X*SP->spin*(g?.9:1)*(1+.05*UP_[3]),4);else{F a=rnd0((P.spin+P.sv*.16)/SP->snap)*SP->snap;P.sv+=((a-P.spin)*70-P.sv*14)*dt;}
-        if(Y)to_(&P.fv,Y*SP->flip*(g?.87:1)*(1+.05*UP_[3]),4);else{F a=rnd0((P.flip+P.fv*.2)/TAU)*TAU;P.fv+=((a-P.flip)*50-P.fv*12)*dt;}P.spin+=P.sv*dt;P.flip+=P.fv*dt;}
+      if(!P.fall)airTurn(dt,sx,sy);
       if(SF.y<=h&&SF.vy<0){int r=P.fall?2:trickLand(4);if(!r)hurt(P.grab>=0?"Let go before you land":"Bad landing");SF.V=SF.vz*(r==1?.8:P.fl?.98:1)+(CB.base>P.airB+90?r==3?3:1.6:0);if(!r)SF.V=8;SF.a=clamp(aAt(&c,SF.X,SF.y),.12,.8);wat(&c,SF.a,o);SF.ox=SF.X-o[0];SF.oy=SF.y-o[1];SF.th=-.35;SF.om=0;spr_(26,5,2,2);P.shk=.14;if(r)ev(E_LAND,P.air,r>2,r==1,4);if(P.grab>=0)grabOff();P.spin=P.flip=P.sv=P.fv=0;P.air=0;P.off=0;link_();}
       F e=ez(7),f[]={-SAL,clamp(SF.vy*.05,-.4,.5),CAL};norm(f);F N[]={.25,1,.1};norm(N);FOR(i,3){SF.fw[i]+=(f[i]-SF.fw[i])*e;SF.n[i]+=(N[i]-SF.n[i])*e;}
     }else{
@@ -78,7 +76,7 @@ static void surfMove(F dt){DT_=dt;lapSync();F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp
       if(!P.fall&&(a>=1||(a>.86&&!brk&&!cov))&&th>.15&&(P.jb>0||(jp&&P.ch>.12&&a>=1))&&!cov){F ch=P.jb>0?P.jc:P.ch;go=1;SF.vy=3.6+vu*.62+ch*(2.5+.35*UP_[1])+(q[2]>.5&&!brk?.8:0)+(SC.on?.8:0);}
       else if(rel&&!cov&&!P.fall&&SF.gt>.5&&(!brk||a>.6)){go=2;SF.vy=2.6+P.jc*2.4;}
       if(go){F o[2],yl=0;a=mn(a,1);wat(&c,a,o);SF.X=o[0]+SF.ox;SF.y=o[1]+SF.oy+.05;F e=.42*c.H,Tf=(SF.vy+sqrt(SF.vy*SF.vy+2*G*mx(.2,SF.y-e)))/G;SF.vX=((go==1?.62:.5)*SE.H-SF.X)/Tf;if(SF.vX<0)SF.vX=0;SF.vz=V*(go==1?1.08:.98);if(!P.kept&&!P.press)link_();
-        ev(E_JUMP,P.jc,0,0,0);P.fl=go==2;P.ch0=P.jc;P.held=in.t;pressOff();P.kept=0;P.ch=P.jb=0;P.air=.01;P.off=9;P.airB=CB.base;SF.hi=fabs(sy)>.35;P.spin=P.flip=P.sv=P.fv=0;if(fabs(sx)>.25)P.sv=sx*(1.5+P.ch0*3);spr_(go==1?34:12,6,4,1.6);SF.gt=0;}
+        ev(E_JUMP,P.jc,0,0,0);P.fl=go==2;P.ch0=P.jc;P.held=in.t;pressOff();P.kept=0;P.ch=P.jb=0;P.air=.01;P.off=9;P.airB=CB.base;P.spin=P.flip=P.sv=P.fv=0;if(fabs(sx)>.25)P.sv=sx*(1.5+P.ch0*3);spr_(go==1?34:12,6,4,1.6);SF.gt=0;}
       else{
         if(a>=1){a=1;if(th>0){if(th>.4&&!brk&&!P.fall){spr_(30,6.5,6,1.8);if(th>.5)SF.top=mx(SF.top,th);}SF.th=th=mn(th,.25);SF.om=mn(SF.om,-rate);}}
         // what the turns are called
