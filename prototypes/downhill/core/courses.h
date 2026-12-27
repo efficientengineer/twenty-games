@@ -18,6 +18,8 @@ typedef struct{Sport sp;
   void(*pose)(const void*p,F now); // last word on the pose T_, before it is eased
   void(*light)(F*zen,F*dc); // last word on the light LI, the top of the sky, the colour of the sun's disc
   void(*riv)(int i,Player*z);   // what else the picture of a rival needs
+  F(*ht)(F x,F s);        // the height of the ground where the map is too coarse for it; flat courses only
+  void(*airt)(F dt,F x,F y,int tk,int hit); // Trick in the air; common: grabs
 }Game;
 // slope: metres down per metre along, 0 is flat. lap: metres of a lap; the world itself always repeats after LOOP metres, so LOOP must be a multiple of the lap or the course must not mind (a surf wave)
 static const Game GM_SNOW,GM_SKATE,GM_SURF_,GM_MOTO_,GM_ICE_;static const Game*const GMS[]={&GM_SNOW,&GM_SKATE,&GM_SURF_,&GM_MOTO_,&GM_ICE_};

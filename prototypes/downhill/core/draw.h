@@ -19,14 +19,14 @@ static void railDraw(void){static int got[3];FOR(i,3)if(got[i]!=LT3[i].got){got[
   gprog(G_BOX);u1(U_XT,rlT);vao(V_BOX);dai(TRIS,0,36,nBP);}
 static void hoopDraw(void){F K=hpK();FOR(i,nHO){Hoop*h=HO+i;hpA[i][0]=h->x;hpA[i][1]=h->s;hpA[i][2]=h->y;hpA[i][3]=h->r;hpS[i][0]=h->yaw;hpS[i][1]=h->got;hpS[i][2]=h==hpNx;}
   // the finish: one big ring over the run
-  hpA[nHO][0]=mid(20);hpA[nHO][1]=20;hpA[nHO][2]=bil(B,mid(20),20)+3;hpA[nHO][3]=15;hpS[nHO][0]=hpS[nHO][1]=0;hpS[nHO][2]=1;gprog(G_HOOP);u1(U_HT,hpT);u1(U_HK,K);gsub(B_HA,0,hpA,nHO*16+16);gsub(B_HS,0,hpS,nHO*16+16);vao(V_HOOP);dei(hoopIx,nHO+(rLen&&run&&SC.togo<420&&THM!=T_DIRT&&THM!=T_ICE));}
+  hpA[nHO][0]=mid(20);hpA[nHO][1]=20;hpA[nHO][2]=bil(B,mid(20),20)+3;hpA[nHO][3]=15;hpS[nHO][0]=hpS[nHO][1]=0;hpS[nHO][2]=1;gprog(G_HOOP);u1(U_HT,hpT);u1(U_HK,K);gsub(B_HA,0,hpA,nHO*16+16);gsub(B_HS,0,hpS,nHO*16+16);vao(V_HOOP);dei(hoopIx,nHO+(rLen&&run&&SC.togo<420&&THM<T_CITY));}
 static void inst(int o){FOR(i,5)attr(B_PI,2+i,4,80,o*80+i*16,1);}
 static void hudDraw(F dT);
 static void mBody(const Player*p,const F*q,F rq,F*BM);
 // where a rider stands: on the snow, or level in the air, o says how much of each; and his shadow
 static void bodyM(const Player*p,F o,const F*q,F rq,F*BM){if(CR->sport==MOTO){mBody(p,q,rq,BM);return;}const F*V=p->v;F vv=V[0]*V[0]+V[2]*V[2]+.01,m[]={-V[0]*V[1],vv,V[2]*V[1]};if(p->g.r)norm(m);else{m[0]=p->n[0];m[1]=p->n[1];m[2]=-p->n[2];}
   F n[]={m[0]*(1-o),lerp(m[1],1,o),lerp(m[2],-.1,o)};norm(n);F fw[]={sin(p->a),0,-cos(p->a)},k=dot(fw,n),Fw[3],Rr[3];FOR(i,3)Fw[i]=fw[i]-k*n[i];norm(Fw);crs(Fw,n,Rr);FOR(i,3){BM[i]=Rr[i];BM[4+i]=n[i];BM[8+i]=-Fw[i];}BM[3]=BM[7]=BM[11]=0;BM[12]=q[0];BM[13]=q[1]+.02;BM[14]=q[2];BM[15]=1;{F c=cos(rq),s=sin(rq);FOR(i,3){F x=BM[i*4],z=BM[i*4+2];BM[i*4]=x*c-z*s;BM[i*4+2]=x*s+z*c;}}}
-static void shade(const Player*p,const F*q,F rq,f32*s){F gy=gh(p->x,p->s),al=clamp(p->y-gy,0,30),gx=(gh(p->x-.8,p->s)-gh(p->x+.8,p->s))/1.6,gs=(bil(B,p->x,p->s-.8)-bil(B,p->x,p->s+.8))/1.6+SL,sn[]={gx,1,-gs};norm(sn);F h=p->a+p->spin,s0[]={sin(h),0,-cos(h)},qq=dot(s0,sn),sf[3],sr[3],g=1+al*.05;FOR(i,3)sf[i]=s0[i]-qq*sn[i];norm(sf);crs(sf,sn,sr);
+static void shade(const Player*p,const F*q,F rq,f32*s){F gy=gh(p->x,p->s),al=clamp(p->y-gy,0,30),gx=(gh(p->x-.8,p->s)-gh(p->x+.8,p->s))/1.6,gs=(gh(p->x,p->s-.8)-gh(p->x,p->s+.8))/1.6,sn[]={gx,1,-gs};norm(sn);F h=p->a+p->spin,s0[]={sin(h),0,-cos(h)},qq=dot(s0,sn),sf[3],sr[3],g=1+al*.05;FOR(i,3)sf[i]=s0[i]-qq*sn[i];norm(sf);crs(sf,sn,sr);
   FOR(i,3){s[i]=sr[i]*g*.62;s[4+i]=sn[i];s[8+i]=-sf[i]*g*1.05;}s[3]=s[7]=s[11]=0;s[12]=q[0];s[13]=gy-eye[1]+.14;s[14]=q[2];s[15]=1;rotM(s,rq);s[16]=.03;s[17]=.06;s[18]=.20;s[19]=.72-al*.018;}
 static void draw(F now){F dT=clamp(now-DR.T,0,.05);DR.T=now;Player*p=&P;F as=(F)cw/ch,l=spd();DR.w+=((run?ss(26,44,l):0)-DR.w)*(1-exp(-3*dT));
   for(int a=tkA;a<=tkB;){int m=imod(a,TRH),c=(int)mn(tkB-a+1,TRH-m);trow(2,2,TW,m,c,T2+m*TW);a+=c;}tkB=tkA-1;
@@ -46,11 +46,11 @@ static void draw(F now){F dT=clamp(now-DR.T,0,.05);DR.T=now;Player*p=&P;F as=(F)
   F q[3],rq=bend(p->x,p->y-eye[1],p->s+eye[2],q),px=q[0],pz=q[2],w=-dot(z,q);
   gprog(G_MANY);u1(U_D,!mode?0:w);nearby(&TR_,S0);nearby(&BG_,S0);nearby(&FL_,S0);nearby(&LF_,S0);railDraw();hoopDraw();if(GM->draw)GM->draw();
   if(mode){// the board lies on the snow, or level in the air: eased from one to the other
-    DR.on+=((p->air>.12)-DR.on)*(1-exp(-9*dT));M4 BM;memset(nPC,0,sizeof nPC);static f32 sh_[NRV+1][20];int nS=1;F h=p->a+p->spin;bodyM(p,DR.on,q,rq,BM);
+    DR.on+=((p->air>.12&&!stk)-DR.on)*(1-exp(-9*dT));M4 BM;memset(nPC,0,sizeof nPC);static f32 sh_[NRV+1][20];int nS=1;F h=p->a+p->spin;bodyM(p,DR.on,q,rq,BM);
     int show=!(p->bl&&p->inv>0&&p->inv<1.4&&!p->fall&&run&&md(t*12,2)<.6);if(show)riderDraw(BM,now,p);shade(p,q,rq,sh_[0]);
     // the rivals
-    FOR(i,NRV)rTag[i][2]=0;int n1=nPC[1];if(rLen&&mode==1)FOR(i,NRV){Riv*r=rv+i;F d=r->q-rGo(),e[3];if(d>230||d<-12||(THM==T_DIRT&&d<-1.2&&fabs(r->x-p->x)<1.1))continue;Player z_;memset(&z_,0,sizeof z_);Player*z1=&z_;z1->x=r->x;z1->s=p->s+d;z1->y=r->h-SL*z1->s;z1->a=r->a;z1->air=r->air;z1->spin=r->spin;z1->lean=r->lean;z1->v[0]=r->vx;z1->v[1]=r->hv-SL*r->v;z1->v[2]=r->v;z1->grab=-1;z1->g.v=0;z1->fall=0;if(GM->riv)GM->riv(i,z1);
-      F c=.6;z1->n[0]=gh(r->x-c,z1->s)-gh(r->x+c,z1->s);z1->n[1]=2*c;z1->n[2]=gh(r->x,z1->s-c)-gh(r->x,z1->s+c);norm(z1->n);F rr=bend(z1->x,z1->y-eye[1],z1->s+eye[2],e),ww=-dot(z,e);if(ww<(THM==T_ICE?3.4:1))continue;bodyM(z1,r->on,e,rr,BM);skel(rSk+i);riderDraw(BM,now,z1);skel(rSk+i);shade(z1,e,rr,sh_[nS++]);
+    FOR(i,NRV)rTag[i][2]=0;int n1=nPC[1];if(rLen&&mode==1)FOR(i,NRV){Riv*r=rv+i;F d=r->q-rGo(),e[3];if(d>230||d<-12||(THM==T_DIRT&&d<-1.2&&fabs(r->x-p->x)<1.1))continue;Player z_;memset(&z_,0,sizeof z_);Player*z1=&z_;z1->x=r->x;z1->s=p->s+d;z1->y=r->h-SL*z1->s;z1->a=r->a;z1->air=r->air;z1->spin=r->spin;z1->lean=r->lean;z1->v[0]=r->vx;z1->v[1]=r->hv-SL*r->v;z1->v[2]=r->v;z1->grab=-1;z1->g.v=0;z1->fall=0;if(GM->riv)GM->riv(i,z1);z1->ph=i;
+      F c=.6;z1->n[0]=gh(r->x-c,z1->s)-gh(r->x+c,z1->s);z1->n[1]=2*c;z1->n[2]=gh(r->x,z1->s-c)-gh(r->x,z1->s+c);norm(z1->n);F rr=bend(z1->x,z1->y-eye[1],z1->s+eye[2],e),ww=-dot(z,e);if(ww<(THM==T_ICE?3.4:THM==T_CITY?3.2:1))continue;bodyM(z1,r->on,e,rr,BM);skel(rSk+i);riderDraw(BM,now,z1);skel(rSk+i);shade(z1,e,rr,sh_[nS++]);
       e[1]+=2.35;ww=-dot(z,e);rTag[i][0]=(dot(x,e)*f/as/ww*.5+.5)*vw;rTag[i][1]=(.5-dot(y,e)*f/ww*.5)*vh;rTag[i][2]=ww;}
     int c=0,at_[5];FOR(i,5){at_[i]=c;memcpy(PCa+c*20,PC[i],nPC[i]*80);c+=nPC[i];}memcpy(PCa+c*20,sh_,nS*80);gsub(B_PI,0,PCa,(c+nS)*80);
     gprog(G_PIECE);vao(V_PM);// on the ice all six stay close together: the others get coarser limbs
@@ -58,7 +58,7 @@ static void draw(F now){F dT=clamp(now-DR.T,0,.05);DR.T=now;Player*p=&P;F as=(F)
     if(w>.5){DR.x=dot(x,q)*f/as/w*.5+.5;DR.y=.5-dot(y,q)*f/w*.5;}
     cap(BLEND,1);dmask(0);cap(CULL,0);inst(c);dai(TRIS,PMat[5],60,nS);
     // the burning track: a ribbon of the last places the board has been
-    int sp=(SC.on||(bst>0&&CR->sport!=BLADES))&&run;DR.fire+=(sp-DR.fire)*(1-exp(-(sp?6:2.5)*dT));f32*T=tp_;
+    int sp=(SC.on||(bst>0&&THM!=T_CITY&&CR->sport!=BLADES))&&run;DR.fire+=(sp-DR.fire)*(1-exp(-(sp?6:2.5)*dT));f32*T=tp_;
     if(DR.fire>.02&&run){if(!DR.n||(fabs(p->s-DR.s)>60&&fabs(p->s-DR.s)<LOOP/2)){FOR(i,88){T[i*4]=p->x;T[i*4+1]=p->y+.06;T[i*4+2]=-p->s;T[i*4+3]=0;}DR.n=1;DR.s=p->s;}if(p->s<DR.s-LOOP/2){FOR(i,88){T[i*4+2]+=LOOP;T[i*4+1]+=SL*LOOP;}DR.s-=LOOP;}
       if(hyp(p->s-DR.s,p->x-T[8]*.5-T[12]*.5)>.4){memmove(T+8,T,(44*8-8)*4);DR.s=p->s;}F rx=cos(p->a)*mx(.3,fabs(cos(h-p->a))),rz=sin(p->a)*.5;T[0]=p->x-rx*.26;T[1]=T[5]=p->y+.07;T[2]=-p->s-rz*.3;T[4]=p->x+rx*.26;T[6]=-p->s+rz*.3;FOR(i,44)T[i*8+3]=T[i*8+7]=clamp(1-(p->s+T[i*8+2])/8.5,0,1);
       gprog(G_FIRE);u1(U_FTM,md(now,100));u1(U_FU,DR.fire);gsub(B_FIRE,0,T,sizeof tp_);vao(V_FIRE);da(STRIP,0,88);}else DR.n=0;

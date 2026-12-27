@@ -5,7 +5,7 @@ static const char*GSPC[]={"Skank air","Rude boy","Brass knuckle","Dub drop","Two
 #define RNAME SP->rail
 static void hurt(const char*why);
 static void comboClear(void){memset(&CB,0,(char*)CB.names-(char*)&CB);}
-static void fuel(F x){SC.special=clamp(SC.special+x*(SC.on?.35:1),0,1);if(SC.special>=1&&!SC.on){SC.on=1;F l=spd();if(!l)l=1;F k=1+6/l;push(k);ev(E_SPECIAL,1,0,0,0);}}
+static void fuel(F x){SC.special=clamp(SC.special+x*(SC.on?.35:1),0,1);if(SC.special>=1&&!SC.on){SC.on=1;F l=spd();if(!l)l=1;F k=1+(THM==T_CITY?2:6)/l;push(k);ev(E_SPECIAL,1,0,0,0);}}
 static int isHoop(int n){const char*s=NM[n];return s[0]=='H'&&s[1]=='o'&&s[2]=='o';}
 // repeats of a trick in one run are worth less; the multiplier always grows. Gives back 1 when it counted, the factor is in lastF
 static int addTrick(int n,F pts,int mult,int sp,int fresh){lastF=0;if(P.fall)return 0;int k=(int)ST[n];F f=fresh?1:STALE[k<4?k:4];ST[n]=k+1;pts=rnd0(pts*f);if(!CB.live)CB.d0=P.d;CB.live=1;CB.base+=pts;int c=0;FOR(i,CB.nn)c+=CB.names[i]==n;CB.mult+=!fresh&&CB.mult&&c>2?0:mult;
@@ -45,6 +45,7 @@ static void trickStep(F dt,F x,F y,int tk){int hit=tk&&!P.tp;P.tp=tk;P.tb=hit?.3
     // a tap on the rail changes the slide; every change shakes the balance
     if(hit&&P.g.t>.25&&P.g.n<4){int s=y<-.4?(fabs(x)>.5?4:3):y>.4?2:fabs(x)>.5?1:0;if(s==P.g.style)s=s?0:1;P.g.style=s;P.g.n++;P.balV+=(P.bal>0?1:-1)*(.7+.3*P.g.n);P.g.f=trickSw(RNAME[s],RPTS[s],1);}
     if(tip(dt,x*mn(1,.3+P.g.t*1.4),(P.g.t<.3?.6:1.6)+1.3*P.g.t+.12*CB.gT)){hurt("Slipped off");return;}}
+  else if(P.air>.06&&GM->airt)GM->airt(dt,x,y,tk,hit);
   else if(P.air>.06){
     if(P.grab>=0){if(!tk)grabOff();else{P.grabT+=dt;if(!P.grabF&&P.grabT<.14)P.grab=pick(x,y);if(!P.grabF&&P.grabT>.16){int s=SC.on;P.spc=s;P.grabF=trick(s?GSPC[P.grab]:GRAB[P.grab],s?600:120,1,s);}else if(P.grabF)grow(dt*(P.grabT<1?300:100)*P.grabF*(SC.on?2:1));}}
     // pressed just above the snow it is meant for the landing, not for a grab

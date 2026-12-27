@@ -33,10 +33,10 @@ const [audio,thud,SFX]=(()=>{
   // wind and edge follow the ride twenty times a second
   const step=()=>{if(c.state!=='running')return;const T=c.currentTime,on=typeof run!=='undefined'&&run&&typeof P==='object'&&P,set=(p,v,k=.06)=>p.setTargetAtTime(v,T,k);
     if(!on){if(wet!==0){wet=0;if(X.eg)set(X.eg.gain,0,.08);set(X.wg.gain,0,.15);set(X.cg.gain,0,.05);if(gr)grind(0)}return}wet=1;
-    const v=P.v,l=Math.hypot(v[0],v[1],v[2]),q=Math.min(1,l/45),air=P.air>.12,rail=P.grind!=null&&P.grind!==false;
-    set(X.wf.frequency,280+l*17+(air?250:0),.12);set(X.wg.gain,(.02+q*q*.2)*(air?1.35:1),.12);
+    const v=P.v,l=Math.hypot(v[0],v[1],v[2]),sk_=C.sport(CO_)===1,q=Math.min(1,l/(sk_?16:45)),air=P.air>.12,rail=P.grind!=null&&P.grind!==false;
+    set(X.wf.frequency,280+l*17+(air?250:0),.12);set(X.wg.gain,(.02+q*q*(sk_?.05:.2))*(air?1.35:1),.12);
     let d=Math.atan2(v[0],v[2])-P.a;d=Math.abs(sin(d));const e=Math.min(1,Math.abs(P.lean||0)*.55+d*1.8+(P.press?.25:0));
-    const sp=C.sport(CO_),[f0,f1,g0]=[[650,26,.05],[950,34,.13],[330,14,.12],[240,10,.06],[2300,40,.05]][sp];set(X.cf.frequency,f0+l*f1+e*1500);set(X.cg.gain,air||rail||P.fall>0?0:q*(g0+e*.2),air?.012:.05);
+    const sp=C.sport(CO_),[f0,f1,g0]=[[650,26,.05],[700,60,.10],[330,14,.12],[240,10,.06],[2300,40,.05]][sp];set(X.cf.frequency,f0+l*f1+e*1500);set(X.cg.gain,air||rail||P.fall>0?0:q*(g0+e*.2),air?.012:.05);
     // the engine: two tones at the revs the ride gives, up through the gears and free in the air; the gas opens it
     if(sp===3){if(!X.eg){X.eg=G(0,SND.fx);X.ef=c.createBiquadFilter();X.ef.type='lowpass';X.ef.connect(X.eg);X.eo=[['sawtooth',1],['square',.5]].map(([t,k])=>{const o=c.createOscillator();o.type=t;o.start();o.connect(G(.5,X.ef));o.k=k;return o})}const r=SN[9],y=SN[10];for(const o of X.eo)set(o.frequency,(24+72*r)*o.k*2,.035);set(X.ef.frequency,300+500*r+900*y*r,.04);set(X.eg.gain,P.fall>0?.03:.05+.045*y,.05)}else if(X.eg)set(X.eg.gain,0,.05);
     if(gr){if(P.grind===null||P.grind===0)grind(0);else{set(gr.s.playbackRate,(.82+q*.4)*key());set(gr.g.gain,(gr.k==='log'?.32:.18)*(.55+q*.6))}}};
@@ -53,7 +53,7 @@ const [audio,thud,SFX]=(()=>{
   const seats=()=>{for(const k in CR)for(const i of CR[k]){const f='crowd-'+k+'-'+i;raw[f]=fetch('music/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}for(const f in raw)raw[f].then(a=>a&&c.decodeAudioData(a)).then(b=>{if(b)B[f]=b}).catch(()=>{})};
   const crowd=k=>{if(!SND||c.currentTime<hush)return;const L=CR[k].filter(i=>B['crowd-'+k+'-'+i]&&i!==said[k]);if(!L.length)return;const i=said[k]=L[Math.random()*L.length|0],r=.96+Math.random()*.08,f='crowd-'+k+'-'+i;n=Math.min(n,8);if(hit(f,.8+Math.random()*.25,r,c.currentTime+.12))hush=c.currentTime+.12+B[f].duration/r};
   const F={thud:boom,grind,
-    jump:p=>{hit('snow',.16+.2*p,1.5);hit('thump',.12+.25*p,1.9)},
+    jump:p=>{if(C.sport(CO_)===1)hit('wood',.55,.62);else hit('snow',.16+.2*p,1.5);hit('thump',.12+.25*p,1.9)},
     land:e=>{const v=Math.min(1,Math.abs(e.vn||4)/16+Math.min(.3,(e.air||0)*.12));boom(v*.45);if(e.clean){hit('bell',.2);hit('bell',.17,1.5,c.currentTime+.05)}},
     trick:m=>hit('pan',.13,nt(Math.min(12,m||1))),
     first:()=>{hit('rise',.3,1.5);for(const [q,r] of [[0,1],[3,1.26],[6,1.5]])hit('stab',.36,r,c.currentTime+.35+q*six());hit('bell',.25,2,c.currentTime+.35+6*six())},
