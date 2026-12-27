@@ -44,7 +44,7 @@ static void ride_(F dt){F*v=P.v;needle(dt);
     if(!P.g.r){
       if(P.inv<=0)FOR(i,nTree){Tree*q=trees+i;F dx=fabs(q->x-P.x);if(dx>4)continue;F ds=fabs(wr(q->s-P.s));if(dx<.75*q->k&&ds<.8*q->k&&P.y-(q->y-SL*(P.s+wr(q->s-P.s)))<5*q->k){bump();break;}else if(P.tree!=i&&gap<.35&&dx<2.7&&ds<.4&&v[2]>22){P.tree=i;trick("Close shave",150,1,0);}}
       if(gap<.35&&!P.fall){F l=spd();
-        if(P.press)P.a+=(P.bal*1.5+sx*.35)/(1+l*.012)*dt;else P.a+=sx*(SP->turn+.16*UP_[2])/(1+l*.021)*dt;P.a=clamp(P.a,-1.3,1.3);if(!sx||P.press)P.a*=exp(-.4*dt);{F o=fabs(P.x)-half(P.s)+(THM==T_ICE?3:0);if(o>0&&P.a*P.x>-.35*fabs(P.x)&&pinch(P.s)<.05)P.a-=sgn(P.x)*mn(2.6,o*.45)*dt;}if(!SC.b1st&&P.d<115){F o=P.x-mid(P.s);P.a-=sgn(o)*ss(5,14,fabs(o))*4*dt;}
+        if(P.press)P.a+=(P.bal*1.5+sx*.35)/(1+l*.012)*dt;else P.a+=sx*(SP->turn+.16*UP_[2])/(1+l*.021)*dt;P.a=clamp(P.a,-1.3,1.3);if(!sx||P.press)P.a*=exp(-.4*dt);{F o=fabs(P.x)-half(P.s);if(o>0&&P.a*P.x>-.35*fabs(P.x)&&pinch(P.s)<.05)P.a-=sgn(P.x)*mn(2.6,o*.45)*dt;}if(!SC.b1st&&P.d<115){F o=P.x-mid(P.s);P.a-=sgn(o)*ss(5,14,fabs(o))*4*dt;}
         F f[3]={sin(P.a),0,cos(P.a)},k=(f[0]*n[0]+f[2]*n[2])/n[1];f[1]=-k;norm(f);F g=v[0]*f[0]+v[1]*f[1]+v[2]*f[2],r0=v[0]-g*f[0],r1=v[1]-g*f[1],r2=v[2]-g*f[2],rl=hyp3(r0,r1,r2),c=1-exp(-SP->grip*dt),kp=g+rl*c*.65*(g?sgn(g):1);v[0]=f[0]*kp+r0*(1-c);v[1]=f[1]*kp+r1*(1-c);v[2]=f[2]*kp+r2*(1-c);
         // from one edge to the other: the turn gives its pressure back as speed
         if(sx*P.cv<-.05){if(fabs(P.cv)>.25&&l<38)push(1+SP->pump*fabs(P.cv)/l);P.cv=0;}P.cv=clamp(P.cv+sx*dt*1.4,-1,1);if(!sx)P.cv*=1-dt;

@@ -66,6 +66,8 @@ static const Kit K_MAST[]={{0,110,0,6,220,6,BLK},{0,220,0,8,34,60,BLK},{5,212,7,
  K_SHIP[]={{0,40,0,260,180,1160,BLU},{0,-40,0,264,60,1164,RED},{0,136,0,264,12,1164,WHI},{0,240,400,200,220,180,WHI},{0,200,308,172,22,4,BLK},{0,260,308,172,22,4,BLK},{0,320,308,172,22,4,BLK},{0,400,440,68,120,68,ORA},{60,176,-480,100,72,160,YEL},{-60,176,-480,100,72,160,ORA},{60,202,-300,100,124,160,ORA},{-60,202,-300,100,124,160,GRY},{60,176,-120,100,72,160,YEL+16},{60,202,60,100,124,160,ORA+16}};
 static void kit(const Kit*t,int n){FOR(i,n){const short*q=t[i];FOR(e,4)if(!(e&1&&!(q[6]&16))&&!(e&2&&!(q[6]&32)))cube((e&1?-q[0]:q[0])*.05,q[1]*.05,(e&2?-q[2]:q[2])*.05,q[3]*.05,q[4]*.05,q[5]*.05,HUE[q[6]&15]);}}
 #define KIT(k) kit(k,NEL(k))
+// a thin sheet seen from both sides
+static void leaf(F x,F y,F w,F h,const F*c){F A[]={x-w,y-h,0},D[]={x+w,y-h,0},E[]={x+w,y+h,0},H[]={x-w,y+h,0};tri(A,D,E,c);tri(A,E,H,c);tri(A,E,D,c);tri(A,H,E,c);}
 static void iceMesh(void){TR_.c=BG_.c=FL_.c=LF_.c=0;int tw=CR->day0<0;ribbon();const F*w2=HUE[ROF];
   // houses, the length of one apart
   sN=0;PUTS F hl=tw?8.2:12.4;{F d=tw?9:2.5,z=hl/2;cube(d/2,0,0,d,2,hl,HUE[WAL]);if(tw){F A[]={0,1,-z},D[]={0,1,z},E[]={0,5.4,0};tri(A,D,E,HUE[WAL]);FOR(e,2){F g=(z+.3)*(e?1:-1),A2[]={-.4,.96,g},E2[]={-.4,5.6,0},A3[]={d,.96,g},E3[]={d,5.6,0};tri(A2,E2,E3,w2);tri(A2,E3,A3,w2);}cube(d*.4,4.2,z*.5,1,3.4,.9,w2);}}
@@ -76,7 +78,7 @@ static void iceMesh(void){TR_.c=BG_.c=FL_.c=LF_.c=0;int tw=CR->day0<0;ribbon();c
   sN=0;PUTS KIT(K_GATE);FOR(e,2)FOR(i,14){F x=i-6.5,z=e?.55:-.55;int m=i>3&&i<10;cube(x,6.45,z,1,1.7,.1,HUE[m?BLK:i&1?ORA:WHI]);if(m)cube(x,6.45,z*1.12,.62,.9-(i&1)*.3,.05,HUE[YEL]);if(i%2)cube(x,5.32,z,.3,.14,.3,HUE[LMP]);}
   FOR(e,2){put(0,20+e*ILAP*C_);FOR(i,nSec){Sec*q=SC2+i;if(q->k!='L'&&q->k!='S'&&q->k!='R')put(0,q->s+lipAt(q)-1.5+e*ILAP*C_);}}MANY(&FL_,3);
   // lights on wires over the street; by day flags
-  sN=0;PUTS FOR(i,24){F x=(i-11.5)*.86,q=x/10,y=7.6-1.5*(1-q*q);cube(x,y+.2,0,.88,.03,.03,HUE[BLK]);if(tw)cube(x,y+.06,0,.17,.2,.17,HUE[WRM]);else{F A[]={x-.3,y+.2,0},D[]={x+.3,y+.2,0},E[]={x,y-.5,0};const F*c=HUE[i%4==3?BLU:ORA+i%4*(i%4>1?1:2)];tri(A,D,E,c);tri(A,E,D,c);}}if(!tw)FOR(e,2)cube(e?10:-10,3.6,0,.2,8,.2,HUE[GRY]);
+  sN=0;PUTS FOR(i,24){F x=(i-11.5)*.86,q=x/10,y=7.6-1.5*(1-q*q);leaf(x,y+.2,.44,.02,HUE[BLK]);if(tw)leaf(x,y+.06,.09,.1,HUE[WRM]);else{F A[]={x-.3,y+.2,0},D[]={x+.3,y+.2,0},E[]={x,y-.5,0};const F*c=HUE[i%4==3?BLU:ORA+i%4*(i%4>1?1:2)];tri(A,D,E,c);tri(A,E,D,c);}}if(!tw)FOR(e,2)cube(e?10:-10,3.6,0,.2,8,.2,HUE[GRY]);
   for(F s=34;s<LOOP;s+=ILAP*C_/36){f32*q=IL[(int)(md(s,ILAP*C_)/C_)];if(fabs(irow(IK,s))<.03&&q[0]>6&&q[1]>6)put(0,s);}MANY(&TR_,4);
   // the big thing: a gate of the old town wall over the track, or a harbour crane that carries a container across it
   sN=0;PUTS if(tw){FOR(e,2){int a=sN;cone(-2,14,3.2,3,10,HUE[STO]);cone(12,6,3.7,0,10,HUE[RED]);for(int i=a;i<sN;i+=9)SC_[i]+=e?10.6:-10.6;}KIT(K_WALL);}else KIT(K_CRANE);

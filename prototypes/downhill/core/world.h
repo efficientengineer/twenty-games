@@ -79,10 +79,10 @@ static void sections(void){const char*p=CR->s;nSec=0;F s=0;while(*p){while(*p=='
 static void world(void){sd=11+crI*37;nRamp=nTree=nWall=nNDL=nBend=NPF=0;memset(RQ,255,sizeof RQ);sections();
   FOR(i,nSec){Sec*q=SC2+i;F a=q->s,l=q->l,m=a+l/2;knot(a,0);if(q->k=='J'){F z=q->a+1;knot(a+LIP,1+z*.5);if(l>120)knot(a+LIP+48+z*8,-1-z*.6);}if(q->k=='T'){F*b=BENDS[nBend++];b[0]=a;b[1]=a+l;b[2]=q->a;}if(q->k=='P')knot(m,-1.5);if(q->k=='C'){NDL[nNDL++]=a+185;knot(a+150,1);knot(a+185,1.5);knot(a+255,-1);}}
   FOR(i,R)HE[i+1]=HE[i]+kap((i+.5)*C_)*C_;FOR(i,4096)perm[i]=gen();FOR(i,NPF){F a=pfD(i-1),b=pfD(i);PM0[i]=a*b<=0?0:2*a*b/(a+b);}
-  // the ground between the features. Snow and sand rise at the sides, the town stands on the banks of a channel, a wave runs along both sides on the sea, the ice has walls
+  // the ground between the features. Snow and sand rise at the sides, the town stands on the banks of a channel, a wave runs along both sides on the sea
   FOR(j,R){F s=j*C_,z=prof(s),w=half(s),pn=pinch(s),kb=kap(s)*11;FOR(i,W){F x=i*C_-HW,d=fabs(x)-w,h=z-kb*clamp(x,-w-4,w+4);F n=vn(x,s,60,0)*1.5+vn(x,s,19,1)*.28,q=mx(0,d+10),rise=q<30?q*q*.022:19.8+(q-30)*1.3;
     if(THM==T_CITY){h+=n*.35;rise=mn(rise*1.3,9+q*.06);}else if(THM==T_SEA){h+=n;F big=x*sgn(sin(TAU*3*s/LOOP)+.2)>0?1:.62,e=(q-24)/13;rise=17*big*(q<24?exp(-e*e*1.6)-.0077:exp(-e*e*.8))+vn(x,s,13,2)*ss(6,26,q)*1.1;}
-    else{h+=THM==T_ICE?n*.4:n;rise+=vn(x,s,9,2)*ss(8,20,q)*1.8;}h+=rise;
+    else{h+=n;rise+=vn(x,s,9,2)*ss(8,20,q)*1.8;}h+=rise;
     if(pn>0){F e=fabs(x);h+=pn*(24*ss(4,17,e)+vn(x,s,8,5)*3*ss(6,16,e));}B[j*W+i]=h;}}
   F o=lane();FOR(i,nSec){Sec*q=SC2+i;F a=q->s,l=q->l,m=a+l/2,e=a+l;int z=q->a;switch(q->k){
     case'S':if(z)rollers(47,0,z,9);break;
@@ -91,10 +91,9 @@ static void world(void){sd=11+crI*37;nRamp=nTree=nWall=nNDL=nBend=NPF=0;memset(R
     case'P':pipe(m,z*(CR->hw-20),l-20,q->b?q->b:12.5,CR->hw>30?4.2:3.2);break;
     case'H':sides(a+4,e-4,4.4);if(z==1)bumps(m,0,l*.7,22);else if(z==3)spine(m,0,l*.7,9,4.2);else if(z==4)waves(m,l*.7,1.3,17);break;
     case'W':waves(m,l-6,z*.1,q->b);break;case'X':drop(a+l*.55,z*.1);break;case'M':bumps(m,0,l*.8,CR->hw*.6);break;}}
-  if(THM==T_ICE)FOR(i,14){F a=i*LOOP/14,b=a+LOOP/14+14;if(pinch(a)<.02&&pinch(b)<.02&&pinch(a+LOOP/28)<.02)sides(a,b,3.6);}
   // the chasms go right across, with a lip at the front and a far side a little lower
   FOR(z,nNDL){F l=rnd0(NDL[z]/C_)*C_;NDL[z]=l;PUT(0,l-9,HW,9.1)F t=(v+9)/18;if(t>1.001)continue;F e=1-ss(5,10,fabs(u));B[k]+=2.2*t*t*e;paint(k,mn((6.2-fabs(u))*.36,t*5));END_ PUT(0,l+CHL/2,HW,CHL/2-.7){F e=mn(v+CHL/2,CHL/2-v);B[k]=mn(B[k],prof(l))-(34+vn(u,l+v,14,6)*5)*(.8+.2*ss(0,12,e));}END_}
-  int N=THM==T_SEA?90:THM==T_DIRT||THM==T_ICE?300:THM==T_CITY?150:520;F lo=THM==T_SEA?6:THM==T_ICE?12:THM==T_CITY?5:1;
+  int N=THM==T_SEA?90:THM==T_DIRT?300:THM==T_CITY?150:520;F lo=THM==T_SEA?6:THM==T_CITY?5:1;
   for(int i=0;i<4000&&nTree<N;i++){F s=gen()*LOOP,x=(gen()-.5)*2*(HW-1),d=fabs(x)-half(s);if(d>lo&&(THM==T_SEA||THM==T_CITY||vn(x,s,30,4)>-.35)&&pinch(s)<.05){F k=.8+gen()*.8;trees[nTree++]=(Tree){x,s,k,0};}}
   FOR(i,nTree){trees[i].s=md(trees[i].s,LOOP);trees[i].y=bil(B,trees[i].x,trees[i].s);}
   for(int i=1;i<nTree;i++){Tree q=trees[i];int j=i;while(j&&trees[j-1].s>q.s){trees[j]=trees[j-1];j--;}trees[j]=q;}FOR(k,W*R)if(RQ[k]==255)RQ[k]=90;}

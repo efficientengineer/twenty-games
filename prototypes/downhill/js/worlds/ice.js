@@ -1,14 +1,18 @@
 // ---- the ice track: three programs of its own. 0 the solid part of the ribbon (ice, boards, ground), 1 what has holes (glass, people), 2 the houses or stacks of containers behind. w: metres to the side and along, what it is, a measure of its own (height on a wall, -1..1 across the ice)
-{const V=LIT+BND+`uniform float so;layout(location=0)in vec4 a;layout(location=1)in vec3 b;out vec3 r;out vec4 w;out vec4 q;void main(){float s=a.z+so,ds=s+eye.z,t=bc(ds).z;r=bd(a.x,a.y-q0.x*s-eye.y,ds);w=vec4(a.x,s,b.xy);q=vec4(cos(t),sin(t),a.w,b.z);gl_Position=VP*vec4(r,1.);}`,
+// the words on the boards, in letters of four by five dots, a hex figure to a row from the top
+{const FT={S:'78e1e',K:'9aca9',A:'69f99',B:'e9e9e',R:'e9ea9',U:'99996',D:'e999e',E:'f8e8f',T:'e4444',O:'69996',X:'99699',N:'9dbb9',H:'99f99',F:'f8e88',P:'e9e88',G:'78b97'},WD='SKA BRASS RUDE TUBA HORNS OFFBEAT SKANK UPBEAT SAX UPSTROKE'.split(' '),
+GLS=`const int WL[${WD.length}]=int[](${WD.map(w=>w.length)}),GL[${WD.length*8}]=int[](${WD.map(w=>[...w.padEnd(8)].map(c=>parseInt(FT[c]||0,16)))});
+`,V=LIT+BND+`uniform float so;layout(location=0)in vec4 a;layout(location=1)in vec3 b;out vec3 r;out vec4 w;out vec4 q;void main(){float s=a.z+so,ds=s+eye.z,t=bc(ds).z;r=bd(a.x,a.y-q0.x*s-eye.y,ds);w=vec4(a.x,s,b.xy);q=vec4(cos(t),sin(t),a.w,b.z);gl_Position=VP*vec4(r,1.);}`,
 H=LIT+FOG+`float h1(float n){return fract(sin(n*91.345+4.1)*47453.5);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=p-i;f*=f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
 float bx(vec2 p,vec2 a,vec2 b,vec2 f){vec2 u=smoothstep(a-f,a+f,p)*(1.-smoothstep(b-f,b+f,p));return u.x*u.y;}
 // pools of light under the masts, one every 35 m
 vec3 pool(float s){return lamp*vec3(1.,.96,.86)*(.62+.38*cos((s-17.)*.17952));}
-`,L=H+`uniform sampler2D TT;in vec3 r;in vec4 w;in vec4 q;out vec4 o;
+`,L=H+GLS+`uniform sampler2D TT;in vec3 r;in vec4 w;in vec4 q;out vec4 o;
 // the boards: panels like those of sponsors, and arrows on the outside of a sharp bend
 vec3 bdp(float s,float y,float sd,float k,float f){float i=floor(s/5.),u=fract(s/5.),h=h1(i+sd*7.),e=max(f,.01);vec3 a=h<.25?vec3(1.,.27,.07):h<.5?vec3(.96):h<.7?vec3(.08,.09,.14):h<.86?vec3(1.,.78,.08):vec3(.05,.42,.72),z=h<.25||h>.7?vec3(.06,.06,.09):h<.5?vec3(.92,.16,.08):vec3(1.,.97,.92);
- float g=u*9.-1.,c=floor(g),x=fract(g),t=c<0.||c>6.?0.:step(.14,x)*(1.-step(.86,x))*bx(vec2(.5,y),vec2(0.,.36),vec2(1.,.84),vec2(.1,e))*(1.-step(.5,h1(c+i*9.))*bx(vec2(x,y),vec2(.40,.48),vec2(.62,1.),vec2(.02,e))*(1.-step(.75,h1(c*3.+i)))-step(.6,h1(c+i*5.))*bx(vec2(x,y),vec2(.40,.2),vec2(.9,.58),vec2(.02,e)));
- vec3 c1=mix(a,z,clamp(t,0.,1.)*(1.-smoothstep(.1,.5,f)));if(k*sd<-.026){float v=fract((s+abs(y-.58)*1.5)/2.);c1=mix(vec3(.07,.07,.09),vec3(1.,.80,.05),smoothstep(.0,.03+f*.5,v)*(1.-smoothstep(.5,.53+f*.5,v)));}
+ // one word to a panel, read forwards from the ice on both sides
+ int n=int(h1(i*3.7+sd)*${WD.length}.),m=WL[n];float cw=min(.2,4.4/float(m*5)),g=(.5-sd*(u-.5))*5./cw-2.5/cw+float(m*5)*.5-.5,x=floor(g),yy=floor((y-.24)/.14);int k5=int(x)/5,cx=int(x)-k5*5;float t=g>=0.&&k5<m&&cx<4&&yy>=0.&&yy<5.?float(GL[n*8+k5]>>(int(yy)*4+3-cx)&1):0.;
+ vec3 c1=mix(a,z,clamp(t,0.,1.)*(1.-smoothstep(.15,.6,f)));if(k*sd<-.026){float v=fract((s+abs(y-.58)*1.5)/2.);c1=mix(vec3(.07,.07,.09),vec3(1.,.80,.05),smoothstep(.0,.03+f*.5,v)*(1.-smoothstep(.5,.53+f*.5,v)));}
  c1=mix(vec3(1.,.80,.08),c1,smoothstep(.13,.13+e,y));return mix(c1,vec3(.06,.12,.45),smoothstep(1.02,1.02+e,y));}
 void main(){float l=length(r),m=w.z,sd=sign(w.x);vec3 c,em=vec3(0.),n=vec3(0.,1.,0.),v=r/l;vec2 fw=fwidth(w.xy)+.002;
 if(m<.5){n=normalize(vec3(0.,1.,q.z*-1.+q0.x));n=vec3(-n.z*q.y,n.y,n.z*q.x);float near=1.-smoothstep(12.,70.,l),a=ns(w.xy*vec2(.7,.16)),sc=near>0.?(smoothstep(.80,.95,ns(vec2(w.x*14.+sin(w.y*.21)*9.,w.y*.23)))+smoothstep(.82,.95,ns(vec2(w.x*11.-sin(w.y*.16+2.)*12.,w.y*.19))))*near:0.;

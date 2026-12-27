@@ -10,7 +10,7 @@ static void rotM(f32*m,F q){F c=cos(q),s=sin(q);FOR(i,3){F x=m[i*4],z=m[i*4+2];m
 static void mix3(const F*a,const F*b,F k,F*o){FOR(i,3)o[i]=lerp(a[i],b[i],k);}
 static int seen(Blk*k,int r0){int a=k->a+r0,b=k->b+r0;F lo=1e9,hi=-1e9;for(int j=(int)floor(a/16.);j*16<b;j++){int i=(imod(j,R/16)*8+k->q)*2;lo=mn(lo,HB[i]);hi=mx(hi,HB[i+1]);}F x0=k->q*16*C_-HW-3,x1=x0+16*C_+6;int o=15;f32*M=VM;FOR(i,12){F d=lerp(a,b,(i>>2)/2.)*C_+eye[2],q[3];bend(i&1?x1:x0,(i&2?hi:lo)-SL*(d-eye[2])-eye[1],d,q);F x=q[0],y=q[1],z=q[2],X=M[0]*x+M[4]*y+M[8]*z,Y=M[1]*x+M[5]*y+M[9]*z,w=M[3]*x+M[7]*y+M[11]*z;o&=(X<-w?1:0)|(X>w?2:0)|(Y<-w?4:0)|(Y>w?8:0);}return!o;}
 static void ground(Grid*g,int r0){vao(g->v);int o=0,n=0;FOR(i,g->nk){Blk*k=g->k+i;if(!seen(k,r0))continue;if(n&&k->o==o+n)n+=k->n;else{if(n)de(n,o*2);o=k->o;n=k->n;}}if(n)de(n,o*2);}
-static void nearby(Many*q,F S0){F s=md(S0-14,LOOP);int a=0,b=q->c;while(a<b){int m=(a+b)>>1;if(q->S[m]<s)a=m+1;else b=m;}int e=a;while(e<q->c&&q->S[e]<s+424)e++;if(e==a)return;vao(q->v);attr(q->bi,3,4,0,a*16,1);if(q->be>=0)attr(q->be,4,2,0,a*8,1);dai(TRIS,0,q->n,e-a);}
+static void nearby(Many*q,F S0){F s=md(S0-14,LOOP);int a=0,b=q->c;while(a<b){int m=(a+b)>>1;if(q->S[m]<s)a=m+1;else b=m;}int e=a;while(e<q->c&&q->S[e]<s+(THM==T_ICE?300:424))e++;if(e==a)return;vao(q->v);attr(q->bi,3,4,0,a*16,1);if(q->be>=0)attr(q->be,4,2,0,a*8,1);dai(TRIS,0,q->n,e-a);}
 static void railDraw(void){static int got[3];FOR(i,3)if(got[i]!=LT3[i].got){got[i]^=1;int a=LN[i][0],n=LN[i][1];FOR(j,n)BP_[a+j][3]=got[i]?-1:j<n-1?2:3;gsub(B_BP,a*16,BP_+a,n*16);}
   gprog(G_RAIL);u1(U_RT,rlT);vao(V_TUBE);F S=-eye[2];int o=0,n=0;
 #define PUT_ if(n){attr(B_RA,1,4,0,o*16,1);attr(B_RD,2,4,0,o*16,1);dei(tubeIx,n);}
@@ -47,11 +47,12 @@ static void draw(F now){F dT=clamp(now-DR.T,0,.05);DR.T=now;Player*p=&P;F as=(F)
     DR.on+=((p->air>.12)-DR.on)*(1-exp(-9*dT));M4 BM;memset(nPC,0,sizeof nPC);static f32 sh_[NRV+1][20];int nS=1;F h=p->a+p->spin;bodyM(p,DR.on,q,rq,BM);
     int show=!(p->bl&&p->inv>0&&p->inv<1.4&&!p->fall&&run&&md(t*12,2)<.6);if(show)riderDraw(BM,now,p);shade(p,q,rq,sh_[0]);
     // the rivals
-    FOR(i,NRV)rTag[i][2]=0;if(rLen&&mode==1)FOR(i,NRV){Riv*r=rv+i;F d=r->q-rGo(),e[3];if(d>230||d<-12)continue;Player z_;memset(&z_,0,sizeof z_);Player*z1=&z_;z1->x=r->x;z1->s=p->s+d;z1->y=r->h-SL*z1->s;z1->a=r->a;z1->air=r->air;z1->spin=r->spin;z1->lean=r->lean;z1->v[0]=r->vx;z1->v[1]=r->hv-SL*r->v;z1->v[2]=r->v;z1->grab=-1;z1->g.v=0;z1->fall=0;
+    FOR(i,NRV)rTag[i][2]=0;int n1=nPC[1];if(rLen&&mode==1)FOR(i,NRV){Riv*r=rv+i;F d=r->q-rGo(),e[3];if(d>230||d<-12)continue;Player z_;memset(&z_,0,sizeof z_);Player*z1=&z_;z1->x=r->x;z1->s=p->s+d;z1->y=r->h-SL*z1->s;z1->a=r->a;z1->air=r->air;z1->spin=r->spin;z1->lean=r->lean;z1->v[0]=r->vx;z1->v[1]=r->hv-SL*r->v;z1->v[2]=r->v;z1->grab=-1;z1->g.v=0;z1->fall=0;
       F c=.6;z1->n[0]=gh(r->x-c,z1->s)-gh(r->x+c,z1->s);z1->n[1]=2*c;z1->n[2]=gh(r->x,z1->s-c)-gh(r->x,z1->s+c);norm(z1->n);F rr=bend(z1->x,z1->y-eye[1],z1->s+eye[2],e),ww=-dot(z,e);if(ww<(THM==T_ICE?3.4:1))continue;bodyM(z1,r->on,e,rr,BM);skel(rSk+i);riderDraw(BM,now,z1);skel(rSk+i);shade(z1,e,rr,sh_[nS++]);
       e[1]+=2.35;ww=-dot(z,e);rTag[i][0]=(dot(x,e)*f/as/ww*.5+.5)*vw;rTag[i][1]=(.5-dot(y,e)*f/ww*.5)*vh;rTag[i][2]=ww;}
     int c=0,at_[5];FOR(i,5){at_[i]=c;memcpy(PCa+c*20,PC[i],nPC[i]*80);c+=nPC[i];}memcpy(PCa+c*20,sh_,nS*80);gsub(B_PI,0,PCa,(c+nS)*80);
-    gprog(G_PIECE);vao(V_PM);FOR(i,5)if(nPC[i]){inst(at_[i]);dai(TRIS,PMat[i],PMat[i+1]-PMat[i],nPC[i]);}
+    gprog(G_PIECE);vao(V_PM);// on the ice all six stay close together: the others get coarser limbs
+    if(THM!=T_ICE)n1=nPC[1];FOR(i,5)if(nPC[i]){inst(at_[i]);dai(TRIS,PMat[i],PMat[i+1]-PMat[i],i==1?n1:nPC[i]);}if(nPC[1]>n1){inst(at_[1]+n1);dai(TRIS,PMat[6],PMat[7]-PMat[6],nPC[1]-n1);}
     if(w>.5){DR.x=dot(x,q)*f/as/w*.5+.5;DR.y=.5-dot(y,q)*f/w*.5;}
     cap(BLEND,1);dmask(0);cap(CULL,0);inst(c);dai(TRIS,PMat[5],60,nS);
     // the burning track: a ribbon of the last places the board has been

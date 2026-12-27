@@ -14,8 +14,6 @@ static void propMesh(void){sN=0;
   // a buoy
   else if(THM==T_SEA){static const F o[]={1,.27,.07},w[]={1,.97,.9},l[]={1.6,1.3,.5};cone(-1,1.6,1.1,1.1,8,o);cone(.6,.5,1.1,.5,8,w);cone(1.1,2,.35,.12,6,o);cone(3.1,.5,.22,0,6,l);}
   // a cactus
-  else if(THM==T_DIRT){static const F g[]={.25,.42,.20},h[]={.32,.50,.24};cone(-1,4.6,.42,.38,7,g);cone(3.6,.5,.38,0,7,h);cube(.75,1.7,0,1.2,.4,.4,g);cube(1.25,2.4,0,.42,1.8,.42,h);cube(-.7,2.2,0,1.1,.38,.38,g);cube(-1.15,2.8,0,.4,1.5,.4,h);}
-  // needles of ice
-  else{static const F a[]={.55,.78,.95},b[]={.75,.92,1};cone(-1,6,.9,0,5,a);cone(-1,3.8,.8,0,5,b);FOR(i,2){F s=i?1:-1;static F q[3][3];for(int z=0;z<5;z++){F u=z*TAU/5,v=(z+1)*TAU/5,A[]={s*1.1+cos(v)*.5,-1,sin(v)*.5},D[]={s*1.1+cos(u)*.5,-1,sin(u)*.5},E[]={s*1.7,i?2.6:1.9,0};tri(A,D,E,b);}}}}
+  else if(THM==T_DIRT){static const F g[]={.25,.42,.20},h[]={.32,.50,.24};cone(-1,4.6,.42,.38,7,g);cone(3.6,.5,.38,0,7,h);cube(.75,1.7,0,1.2,.4,.4,g);cube(1.25,2.4,0,.42,1.8,.42,h);cube(-.7,2.2,0,1.1,.38,.38,g);cube(-1.15,2.8,0,.4,1.5,.4,h);}}
 static void win(F y,F w,F d,const F*k){cube(0,y,0,w,1.5,d,k);}
 static f32 MI[720][4],ME_[60][2];
