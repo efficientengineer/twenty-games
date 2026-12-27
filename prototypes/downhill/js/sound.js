@@ -43,7 +43,7 @@ const [audio,thud,SFX]=(()=>{
       const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(.64,lim),mus=G(.74,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
       SND={c,b,out:lim,fx,mus,f:{frequency:{value:0}},g:{gain:{value:0}}};c.resume();
       const J=jobs(),go=()=>{const j=J.shift();if(j){j();setTimeout(go,12)}};go();seats();setInterval(step,50);
-      document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():c.resume());for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden)c.resume()},{passive:true})}catch{SND=null}};
+      document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():SITE.busy||c.resume());for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden&&!SITE.busy)c.resume()},{passive:true})}catch{SND=null}};
   // the crowd: real recordings, one reaction at a time, never the same one twice running
   const CR={aww:[1,2,3],boo:[1,2,3]},raw={},said={};let hush=0;for(const k in CR)for(const i of CR[k]){const f='crowd-'+k+'-'+i;raw[f]=fetch('music/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}
   const seats=()=>{for(const f in raw)raw[f].then(a=>a&&c.decodeAudioData(a)).then(b=>{if(b)B[f]=b}).catch(()=>{})};
