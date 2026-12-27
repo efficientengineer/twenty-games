@@ -1,6 +1,6 @@
 # Where the band's sounds come from
 
-Everything is a recording of a real instrument and may be used in a sold game. No share-alike, no non-commercial licence. The samples are not in this repo; `python instruments.py fetch` gets them into `$BAND_SAMPLES` (default `/root/band-samples`, about 5 GB), `python instruments.py build` makes the note banks. The commit is the one used.
+Everything is a recording of a real instrument and may be used in a sold game. No share-alike, no non-commercial licence. The samples are not in this repo; `python instruments.py fetch` gets them into `$BAND_SAMPLES` (default `/root/band-samples`, about 6 GB), `python instruments.py build` makes the note banks. The commit is the one used.
 
 | Part | Instrument | Source (github.com/...) | Commit | Licence |
 |---|---|---|---|---|

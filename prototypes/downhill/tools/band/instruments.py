@@ -285,7 +285,10 @@ def tune():
             if kind=='rel':continue
             c=[]
             for m in range(a,z+1,2):
-                x,_=tone(bank(n),kind,m,.75,int(1.2*SR),rng);p=pitch(x,SR,m,.1 if n in WIND else .06,.45 if kind=='stac' else 1.1)
+                x,_=tone(bank(n),kind,m,.75,int(1.2*SR),rng)
+                if n=='organ':              # several drawbars at once confuse the period finder: read the 8' line in the spectrum
+                    w=np.abs(np.fft.rfft(x[4000:]*np.hanning(len(x)-4000),1<<20));f=440*2**((m-69)/12)*2**20/SR;a_=int(f*.96);p=m+12*np.log2((a_+w[a_:int(f*1.04)].argmax())/f)
+                else:p=pitch(x,SR,m,.1 if n in WIND else .06,.45 if kind=='stac' else 1.1)
                 c.append(999 if p is None else 100*(p-m))
             c=np.array(c);g=c[np.abs(c)<900]
             print('%-9s %-5s notes %2d  mean %+5.1f  worst %+5.1f cents  unmeasured %d'%(n,kind,len(c),g.mean(),g[np.argmax(abs(g))],len(c)-len(g)))
