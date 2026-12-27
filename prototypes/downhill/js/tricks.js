@@ -16,7 +16,7 @@ const grow=x=>{CB.base+=x;fuel(x/9000)};
 function bankCombo(){if(!CB.live)return;const base=Math.round(CB.base),pts=base*CB.mult,d={pts,base,mult:CB.mult,names:CB.names};SC.score+=pts;SC.top=Math.max(SC.top,pts);comboClear();emit('bank',d);if(SC.score>=SC.goals[0].n)goal(0);if(SC.score>=SC.goals[1].n)goal(1);if(pts>=SC.goals[5].n)goal(5)}
 function bustCombo(){SC.special=0;if(SC.on){SC.on=0;emit('special',{on:0})}if(!CB.live)return;const pts=Math.round(CB.base)*CB.mult;comboClear();emit('bust',{pts})}
 function trickReset(){if(GT.done.filter(q=>q).length>5)GT={tier:GT.tier+1,done:[]};comboClear();ST={};GS=GAPS.map(()=>0);Object.assign(SC,{score:0,left:RUN,special:0,on:0,letters:0,top:0,count:0,lines:[]});sec=0;for(const l of LETTERS)l.got=0;goalList();
-  Object.assign(P,{grab:-1,grabT:0,grabF:0,grind:null,press:0,pT:0,pF:0,bal:0,balV:0,spc:'',sv:0,fv:0,tp:0,tb:0,upHold:0,rail0:null,railT:0,airB:0})}
+  Object.assign(P,{grab:-1,grabT:0,grabF:0,grind:null,press:0,pT:0,pF:0,bal:0,balV:0,spc:'',sv:0,fv:0,tp:0,tb:0,rail0:null,railT:0,airB:0})}
 // ---- balance: a pole that wants to tip over, faster with a bigger k
 const tip=(dt,x,k)=>{const p=P,w=.5*Math.sin(t*1.9+p.ph)+.4*Math.sin(t*3.7+p.ph*2);p.balV+=(p.bal*k+x*(3.4+k*.7)+w*(.5+k*.12))*dt;p.balV*=1-1.6*dt;p.bal+=p.balV*dt;return Math.abs(p.bal)>=1};
 const nudge=v=>{P.ph=Math.random()*6;P.bal=clamp(v,-.3,.3)+(Math.random()<.5?-1:1)*(.06+Math.random()*.08);P.balV=0};
@@ -52,7 +52,7 @@ function trickStep(dt,inp){const p=P,{x,y,t:tk}=inp,hit=tk&&!p.tp;p.tp=tk;p.tb=h
     if(p.grab>=0){if(!tk)grabOff();else{p.grabT+=dt;if(!p.grabF&&p.grabT<.14)p.grab=pick(x,y);
       if(!p.grabF&&p.grabT>.16){const s=SC.on;p.spc=s?GSPC[p.grab]:'';p.grabF=addTrick(s?p.spc:GRAB[p.grab],s?600:120,1,s)}else if(p.grabF)grow(dt*(p.grabT<1?300:100)*p.grabF*(SC.on?2:1))}}
     // pressed just above the snow it is meant for the landing, not for a grab
-    else if(hit&&p.air>.1&&p.ttg>.3){p.grab=pick(x,y);p.grabT=0;p.tb=0}}
+    else if(hit&&p.air>.1&&p.ttg>.3||tk&&p.held&&p.ttg>.7){p.grab=pick(x,y);p.grabT=0;p.tb=p.held=0}}
   else if(p.gap<.3&&!p.air){p.rail0=null;
     if(p.press){p.pT+=dt;CB.pT+=dt;if(!p.pF){if(p.pT>.22)p.pF=addTrick(sw()+(p.press>0?'Tail press':'Nose press'),50)}else grow(dt*(60+35*p.pT)*p.pF);
       if(!tk)pressOff();else if(tip(dt,x,2.2+1.2*p.pT+.3*CB.pT)){hurt('Tipped over');return}}
