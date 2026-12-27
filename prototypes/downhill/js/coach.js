@@ -25,7 +25,7 @@ const coach=(()=>{const N=(q=>[0,0,0,0,0,0,0,0].map((v,i)=>q?.[i]>0?+q[i]:0))(st
  return{f:()=>{if(!run&&cur<0||(tk=(tk+1)%6)===0){if(run){if(q(P.sx)>.25&&(st+=.1)>.6)won(0,2);if(TOUCH&&runs<2){show('jump',N[0]>1||t>2||cur===1);show('trick',N[2]>0&&t>9||t>25)}}let i=need();if(i>=0&&!open(i))i=-1;
    // on an empty stretch a piece comes up beside your way to learn it by, until the hand has been seen twice
    if(run&&i<0&&N[7]<2&&S[8]<2&&t>it&&rd>3&&SC.left>12&&!P.air&&!P.fall&&!P.grind&&!CB.live){const l=spd()*2.3;if(hzAdd(P.x+Math.tan(P.a)*l+(P.x<mid(P.s)?-4.4:4.4),P.s+l,0))it=t+6}
-   if(i<0&&!P.fall&&(cur===8?N[7]<2&&t-up<1.6&&wr(ih.s-P.s)>1&&q(ix)<.5:t-up<.7))i=cur;if(UI.pp&&i!==5)i=-1;const c=i<0?'':act(i);
+   if(i<0&&!P.fall&&(cur===8?N[7]<2&&!P.grind&&!P.press&&P.air<.25&&t-up<1.6&&wr(ih.s-P.s)>1&&q(ix)<.5:t-up<.7))i=cur;if(UI.pp&&i!==5)i=-1;const c=i<0?'':act(i);
    if(i!==cur){cur=i;up=t;if(i>=0)S[i]++;e.style.opacity=+(i>=0);wn.style.opacity=+(i===8)}if(i>=0&&c+i+TOUCH!==cls){cls=c+i+TOUCH;put(i,c)}}
    if(cur===0){const x=Math.sin(performance.now()*.0036);for(const m of sl)m.style.transform='translateX('+x*36+'px)';kb.className=x<0?'l':'r';if(!run)P.lean=x*.8}else if(sl.on)for(const m of sl)m.style.transform='';sl.on=cur===0;
    // the sign stands over the ice

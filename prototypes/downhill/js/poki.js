@@ -8,6 +8,6 @@ const SITE=(()=>{const S=window.PokiSDK;let playing=0,busy=0,muted=0,hung=0;
   addEventListener('wheel',e=>{e.preventDefault();if(e.target.closest?.('#menu'))$('menu').scrollTop+=e.deltaY*(e.deltaMode?30:1)},{passive:false});
   return{on:!!S,get ads(){return!!S&&!hung},get busy(){return busy},start,stop(){if(S&&playing){playing=0;OK.then(()=>S.gameplayStop())}},
     play(cb,may=1){if(busy)return;let n=0;const f=()=>{if(n++)return;start();cb()};if(may&&S&&!hung)ad(q=>S.commercialBreak(q),f);else f()},
-    // a video that came late still pays, unless the next run has begun
-    reward(name,cb){if(busy||hung||!S)return;const n=runs;S.measure?.('rewarded',name,'interact');ad(q=>S.rewardedBreak(q),ok=>n===runs&&cb(!!ok))},
+    // a video that came late still pays; cb hears whether the next run has begun meanwhile
+    reward(name,cb){if(busy||hung||!S)return;const n=runs;S.measure?.('rewarded',name,'interact');ad(q=>S.rewardedBreak(q),ok=>cb(!!ok,n!==runs))},
     track(a,b,c){if(S)OK.then(()=>S.measure?.(a,b,c))}}})();

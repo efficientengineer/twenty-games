@@ -61,7 +61,7 @@ const MUS=(()=>{
   const step=()=>{if(!live.length)return .0872;const b=M[cur().st].beat;return b>.5?b/8:b/4};
   const api={get on(){return on},get playing(){return live.length>0},set,
     start(){clearTimeout(wait);want='run';runs++;calm();audio();t0=SND?SND.c.currentTime:0;begin()},menu(){if(want==='menu')return;want='menu';menus++;calm();begin()},stop(){want='';halt(.18)},
-    toggle(){on=!on;try{localStorage.setItem('dh-music',on?'1':'0')}catch{}if(on){if(want)begin()}else halt(.05);return on},
+    toggle(){on=!on;try{localStorage.setItem('dh-music',on?'1':'0')}catch{}if(SND)SND.fx.gain.value=on?.64:0;if(on){if(want)begin()}else halt(.05);return on},
     // length of a sixteenth, the time of the next one, and the key as a pitch ratio from A, so effects fit the band
     get step(){return step()},grid(){const x=SND?SND.c.currentTime:0;if(!live.length||C.state!=='running')return x;const c=cur(),b=step();return c.T+Math.ceil((x+.004-c.T)/b)*b},
     get tune(){if(!live.length)return 1;const c=cur();return 2**((M[c.st].sec[c.name].key||0)/12)},

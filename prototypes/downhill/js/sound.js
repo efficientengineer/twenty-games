@@ -40,7 +40,7 @@ const [audio,thud,SFX]=(()=>{
   const audio=()=>{if(SND){if(c.state!=='running'&&!SITE.busy)c.resume();return}try{c=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});
       const lim=c.createDynamicsCompressor(),post=G(.84,c.destination);lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.14;lim.connect(post);
       const m=c.sampleRate*2,b=c.createBuffer(1,m,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;
-      const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(.64,lim),mus=G(.74,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
+      const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(MUS.on?.64:0,lim),mus=G(.74,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
       SND={c,b,out:lim,fx,mus,f:{frequency:{value:0}},g:{gain:{value:0}}};c.resume();
       const J=jobs(),go=()=>{const j=J.shift();if(j){j();setTimeout(go,12)}};go();setTimeout(seats,3000);setInterval(step,50);
       document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():SITE.busy||window.HOLD||c.resume());for(const k of ['pointerdown','pointerup','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden&&!SITE.busy&&!window.HOLD)c.resume()},{passive:true})}catch{SND=null}};
@@ -63,6 +63,6 @@ const [audio,thud,SFX]=(()=>{
   // names of the brief; `got` may be a list, a word or true for this one letter
   const G3=e=>{const g=e.got;return Array.isArray(g)?g.length>2:typeof g==='string'?g.length>2:typeof g==='number'?g>2:typeof LETTERS==='object'&&LETTERS.length>2&&LETTERS.every(q=>q.got)};
   F.hear=on=>{const h=(k,f)=>on(k,e=>{if(SND)try{f(e||{})}catch{}});
-    h('jump',e=>F.jump(e.pow||0));h('land',F.land);h('trick',e=>F.trick(typeof CB==='object'?CB.mult:e.mult));h('bank',e=>{F.bank(e.pts);if(e.first)F.first()});h('bust',e=>F.bust(e.pts||0));h('fall',F.fall);h('special',e=>F.special(e.on));h('grind',e=>grind(e.on,e.rail));h('letter',e=>F.letter(e.c,G3(e)));h('gap',F.gap);h('goal',F.goal);h('saved',e=>F.bank(e.pts));h('clock',e=>F.clock(e.left));h('round',F.round);h('count',e=>F.count(e.n));h('iceup',e=>F.iceup(e.d));h('press',e=>e.on&&hit('snow',.12,.8))};
+    h('jump',e=>F.jump(e.pow||0));h('land',F.land);h('trick',e=>F.trick(typeof CB==='object'?CB.mult:e.mult));h('bank',e=>{F.bank(e.pts);if(e.first)F.first()});h('bust',e=>F.bust(e.pts||0));h('fall',F.fall);h('special',e=>F.special(e.on));h('grind',e=>grind(e.on,e.rail));h('letter',e=>F.letter(e.c,G3(e)));h('gap',F.gap);h('goal',F.goal);h('saved',e=>{const w=performance.now();c.resume().then(()=>performance.now()-w<1e3&&F.bank(e.pts))});h('clock',e=>F.clock(e.left));h('round',F.round);h('count',e=>F.count(e.n));h('iceup',e=>F.iceup(e.d));h('press',e=>e.on&&hit('snow',.12,.8))};
   return[audio,boom,F]})();
 if(typeof on==='function')SFX.hear(on);

@@ -12,16 +12,16 @@ Ads earn nothing before release and are not needed for the tests. Exclusive deal
 ## What the build must do
 | Rule | Today |
 |---|---|
-| First-time players land in the game, no title screen, no walls of text | Title menu with written help |
-| Easy, safe start; actions revealed one by one | All at once |
-| Desktop, phone, tablet; touch controls forced on tablets; portrait advised | Portrait and landscape work, tablets not checked |
-| Playable within 10 s everywhere; load the rest later | Not measured on slow lines |
-| No outside requests, fonts and sounds in the build | Claude calls (saved rides, full screen) must go in this build |
-| Works in incognito and with an ad blocker | Not checked |
-| Space, arrows and wheel don't scroll the page around the game | To do |
-| Esc or space pauses | No pause |
-| Saves progress | Best score only |
-| No debug code | Speed log must go |
+| First-time players land in the game, no title screen, no walls of text | Done: first touch starts the run |
+| Easy, safe start; actions revealed one by one | Done: picture lessons, little ice at first |
+| Desktop, phone, tablet; touch controls forced on tablets; portrait advised | Works in emulated sizes; no real phone or tablet tried |
+| Playable within 10 s everywhere; load the rest later | 38 kB page + 113 kB script, music follows; not measured on a real slow line |
+| No outside requests, fonts and sounds in the build | Done: only their SDK |
+| Works in incognito and with an ad blocker | Works with the SDK blocked and with damaged saves; not tried in a real private window |
+| Space, arrows and wheel don't scroll the page around the game | Done |
+| Esc or space pauses | Esc and the pause button |
+| Saves progress | Done |
+| No debug code | Removed by tools/poki.py |
 | Thumbnail 628 x 628+, no text, no border, moving pose, not close to #83FFE7; animated one too | Stills in `store/` (tools/thumb.mjs), animated one (short video) only at soft release |
 
 ## SDK calls
@@ -31,5 +31,8 @@ Ads earn nothing before release and are not needed for the tests. Exclusive deal
 - One chance between runs; Poki decides whether an ad shows. Nothing during a run or in the first one.
 - Videos only by choice, normal button first and at least as big, video icon, reward shown at once.
 
-## Still to decide from the research
-Reasons to play a third run, what the videos give, first minute, cheap phones.
+## Only a person can do
+1. Poki developer account, then upload the zip from `python3 tools/poki.py`.
+2. Their Inspector: real SDK and ads, place of the Pill, and the 8 s limit on an ad call that gives no sign (our own rule).
+3. A real phone, an iPhone and a tablet; sound by ear.
+4. Licences of the crowd samples (freesound) and how close the first song is to "Superman".

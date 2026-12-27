@@ -1,15 +1,15 @@
 // ---- the loop, and how smooth it ran: the numbers of each ride go to the page's store
-// a frame is only drawn when the graphics chip has at most two unfinished ones, so work can't pile up and freeze the page. lag: every long frame of the ride and what was going on
+// a frame is only drawn when the graphics chip has at most two unfinished ones, so work can't pile up and freeze the page. After a new size (cut) the canvas is black and is always drawn. lag: every long frame of the ride and what was going on
 const FQ=[],lag=[];let last=0,acc=0,mt=0,skips=0,sent=0,js=0,GW=0,ev='';const inFlight=()=>{while(FQ.length&&gl.getSyncParameter(FQ[0].s,gl.SYNC_STATUS)===gl.SIGNALED){const q=FQ.shift();gl.deleteSync(q.s);GW+=(performance.now()-q.t-GW)*.05}return FQ.length};
 for(const k of ['trick','bank','bust','jump','land','fall','grind','press','special','gap','letter','goal','round'])on(k,()=>ev=k);
 // sharpness that was taken back comes again: behind the menu the picture is tried two steps sharper for a second, and if the chip keeps up the visit starts one step up. Not on a day when a ride had to go down
 const TODAY=Date.now()/864e5|0,trG=[];let trN=+(!NEW&&PR<PMAX&&sto('dh-pd')!==TODAY),trP=PR;
 const tryUp=gap=>{if(++trN===20){PR=Math.min(PMAX,trP/.72);size()}else if(trN<26)skips=0;else{const n=trG.push(gap);if(n===20||n===60){const ok=trG.sort((a,b)=>a-b)[n>>1]<20&&skips<4;if(!ok||n===60){PR=ok?Math.min(PMAX,trP/.85):trP;size();if(ok)prK(PR);trN=0}}}};
-function frame(now){requestAnimationFrame(frame);if(window.HOLD)return;const gap=now-last,dt=Math.min(.1,gap/1000);if(run&&!count&&last){fps.push(gap);if(gap>90&&lag.length<40)lag.push({at:+t.toFixed(1),ms:Math.round(gap),js:Math.round(js),q:FQ.length,up:sent,sk:skips,ev})}if(trN&&!run&&last)tryUp(gap);last=now;ev='';const w=performance.now(),u=UPS;
-  if(run&&!count){const k=Math.round(dt*120);acc+=k&&Math.abs(dt-k/120)<.0025?k/120:dt;while(acc>1/120-1e-4){step(1/120);acc-=1/120;if(!run)break}hud();coach.f();if((mt-=dt)<0){mt=.1;band()}
+function frame(now){requestAnimationFrame(frame);if(window.HOLD){if(cut){cut=0;draw()}return}const gap=now-last,dt=Math.min(.1,gap/1000);if(run&&!count&&last){fps.push(gap);if(gap>90&&lag.length<40)lag.push({at:+t.toFixed(1),ms:Math.round(gap),js:Math.round(js),q:FQ.length,up:sent,sk:skips,ev})}if(trN&&!run&&last)tryUp(gap);last=now;ev='';const w=performance.now(),u=UPS;
+  if(run&&!count){const k=Math.round(dt*120);acc+=k&&Math.abs(dt-k/120)<.0025?k/120:dt;while(acc>1/120-1e-4){step(1/120);acc-=1/120;if(!run)break}hud();if(run)coach.f();if((mt-=dt)<0){mt=.1;band()}
     if(fps.length>90&&fps.length%60===0){const m=fps.slice(-60).sort((a,b)=>a-b)[30];if(prT&&m>prT*.93){prT=0;if(m>30&&m<36){prOff=1;PR=pr0;size();prK(PR)}}else if((m>21||skips>8)&&PR>.8&&!prOff){pr0=prT?pr0:PR;prT=m;PR=Math.max(.75,PR*clamp(Math.sqrt(17/m),.7,.88));size();prK(PR);sto('dh-pd',TODAY)}else prT=0;skips=0}}
   if(gate){view(dt,0);coach.f()}
-  if(inFlight()>2&&FQ[0].t>w-400)skips++;else{draw();FQ.push({s:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t:performance.now()});gl.flush()}sent=UPS-u;js=performance.now()-w}
+  if(inFlight()>2&&FQ[0].t>w-400&&!cut)skips++;else{cut=0;draw();FQ.push({s:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t:performance.now()});gl.flush()}sent=UPS-u;js=performance.now()-w}
 // the band gets more to play as the combo grows
 const mo={};function band(){if(typeof MUS==='undefined')return;mo.heat=Math.min(1,CB.mult/12+(SC.on?.4:0));mo.air=P.air;MUS.set(mo)}
 on('end',()=>{SITE.stop();SITE.track('run',''+Math.min(runs,10),'complete');for(const [k] of Q)Q.delete(k);thumbs();$('st').style.display='none';

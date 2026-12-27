@@ -127,6 +127,9 @@ kbd{display:inline-block;min-width:26px;height:26px;padding:0 7px;border-radius:
 @media (orientation:landscape){#pp{bottom:auto}#cb,#fly,#sh{top:calc(64px + var(--t))!important}#pp{top:calc(114px + var(--t));left:14px;right:auto;text-align:left;transform-origin:0 0}#pp div{max-width:36vw}}
 @media (orientation:landscape) and (min-height:560px){#cb,#fly,#sh{top:84px!important}#pp{top:190px;left:24px}#cv i{font-size:58px!important}}
 @media (min-width:900px) and (min-height:621px){#gh{left:24px;top:160px}}
+/* in the last ten seconds the combo makes room for the big clock */
+@media (orientation:landscape) and (max-height:559px){#ck.end~#cb,#ck.end~#fly,#ck.end~#sh{top:calc(76px + var(--t))!important}}
+@media (orientation:landscape) and (min-width:900px) and (min-height:621px){#ck.end~#cb,#ck.end~#fly,#ck.end~#sh{top:108px!important}}
 </style></head><body><canvas id="c"></canvas><div id="red"></div>
 <div id="hud">
 <div id="bm"><svg viewBox="0 0 180 96"><path d="M17 41A84 84 0 0 0 163 41" fill="none" stroke="#131317" stroke-width="17" stroke-linecap="round"/><path d="M17 41A84 84 0 0 0 163 41" fill="none" stroke="#fffaf0" stroke-width="9" stroke-linecap="round"/><path d="M17 41A84 84 0 0 0 41 68M163 41A84 84 0 0 1 139 68" fill="none" stroke="#ff4512" stroke-width="9" stroke-linecap="round"/><path d="M90 77v14" stroke="#131317" stroke-width="3"/><g id="bn"><path d="M90 68L102 97H78Z" fill="#ffcb12" stroke="#131317" stroke-width="4.5" stroke-linejoin="round"/></g></svg></div>
@@ -161,7 +164,7 @@ kbd{display:inline-block;min-width:26px;height:26px;padding:0 7px;border-radius:
 <button id="go">Play</button><div id="msg"><span>Best score</span><b>0</b></div>
 <div id="vz"><button id="v1" hidden><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z"/><path d="M10 9v6l5-3z"/></svg><span></span></button><button id="v2" hidden><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z"/><path d="M10 9v6l5-3z"/></svg><span></span></button></div>
 <ul class="gl" id="gm"></ul><div id="nb"><svg viewBox="96 -30 392 410"><g><path class="bd" d="M118 356Q132 352 150 342L432 262Q450 254 460 242"/><path class="lg" d="M284 206L198 222L226 306M300 200L402 176L388 262"/><path class="ar" d="M330 98L422 78L468 4M306 104L246 172L300 270"/><path class="bo" d="M290 192L326 96"/></g><circle cx="352" cy="44" r="33" fill="#eab08a"/><path d="M298 22L406 49" stroke="#131317" stroke-width="15" stroke-linecap="round"/><path d="M328 -22L396 -5L388 37L318 20Z"/></svg><p><small></small><b></b></p></div><button id="lk"></button><div id="fc"><p><span>Best combo</span><b></b></p><div></div></div><dl id="ky"></dl><p id="how"></p></div></div></div>
-<button id="full" class="cn" hidden>Full</button><button id="hold" class="cn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button><button id="mus" class="cn" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4.5V5L7 9.5z" fill="currentColor"/><path class="w" d="M15.5 9q2.2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<button id="full" class="cn" hidden>Full</button><button id="hold" class="cn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button><button id="mus" class="cn" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4.5V5L7 9.5z" fill="currentColor"/><path class="w" d="M15.5 9q2.2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <script src="js/poki.js"></script>
 <script src="js/mountain.js"></script>
 <script src="js/gl.js"></script>
