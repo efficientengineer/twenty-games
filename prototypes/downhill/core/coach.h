@@ -45,6 +45,7 @@ static void hudDraw(F dT){nH=0;noT();if(mode==1){F x=big?20:8+sL,y=big?18:8+sT,k
     // the race: place, how far to go, and who is that ahead
     if(rLen){static const char*TH[]={"st","nd","rd","th","th","th"};int pl=(int)SC.place;F X=x+3*k,Y=(big?142:104)+sT+25*k,z=36*k;FOR(i,NRV)if(rTag[i][2]>4&&rTag[i][2]<75&&run){oA=clamp((75-rTag[i][2])/25,0,1)*.95;txt(rName[i],rTag[i][0],rTag[i][1],big?15:12,1,CW_,CK_);}oA=1;
       num(b,pl);at_T(X+12*k,Y,1+rPop/.3*.35,0);F w=txt(b,X,Y,z,0,pl<4?CY_:CW_,CK_);txt(TH[pl-1],X+w+2,Y-7*k,16*k,0,pl<4?CY_:CW_,CK_);noT();txt("/6",X+w+22*k,Y+5*k,17*k,0,CW_,CK_);char*e=num(b,(int)SC.togo);cat(e," m to go");if(!rDone)txt(b,X,Y+31*k,14*k,0,CW_,CK_);if(rDone)txt("Finish",vw/2,vh*.3,big?64:44,1,CY_,CK_);}
+    if(gate_&&!run){at_T(vw/2,vh*.82,1+.04*sin(DR.T*5),-.05);txt(touch?"Tap to ride":"Press a key to ride",vw/2,vh*.82,big?60:38,1,CY_,CK_);noT();}
     // goals: the list as the run starts, then one slip at a time
     F gx=big?24:8+sL,gy=big?160:104+sT;if(ghT>0){if(!GL_[0][0])ghT=0;ghT-=dT*(tall&&CB.live?6:1);F q=clamp(mn((4.3-ghT)/.2,ghT/.3),0,1),w=0;oA=q;dX=-40*(1-q);FOR(i,3)w=mx(w,txw(GL_[i],15));rect(gx,gy,w+40,82,0,CW_);FOR(i,3){F Y=gy+19+i*22;spr(S_BOXO,gx+12,Y-8,15,15,gDone[i]?CY_:WH_);if(gDone[i])spr(S_TICK,gx+13,Y-14,18,20,WH_);txt(GL_[i],gx+39-7,Y,15,0,CK_,0);}noT();}
     if(nSQ&&(ghT<=0||tall)){F ms=SQ[0].ms/1000*(nSQ>1?.6:1);sqT+=dT;if(sqT>=ms){sqT=0;nSQ--;memmove(SQ,SQ+1,nSQ*sizeof*SQ);}else{oA=clamp(mn(sqT/.12,(ms-sqT)/.15),0,1);F Y=116+sT+(big?34:0),X=big?20:8+sL,z=big?15:12;

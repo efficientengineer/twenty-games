@@ -19,7 +19,7 @@ static void railDraw(void){static int got[3];FOR(i,3)if(got[i]!=LT3[i].got){got[
   gprog(G_BOX);u1(U_XT,rlT);vao(V_BOX);dai(TRIS,0,36,nBP);}
 static void hoopDraw(void){F K=hpK();FOR(i,nHO){Hoop*h=HO+i;hpA[i][0]=h->x;hpA[i][1]=h->s;hpA[i][2]=h->y;hpA[i][3]=h->r;hpS[i][0]=h->yaw;hpS[i][1]=h->got;hpS[i][2]=h==hpNx;}
   // the finish: one big ring over the run
-  hpA[nHO][0]=mid(20);hpA[nHO][1]=20;hpA[nHO][2]=bil(B,mid(20),20)+3;hpA[nHO][3]=rLen&&run&&SC.togo<420?15:0;hpS[nHO][0]=hpS[nHO][1]=0;hpS[nHO][2]=1;gprog(G_HOOP);u1(U_HT,hpT);u1(U_HK,K);gsub(B_HA,0,hpA,nHO*16+16);gsub(B_HS,0,hpS,nHO*16+16);vao(V_HOOP);dei(hoopIx,nHO+1);}
+  hpA[nHO][0]=mid(20);hpA[nHO][1]=20;hpA[nHO][2]=bil(B,mid(20),20)+3;hpA[nHO][3]=15;hpS[nHO][0]=hpS[nHO][1]=0;hpS[nHO][2]=1;gprog(G_HOOP);u1(U_HT,hpT);u1(U_HK,K);gsub(B_HA,0,hpA,nHO*16+16);gsub(B_HS,0,hpS,nHO*16+16);vao(V_HOOP);dei(hoopIx,nHO+(rLen&&run&&SC.togo<420));}
 static void inst(int o){FOR(i,5)attr(B_PI,2+i,4,80,o*80+i*16,1);}
 static void hudDraw(F dT);
 // where a rider stands: on the snow, or level in the air, o says how much of each; and his shadow

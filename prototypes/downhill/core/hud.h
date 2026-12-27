@@ -23,7 +23,7 @@ static void cpy(char*d,const char*s,int n){while(--n&&*s)*d++=*s++;*d=0;}
 EX(slip)void slip(int gap,F ms){if(nSQ<NQ){cpy(SQ[nSQ].a,TXB_,64);cpy(SQ[nSQ].b,gap?"Next goal":"Goal done",24);SQ[nSQ].gap=gap;SQ[nSQ++].ms=ms;}}
 EX(goalLine)void goalLine(int i,int done){cpy(GL_[i],TXB_,64);gDone[i]=done;}EX(goalShow)void goalShow(void){ghT=4.3;}
 // ---- states of the numbers
-static struct{F shown,wait,pop,fT,cT,ck,lt[3],cn,hot,flame,buzz;int fNo,n;char f[24],why[28];}HD;static int first_=0,rook=0,muted;static F sL,sR,sT,sB;static int jOn,tOn;static F jP,tP;static struct{int on;F x,y,dx,dy;}ST_;
+static struct{F shown,wait,pop,fT,cT,ck,lt[3],cn,hot,flame,buzz;int fNo,n;char f[24],why[28];}HD;static int gate_=0,first_=0,rook=0,muted;static F sL,sR,sT,sB;static int jOn,tOn;static F jP,tP;static struct{int on;F x,y,dx,dy;}ST_;
 static F LAY[14];static int big,flat,smal;static F low;
 EX(size)F*resize(int w,int h,F W_,F H_,F l,F r,F t_,F b,int tc){cw=w;ch=h;vw=W_;vh=H_;sL=l;sR=r;sT=t_;sB=b;touch=tc;tall=vh>vw;big=vw>=900&&vh>620;flat=vw>vh&&vh<=620;smal=vh<=740&&vh>vw&&vw<=620;low=vh-(big?238:flat?150:vh<=740?308:368);
   F j=smal?94:108,k=smal?74:86,c=big?52:46,y=big?18:8+sT,m=vw-(big?20:8+sR)-c;LAY[0]=vw-sR-(smal?14:18)-j/2;LAY[1]=vh-sB-(smal?14:24)-j/2;LAY[2]=j;LAY[3]=vw-sR-(smal?96:112)-k/2;LAY[4]=vh-sB-(smal?90:112)-k/2;LAY[5]=k;LAY[6]=vw-(vw>=900&&vh>=560?78:58+sR)-c;LAY[7]=y;LAY[8]=c;LAY[9]=m;LAY[10]=y;LAY[11]=c;return LAY;}
