@@ -91,7 +91,7 @@ static void car(F x,F s){u32 c=PAINT[(int)(gen()*8)],g=0x1b222c;int van=gen()<.2
   F a=van?.1:.75,b=van?4:3.35,p[8][3];FOR(i,8){F t=i&4?.14:0;p[i][0]=x+(i&1?1:-1)*(w-.05-t);p[i][1]=y+(i&4?r:.78);p[i][2]=bS+s+(i&2?b-(i&4?van?.5:.75:0):a+(i&4?van?.05:.4:0));}quad4(p[4],p[5],p[7],p[6],0,1,0,M_METAL,c);quad4(p[0],p[1],p[5],p[4],0,0,-1,M_METAL,g);quad4(p[2],p[3],p[7],p[6],0,0,1,M_METAL,g);quad4(p[0],p[2],p[6],p[4],-1,0,0,M_METAL,van?c:g);quad4(p[1],p[3],p[7],p[5],1,0,0,M_METAL,van?c:g);
   prop(P_TAIL,x,s,1,0);prop(P_NOSE,x,s+L,1,0);
   // bonnet, roof and boot: he rolls over it
-  solid(x-w-.2,x+w+.2,s-.3,s+L+.2,0,r,van?.8:1.7,.45,K_HUMP);}
+  solid(x-w-.2,x+w+.2,s-1,s+L+.6,0,r,van?1.6:2.4,.45,K_HUMP);}
 static void hydrant(F x,F s){prop(P_HYD,x,s,1,0);dusk(x-.13,x+.13,s-.1,s+.1,.7);box_(x-.2,x+.2,s-.15,s+.15,gY+.7,gY+.7);}
 static void can(F x,F s){prop(P_CAN,x,s,1,0);dusk(x-.28,x+.28,s-.2,s+.2,1);}
 // someone who watches from the wall of a house
@@ -176,7 +176,8 @@ static void bPark(void){F hw=12.4;u32 c=0x9b9c9e;floor_(-hw,hw,0,94,M_CONC,c,0,1
 static void bPier(void){F hw=9;u32 c=0xb98a5a;const F S[]={0,30,43,72,85,112};FOR(i,3)floor_(-hw,hw,S[i*2],S[i*2+1],M_WOOD,c,0,1);FOR(i,2){F s=S[i*2+1];floor_(-hw,hw,s,s+8,M_WOOD,0x7d6a58,0,1);floor_(-3.4,3.4,s+8,s+13,M_WOOD,0xc98f55,.01,1);floor_(-hw,hw,s+8,s+13,M_WOOD,0x8a6a48,0,1);}
   on_(M_WOOD,c);lay(11,1);FOR(e,2){int d=e?1:-1;FOR(i,3){F a=S[i*2],b=S[i*2+1],x=d*(hw-.15);barS(x,a+.2,1,x,b-.2,1,.07,0xf4f0e6);barS(x,a+.2,.55,x,b-.2,.55,.04,0xf4f0e6);for(F s=a+.2;s<b;s+=3.2){lump(x,s,0,.12,.12,1,M_PLAIN,0xf4f0e6);lump(x,s,-11,.35,.35,11,M_PLAIN,0x5a4030);}edge(x,a+.2+bS,1.05,x,b-.2+bS,1.05,RAIL);for(F s=a+6;s<b;s+=12)prop(P_LAMP,x,s,-d,0);}
     gA=1;gB=zp(bS)-10.4;F q[4][3]={{0,0,bS},{d*420.,0,bS},{d*420.,0,bS+SKB},{0,0,bS+SKB}};quad4(q[0],q[1],q[2],q[3],0,1,0,M_SEA,0x206080);FOR(i,3){F x=d*(26+gen()*60),s=10+i*34+gen()*12;prop(P_BOAT,x,s,1,0);F A[]={x,2.4,bS+s+3.8},B_[]={x,9.8,bS+s+3.9},C[]={x,2.4,bS+s};FOR(k,2)quad4(A,B_,C,C,k?1:-1,0,0,M_PLAIN,0xfffaf0);}gA=0;}
-  // the big wheel
+  // the wall of the harbour under the next block, and the big wheel
+  {F q[4][3]={{-60,-13,bS+SKB},{60,-13,bS+SKB},{60,.02,bS+SKB},{-60,.02,bS+SKB}};quad4(q[0],q[1],q[2],q[3],0,0,-1,M_CONC,0x98928a);}
   gA=1;gB=zp(bS+58);FOR(i,14){F a=i*TAU/14,b=a+TAU/14,x=20,s=64,r=12,y=13;FOR(e,2)barS(x+e*1.6,s+cos(a)*r,y+sin(a)*r,x+e*1.6,s+cos(b)*r,y+sin(b)*r,.12,0xf4f0e6);barS(x+.8,s,y,x+.8,s+cos(a)*r,y+sin(a)*r,.07,0xe8e4da);lump(x+.8,s+cos(a)*r,y+sin(a)*r-1.5,1.7,1.5,1.4,M_PLAIN,PAINT[i%8]);lump(x+.8,s+cos(a)*r*.98,y+sin(a)*r*.98,1.9,.2,.2,M_NEON,0xffd890);}FOR(e,2)barS(20.8,64+(e?5:-5),-7,20.8,64,13,.3,0xd8402c);lump(20.8,64,-9,14,14,2.2,M_WOOD,0x8a6a48);gA=0;}
 static void sWorld(void){memset(RQ,90,sizeof RQ);memset(HE,0,sizeof HE);sd=11+crI*37;nRamp=nTree=nWall=nNDL=nBend=NPF=nRL=rlN=rpN=nBk=nSR=nGap=0;knot(0,0);knot(1000,0);PM0[0]=PM0[1]=0;sections();
   // the hill, from the rows of the blocks; the common map gets only its height, for the letters and the cameras

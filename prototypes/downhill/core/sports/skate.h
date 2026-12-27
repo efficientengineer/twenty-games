@@ -22,6 +22,8 @@ static void sMove(F dt){F*v=P.v;P.inv-=dt;P.fall=mx(0,P.fall-dt*1.5);F sx=clamp(
   K.ma=sy<-.5?0:K.ma+dt;K.mb=sy>.5?0:K.mb+dt;K.mq=K.ma+K.mb<.26&&K.ma+K.mb>0?.4:K.mq-dt;K.kt+=dt;
   K.br+=((sy<-.4&&!P.air&&!P.press&&!P.g.r&&!tk&&!jp&&!P.fall&&K.mq<0&&!CB.live)-K.br)*(1-exp(-9*dt));static const F U[3]={0,1,0};
   if(P.fall)K.vs=K.ws=0;
+  // so many tricks a minute: what is special here must be over sooner
+  if(SC.on)SC.special=mx(0,SC.special-dt*.09);
   // the pole is kind for the first seconds of a grind or a manual
   if((P.g.r?P.g.t:P.press?P.pT:9)<1.8){P.bal*=1-2.5*dt;P.balV*=1-2.5*dt;}
   if(P.g.r){Rail*r=P.g.r;Hit q=sAt(r,P.g.u);P.g.hv=1;P.g.v=clamp(P.g.v-(q.dy*9+(P.g.v-15)*.12)*dt,8,24);P.g.u+=P.g.v*dt;F g=P.g.v;
@@ -38,8 +40,8 @@ static void sMove(F dt){F*v=P.v;P.inv-=dt;P.fall=mx(0,P.fall-dt*1.5);F sx=clamp(
     if(d>=0){int b=hB,sl=b>=0&&bk_[b].k&&d<1;if(d>.45&&!sl)sHit(d,os,ox,v[2]);else if(v[1]<=0||d>.02){snow=1;P.y=y;P.gap=0;F g[2],im=mx(0,-v[1]),w;lead(b,P.x,P.s,g);
         // back into the ramp the fall is speed again; on a slope that falls away some of it is
         if(sl&&fabs(g[0])>.6){int e=g[0]>0?1:-1;w=hyp(im,v[2])+.6;P.a=atan2(-e*im,mx(v[2],.5));im*=.4;}else{F h=hyp(v[0],v[2]),z=clamp(g[1],-.5,0);w=mn((h-z*im)/hyp(1,z),h+(h<15?3:1));im=mx(0,im+z*h);P.a=clamp(atan2(v[0],v[2]),-1.2,1.2);}
-        w=mn(w,23.5);if(P.fall<=0){F air=P.air;if(P.grab>=0){grabOff();P.held=tk;}F b0=P.airB;int q=trickLand(im),rv=K.vs&&tk;if(!q)hurt("Bad landing");else{w*=q==1?.95:1;if(CB.base>b0)w=mx(w,mn(w+.4+(CB.base-b0)/500,SP->top-3.5));if(rv)trick("Revert",150,1,0);dust(im>6?9:4,.05,3,1.5,.4,0);P.shk=mn(.3,im*.017);CB.hold=.95;ev(E_LAND,air,q>2,q==1,im);if(rv)P.held=1;}}
-        else w=mx(w,9);P.spin=P.flip=P.sv=P.fv=0;P.grab=-1;K.fT=0;K.vs=0;P.air=P.off=0;v[0]=w*sin(P.a);v[1]=w*g[1]*cos(P.a);v[2]=w*cos(P.a);if(P.jb>0&&!P.fall){P.ch=mx(P.ch,P.jc);if(!tk)bankCombo();v[1]=0;sPop(POP,tk);}}}
+        w=mn(w,23.5);if(P.fall<=0){F air=P.air;if(P.grab>=0){grabOff();P.held=tk;}F b0=P.airB;int q=trickLand(im),rv=K.vs&&tk;if(!q)hurt("Bad landing");else{w*=q==1?.95:1;if(CB.base>b0)w=mx(w,mn(w+.4+(CB.base-b0)/500,SP->top-3.5));if(rv)trick("Revert",150,1,0);dust(im>6?9:4,.05,3,1.5,.4,0);P.shk=mn(.3,im*.017);CB.hold=.55;ev(E_LAND,air,q>2,q==1,im);if(rv)P.held=1;}}
+        else w=mx(w,9);P.spin=P.flip=P.sv=P.fv=0;P.grab=-1;K.fT=0;K.vs=0;P.air=P.off=0;v[0]=w*sin(P.a);v[1]=w*clamp(g[1],-1,.4)*cos(P.a);v[2]=w*cos(P.a);if(P.jb>0&&!P.fall){P.ch=mx(P.ch,P.jc);if(!tk)bankCombo();v[1]=0;sPop(POP,tk);}}}
     else if(!P.fall){
       if(P.railT<=0&&!K.vs){Hit q=sNear(P.x,P.s,P.y,tk?2.1:.55,tk?1.2:.3,tk?1.7:.4);if(q.r&&v[2]>3&&(tk||v[1]<0)&&v[1]<(tk?6:9)){F w=hyp(v[0],v[2]);if(P.grab>=0)grabOff();K.fT=0;P.flip=0;if(grindOn(q,sx,sy)){P.g.v=mx(9,w*1.02);P.ox=P.x-q.x;P.oy=P.y-q.y;P.gap=0;}}}
       if(!P.g.r&&tk&&!K.vs&&P.gap>.35&&P.railT<=0&&v[2]>4){int e=P.x>0?1:-1,z=zK[(int)(md(P.s,SLAP)/SKB)];if(fabs(P.x)>LIM(P.s)-.8&&(sx*e>.3||v[0]*e>1.2)&&z!=Z_PIER&&md(P.s,SKB)<92)sWall(e);}
@@ -49,13 +51,13 @@ static void sMove(F dt){F*v=P.v;P.inv-=dt;P.fall=mx(0,P.fall-dt*1.5);F sx=clamp(
     if(P.jb>0)P.jb-=dt;}
   else{snow=1;P.off=0;F os=P.s,ox=P.x,g[2],h0=H(P.x,P.s);int b0=hB;lead(b0,P.x,P.s,g);F cx=1/hyp(1,g[0]),sn=g[0]*cx,cs=1/hyp(1,g[1]),ss_=g[1]*cs,w=spd(),a=P.a;int br=K.br>.3;
     // lean and the board turns along an arc: at once, and tighter the slower it goes
-    F r=P.press?sx*.9+P.bal*.5:sx*(SP->turn+.14*UP_[2])/(1+w*.026);if(P.fall)r=0;K.ya+=(r-K.ya)*(1-exp(-16*dt));a+=K.ya*dt;if(!sx&&fabs(g[0])<.05)a*=exp(-2.2*dt);if(g[0]==0)a=clamp(a,-1.1,1.1);else a=clamp(a,-1.5,1.5);
+    F r=P.press?sx*.9+P.bal*.5:sx*(SP->turn+.14*UP_[2])*(1-.25*P.dk)/(1+w*.026);if(P.fall)r=0;K.ya+=(r-K.ya)*(1-exp(-16*dt));a+=K.ya*dt;if(!sx&&fabs(g[0])<.05)a*=exp(-2.2*dt);if(g[0]==0)a=clamp(a,-1.1,1.1);else a=clamp(a,-1.5,1.5);
     F sa=sin(a),ca=cos(a);w-=(sa*sn*4.5+ca*ss_*9)*dt;a-=(ca*sn*4.5-sa*ss_*2)/mx(w,3)*dt;
     // legs: every push of the stick up is a kick, best in a calm beat; held it kicks by itself, a little weaker. Hands off he only kicks to keep rolling
-    F top=SP->top+.5*UP_[0]+(SC.on?1.5:0)+(bst>0?.7:0),k=0;if(!br&&!P.fall){if(kick&&!P.press){P.lat=0;k=3.6*clamp(K.kt/.36,.15,1)*clamp((top-w)/5,0,1);}else if(!P.press&&up&&K.kt>.52)k=2.6*clamp((top-1.5-w)/5,0,1);else if(!P.press&&!up&&!jp&&!tk&&w<11&&K.kt>.85)k=2;
+    F top=(SP->top+.5*UP_[0])*(1+.07*P.dk)+(SC.on?1.5:0)+(bst>0?.7:0),k=0;if(!br&&!P.fall){if(kick&&!P.press){P.lat=0;k=3.6*clamp(K.kt/.36,.15,1)*clamp((top-w)/5,0,1);}else if(!P.press&&up&&K.kt>.52)k=2.6*clamp((top-1.5-w)/5,0,1);else if(!P.press&&!up&&!jp&&!tk&&w<11&&K.kt>.85)k=2;
       if(k||kick&&!P.press){K.sg+=k;K.kt=0;K.pt=1e-4;if(up){ev(E_KICK,k,0,0,0);P.fov+=.012*k;P.shk=mx(P.shk,.03);dust(2,.03,1,.6,.5,0);}}}
     if(K.pt>0&&(K.pt+=dt/.42)>=1)K.pt=0;if(jp||br||P.press)K.pt=0;k=K.sg*mn(1,13*dt);K.sg-=k;w+=k;if(jp&&!P.press&&w<14)w+=(w<9?8:5)*dt;
-    w-=(.25+w*(P.press?.02:.045)+mx(0,w-top)*.5+(K.kt>1.2&&!P.press?mx(0,w-11.5)*.35:0))*dt;if(br)w-=mn(14,mx(0,w-2)*8)*dt;w=mx(w,P.fall?8:g[1]>.02||g[0]?3.2:.4);
+    w-=(.25+w*(P.press?.02:.045-.02*P.dk)+mx(0,w-top)*.5+(K.kt>1.2&&!P.press?mx(0,w-11.5-3*P.dk)*(.35-.15*P.dk):0))*dt;if(br)w-=mn(14,mx(0,w-2)*8)*dt;w=mx(w,P.fall?8:g[1]>.02||g[0]?3.2:.4);
     if(b0<0&&g[1]<-.44&&zK[(int)(md(P.s,SLAP)/SKB)]/2==Z_ST2/2){P.shk=mx(P.shk,.07);w=mx(6,w-4*dt);}
     P.a=a;sa=sin(a);ca=cos(a);F u=sa*sn+ca*ss_;P.x+=w*sa*cx*dt;P.s+=w*ca*cs*dt;const Blok*b=b0<0?0:bk_+b0;
     // over the lip of a ramp at the side: straight up, and straight back in
@@ -64,7 +66,7 @@ static void sMove(F dt){F*v=P.v;P.inv-=dt;P.fall=mx(0,P.fall-dt*1.5);F sx=clamp(
       F y=H(P.x,P.s),d=y-P.y,v1=w*u;int b1=hB;v[0]=w*sin(P.a)*cx;v[1]=v1;v[2]=w*cos(P.a)*cs;P.gy=y;P.gap=0;P.air=0;lead(b1,P.x,P.s,g);
       if(b1!=b0&&d>.24&&!(b1>=0&&bk_[b1].k==K_QP))sHit(d,os,ox,w);
       // the ground falls away faster than he does: he flies
-      else if(d<-.24||!g[0]&&v1-w*(cos(P.a)*g[1]/hyp(1,g[1]))>2.1){P.gap=mx(0,-d);fly(tk);P.ttg=tLand();}
+      else if(d<-.24||!g[0]&&v1-w*(cos(P.a)*g[1]/hyp(1,g[1]))>2.1){P.gap=mx(0,-d);v[1]=mn(v[1],8.6);fly(tk);P.ttg=tLand();}
       else{P.y=y;P.n[0]=-g[0];P.n[1]=1;P.n[2]=-g[1];norm(P.n);cx=1/hyp(1,g[0]);cs=1/hyp(1,g[1]);v[0]=w*sin(P.a)*cx;v[2]=w*cos(P.a)*cs;v[1]=w*(sin(P.a)*g[0]*cx+cos(P.a)*g[1]*cs);push(w/mx(spd(),.1));
         if(!P.fall&&!P.press&&K.mq>0&&w>5){P.lat=1;K.mq=0;}if(P.press&&(w<4||hit&&P.lat&&P.pT>.3))P.lat=0;
         // Trick beside a rail: he hops onto it
@@ -77,11 +79,12 @@ static const char*const FN_[][5]={{"Heelflip","Kickflip","Hardflip","Pop shove-i
 static void sAirT(F dt,F x,F y,int tk,int hit){if(K.ws)return;if(P.grab>=0){P.grabT+=dt;if(!tk||P.ttg<.16){int t_=tk;grabOff();P.held=t_;return;}
     if(!P.grabF&&P.grabT>.12){int s=P.spc=SC.on;P.grabF=trick(s?GSPC[P.grab]:GRAB[P.grab],s?500:120,1,s);}else if(P.grabF)grow(dt*(P.grabT<1?300:100)*P.grabF);return;}
   if(K.fT>0){if((K.fT-=dt)>0)return;K.fT=0;trickSw(FN_[(int)SC.on][K.fk],SC.on?400:K.fk==4?250:150,1);if(tk&&P.ttg>.3){P.grab=pick(x,y);P.grabT=P.grabF=0;}return;}
-  if(hit&&P.ttg>.22){K.fk=pick(x,y);if(K.fk==4)K.fk=(int)(rnd()*2)*3+1;K.fD=K.fT=mn(.36,P.ttg-.1);P.held=P.tb=0;}else if(tk&&P.held&&P.ttg>.45){P.grab=pick(x,y);P.grabT=P.grabF=0;P.held=P.tb=0;}}
+  // pressed a moment too early it counts as well
+  if((hit||P.tb>0)&&P.ttg>.22){K.fk=pick(x,y);if(K.fk==4)K.fk=(int)(rnd()*2)*3+1;K.fD=K.fT=mn(.36,P.ttg-.1);P.held=P.tb=0;}else if(tk&&P.held&&P.ttg>.45){P.grab=pick(x,y);P.grabT=P.grabF=0;P.held=P.tb=0;}}
 // ---- the camera of a friend who rolls along behind: low and close, its lens wider the faster he goes; it looks down the hill, and up at him when he flies
 static void sView(F dt,F sx){F l=hyp(P.v[0],P.v[2]),q=1-exp(-8*dt),h=P.y-P.gy,z=P.gy;if(cam[2]>P.s||cam[2]<P.s-20){K.cy=P.gy;K.ly=P.y;}camA+=((K.vs?0:P.a*.5)-camA)*(1-exp(-4*dt));F D=(tall?4.7:3.3)+l*.035+mn(h,6)*.12,x=P.x-sin(camA)*D,s=P.s-cos(camA)*D,L=skRm(s)-1.6;x=clamp(x,-L,L);if(K.vs||K.ws)x-=(K.vs+K.ws)*1.8;
   // the height of the hill itself, without what stands on it; it keeps up with him through the air
-  F n=floor(s/SLAP),y=mx(zp(s-n*SLAP)-n*zD-.2,z)+h*.7;K.cy+=(y-K.cy)*(1-exp(-9*dt));n=floor((P.s+9)/SLAP);y=zp(P.s+9-n*SLAP)-n*zD;K.ly+=((mx(y,P.y-1.6-h*.22)*.75+P.y*.25-P.y)-K.ly)*(1-exp(-5*dt));
+  F n=floor(s/SLAP),y=mx(zp(s-n*SLAP)-n*zD-.2,z)+h*.7;K.cy+=(y-K.cy)*(1-exp(-9*dt));n=floor((P.s+9)/SLAP);y=zp(P.s+9-n*SLAP)-n*zD;K.ly+=((mx(y,P.y-1.6-h*.14)*.7+P.y*.3-P.y)-K.ly)*(1-exp(-5*dt));
   cam[0]=lerp(cam[0],x,1-exp(-12*dt));cam[2]=s;cam[1]=K.cy+(tall?1.9:1.25);cam[1]=mx(cam[1],H(cam[0],s)+.7);P.look=K.ly+SL*7+(tall?1.9:1.05);P.roll=lerp(P.roll,P.air||P.g.r?0:-P.lean*.05,q);P.fov=lerp(P.fov,.10+clamp((l-7)*.026,0,.42),q*.3);P.shk*=exp(-10*dt);}
 // ---- the others: each keeps to a lane, kicks and ollies; lips throw them like the rider, and they flip over the big ones. Height is map height: over the hill as a straight line
 static Rail*rG[NRV];static F rF[NRV],rFv[NRV];
@@ -109,6 +112,7 @@ static void sPose(const void*q,F now){const Player*p=q;int me=p==&P;F u=me?K.pt:
   if(me&&K.ws){T_[HY]=.55;T_[TB]=.7;T_[LEAN]=0;}
   if(me&&!p->air&&!p->g.r&&!p->press&&K.br>.02&&!p->fall){T_[RW]=-1.25*K.br;T_[LEAN]=0;T_[HX]=-.16*K.br;T_[TB]=.55;T_[AY]=1.1;T_[BY]=1.1;}
   if(!p->air&&!p->g.r&&!p->press&&!p->fall){T_[LEAN]=p->lean*.38;T_[TY]+=.25;}
+  if(!p->air&&!p->g.r&&!p->press&&!p->fall&&p->dk>p->ch)pose(p->dk*.95,CH);
   if(u>0){F on=ss(0,.12,u)*(1-ss(.78,1,u)),z=lerp(-.30,.80,ss(.10,.62,u)),y=u<.12?.05+.1*(1-u/.12):u>.62?.05+.35*ss(.62,.85,u):.05;ftP[1][0]=.27;ftP[1][1]=y;ftP[1][2]=z;ftW[1]=on;ftW[0]=on;ftP[0][0]=0;ftP[0][1]=.115;ftP[0][2]=-.16;
     T_[HY]=lerp(T_[HY],.67,on);T_[HZ]=-.12*on;T_[HX]=.10*on;T_[TB]=lerp(T_[TB],.62,on);T_[TR]=.22*on;T_[TY]=lerp(T_[TY],1.15,on);F w=sin((u-.45)*4)*on;T_[AX]=lerp(T_[AX],.35,on);T_[AY]=lerp(T_[AY],.85,on);T_[AZ]=lerp(T_[AZ],-.35-w*.45,on);T_[BXX]=lerp(T_[BXX],-.3,on);T_[BZ]=lerp(T_[BZ],.2+w*.6,on);}}
 static const Game GM_SKATE={.sp={2.7,0,5.2,18,21,0,0,0,0,0,PI,0,{"Indy","Melon","Nosegrab","Tailgrab","Method"},{"50-50","Boardslide","Nosegrind","5-0","Bluntslide"},{"Manual","Nose manual"}},.world=sWorld,.park=sPark,.hoop=sHoop,.mesh=sMesh,.start=sStart,.move=sMove,.view=sView,.rivals=sRivals,.riv=sRiv,.ground=sGround,.pose=sPose,.ht=H,.airt=sAirT};

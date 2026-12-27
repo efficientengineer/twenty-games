@@ -77,7 +77,9 @@ static void ride_(F dt){F*v=P.v;needle(dt);
       P.jb-=dt;}}
   onSnow=snow;}
 // one step of everything
-static void step(F dt){t+=dt;(GM->move?GM->move:ride_)(dt);F*v=P.v,sx=P.sx,sy=P.sy;int tk=in.t|P.lat,snow=onSnow;trickStep(dt,sx,sy,tk);P.lean+=(clamp(P.press?P.bal*.8:sx,-1,1)-P.lean)*(1-exp(-7*dt));P.d+=v[2]*dt;P.e+=mx(0,v[2])*dt;
+static void step(F dt){t+=dt;(GM->move?GM->move:ride_)(dt);
+  // on his knees for speed: Shift, on a phone the stick pushed all the way up
+  P.dk+=((!P.air&&!P.fall&&!P.press&&!P.g.r&&(in.k||(in.y>.6&&(touch||CR->sport==SNOWB||CR->sport==BLADES))))-P.dk)*(1-exp(-10*dt));F*v=P.v,sx=P.sx,sy=P.sy;int tk=in.t|P.lat,snow=onSnow;trickStep(dt,sx,sy,tk);P.lean+=(clamp(P.press?P.bal*.8:sx,-1,1)-P.lean)*(1-exp(-7*dt));P.d+=v[2]*dt;P.e+=mx(0,v[2])*dt;
   rlT+=dt;track(snow&&!P.g.r);hoopStep(dt);raceStep(dt);
   FOR(i,PN)if(pp[i*4+3]>0){pp[i*4+3]-=dt*1.5;pv[i*3+1]-=9*dt;FOR(a,3)pp[i*4+a]+=pv[i*3+a]*dt;}
   if(GM->after)GM->after(dt);(GM->view?GM->view:view)(dt,sx);

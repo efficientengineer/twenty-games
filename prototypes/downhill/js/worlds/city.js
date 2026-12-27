@@ -33,5 +33,5 @@ else if(M>10.5)b*=.78+.44*ns(vec2(u*5.,w.y*5.));
 if(gl>0.){vec3 R=reflect(v,N);float F=.10+.7*pow(1.-max(dot(-v,N),0.),4.);em+=gl*(mix(hzC,skyC,clamp(R.y*1.6,0.,1.))*F+sunC*1.3*pow(max(dot(R,sun),0.),50.)*(1.-sh));}
 float k=max(dot(N,sun),0.);if(sh>.5)k*=.18;vec3 e=b*(sunC*(k+.16)+skyC*(.80+.30*N.y+.14*N.x))+em;
 // the lamps along the street: pools of light on whatever is under them
-if(L>.02){float z=mod(q,28.)-14.,d=X-6.2;float P_=exp(-(z*z*.022+d*d*.03+(M>4.5&&M<6.5?max(0.,w.y-2.)*.35:0.)));e+=b*L*vec3(1.,.78,.48)*P_*.72+b*L*vec3(.35,.30,.62)*.30;}
+if(L>.02){float z=mod(q,28.)-14.,d=X-6.2;float P_=exp(-(z*z*.022+d*d*.03+(M>4.5&&M<6.5?max(0.,w.y-2.)*.35:0.)));e+=b*L*vec3(1.,.78,.48)*P_*.72+b*L*vec3(.44,.36,.54)*.34;}
 o=vec4(fog(e,l*.92),1.);}`,['off']);

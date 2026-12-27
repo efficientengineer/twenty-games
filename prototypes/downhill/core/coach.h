@@ -1,27 +1,27 @@
 // ---- the coach: a hand shows what to do at the moment it is due, no words. One thing at a time; each picture goes for good once it has worked twice, or after ten showings in a run
-// 0 steer, 1 hold Jump on the way to a ramp, 2 let go at its edge, 3 push the stick in the air, 4 let go of it, then land, 5 bring the needle back, 6 hold Trick in the air, 7 hold Trick as you land (only for good players)
-static struct{int N[7],S[8],cur,tk,shut;F st,pow,gt,up,rd,al,x,y,hx,hy,hs,hr;}CO={.cur=-1};static const int CWI[]={0,1,1,2,3,4,5,6};enum{A_SL,A_DN,A_UP,A_LT,A_RT};
+// 0 steer, 1 hold Jump on the way to a ramp, 2 let go at its edge, 3 push the stick in the air, 4 let go of it, then land, 5 bring the needle back, 6 hold Trick in the air, 7 hold Trick as you land (only for good players), 8 on a skateboard: kick with taps up, until he has done it four times
+static int kicks_;static struct{int N[7],S[9],cur,tk,shut;F st,pow,gt,up,rd,al,x,y,hx,hy,hs,hr;}CO={.cur=-1};static const int CWI[]={0,1,1,2,3,4,5,6,0};enum{A_SL,A_DN,A_UP,A_LT,A_RT};
 EX(learnt)void learnt(int i,int v){CO.N[i]=v;}
 static void won_(int i,int n){int v=(int)clamp(CO.N[i]+n,0,2);if(v!=CO.N[i]){CO.N[i]=v;ev(E_COACH,i,v,0,0);}}
 static int has(const char*s,const char*w){for(;*s;s++){const char*a=s,*b=w;while(*b&&*a==*b)a++,b++;if(!*b)return 1;}return 0;}
-static void coachEv(int k,F a,F b,F c,F d){if(k==E_JUMP)CO.pow=a;else if(k==E_LAND){if(CO.pow>.3&&a>.75)won_(1,1);CO.pow=0;}else if(k==E_GRIND){if(a)CO.gt=t;else if(t-CO.gt>.9)won_(4,1);}else if(k==E_FALL){if(has(NM[(int)a],"Slip")||has(NM[(int)a],"Tip"))won_(4,-1);}
+static void coachEv(int k,F a,F b,F c,F d){if(k==E_KICK)kicks_++;else if(k==E_JUMP)CO.pow=a;else if(k==E_LAND){if(CO.pow>.3&&a>.75)won_(1,1);CO.pow=0;}else if(k==E_GRIND){if(a)CO.gt=t;else if(t-CO.gt>.9)won_(4,1);}else if(k==E_FALL){if(has(NM[(int)a],"Slip")||has(NM[(int)a],"Tip"))won_(4,-1);}
   else if(k==E_TRICK){const char*n=NM[(int)a];int dg=0;for(const char*p=n;*p;p++){dg=*p>='0'&&*p<='9'?dg+1:0;if(dg>2)break;}if(dg>2||has(n,"flip")){won_(2,1);won_(3,1);}else if(same(n,SP->press[0])||same(n,SP->press[1]))won_(6,1);else{int g=0;FOR(i,5)g|=same(n,GRAB[i])|same(n,GSPC[i]);if(g)won_(5,1);}}
   else if(k==E_START){memset(CO.S,0,sizeof CO.S);CO.up=-9;CO.cur=-1;}else if(k==E_END)CO.cur=-1;}
 // seconds to the edge of the ramp ahead, 9 when there is none
 static F seaRamp(void);static int seaHint(void),pump_;static F rampT(void){if(CR->sport==SURF)return seaRamp();F l=spd();if(l>.1)FOR(i,nRamp){Ramp*r=ramps+i;F d=wr(r->s-P.s);if(d>-1&&d<l*2.3&&fabs(P.x+tan(P.a)*d-r->x)<r->w+3)return d/l;}return 9;}
-static int need(void){Player*p=&P;F a=fabs(p->spin)+fabs(p->flip);if(!run)return 0;if(p->fall||SC.left<4)return-1;if(p->g.r||p->press)return 5;
+static int need(void){Player*p=&P;F a=fabs(p->spin)+fabs(p->flip);if(!run)return 0;if(p->fall||SC.left<4)return-1;if(p->g.r||p->press)return 5;if(CR->sport==SKATEB&&kicks_<4&&!p->air&&t<14)return 8;
   if(p->air>.05){if(a>1&&p->ttg<.6&&(fabs(p->sx)>.2||fabs(p->sy)>.3))return 4;if(CO.N[2]<2)return p->air>.3&&p->ttg>.3&&a<.7?3:-1;if(CO.N[5]<2)return(p->ttg>.6&&p->grab<0)||p->grab>=0?6:-1;return CB.live&&best>15e4&&p->ttg<.7?7:-1;}
   if(CB.live&&best>15e4)return 7;CO.rd=rampT();return CO.rd<.35?p->ch?2:-1:CO.rd<2.3?1:CR->sport==SURF?seaHint()?0:-1:t<9?0:-1;}
 static int act(int i){return i==0?A_SL:i==1||i==7?A_DN:i==3?A_RT:i==5?P.bal>0?A_LT:A_RT:i==6?P.ttg>.45?A_DN:A_UP:A_UP;}
 static void coach(F dT,F now){if((!run&&CO.cur<0)||(CO.tk=(CO.tk+1)%6)==0){if(run){if(fabs(P.sx)>.25&&CR->sport!=BLADES&&(CO.st+=.1)>.6)won_(0,2);if(touch&&runs<2){if(!jOn&&(CO.N[0]>1||t>2||CO.cur==1)){jOn=1;jP=.32;}if(!tOn&&((CO.N[2]>0&&t>9)||t>25)){tOn=1;tP=.32;}}}
-    int i=need();if(i>=0&&!(CO.N[CWI[i]]<2&&CO.S[i]<10)&&(i||CR->sport!=SURF||pump_>2))i=-1;if(i<0&&!P.fall&&t-CO.up<.7)i=CO.cur;if(nSQ&&i!=5)i=-1;if(i!=CO.cur){CO.cur=i;CO.up=t;if(i>=0){CO.S[i]++;CO.shut=i;}}}
-  int i=CO.cur;CO.al=clamp(CO.al+(i>=0?dT:-dT)/.15,0,1);if(!run&&i==0)P.lean=sin(now*3.6)*.8;if(CO.al<=0)return;if(i<0)i=CO.shut;int a=act(i),V=CR->sport==SURF&&a==A_SL,g=i==0||(i>2&&i<6)?0:i<3?1:2;F x=vw/2,y=vh-(i==5&&vh<560?38:96),wob=sin(now*(CR->sport==BLADES?6.8:3.6));
+    int i=need();if(i>=0&&i<8&&!(CO.N[CWI[i]]<2&&CO.S[i]<10)&&(i||CR->sport!=SURF||pump_>2))i=-1;if(i<0&&!P.fall&&t-CO.up<.7)i=CO.cur;if(nSQ&&i!=5)i=-1;if(i!=CO.cur){CO.cur=i;CO.up=t;if(i>=0){CO.S[i]++;CO.shut=i;}}}
+  int i=CO.cur;CO.al=clamp(CO.al+(i>=0?dT:-dT)/.15,0,1);if(!run&&i==0)P.lean=sin(now*3.6)*.8;if(CO.al<=0)return;if(i<0)i=CO.shut;int a=act(i),kk=i==8,g=i==0||kk||(i>2&&i<6)?0:i<3?1:2;F x=vw/2,y=vh-(i==5&&vh<560?38:96),wob=sin(now*(CR->sport==BLADES?6.8:3.6));
   if(touch){if(g){x=LAY[g*3-3];y=LAY[g*3-2];}else if(ST_.on){x=ST_.x;y=ST_.y-(i==5?0:118);}else{x=vw*(vw>vh?.15:.25);y=vh-(vw>vh?118:170);}}
-  oA=CO.al;F e=1-exp(-18*dT),tx=V?0:a==A_SL?wob*36:a==A_LT?-36:a==A_RT?36:a==A_UP?20:0,ty=V?wob*36:a==A_UP?34:0,ts=a==A_DN?.93+.07*cos(now*9):a==A_UP?1.18:1,tr=a==A_UP?-.14:0;if(a==A_SL)e=1;CO.hx+=(tx-CO.hx)*e;CO.hy+=(ty-CO.hy)*e;CO.hs+=(ts-CO.hs)*(a==A_DN?1:e);CO.hr+=(tr-CO.hr)*e;
-  if(touch){if(g){F s=1+mn(1.5,(i==1||i==2)&&CO.rd<9?CO.rd*1.1:0);sprC(S_CIRC,x,y,s,WH_);}else{sprC(S_RING,x,y,1,WH_);sprC(S_KNOB,x+CO.hx,V?y+CO.hy:y,1,WH_);}
-    if(V)FOR(e,2){at_T(x,y,1,e?PI/2:-PI/2);sprC(S_ARR,x+73,y,1,WH_);}else if(a==A_SL||a==A_LT){at_T(x,y,1,PI);sprC(S_ARR,x+73,y,1,WH_);}if(!V&&(a==A_SL||a==A_RT)){at_T(x,y,1,0);sprC(S_ARR,x+73,y,1,WH_);}if(a==A_UP){at_T(x,y,1,-PI/2);sprC(S_ARR,x+83,y,1,WH_);}
+  oA=CO.al;F e=1-exp(-18*dT),tx=kk?0:a==A_SL?wob*36:a==A_LT?-36:a==A_RT?36:a==A_UP?20:0,ty=kk?-38*mx(0,sin(now*13)):a==A_UP?34:0,ts=a==A_DN?.93+.07*cos(now*9):a==A_UP?1.18:1,tr=a==A_UP?-.14:0;if(a==A_SL)e=1;CO.hx+=(tx-CO.hx)*e;CO.hy+=(ty-CO.hy)*e;CO.hs+=(ts-CO.hs)*(a==A_DN?1:e);CO.hr+=(tr-CO.hr)*e;
+  if(touch){if(g){F s=1+mn(1.5,(i==1||i==2)&&CO.rd<9?CO.rd*1.1:0);sprC(S_CIRC,x,y,s,WH_);}else{sprC(S_RING,x,y,1,WH_);sprC(S_KNOB,x+CO.hx,kk?y+CO.hy:y,1,WH_);}
+    if(a==A_SL||a==A_LT){at_T(x,y,1,PI);sprC(S_ARR,x+73,y,1,WH_);}if(a==A_SL||a==A_RT){at_T(x,y,1,0);sprC(S_ARR,x+73,y,1,WH_);}if(a==A_UP){at_T(x,y,1,-PI/2);sprC(S_ARR,x+83,y,1,WH_);}
     at_T(x,y,CO.hs?CO.hs:1,CO.hr);dX=CO.hx;dY=CO.hy;spr(S_HAND,x-20,y-14,80,104,WH_);noT();}
-  else{static const char*KN[]={"A","D","SPACE","J","W","S"};int k0=V?4:g==0?0:g==1?2:3,n=g==0?2:1;FOR(j,n){int on=a==A_DN?cos(now*9)>0:a==A_SL?(wob<0)==(j==0):a==A_LT?j==0:a==A_RT?j==1:0;F X=n==2?(j?x+36:x-36):x,Y=y+(on?6:0);int s=g==1?S_SPACE:S_KEY;if(!on)sprC(s,X,Y+6,1,CK_);sprC(s,X,Y,1,on?CY_:g==0?CW_:g==1?CO_:CY_);txt(KN[k0+j],X-2,Y,32,1,g==1&&!on?CW_:CK_,0);}}noT();}
+  else{static const char*KN[]={"A","D","SPACE","J","W"};int k0=kk?4:g==0?0:g==1?2:3,n=g==0&&!kk?2:1;FOR(j,n){int on=kk?sin(now*13)>0:a==A_DN?cos(now*9)>0:a==A_SL?(wob<0)==(j==0):a==A_LT?j==0:a==A_RT?j==1:0;F X=n==2?(j?x+36:x-36):x,Y=y+(on?6:0);int s=g==1?S_SPACE:S_KEY;if(!on)sprC(s,X,Y+6,1,CK_);sprC(s,X,Y,1,on?CY_:g==0?CW_:g==1?CO_:CY_);txt(KN[k0+j],X-2,Y,32,1,g==1&&!on?CW_:CK_,0);}}noT();}
 // ---- the numbers of a run
 static void hudDraw(F dT){nH=0;noT();if(mode==1){F x=big?20:8+sL,y=big?18:8+sT,k=big?1.35:1;char b[64];
     // the red flash of a fall
@@ -43,7 +43,7 @@ static void hudDraw(F dT){nH=0;noT();if(mode==1){F x=big?20:8+sL,y=big?18:8+sT,k
       if(HD.cn>0){HD.cn-=dT;F q=1-HD.cn/.39;b[0]='0'+HD.n;b[1]=0;oA=q<.4?1:1-(q-.4)/.6;txt(HD.n?b:"Go",vw/2,cy+vh*.24,23*(q<.4?3.4-2*q:2.6),1,CY_,CK_);oA=1;}
       if(HD.cT>0){HD.cT-=dT;oA=clamp(HD.cT/.26,0,1);txt(HD.why,cx,cy+25,15,1,CW_,CK_);oA=1;}}
     // the race: place, how far to go, and who is that ahead
-    if(rLen){static const char*TH[]={"st","nd","rd","th","th","th"};int pl=(int)SC.place;F X=x+3*k,Y=(big?142:104)+sT+25*k,z=36*k;FOR(i,NRV)if(rTag[i][2]>4&&rTag[i][2]<75&&run){oA=clamp((75-rTag[i][2])/25,0,1)*.95;txt(rName[i],rTag[i][0],rTag[i][1],big?15:12,1,CW_,CK_);}oA=1;
+    if(rLen){static const char*TH[]={"st","nd","rd","th","th","th"};int pl=(int)SC.place;F X=x+3*k,Y=(big?142:104)+sT+25*k,z=36*k;FOR(i,NRV){int hid=0;FOR(j,NRV)hid|=j!=i&&rTag[j][2]>4&&rTag[j][2]<rTag[i][2]&&fabs(rTag[j][0]-rTag[i][0])<62&&fabs(rTag[j][1]-rTag[i][1])<13;if(!hid&&rTag[i][2]>4&&rTag[i][2]<75&&run){oA=clamp((75-rTag[i][2])/25,0,1)*.95;txt(rName[i],rTag[i][0],rTag[i][1],big?15:12,1,CW_,CK_);}}oA=1;
       num(b,pl);at_T(X+12*k,Y,1+rPop/.3*.35,0);F w=txt(b,X,Y,z,0,pl<4?CY_:CW_,CK_);txt(TH[pl-1],X+w+2,Y-7*k,16*k,0,pl<4?CY_:CW_,CK_);noT();txt("/6",X+w+22*k,Y+5*k,17*k,0,CW_,CK_);char*e=num(b,(int)SC.togo);cat(e," m to go");if(!rDone)txt(b,X,Y+31*k,14*k,0,CW_,CK_);if(rDone)txt("Finish",vw/2,vh*.3,big?64:44,1,CY_,CK_);}
     if(gate_&&!run){at_T(vw/2,vh*.82,1+.04*sin(DR.T*5),-.05);txt(touch?"Tap to ride":"Press a key to ride",vw/2,vh*.82,big?60:38,1,CY_,CK_);noT();}
     // goals: the list as the run starts, then one slip at a time

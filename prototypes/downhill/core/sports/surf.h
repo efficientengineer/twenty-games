@@ -42,6 +42,8 @@ static void paddle(F dt,F sx,int go){Wc c;F t0=wT;wT+=dt;F u=1-mn(1,wT/TWAIT);SE
   // up on his feet, down the face
   if(wT>=TWAIT){SE.st=1;SE.off=0;F o[2];SF.a=clamp(aAt(&c,wX0(),SF.y),.3,.92);wat(&c,SF.a,o);SF.ox=wX0()-o[0];SF.oy=SF.y-o[1];SF.th=-.55;SF.om=0;SF.V=mx(SF.V,11);if(go||P.jb>0){SF.V+=2;tr_("Late drop",150);}P.ch=P.jb=0;P.air=0;spr_(16,3,1,1.5);}}
 static void surfMove(F dt){DT_=dt;lapSync();F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1),x0=P.x,s0=P.s,y0=P.y,q[4],D;int jp=in.j,rel=P.jp&&!jp;P.jp=jp;P.sx=sx;P.sy=sy;Wc c;
+  // seen from behind the wave stands on the left: left is up the face, right is down it, up is on along it, down is back to the break
+  F rx=sx,ry=sy;sx=ry;sy=-rx;
   if(jp)P.ch=mn(1,P.ch+dt*2.2);P.inv-=dt;if(P.fall>0&&(P.fall-=dt)<=0){P.fall=0;SF.V=mx(SF.V,10);SF.th=0;SF.a=mx(SF.a,.35);}
   SE.ck+=dt;onSnow=0;F ms=hyp(sx,sy);secs(rGo(),q);
   if(!SE.st){if(rel){P.jb=.5;P.ch=0;}P.jb-=dt;paddle(dt,sx,jp);
@@ -49,9 +51,9 @@ static void surfMove(F dt){DT_=dt;lapSync();F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp
     wcol(SF.z,&c);D=c.d;F Vb=(big_()?11.3:10.4)*q[0],z0=SF.z;
     if(P.air>0){
       // in the air: thrown up by the lip, down again onto the face
-      P.air+=dt;P.off+=dt;SF.vz*=1-.05*dt;SF.vy-=G*dt;SF.z+=SF.vz*dt;SF.X+=SF.vX*dt;SF.y+=SF.vy*dt;wcol(SF.z,&c);F h=wTop(&c,SF.X),o[2];P.gap=SF.y-h;P.gy=h;wat(&c,.45,o);P.ttg=(SF.vy+sqrt(mx(0,SF.vy*SF.vy+2*G*mx(0,SF.y-mn(h,o[1])))))/G;
+      P.air+=dt;P.off+=dt;SF.vz*=1-.05*dt;SF.vy-=G*dt;SF.z+=SF.vz*dt;SF.X+=SF.vX*dt;SF.y+=SF.vy*dt;wcol(SF.z,&c);F h=wTop(&c,SF.X),o[2];P.gap=SF.y-h;P.gy=h;(void)o;{F T=mx(.05,SF.vy/G);FOR(i,3){Wc e;wcol(SF.z+SF.vz*T,&e);F y=wTop(&e,SF.X+SF.vX*T);T=(SF.vy+sqrt(mx(0,SF.vy*SF.vy+2*G*(SF.y-y))))/G;}P.ttg=mx(0,T);}
       if(rel){P.jb=.2;P.ch=0;}
-      if(!P.fall)airTurn(dt,sx,sy);
+      if(!P.fall)airTurn(dt,rx,ry);
       if(SF.y<=h&&SF.vy<0){int r=P.fall?2:trickLand(4);if(!r)hurt(P.grab>=0?"Let go before you land":"Bad landing");SF.V=SF.vz*(r==1?.8:P.fl?.98:1)+(CB.base>P.airB+90?r==3?3:1.6:0);if(!r)SF.V=8;SF.a=clamp(aAt(&c,SF.X,SF.y),.12,.8);wat(&c,SF.a,o);SF.ox=SF.X-o[0];SF.oy=SF.y-o[1];SF.th=-.35;SF.om=0;spr_(26,5,2,2);P.shk=.14;if(r)ev(E_LAND,P.air,r>2,r==1,4);if(P.grab>=0)grabOff();P.spin=P.flip=P.sv=P.fv=0;P.air=0;P.off=0;link_();}
       F e=ez(7),f[]={-SAL,clamp(SF.vy*.05,-.4,.5),CAL};norm(f);F N[]={.25,1,.1};norm(N);FOR(i,3){SF.fw[i]+=(f[i]-SF.fw[i])*e;SF.n[i]+=(N[i]-SF.n[i])*e;}
     }else{
@@ -61,9 +63,9 @@ static void surfMove(F dt){DT_=dt;lapSync();F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp
         // back at the white water, or already in the tube: no further back
         if(fabs(want)>1.3&&(D<4.5||cov))want=clamp((.45-a)*1.4,-.4,.4);}
       if(cov)want=clamp(want*.6,-.7,.8);if(a<.07&&want<0)want=0;if(a<.1&&SF.th<0)want=mx(want,.12);if(P.fall)want=0;SF.gt+=dt;
-      F rate=(SP->turn+.22*UP_[2])*(brk?.7:1),om=clamp((want-SF.th)*8,-rate,rate);to_(&SF.om,om,13);F th=SF.th+=SF.om*dt;
+      F rate=(SP->turn+.22*UP_[2])*(brk?.7:1)*(1-.3*P.dk),om=clamp((want-SF.th)*8,-rate,rate);to_(&SF.om,om,13);F th=SF.th+=SF.om*dt;
       // the face pushes, most of all in the pocket just ahead of the break
-      F pk=exp(-pow(mx(0,D-6)/19,2)),lift=ss(-.02,.22,a)*(1-.45*ss(.8,1,a)),pw_=brk?.86:(.30+.70*pk)*lift*(cov?1.12:1),dg=(.0405-.0011*UP_[0])*(sx>.5&&fabs(th)<.5&&!brk?.95:ms<.3?1.18:1)*(P.press>0?1.35:P.press<0?.95:1)*(SC.on?.86:1),dV=4.7*pw_+(bst>0?1.5:0)-dg*V*V;
+      F pk=exp(-pow(mx(0,D-6)/19,2)),lift=ss(-.02,.22,a)*(1-.45*ss(.8,1,a)),pw_=brk?.86:(.30+.70*pk)*lift*(cov?1.12:1),dg=(.0405-.0011*UP_[0])*(sx>.5&&fabs(th)<.5&&!brk?.95:ms<.3?1.18:1)*(P.press>0?1.35:P.press<0?.95:1)*(SC.on?.86:1)*(1-.12*P.dk),dV=4.7*pw_+(bst>0?1.5:0)-dg*V*V;
       if(sx<-.6&&fabs(sy)<.4&&(D<9||cov))dV-=D<-5?0:6.5*mn(1,mx(0,V-6)/5);
       // a turn at the foot and a turn at the top give speed, the same turn in the wrong place takes some
       if(!brk)dV+=clamp(2.7*SF.om*(1-2*a),-2,11)*(.45+.55*pk);
@@ -76,7 +78,7 @@ static void surfMove(F dt){DT_=dt;lapSync();F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp
       if(!P.fall&&(a>=1||(a>.86&&!brk&&!cov))&&th>.15&&(P.jb>0||(jp&&P.ch>.12&&a>=1))&&!cov){F ch=P.jb>0?P.jc:P.ch;go=1;SF.vy=3.6+vu*.62+ch*(2.5+.35*UP_[1])+(q[2]>.5&&!brk?.8:0)+(SC.on?.8:0);}
       else if(rel&&!cov&&!P.fall&&SF.gt>.5&&(!brk||a>.6)){go=2;SF.vy=2.6+P.jc*2.4;}
       if(go){F o[2],yl=0;a=mn(a,1);wat(&c,a,o);SF.X=o[0]+SF.ox;SF.y=o[1]+SF.oy+.05;F e=.42*c.H,Tf=(SF.vy+sqrt(SF.vy*SF.vy+2*G*mx(.2,SF.y-e)))/G;SF.vX=((go==1?.62:.5)*SE.H-SF.X)/Tf;if(SF.vX<0)SF.vX=0;SF.vz=V*(go==1?1.08:.98);if(!P.kept&&!P.press)link_();
-        ev(E_JUMP,P.jc,0,0,0);P.fl=go==2;P.ch0=P.jc;P.held=in.t;pressOff();P.kept=0;P.ch=P.jb=0;P.air=.01;P.off=9;P.airB=CB.base;P.spin=P.flip=P.sv=P.fv=0;if(fabs(sx)>.25)P.sv=sx*(1.5+P.ch0*3);spr_(go==1?34:12,6,4,1.6);SF.gt=0;}
+        ev(E_JUMP,P.jc,0,0,0);P.fl=go==2;P.ch0=P.jc;P.held=in.t;pressOff();P.kept=0;P.ch=P.jb=0;P.air=.01;P.off=9;P.airB=CB.base;P.spin=P.flip=P.sv=P.fv=0;spr_(go==1?34:12,6,4,1.6);SF.gt=0;}
       else{
         if(a>=1){a=1;if(th>0){if(th>.4&&!brk&&!P.fall){spr_(30,6.5,6,1.8);if(th>.5)SF.top=mx(SF.top,th);}SF.th=th=mn(th,.25);SF.om=mn(SF.om,-rate);}}
         // what the turns are called
@@ -113,12 +115,14 @@ static void surfRivals(F dt){DT_=dt;lapSync();F me=rGo();FOR(i,NRV){Riv*r=rv+i;_
     if(r->air>0){r->air+=dt;r->hv-=G*dt;w->jy+=r->hv*dt;r->spin+=r->sv*dt;if(w->jy<=0){w->jy=0;r->air=0;r->spin=r->sv=0;}}
     F k=ez(9);if(!dt)k=1;w->X+=(X-w->X)*k;F yy=y+w->jy;r->h=dt?lerp(r->h,yy,ez(14)):yy;r->x=xW(z,w->X-SE.off);r->a=atan2(f[0],f[2]);r->vx=f[0]*r->v;r->lean=.5*sin(w->ph);r->fall=0;FOR(j,3){w->fw[j]+=(f[j]-w->fw[j])*k;w->n[j]+=(n[j]-w->n[j])*k;}
     if(!w->flat&&fabs(d)<60&&rnd()<.12)puff(r->x,y+.1,s-.4,-1,1+rnd()*2,r->v*.6);}}
-// ---- the camera stands on the shore side and looks out to sea at the face, with the break at one edge of the picture and the wall to come at the other. In the tube it is behind the rider and looks out of it
+// ---- the camera is behind the rider, a little to the shore, and looks along the wave: the wall to come runs off ahead on the left, the break rolls up beside it. In the tube it is right behind him and looks out of it
 static struct{F y,tb,x,s,yaw,up;}VW;
-static void surfView(F dt,F sx){DT_=dt;F snap=0;if(gate_&&!run){FOR(i,NRV)rv[i].q=2.5+i*2.6;surfRivals(0);SE.ck+=dt;SE.off=-SWG*.85+3*sin(SE.ck*.25);P.y=0;}if(t<.02)snap=1;F K=snap?1:ez(3.2),tb=SF.cov||(SF.tb>.15)?1:0;VW.tb+=(tb-VW.tb)*(snap?1:1-exp(-(tb?6:7)*dt));F T=ss(0,1,VW.tb),pd=SE.st?0:1;VW.yaw+=((pd?(tall?.42:.72):(tall?.66:1.34))-VW.yaw)*(snap?1:ez(1.8));VW.up+=((P.air>0)-VW.up)*(snap?1:ez(3));VW.y+=(P.y-VW.y)*(snap?1:ez(5));
-  F b=lerp(VW.yaw,.13,T),D=(tall?9:9.8)+(P.air>0?mx(0,P.y-VW.y)*.8:0)+(big_()?1.2:0),ya=-(.42+b);F x=P.x-sin(ya)*D+SAL*(tall?0:4.2),s=P.s-cos(ya)*D-CAL*(tall?0:4.2),y=1.55+(.44+.2*VW.up)*VW.y+.12*SE.H;
+static void surfView(F dt,F sx){DT_=dt;F snap=0;if(gate_&&!run){FOR(i,NRV)rv[i].q=2.5+i*2.6;surfRivals(0);SE.ck+=dt;SE.off=-SWG*.85+3*sin(SE.ck*.25);P.y=0;}if(t<.02)snap=1;F K=snap?1:ez(3.2),tb=SF.cov||(SF.tb>.15)?1:0;if(!tb&&VW.tb>.4&&SE.st==1&&P.air<=0){Wc c;wcol(SF.z-1.5,&c);tb=c.th>.3||c.cr>.3;}VW.tb+=(tb-VW.tb)*(snap?1:1-exp(-(tb?6:7)*dt));F T=ss(0,1,VW.tb),pd=SE.st?0:1;VW.yaw+=((pd?.12:tall?.22:.34)-VW.yaw)*(snap?1:ez(1.8));VW.up+=((P.air>0)-VW.up)*(snap?1:ez(3));VW.y+=(P.y-VW.y)*(snap?1:ez(5));
+  F b=lerp(VW.yaw,.13,T),D=(tall?8.4:7.6)+(P.air>0?mx(0,P.y-VW.y)*.8:0)+(big_()?1.2:0),ya=-(.42+b);F x=P.x-sin(ya)*D,s=P.s-cos(ya)*D,y=2.7+(.55+.2*VW.up)*VW.y;
+  // where the lip is thrown it goes round it, so that the rider is never behind the water
+  if(SE.st==1){Wc c;F u=0,z=SF.z-D;FOR(i,4){wcol(z+i*1.7,&c);u=mx(u,mx(c.th*(1-c.cr),c.cr*.9));}F X=lerp(0,1.62*SE.H,ss(.05,.5,u)),X0=(s-SE.Sb)*SAL+x*CAL;if(X>X0){x+=(X-X0)*CAL;s+=(X-X0)*SAL;}}
   if(T>0){F X=.50*SE.H,z=SF.z-4.4;x=lerp(x,xW(z,X),T);s=lerp(s,sW(z,X),T);y=lerp(y,.36*SE.H,T);y=lerp(y,.55,mn(1,5*T*(1-T)));}
-  F ex=ez(9);if(snap)ex=1;VW.x+=(x-P.x-VW.x)*ex;VW.s+=(s-P.s-VW.s)*ex;camA=ya;cam[0]=P.x+VW.x;cam[2]=P.s+VW.s;cam[1]+=(y-cam[1])*(snap?1:1-exp(-(T>0?20:8)*dt));
+  F ex=ez(9);if(snap)ex=1;VW.x+=(x-P.x-VW.x)*ex;VW.s+=(s-P.s-VW.s)*ex;cam[0]=P.x+VW.x;cam[2]=P.s+VW.s;camA=lerp(atan2(-VW.x,-VW.s),ya,T);cam[1]+=(y-cam[1])*(snap?1:1-exp(-(T>0?20:8)*dt));
   if(SE.st&&T<=0){Wc c;F X=0;F z=SE.zb+(cam[2]-SE.Sb)*CAL-cam[0]*SAL;X=(cam[2]-SE.Sb)*SAL+cam[0]*CAL;wcol(z,&c);cam[1]=mx(cam[1],wTop(&c,X)+.7);}
   F ty=lerp(.30*SE.H*SE.A*(1-.6*VW.up)+(.52+.24*VW.up)*VW.y+(pd?.9:.35),P.y+.75,T);P.look=ty-P.y+(tall?.8+1.7*clamp((780-vh)/140,0,1):0);P.roll+=((T>0?0:-SF.om*.006)-P.roll)*K;P.fov+=((SC.on?.06:0)+T*.12-P.fov)*K;P.shk*=exp(-9*dt);}
 // ---- spray off the lip and where it lands; the letters and hoops float on the wave
@@ -165,7 +169,7 @@ static void seaBody(const Player*p,F*M){int i=rix(p);F f[3],n[3],r[3];FOR(k,3){f
 static void seaUnder(const Player*p,F*y,F*sn){int i=rix(p);if(i<0?P.air<=0||mode==2:rv[i].air<=0){*y=p->y;F*n=i<0?SF.n:RS_[i].n;FOR(k,3)sn[k]=k==2?-n[k]:n[k];}else{Wc c;F z=i<0?SF.z:zOf(p->s,RS_[i].X-SE.off),X=i<0?SF.X:RS_[i].X-SE.off;wcol(z,&c);*y=wTop(&c,X);sn[0]=.5;sn[1]=.8;sn[2]=0;norm(sn);}}
 static void surfPose(const void*me,F now){const Player*p=me;int i=rix(p),lie=mode==1&&(i<0?!SE.st:RS_[i].flat);
   if(lie){F h=now*5.5+i*1.7,c=cos(h),s=sin(h);if(!run){c*=.25;s=-.6;}F L[]={-.20,.17,0,1.28,0,0,.46+.30*c,.16+.22*s,-.40,.46-.30*c,.16-.22*s,.40,0,0,-PI/2,0};pose(1,L);T_[RW]=PI/2;T_[FZ]=1;T_[LEAN]=0;return;}
-  if(p->air>.12||p->fall>0||p->press||!run)return;F a=i<0?SF.om*.22:RS_[i].th*.6;static const F SF_[]={-.12,.60,.04,.55,.10,.35,.46,.92,-.62,-.30,1.12,.62,0,0,0,0};pose(.7,SF_);T_[HY]-=.10*fabs(a);T_[AY]+=a*.35;T_[BY]-=a*.30;T_[TY]+=a*.5;if(p->ch)pose(p->ch*.8,CH);
+  if(p->air>.12||p->fall>0||p->press||!run)return;F a=i<0?SF.om*.22:RS_[i].th*.6;static const F SF_[]={-.12,.60,.04,.55,.10,.35,.46,.92,-.62,-.30,1.12,.62,0,0,0,0};pose(.7,SF_);T_[HY]-=.10*fabs(a);T_[AY]+=a*.35;T_[BY]-=a*.30;T_[TY]+=a*.5;if(p->ch||p->dk>.05)pose(mx(p->ch,p->dk)*.8,CH);
   if(i<0&&VW.tb>.05){static const F TU[]={-.20,.40,.06,.95,.25,.20,.62,.62,-.55,-.10,.95,.60,0,0,0,0};pose(VW.tb,TU);}}
 // the coach: up and down until it has been done a few times, then the jump off the lip
 static int seaHint(void){static int up;if(SF.a<.3)up=1;if(up&&SF.a>.72){up=0;pump_++;}return SE.st==1&&pump_<3;}

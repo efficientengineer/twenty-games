@@ -1,6 +1,6 @@
 // ---- the career: races, prize money, the shop, and the one save of it all
 // name, rounds, how fast the rivals are, first prize; each has its own course (core/courses.h, same order). The first three get to the next one
-const RACES=[['Bunny slope',3,34.2,400],['Curb cut',3,12.35,500],['First swell',3,12.8,700],['Dust bowl',3,86,800],['Cold snap',3,19.5,1100],['Canyon cup',3,35.5,1500],['Night shift',3,12.8,1800],['Big set',3,12.7,2100],['Red mesa',3,82,2500],['Blade alley',3,19.8,3200],['The channel',3,12.7,4000],['Downhill final',3,39,6000]],SPORT=['Snowboard','Skateboard','Surf','Dirt bike','Ice skates'],spo=i=>SPORT[C.sport(i)],
+const RACES=[['Bunny slope',3,34.2,400],['Curb cut',3,18.5,500],['First swell',3,12.8,700],['Dust bowl',3,86,800],['Cold snap',3,19.5,1100],['Canyon cup',3,35.5,1500],['Night shift',3,18.5,1800],['Big set',3,12.7,2100],['Red mesa',3,82,2500],['Blade alley',3,19.8,3200],['The channel',3,19.2,4000],['Downhill final',3,39,6000]],SPORT=['Snowboard','Skateboard','Surf','Dirt bike','Ice skates'],spo=i=>SPORT[C.sport(i)],
  PAY=[1,.6,.4,.2,.1,.05],PLACE=['1st','2nd','3rd','4th','5th','6th'],
  // rivals: name, clothes
  RIVALS=[['Rudy',1],['Dot',4],['Skank Hank',3],['Moe',2],['Lil Brass',7],['Vera',5],['Two Tone Tom',3],['Bones',6],['Penny',4],['Duke',2]],
