@@ -169,7 +169,7 @@ static void surfPose(const void*me,F now){const Player*p=me;int i=rix(p),lie=mod
   if(p->air>.12||p->fall>0||p->press||!run)return;F a=i<0?SF.om*.22:RS_[i].th*.6;static const F SF_[]={-.12,.60,.04,.55,.10,.35,.46,.92,-.62,-.30,1.12,.62,0,0,0,0};pose(.7,SF_);T_[HY]-=.10*fabs(a);T_[AY]+=a*.35;T_[BY]-=a*.30;T_[TY]+=a*.5;if(p->ch)pose(p->ch*.8,CH);
   if(i<0&&VW.tb>.05){static const F TU[]={-.20,.40,.06,.95,.25,.20,.62,.62,-.55,-.10,.95,.60,0,0,0,0};pose(VW.tb,TU);}}
 // the coach: up and down until it has been done a few times, then the jump off the lip
-static int pump_;static int seaHint(void){static int up;if(SF.a<.3)up=1;if(up&&SF.a>.72){up=0;pump_++;}return SE.st==1&&pump_<3;}
+static int seaHint(void){static int up;if(SF.a<.3)up=1;if(up&&SF.a>.72){up=0;pump_++;}return SE.st==1&&pump_<3;}
 static F seaRamp(void){F v=SF.V*sin(SF.th)*.6;return SE.st==1&&pump_>2&&SF.th>.35&&SF.a>.3&&!SF.cov&&!SF.brk?(1-SF.a)*1.32*SE.H/mx(1,v):9;}
 static const Game GM_SURF_={.sp={4.6,3.6,5.2,13,32,.0060,8.4,8.0,1.5,6.5,TAU,0,{"Indy","Mute","Nose grab","Stalefish","Method"},{"Floater","Board slide","Nose slide","Tail slide","Layback"},{"Tail stall","Hang ten"}},.world=surfWorld,.park=surfPark,.hoop=surfHoops,.mesh=surfThings,.start=surfStart,.move=surfMove,.after=surfAfter,.view=surfView,.rivals=surfRivals,.ground=surfGround,.draw=surfDraw,.pose=surfPose};
 // for the bots in tools/test: place on the face, heading, metres ahead of the break, speed, in the tube, on foam, riding, height of the wave here, seconds to landing, stretch of the wave
