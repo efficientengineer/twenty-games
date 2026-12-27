@@ -17,8 +17,11 @@ void main(){vec4 g=texture(NT,uv);float l=length(r),nr=1.-smoothstep(12.,60.,l),
 float k=max(dot(n,sun),0.),st=1.-smoothstep(.72,.9,n.y);vec3 c=mix(vec3(.95,.97,1.),vec3(.60,.70,.84),st*.8);c*=1.-t*vec3(.52,.25,.05)*(.72+.28*smoothstep(.6,1.,T));
 {vec2 q=w*.62,fw=fwidth(q)+.001,sq=clamp(.5+(abs(fract(q*.5)-.5)-.25)/fw*2.,0.,1.);float b=abs(sq.x-sq.y);b=mix(b,.62,smoothstep(.35,1.,max(fw.x,fw.y)));vec3 pc=mix(vec3(.07,.07,.09),vec3(1.,.97,.9),b);pc=mix(pc,vec3(1.,.52,.34),smoothstep(.5,1.3,max(fw.x,fw.y)));c=mix(c,mix(vec3(1.,.27,.07),pc,ed(.67,g.w)),ed(.26,g.w));}c=mix(c,mix(vec3(.30,.10,.52),vec3(.66,.34,.95),smoothstep(.6,.95,n.y)),ed(.33,g.z));
 vec3 e=c*(sunC*k+skyC*(.62+.38*n.y))+c*lamp*vec3(1.,.93,.78)*exp(-l/45.)*min(1.,l/14.)*(.3+.7*max(0.,dot(n,normalize(vec3(0,3,0)-r))))*.85+lamp*smoothstep(.15,.5,g.z)*mix(vec3(.22,.02,.42),vec3(.62,.16,.98),smoothstep(.5,.95,n.y));o=vec4(fog(e,l),1.);}`);
-const PO=prog(LIT+`layout(location=0)in vec3 a;layout(location=1)in vec3 nn;layout(location=2)in vec3 cc;layout(location=3)in vec4 q;layout(location=4)in vec2 e;out vec3 c,n,r;
-void main(){float ds=q.y-(-eye.z);ds-=${LOOP}.*floor(ds/${LOOP}.+.5);float s=-eye.z+ds,on=step(-14.,ds)*step(ds,410.);r=vec3(q.x,q.z-${SL}*s,-s)-eye+(a+vec3(e*-a.z,0.))*q.w*on;c=cc;n=nn;gl_Position=on>.5?VP*vec4(r,1.):vec4(2.,2.,2.,1.);}`,
+const PO=prog(LIT+`uniform float D;layout(location=0)in vec3 a;layout(location=1)in vec3 nn;layout(location=2)in vec3 cc;layout(location=3)in vec4 q;layout(location=4)in vec2 e;out vec3 c,n,r;
+void main(){float ds=q.y-(-eye.z);ds-=${LOOP}.*floor(ds/${LOOP}.+.5);float s=-eye.z+ds,on=step(-14.,ds)*step(ds,410.);r=vec3(q.x,q.z-${SL}*s,-s)-eye;
+// a tree between the camera and the rider, who is D away, ducks (all but the trees are of size 1)
+if(q.w!=1.){vec3 X=vec3(VP[0].x,VP[1].x,VP[2].x);on*=1.-(1.-smoothstep(D-.5,D+2.5,dot(vec3(VP[0].w,VP[1].w,VP[2].w),r)))*(1.-smoothstep(2.4,4.,abs(dot(X,r))/length(X)));}
+r+=(a+vec3(e*-a.z,0.))*q.w*on;c=cc;n=nn;gl_Position=on>0.?VP*vec4(r,1.):vec4(2.,2.,2.,1.);}`,
 LIT+FOG+`in vec3 c,n,r;out vec4 o;void main(){vec3 m=normalize(n);float l=length(r);o=vec4(fog(c*(sunC*max(dot(m,sun),0.)+skyC*(.7+.3*m.y))+c*lamp*exp(-l/45.),l),1.);}`);
 // one solid piece. colour alpha: under 1 a soft flat shadow, 1 plain, 1.1 checks of 10 cm, over 2 plain with a checked underside
 const PB=prog(LIT+`uniform mat4 M;layout(location=0)in vec3 a;layout(location=1)in vec3 nn;out vec3 n,r,v,k;void main(){r=(M*vec4(a,1.)).xyz;vec3 q=vec3(dot(M[0].xyz,M[0].xyz),dot(M[1].xyz,M[1].xyz),dot(M[2].xyz,M[2].xyz));n=mat3(M)*(nn/q);k=nn;v=a*sqrt(q);gl_Position=VP*vec4(r,1.);}`,

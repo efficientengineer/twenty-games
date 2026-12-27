@@ -3,21 +3,27 @@ const EV={},on=(n,f)=>{(EV[n]??=[]).push(f)},emit=(n,d={})=>{const a=EV[n];if(a)
 const RUN=120,HOLD=.45,STALE=[1,.75,.5,.25,.1],CB={live:0,base:0,mult:0,names:[],hold:0,pT:0,gT:0,gD:0},SC={score:0,best:0,left:RUN,special:0,on:0,letters:0,goals:[],top:0,count:0,lines:[]};
 const SPIN=[0,100,250,450,750,1100,1500,2000],FLIP=[0,350,900,1800,3000],GRAB=['Indy','Melon','Nose grab','Tail grab','Method'],GSPC=['Skank air','Rude boy','Brass knuckle','Dub drop','Two tone'],RAIL=[['50-50',100],['Boardslide',150],['Nose slide',150],['Tail slide',150],['Blunt',220]];
 const sto=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{}return null};
-{const q=sto('dh-line');if(q)LB.set(q.map(v=>v??NaN))}
-let ST={},GS=[],GT=sto('dh-goals')||{},comboT=0,sec=0;SC.best=sto('dh-score')||0;
-// three goals at a time out of a list that gets harder. What a letter counts is in VAL, its words are in TXT; t: a trick by name
-const NEW=!GT.n&&!SC.best,fmt=n=>n.toLocaleString('en'),GOALS=[['t','Land a spin or a flip',/\d{3}|flip/],['m',8],['s',5e3],['o',1],['t','Land a grab',/Indy|Melon|grab|Method/],['c',3e3],['l',1],['s',1e4],['t','Do a nose or tail press',/press/],['k',3],['o',3],['t','Land a backflip',/Backflip|Rodeo/],['g',1],['f',1e3],['t','Land a 540',/540/],['s',2e4],['l',3],['m',60],['c',8e3],['g',3],['d',50],['s',4e4],['t','Land a special trick',/Skank|Rude b|Brass k|Dub|Two t/],['n',8],['h',3],['c',2e4],['s',8e4],['o',8],['g',6],['t','Land a double flip',/Double|Triple/],['c',5e4],['m',120],['s',15e4],['n',15],['g',10],['s',25e4],['c',1e5],['d',80],['s',4e5]],
- TXT={s:n=>'Score '+fmt(n),c:n=>'Land a combo of '+fmt(n),m:n=>n<20?'Grind a rail':'Grind '+n+' m in one combo',o:n=>'Grind your old line'+(n>1?' '+n+' times':''),d:n=>'Grind '+n+' m of your old line in a combo',l:n=>n>1?'Collect S, K and A':'Collect a letter',g:n=>n>1?'Find '+n+' gaps':'Clear a gap',k:n=>'Land clean '+n+' times',f:n=>'Ride '+fmt(n)+' m without a fall',h:n=>'Jump over the ice '+n+' times',n:n=>'Land '+n+' tricks in one combo'},
+{const q=sto('dh-line');if(Array.isArray(q))LB.set(q.slice(0,1e3).map(v=>v??NaN))}
+let ST={},GS=[],GT=sto('dh-goals')||{},comboT=0,sec=0;SC.best=Math.max(0,+sto('dh-score')||0);
+// three goals at a time out of a list that gets harder, each worded as the thing to do. What a letter counts is in VAL, its words are in TXT; t: a trick by name
+const NEW=!GT.n&&!SC.best,fmt=n=>n.toLocaleString('en'),GOALS=[['t','Spin in the air, then land',/\d{3}|flip/],['m',8],['s',5e3],['o',1],['t','Hold Trick in the air, let go, land',/Indy|Melon|grab|Method/],['c',3e3],['l',1],['s',1e4],['t','Hold Trick on the snow for a second',/press/],['k',3],['o',3],['t','Backflip: stick down in the air',/Backflip|Rodeo/],['g',1],['f',1e3],['t','Spin a 540: one and a half turns',/540/],['s',2e4],['l',3],['m',60],['c',8e3],['g',3],['d',50],['s',4e4],['t','Bar full: hold Trick in the air',/Skank|Rude b|Brass k|Dub|Two t/],['n',8],['h',3],['c',2e4],['s',8e4],['o',8],['g',6],['t','Flip twice in one jump',/Double|Triple/],['c',5e4],['m',120],['s',15e4],['n',15],['g',10],['s',25e4],['c',1e5],['d',80],['s',4e5]],
+ TXT={s:n=>'Score '+fmt(n),c:n=>'Link tricks into a '+fmt(n)+' combo',m:n=>n<20?'Steer onto a rail':'Slide '+n+' m on rails in one combo',o:n=>n>1?'Slide on '+n+' blue rails':'Slide on a blue rail',d:n=>'Slide '+n+' m of blue rail in a combo',l:n=>n>1?'Fly through S, K and A':'Fly through a letter',g:n=>'Find '+(n>1?n+' gaps':'a gap')+': fly ramp to rail',k:n=>'Land '+n+' tricks clean: let go early',f:n=>'Ride '+fmt(n)+' m without a fall',h:n=>'Jump over purple ice '+n+' times',n:n=>'Link '+n+' tricks in one combo'},
  VAL={s:()=>SC.score,c:()=>SC.top,m:()=>SC.gd,o:()=>SC.own,d:()=>SC.od,l:()=>SC.letters,g:()=>GT.gaps.length,k:()=>SC.cl,f:()=>SC.far,h:()=>SC.hop,n:()=>SC.tc,t:()=>0};
-// past the end of the list score and combo go on in turn, each 1.4 times the last
-const EK='scmnfd',goalOwn=()=>{const h=GT.h;let i=GT.o=(GT.o|0)+1;while(GT.q.some((q,j)=>j&&goalAt(q).k===EK[i%6]))i=++GT.o;const l=h[EK[i%6]],n=Math.max(8,1.05*l.reduce((x,y)=>x+y,0)/l.length),r=10**Math.max(0,Math.floor(Math.log10(n))-1);(GT.e??={})[1200+i]=Math.ceil(n/r)*r;return 1200+i},goalAt=i=>{const L=GOALS.length;let g=i>=1200?[EK[i%6],GT.e[i]]:GOALS[i];if(!g){const k=i-L,n=(k%2?1e5:4e5)*1.4**((k>>1)+1),r=10**(Math.floor(Math.log10(n))-1);g=[k%2?'c':'s',Math.round(n/r)*r]}const [k,n,re]=g;return re?{k,text:n,n:1,re}:{k,text:TXT[k](n),n}},
- // the next one that is not beaten yet; the ones put off come back after two others
+// goals from 1200 up are a little more than the player's own last three runs: the first place from run 5 on, every place past the end of the list. On keys the words change
+const EK='scmnfd',say=q=>TOUCH?q:q.replace('Trick','J').replace('stick down','hold S'),
+ goalAt=i=>{const L=GOALS.length;let g=i>=1200?[EK[i%6],GT.e[i]]:GOALS[i];if(!g){const k=i-L,n=(k%2?1e5:4e5)*1.4**((k>>1)+1),r=10**(Math.floor(Math.log10(n))-1);g=[k%2?'c':'s',Math.round(n/r)*r]}const [k,n,re]=g;return{k,n:re?1:n,re,get text(){return say(re?n:TXT[k](n))}}},
+ // is one of this kind up in another place than i? Tricks by name are all different
+ goalUp=(k,i)=>k!=='t'&&GT.q.some((q,j)=>j!==i&&goalAt(q).k===k),
+ goalOwn=j=>{const h=GT.h??={};let i=GT.o=(GT.o|0)+1;while(goalUp(EK[i%6],j))i=++GT.o;const l=h[EK[i%6]]||[0],n=Math.max(8,1.05*l.reduce((x,y)=>x+y,0)/l.length),r=10**Math.max(0,Math.floor(Math.log10(n))-1);(GT.e??={})[1200+i]=Math.ceil(n/r)*r;return 1200+i},
+ // the next one that is not beaten yet and not like the other two; the ones put off come back after two others
  goalOld=g=>g.k==='s'&&g.n<=SC.best||g.k==='c'&&g.n<=GT.top||g.k==='g'&&g.n<=GT.gaps.length,
- goalNew=()=>{if(GT.b.length>2)return GT.b.shift();while(goalOld(goalAt(GT.k)))GT.k++;return GT.k++},
+ goalNew=j=>{const b=GT.b=GT.b.filter(q=>!goalOld(goalAt(q))),L=GOALS.length,i=b.length>2||GT.k>=L&&GT.runs%2?b.findIndex(q=>!goalUp(goalAt(q).k,j)):-1;if(i>=0)return b.splice(i,1)[0];while(GT.k<L){const q=GT.k++,g=goalAt(q);if(goalOld(g))continue;if(!goalUp(g.k,j))return q;b.push(q)}return goalOwn(j)},
  goalList=()=>{SC.goals=GT.q.map(goalAt)},
  goal=i=>{const g=SC.goals[i];if(!g||g.done)return;g.done=true;GT.n++;SC.lines.push(g.text);sto('dh-goals',GT);emit('goal',{i,text:g.text})},
  goalLook=()=>{for(let i=0;i<3;i++){const g=SC.goals[i];if(!g.done&&!g.re&&VAL[g.k]()>=g.n)goal(i)}};
-if(!GT.q){GT={q:[],a:[0,0,0],k:0,b:[],n:0,gaps:[],top:0,look:0,r:0};for(let i=0;i<3;i++)GT.q.push(goalNew())}
+// no save yet, or one that makes no sense: the goals start afresh, what was won stays
+{let ok;try{ok=GT.q.length===3&&GT.a.length===3&&[...GT.q,...GT.b].every(q=>goalAt(q).n>0)&&[GT.n,GT.k,GT.top,GT.r,...GT.a].every(q=>q>=0)&&[GT.gaps,...Object.values(GT.h||{})].every(Array.isArray)}catch{}
+if(!ok){const o={q:[],a:[0,0,0],k:0,b:[],gaps:[]};for(const k of ['n','top','look','r','runs','x','u','b1'])o[k]=GT[k]>0?+GT[k]:0;GT=o;for(let i=0;i<3;i++)GT.q.push(goalNew(i))}GT.q.forEach((q,i)=>{if(goalUp(goalAt(q).k,i))GT.q[i]=goalNew(i)})}
 const comboOut=()=>{comboT=.1;emit('combo',{base:Math.round(CB.base),mult:CB.mult,names:CB.names,live:CB.live,pts:Math.round(CB.base)*CB.mult})};
 const comboClear=()=>{CB.live=CB.base=CB.mult=CB.hold=CB.pT=CB.gT=CB.gD=CB.oD=0;CB.names=[]};
 const fuel=x=>{SC.special=clamp(SC.special+x*(SC.on?.35:1),0,1);if(SC.special>=1&&!SC.on){SC.on=1;const v=P.v,l=Math.hypot(...v)||1;for(let i=0;i<3;i++)v[i]*=1+6/l;emit('special',{on:1})}};
@@ -44,7 +50,9 @@ function airTricks(){const p=P,S=Math.floor((Math.abs(p.spin)+.6)/Math.PI),F=Mat
 function trickLand(vn){const p=P,S=p.spin/Math.PI,F=p.flip/TAU,a=Math.abs(S-Math.round(S))*Math.PI,b=Math.abs(F-Math.round(F))*TAU,g=p.grab>=0?p.grabT:0;
   if((a>1.12||b>1)&&p.air>.7||b>1.6||g>.4)return 0;const s0=p.sw,b0=p.airB,n0=CB.count;airTricks();
   if(a>.6||b>.55||g>.12){if(CB.live){CB.base*=.5;comboOut()}return 1}
-  if(vn<clamp(6+5*p.air,10,16)&&a<.25&&b<.3&&CB.base>b0+90){SC.cl++;grow((CB.base-b0)*.25);if(p.sw&&!s0)addTrick('Switch landing',60);return 3}return 2}
+  if(vn<clamp(6+5*p.air,10,16)&&a<.25&&b<.3){if(CB.base>b0+90){SC.cl++;grow((CB.base-b0)*.25);if(p.sw&&!s0)addTrick('Switch landing',60);return 3}
+    // a plain jump, with no combo on: a few points for its time in the air
+    if(!CB.live&&p.air>(p.fl?.7:.5))addTrick('Air '+p.air.toFixed(1)+' s',p.air*(p.fl?15:30))}return 2}
 const grabOff=()=>{P.grab=-1;P.grabT=0;P.grabF=0;P.spc=''};
 function grindOn(q,x,y){const p=P,rel=Math.abs(md(p.a+p.spin-Math.atan2(q.dx,q.ds)+Math.PI/2,Math.PI)-Math.PI/2),first=!CB.live;
   if(p.air>.12){if(Math.abs(p.flip/TAU-Math.round(p.flip/TAU))*TAU>1.3){hurt('Hit the rail');return}airTricks()}pressOff();
@@ -75,11 +83,12 @@ function trickStep(dt,inp){const p=P,{x,y,t:tk}=inp,hit=tk&&!p.tp;p.tp=tk;p.tb=h
   for(const l of LETTERS)if(!l.got&&Math.abs(l.x-p.x)<3.6&&Math.abs(wr(l.s-p.s))<3.6&&Math.abs(bil(B,l.x,l.s)+l.h-p.y-SL*p.s)<3.4){l.got=1;const n=++SC.letters;emit('letter',{c:l.c,got:n});fuel(.25)}}
 const pick=(x,y)=>Math.abs(x)<.35&&Math.abs(y)<.35?4:Math.abs(x)>Math.abs(y)?(x>0?0:1):y>0?2:3;
 // ice passed on the snow with little room, or jumped over
-function icePast(h,dx){const p=P,w=[2.9,6.6,5,4.4][h.k],d=Math.abs(dx);if(p.fall||p.grind||h.g<.6)return;if(p.gap<.35){if(d>w-1&&d<w+1.7)addTrick('Near miss',100)}else if(d<w&&p.air>.15){SC.hop++;addTrick('Ice hop',150)}}
+function icePast(h,dx){const p=P,w=[2.9,6.6,5,4.4][h.k],d=Math.abs(dx);if(p.fall||p.grind||h.g<.6)return;if(d<w+3)GT.i=Math.min(12,(GT.i|0)+1);emit('past',{h});if(p.gap<.35){if(d>w-1&&d<w+1.7)addTrick('Near miss',100)}else if(d<w&&p.air>.15){SC.hop++;addTrick('Ice hop',150)}}
+on('fall',d=>{if(d.why==='Ice')GT.i=Math.max(0,(GT.i|0)-4)});
 let END=null;
 // the dropped combo of the end screen goes to the bank after all: for a video
 const bankDrop=()=>{SC.score+=SC.drop;SC.top=Math.max(SC.top,SC.drop);SC.drop=0;return endSum(END.old)};
 function endSum(old=SC.best){const more=END&&END.old===old&&!run,nb=SC.score>old;if(SC.score>SC.best){SC.best=SC.score;sto('dh-score',SC.score)}GT.top=Math.max(GT.top,SC.top);if(!more){GT.runs=(GT.runs|0)+1;const h=GT.h??={};for(const k of EK)h[k]=[...(h[k]||[]),VAL[k]()].slice(-3)}goalLook();
-  SC.goals.forEach((g,i)=>{if(g.done){if(!g.out){g.out=1;GT.q[i]=!i&&GT.runs>4?goalOwn():goalNew();GT.a[i]=0}}else if(!more&&++GT.a[i]>(GT.q[i]>=1200?0:2)){const q=GT.q[i];GT.q[i]=!i&&GT.runs>4?goalOwn():goalNew();if(q<1200)GT.b.push(q);GT.a[i]=0}});GT.q.forEach((q,i)=>{if(q<1200&&goalOld(goalAt(q)))GT.q[i]=goalNew()});const next=GT.q.map((q,i)=>{const g=goalAt(q);const v=g.re?0:VAL[g.k]()/g.n;g.p=v<1?v:0;g.fresh=!GT.a[i];g.i=q;return g});
+  const swap=(i,j)=>{GT.q[i]=!i&&GT.runs>4?goalOwn(j):goalNew(j);GT.a[i]=0};SC.goals.forEach((g,i)=>{const q=GT.q[i];if(g.done){if(!g.out){g.out=1;swap(i,i)}}else if(!more&&++GT.a[i]>(q>=1200?0:2)){swap(i);if(q<1200)GT.b.push(q)}});GT.q.forEach((q,i)=>{if(q<1200&&goalOld(goalAt(q)))swap(i,i)});for(const k in GT.e)if(!GT.q.includes(+k))delete GT.e[k];const next=GT.q.map((q,i)=>{const g=goalAt(q);const v=g.re?0:VAL[g.k]()/g.n;g.p=v<1?v:0;g.fresh=!GT.a[i];g.i=q;return g});
   if(!more)lineSave();sto('dh-goals',GT);return END={score:SC.score,best:SC.best,old,nb,next,drop:SC.drop,top:SC.top,count:SC.count,letters:SC.letters,goals:SC.goals,done:SC.lines,lap:P.lap+1,km:P.d/1000}}
 function endRun(){END=null;const d=endSum();run=0;emit('end',d)}
