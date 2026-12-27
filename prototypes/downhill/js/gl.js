@@ -83,7 +83,7 @@ PR_.forEach((p,i)=>{const b=gl.getUniformBlockIndex(p,'LI');if(b!==gl.INVALID_IN
 // in the order of the list in core/gl.h
 const UL=[[0,'row0'],[1,'D'],[3,'fx'],[3,'fy'],[3,'fz'],[3,'zen'],[3,'sd'],[3,'dc'],[4,'px'],[5,'px'],[5,'tm'],[6,'tm'],[6,'u'],[6,'as'],[7,'tm'],[7,'u'],[8,'T'],[9,'T'],[10,'fr'],[11,'T'],[11,'K'],[12,'uv'],[13,'z']].map(([p,n])=>gl.getUniformLocation(PR_[p],n));
 const VA=[],BU=[];let M8,MF,UB=gl.createBuffer(),C=null;gl.bindBufferBase(gl.UNIFORM_BUFFER,0,UB);gl.bufferData(gl.UNIFORM_BUFFER,2192,gl.DYNAMIC_DRAW);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-const TF=[[gl.R32F,gl.RED,gl.FLOAT,4],[gl.RGBA16F,gl.RGBA,gl.FLOAT,16],[gl.R8,gl.RED,gl.UNSIGNED_BYTE,1]],texp=(f,s,t)=>{for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,f],[gl.TEXTURE_MAG_FILTER,f===gl.NEAREST?f:gl.LINEAR],[gl.TEXTURE_WRAP_S,s],[gl.TEXTURE_WRAP_T,t]])gl.texParameteri(gl.TEXTURE_2D,k,v)};
+const TF=[[gl.R32F,gl.RED,gl.FLOAT,4],[gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,8],[gl.R8,gl.RED,gl.UNSIGNED_BYTE,1]],texp=(f,s,t)=>{for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,f],[gl.TEXTURE_MAG_FILTER,f===gl.NEAREST?f:gl.LINEAR],[gl.TEXTURE_WRAP_S,s],[gl.TEXTURE_WRAP_T,t]])gl.texParameteri(gl.TEXTURE_2D,k,v)};
 const ENV={sin:Math.sin,cos:Math.cos,tan:Math.tan,exp:Math.exp,atan2:Math.atan2,pow:Math.pow,
  prog(i){gl.useProgram(PR_[i])},u1(s,x){gl.uniform1f(UL[s],x)},ui(s,x){gl.uniform1i(UL[s],x)},u3(s,x,y,z){gl.uniform3f(UL[s],x,y,z)},vao(i){gl.bindVertexArray(VA[i]||(VA[i]=gl.createVertexArray()))},
  data(b,p,n,dyn){gl.bindBuffer(gl.ARRAY_BUFFER,BU[b]=gl.createBuffer());if(p)gl.bufferData(gl.ARRAY_BUFFER,M8,dyn?gl.DYNAMIC_DRAW:gl.STATIC_DRAW,p,n);else gl.bufferData(gl.ARRAY_BUFFER,n,gl.DYNAMIC_DRAW)},
@@ -93,7 +93,7 @@ const ENV={sin:Math.sin,cos:Math.cos,tan:Math.tan,exp:Math.exp,atan2:Math.atan2,
  attr(b,l,n,st,o,d){gl.bindBuffer(gl.ARRAY_BUFFER,BU[b]);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,Math.abs(n),n<0?gl.UNSIGNED_BYTE:gl.FLOAT,n<0,st,o);gl.vertexAttribDivisor(l,d)},
  da(m,f,n){gl.drawArrays(m,f,n)},dai(m,f,n,c){gl.drawArraysInstanced(m,f,n,c)},de(n,o){gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,o)},dei(n,c){gl.drawElementsInstanced(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0,c)},
  cap(c,on){on?gl.enable(c):gl.disable(c)},dmask(v){gl.depthMask(!!v)},
- tex(u,w,h,k,p){const [i,f,t,z]=TF[k];gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texStorage2D(gl.TEXTURE_2D,1,i,w,h);texp(k?gl.LINEAR:gl.NEAREST,gl.CLAMP_TO_EDGE,gl.REPEAT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,f,t,k<2?MF:M8,k<2?p>>2:p)},
+ tex(u,w,h,k,p){const [i,f,t,z]=TF[k];gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texStorage2D(gl.TEXTURE_2D,1,i,w,h);texp(k?gl.LINEAR:gl.NEAREST,gl.CLAMP_TO_EDGE,gl.REPEAT);if(p)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,f,t,k?new Uint16Array(M8.buffer):MF,k?p>>1:p>>2)},
  // the track: one part of the map, straight out of the big array
  tsub(u,w,a,b,j,n,p){gl.activeTexture(gl.TEXTURE0+u);gl.pixelStorei(gl.UNPACK_ROW_LENGTH,w);gl.texSubImage2D(gl.TEXTURE_2D,0,a,j,b-a+1,n,gl.RED,gl.UNSIGNED_BYTE,M8,p+j*w+a);gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0)},
  scene(){gl.bindFramebuffer(gl.FRAMEBUFFER,FM);gl.viewport(0,0,sw,sh);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)},

@@ -14,7 +14,7 @@
 #include "coach.h"
 // ---- what the page calls. It asks for nothing else, and nothing here ever takes more memory than it had at the start
 static F acc,band;
-EX(init)void init(void){FOR(i,1000)LB[i]=LT[i]=__builtin_nanf("");world();park();hoops();meshes();}
+EX(init)void init(void){FOR(i,1000)LB[i]=LT[i]=__builtin_nanf("");world();park();hoops();meshes();memset(T2,0,sizeof T2);}
 EX(line)f32*line(void){return LB;}EX(stat)void*stat(void){return&SC;}EX(rider)void*rdr(void){return&P;}EX(evs)F*evs(void){return EV[0];}EX(name)char*name(int i){return NM[i];}EX(names)short*names(int last){return last?lastN:bestN;}
 EX(again)void again(void){reset();clean=1;}EX(go)void go(int n,int newb,int rk){reset();hudReset();runs=n;first_=newb;rook=rk;mode=1;run=1;gate_=0;acc=band=0;jOn=tOn=!(newb&&n<2);ev(E_START,0,0,0,0);}
 EX(mode)void setMode(int m){mode=m;}EX(stop)void stop(void){run=0;}EX(best)void setBest(F b,int b1){best=b;SC.b1st=b1;}EX(hands)void hands(int v){touch=v;}EX(mute)void mute(int v){muted=v;}EX(rook)void rookie(int v){rook=v;}

@@ -1,5 +1,5 @@
 // ---- the shapes, made once at the start in a scratch area
-static f32 SC_[260000];static unsigned short IX[90000];static int sN,iN;
+static int sN,iN;
 static void v3p(F a,F b,F c){SC_[sN++]=a;SC_[sN++]=b;SC_[sN++]=c;}
 static void nrm3(F*v){norm(v);}static void crs(const F*a,const F*b,F*o){F x=a[1]*b[2]-a[2]*b[1],y=a[2]*b[0]-a[0]*b[2],z=a[0]*b[1]-a[1]*b[0];o[0]=x;o[1]=y;o[2]=z;}static F dot(const F*a,const F*b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
 // a flat triangle: place, way up, colour
@@ -23,7 +23,7 @@ static f32 BP_[260][4],BQ_[260][8];static int nBP,LN[3][2];
 static void bpc(F x,F s,F y,F k,F w,F h,F d,F a,F ox,F oy){f32*p=BP_[nBP],*q=BQ_[nBP++];p[0]=x;p[1]=s;p[2]=y;p[3]=k;q[0]=w;q[1]=h;q[2]=d;q[3]=a;q[4]=ox;q[5]=oy;q[6]=q[7]=0;}
 #define HUDQ 900
 static f32 hpA[16][4],hpS[16][4],tp_[44*8];static int hoopIx,tubeIx;
-static void meshes(void){gtex(0,W,R,0,B);gtex(1,W,R,1,N);gtex(2,W*TQ,R*TQ,2,T2);bounds();grid(&G1_,V_G1,B_G1,1,-14,96,1);grid(&G2_,V_G2,B_G2,2,96,336,0);
+static void meshes(void){gtex(0,W,R,0,B);gtex(1,W,R,1,NX_);gtex(2,W*TQ,R*TQ,2,0);bounds();grid(&G1_,V_G1,B_G1,1,-14,96,1);grid(&G2_,V_G2,B_G2,2,96,336,0);
   // trees
   sN=0;{static const F T[4][6]={{0,1.4,.28,.32,.2,.12},{1,2.8,1.75,.10,.30,.24},{2.6,2.5,1.35,.13,.36,.28},{4.1,2.4,.9,.72,.82,.9}};FOR(z,4)FOR(i,7){const F*q=T[z];F a=i/7.*TAU,b=(i+1)/7.*TAU,A[]={cos(b)*q[2],q[0],sin(b)*q[2]},D[]={cos(a)*q[2],q[0],sin(a)*q[2]},E[]={0,q[0]+q[1],0};tri(A,D,E,q+3);}}
   FOR(i,nTree){MI[i][0]=trees[i].x;MI[i][1]=trees[i].s;MI[i][2]=trees[i].y-.3;MI[i][3]=trees[i].k;}many(&TR_,V_TR,B_TR,B_TRI,-1,nTree);

@@ -7,7 +7,15 @@
 #define SL .32
 #define TQ 3
 static inline F wr(F d){return d-LOOP*rnd0(d/LOOP);}
-static f32 B[W*R],RM[W*R],N[W*R*4];static u8 T2[W*TQ*R*TQ];
+// T2 is the track in the snow. While the mountain is being made it is empty, so the paint, then the slopes for the chip, then the points of all shapes are worked out in it, one after the other; RQ keeps the paint in bytes
+static f32 B[W*R];static u8 RQ[W*R];static u8 T2[W*TQ*R*TQ]__attribute__((aligned(16)));
+#define RM ((f32*)T2)
+#define NX_ ((unsigned short*)T2)
+#define SC_ ((f32*)T2)
+#define IX ((unsigned short*)(T2+1100000))
+static unsigned short hf(F x){union{f32 f;unsigned u;}v={.f=(f32)x};unsigned s=v.u>>16&0x8000,m=v.u&0x7fffffff;return m<0x38800000?s:s|((m+0x1000-0x38000000)>>13);}
+static F rq(int k){return RQ[k]*(1.6/240)-.6;}
+static F ramp(F x,F s){int i=(int)clamp((x+HW)/C_+.5,0,W-1),j=(int)(md(s,LOOP)/C_+.5)%R;return rq(j*W+i);}
 static F perm[4096];static long long sd=11;static F gen(void){sd=sd*16807%2147483647;return sd/2147483647.;}
 static F vn(F x,F s,F l,int k){int n=(int)rnd0(LOOP/l);x=x/l+50;s=md(s,LOOP)/LOOP*n;int a=(int)floor(x),b=(int)floor(s);F f=x-a,g=s-b;
 #define PM_(i,j) perm[((i)*73+((j)%n)*911+k*157)%4096]
@@ -59,11 +67,11 @@ static void jump(F s,F o,int z,F sh,F b,F wide){static const F J[4][6]={{11,1.7,
   kicker(s,o,l,h,w,sh,a+b*.7);Ramp*r=ramps+nRamp-1;PUT(r->x+r->sh*a,r->s+(a+b)/2,w+9+b*fabs(r->sh),(a+b)/2)v+=(b-a)/2;F t=v<0?1+v/a:1-v/b;B[k]+=h2*(v<0?ss(0,1,t):t*t*(1.8-.8*t))*(1-ss(w-2,w+7,fabs(u-r->sh*v)));END_}
 static void spine(F s,F o,F l,F w,F h){PUT(at(s,o),s,w+6,l/2)F q=(u-(mid(s+v)-mid(s)))/w;if(q*q<1)B[k]+=h*(1-q*q)*(1-q*q)*ss(0,l*.3,l/2-fabs(v));END_}
 static int inKeep(F x,F s,F r,int rail){FOR(i,nKeep){Keep*q=keep+i;if(!(rail&&q->ice)&&fabs(x-q->x)<q->w+r&&md(s-q->s0,LOOP)<q->s1-q->s0)return 1;}return 0;}
-static void normals(void){FOR(j,R){int a=j*W,u=imod(j-1,R)*W,d=imod(j+1,R)*W;FOR(i,W){int l=i?i-1:0,r=i<W-1?i+1:i,k=(a+i)*4;N[k]=(B[a+r]-B[a+l])/((r-l)*C_);N[k+1]=(B[d+i]-B[u+i])/(2*C_);N[k+2]=0;N[k+3]=RM[a+i];}}}
+static void normals(void){FOR(k,W*R)RQ[k]=(u8)rnd0((RM[k]+.6)*150);FOR(j,R){int a=j*W,u=imod(j-1,R)*W,d=imod(j+1,R)*W;FOR(i,W){int l=i?i-1:0,r=i<W-1?i+1:i,k=(a+i)*4;NX_[k]=hf((B[a+r]-B[a+l])/((r-l)*C_));NX_[k+1]=hf((B[d+i]-B[u+i])/(2*C_));NX_[k+2]=hf(0);NX_[k+3]=hf(rq(a+i));}}}
 // the run: a park. Jumps across all lanes, then rails across all lanes, and again. The rails are in rails.h
 // both sides of the run are a half pipe over long stretches
 static void sides(F a,F b,F h){quarter((a+b)/2,b-a,1,h);quarter((a+b)/2,b-a,-1,h);}
-static void world(void){FOR(i,R)HE[i+1]=HE[i]+kap((i+.5)*C_)*C_;FOR(i,4096)perm[i]=gen();FOR(i,NPF){F a=pfD(i-1),b=pfD(i);PM0[i]=a*b<=0?0:2*a*b/(a+b);}
+static void world(void){memset(T2,0,sizeof T2);FOR(i,R)HE[i+1]=HE[i]+kap((i+.5)*C_)*C_;FOR(i,4096)perm[i]=gen();FOR(i,NPF){F a=pfD(i-1),b=pfD(i);PM0[i]=a*b<=0?0:2*a*b/(a+b);}
   FOR(j,R){F s=j*C_,z=prof(s),m=mid(s),w=half(s),pn=pinch(s);FOR(i,W){F x=i*C_-HW,d=fabs(x-m)-w,h=z+vn(x,s,60,0)*1.5+vn(x,s,19,1)*.28;if(d>-10){F q=d+10;h+=q<30?q*q*.022:19.8+(q-30)*1.3;h+=vn(x,s,9,2)*ss(8,20,q)*1.8;}if(pn>0){F e=fabs(x-m);h+=pn*(24*ss(4,17,e)+vn(x,s,8,5)*3*ss(6,16,e));}B[j*W+i]=h;}}
   rollers(47,0,2,9);jump(112,-24,0,AUTO,0,0);jump(130,0,0,AUTO,0,17);jump(121,23,1,AUTO,0,0);
   sides(150,302,4.2);sides(346,416,4.2);bumps(268,25,46,9);jump(312,-23,1,AUTO,0,0);jump(327,0,2,AUTO,52,0);jump(320,24,1,AUTO,0,0);

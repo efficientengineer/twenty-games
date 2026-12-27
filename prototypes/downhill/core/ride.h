@@ -6,13 +6,13 @@ static void track(void){F X=(P.x+HW)/C_*TQ+.5,Y=P.s/C_*TQ+.5;int i=(int)clamp(fl
 // the camera pulls back and looks down when the snow is far below
 static void view(F dt,F sx){F*v=P.v,l=hyp(v[0],v[2]),A=l>3?atan2(v[0],v[2]):0,h=clamp(P.y-P.gy-1,0,14),e=1-exp(-4*dt),q=1-exp(-7*dt);camA+=(A*.75-camA)*(1-exp(-3.2*dt));P.up=lerp(P.up,h,e);F D=(tall?7.4:6.2)+l*.05+P.up*.42,x=P.x-sin(camA)*D,s=P.s-cos(camA)*D,y=P.y+(tall?4.2:2.7)+P.up*.22+SL*(P.s-s);
   cam[0]=lerp(cam[0],x,1-exp(-14*dt));cam[2]=s;cam[1]=lerp(cam[1]+v[1]*dt,y,q);cam[1]=mx(cam[1],bil(B,cam[0],s)-SL*s+1.3);P.look=-P.up*.42-(tall?1.6:0);P.roll=lerp(P.roll,P.air||P.g.r?0:-P.lean*.055,e);P.fov=lerp(P.fov,(SC.on?.09:0)+mx(0,l-26)*.004,e);P.shk*=exp(-9*dt);}
-static void reset(void){if(!clean){memset(T2,0,sizeof T2);tkA=-1;tkB=1<<30;}clean=0;lineReset();railReset();hoopReset();memset(&P,0,sizeof P);P.x=mid(20);P.s=20;P.v[2]=16;P.inv=2;P.n[1]=1;P.off=9;P.y=P.gy=gh(P.x,P.s);P.tree=-1;t=0;cam[0]=P.x;cam[1]=P.y+5;cam[2]=P.s-7;camA=0;trickReset();raceReset();lineBack();for(int s=2;s<20;s+=3)thAdd(P.x,s,gh(P.x,s));}
+static void reset(void){if(!clean){memset(T2,0,sizeof T2);tkA=tkL=0;tkB=R*TQ-1;tkR=W*TQ-1;}clean=0;lineReset();railReset();hoopReset();memset(&P,0,sizeof P);P.x=mid(20);P.s=20;P.v[2]=16;P.inv=2;P.n[1]=1;P.off=9;P.y=P.gy=gh(P.x,P.s);P.tree=-1;t=0;cam[0]=P.x;cam[1]=P.y+5;cam[2]=P.s-7;camA=0;trickReset();raceReset();lineBack();for(int s=2;s<20;s+=3)thAdd(P.x,s,gh(P.x,s));}
 static void dust(int n,F up,F a,F b,F c,F d){FOR(i,n){F x=(rnd()-.5)*a;puff(P.x,P.y+up,P.s,x,rnd()*b,P.v[2]*c+(d?(rnd()-.5)*d:0));}}
 // a tree only costs speed: snow falls off it and it pushes you back to the run
 static void bump(void){F*v=P.v;push(.7);v[0]=sgn(mid(P.s)-P.x)*7;P.a=atan2(v[0],v[2]);P.inv=.5;P.bl=0;P.shk=.25;FOR(i,24){F h=P.y+1.5+rnd()*2,a=(rnd()-.5)*7;puff(P.x,h,P.s,a,rnd()*3,v[2]*.6);}ev(E_BUMP,0,0,0,0);}
 static void hurt(const char*why){if(P.fall||!run)return;if(P.g.r)grindOff();if(P.press)pressOff();grabOff();bustCombo();P.inv=1.9;P.bl=1;P.fall=.9;P.red=.22;P.spin=P.flip=P.sv=P.fv=P.ch=P.jb=0;P.rail0=0;F l=spd();push(mx(11,l*.5)/(l?l:1));P.v[1]=mx(P.v[1],3);dust(40,.5,9,7,.6,9);P.shk=.5;ev(E_FALL,nm(why),0,0,0);}
 // off the snow or a rail: n is the way up
-static void hop(const F*n,int r,int tk){F*v=P.v,u=5+P.ch*(4.4+.35*UP_[1])+(SC.on?.8:0);P.fl=!r&&bil(RM,P.x,P.s)<.1;FOR(i,3)v[i]+=n[i]*u;ev(E_JUMP,P.ch,0,0,0);P.ch0=P.ch;P.held=P.tp;pressOff();P.kept=0;P.ch=0;P.jb=0;P.y+=.05;P.air=.01;P.off=9;P.airB=CB.base;
+static void hop(const F*n,int r,int tk){F*v=P.v,u=5+P.ch*(4.4+.35*UP_[1])+(SC.on?.8:0);P.fl=!r&&ramp(P.x,P.s)<.1;FOR(i,3)v[i]+=n[i]*u;ev(E_JUMP,P.ch,0,0,0);P.ch0=P.ch;P.held=P.tp;pressOff();P.kept=0;P.ch=0;P.jb=0;P.y+=.05;P.air=.01;P.off=9;P.airB=CB.base;
   // a direction held while the jump winds up is wound up too: it turns at once
   if(fabs(P.sx)>.25)P.sv=P.sx*(2.5+P.ch0*3.5);if(fabs(P.sy)>.35&&P.ch0>.3)P.fv=P.sy*6;}
 static void step(F dt){t+=dt;F*v=P.v;needle(dt);
