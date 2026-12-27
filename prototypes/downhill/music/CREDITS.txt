@@ -1,7 +1,8 @@
 Music credits
 CC0 asks for nothing; thanks go to Versilian Studios (VSCO 2 CE, VCSL) and Karoryfer Samples. The CC-BY recordings and the MIT licence do ask for a notice:
 
-Naked Drums by Wilkinson Audio, SFZ version by kinwie (https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: microphones mixed, played in new music, filtered and compressed.
+Naked Drums by Wilkinson Audio, SFZ version by kinwie (https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: microphones mixed, layered with other drums, played in new music, filtered and compressed.
+Groove MIDI Dataset by Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman, Google Magenta (https://magenta.tensorflow.org/datasets/groove), licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: single fills cut out, moved to other tempos and drums.
 MTG Solo Saxophones by Music Technology Group, Universitat Pompeu Fabra (https://freesound.org/people/MTG/packs/20247/), SFZ version by kinwie (https://github.com/sfzinstruments/MTG.SoloSax), licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: retuned, played in new music, filtered and compressed.
 
 Fluid (R3) soundfont. Copyright (c) 2000-2002, 2008 Frank Wen. Released under the MIT licence.
