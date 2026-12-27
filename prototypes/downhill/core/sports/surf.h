@@ -67,9 +67,9 @@ static void surfThings(void){static const F rk[]={.30,.27,.27},gr[]={.20,.38,.18
   // palms, on the islands and on the beach
   sN=0;palm(0,0,7.5,1.8,0);palm(1.6,2.4,6,-1.5,.4);mi_=0;FOR(i,nTree)sfPut(trees[i].x,trees[i].s,trees[i].y-.2,trees[i].k*.999);for(F s=6;s<LOOP-4;s+=15+gen()*16){F x=66+gen()*11;if(pinch(s)<.05)sfPut(x,s,bil(B,x,s)-.2,.8+gen()*.45);}sortMI();many(&TR_,V_TR,B_TR,B_TRI,-1,mi_);
   // islands far out behind the wave
-  sN=0;Z=0;rock(0,Z,26,34,rk,gr);rock(-20,Z+34,17,20,rk2,gr);rock(14,Z-30,11,9,rk,rk2);FOR(i,4)palm(-8+i*6,Z-6+i*5,30-(i%2)*2+7,2,i);mi_=0;FOR(i,9)sfPut(-120-gen()*70,i*LOOP/9+gen()*80,0,.8+gen()*.7);sortMI();many(&BG_,V_BG,B_BG,B_BGI,-1,mi_);
+  sN=0;Z=0;rock(0,Z,26,34,rk,gr);rock(-20,Z+34,17,20,rk2,gr);rock(14,Z-30,11,9,rk,rk2);FOR(i,4)palm(-8+i*6,Z-6+i*5,30-(i%2)*2+7,2,i);mi_=0;FOR(i,9)sfPut(-175-gen()*70,i*LOOP/9+gen()*80,0,.8+gen()*.7);sortMI();many(&BG_,V_BG,B_BG,B_BGI,-1,mi_);
   // the boosts: a bright drum in a ring
-  {static const F o[]={2.2,1.35,.10},w[]={2.2,.75,.10},l[]={2.2,2.1,1.9};sN=0;cone(-.9,1.8,.85,.85,10,o);cone(.9,.45,.85,.3,10,w);cone(-1.35,.45,.3,.85,10,w);cube(0,0,0,1.8,.4,1.8,l);mi_=0;FOR(i,nBO)sfPut(BO[i].x,BO[i].s,BO[i].y+.5,1);sortMI();many(&LF_,OWN(3),OWN(2),OWN(3),-1,mi_);}
+  {static const F o[]={1.24,.95,.06},w[]={1.2,.34,.05},l[]={1.2,1.15,1.05};sN=0;cone(-.9,1.8,.85,.85,10,o);cone(.9,.45,.85,.3,10,w);cone(-1.35,.45,.3,.85,10,w);cube(0,0,0,1.8,.4,1.8,l);mi_=0;FOR(i,nBO)sfPut(BO[i].x,BO[i].s,BO[i].y+.5,1);sortMI();many(&LF_,OWN(3),OWN(2),OWN(3),-1,mi_);}
   // the pier over the finish
   {static const F w[]={.42,.31,.22},w2[]={.55,.43,.31},l[]={1.7,1.4,.8};sN=0;static const f32 PX[]={78,63,50,38,-22,-36,-50};FOR(i,7){F x=PX[i];FOR(e,2)cube(x,4,e*5-2.5,.6,16,.6,w);cube(x,11.1,0,.5,.5,6.4,w);cube(x,13.2,-3.1,.12,2,.12,w);cube(x,13.2,3.1,.12,2,.12,w);cube(x,14.4,3.1,.4,.4,.4,l);}cube(14,11.8,0,130,.5,6.8,w2);FOR(e,2)cube(14,12.9,e*6.2-3.1,130,.12,.12,w);static const F rf[]={.95,.27,.10},wl[]={.96,.94,.88};cube(46,14.1,0,9,4.4,6,wl);cube(46,16.7,0,10.4,.8,7.2,rf);mi_=0;sfPut(0,20,0,1);many(&FL_,V_FL,B_FL,B_FLI,-1,mi_);}
   surfMesh();}

@@ -6,7 +6,7 @@ const RACES=[['Bunny slope',3,34.2,400],['Curb cut',3,18.5,500],['First swell',3
  RIVALS=[['Rudy',1],['Dot',4],['Skank Hank',3],['Moe',2],['Lil Brass',7],['Vera',5],['Two Tone Tom',3],['Bones',6],['Penny',4],['Duke',2]],
  UPS=[['Speed','Faster ride','Top speed and less drag'],['Pop','More spring','Higher jumps'],['Edges','More bite','Tighter turns'],['Spin','Looser joints','Faster spins and flips']],COST=[300,700,1500,3000,6000],RCOST=[0,400,700,1000,1400,1900,2500,4000];
 let CA=sto('dh-save');const HAD=!!CA;CA=Object.assign({t:0,cash:0,up:[0,0,0,0],race:0,best:{},own:[]},CA);if(CA.v!==2){CA.v=2;CA.best={}}let RC=CA.race,CO_=RC,won$=0;
-const money=n=>'$'+num(n),owned=i=>i<=won()||CA.own.includes(i),ups=()=>CA.up.forEach((l,i)=>C.up(i,l)),pay=n=>{CA.cash+=won$=Math.round(n)},trickPay=s=>s/250;
+const money=n=>'$'+num(n),owned=i=>i<=won()||CA.own.includes(i),ups=()=>CA.up.forEach((l,i)=>C.up(i,l)),pay=n=>{CA.cash+=won$=Math.round(n)},trickPay=s=>s<1e5?s/250:400*Math.sqrt(s/1e5);
 // a second copy next to the page's own, where the page is allowed one: a browser that forgets gets it back. The first copy wins as long as it is there
 let far=null,farT=0;const KEEP=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^dh-/.test(k)&&!/^dh-(ms|pe|pt|pr)/.test(k))o[k]=localStorage.getItem(k)}}catch{}return o},
  save=()=>{CA.t=Date.now();sto('dh-save',CA);clearTimeout(farT);farT=setTimeout(()=>far&&far.set({t:CA.t,d:KEEP()}).catch(()=>{}),1500)};
