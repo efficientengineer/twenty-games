@@ -24,7 +24,7 @@ static void iceMove(F dt){F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp
   {F w=ihw(irow(IK,P.s))-.32,d=sgn(P.x);if(fabs(P.x)>w){P.x=d*w;if(v[0]*d>0)boards(d,v[0]*d);IC.bo=d;}else if(fabs(P.x)<w-.15)IC.bo=0;}
   F e=C_,h0=iG(P.x,P.s),ha=iG(P.x,P.s+e),hb=iG(P.x,P.s-e),y=h0-SL*P.s,l=hyp(v[0],v[2]),n[3]={(iG(P.x-.3,P.s)-iG(P.x+.3,P.s))/.6,1,-((ha-hb)/(2*e)-SL)*m};norm(n);F gap=P.y-y,vnn=v[0]*n[0]+v[1]*n[1]+v[2]*n[2],cv=(ha-2*h0+hb)/(e*e)*v[2]*v[2];FOR(i,3)P.n[i]=n[i];P.gy=y;
   // bent knees follow the ice over a crest, up to a point; a lip throws everybody off
-  int tuck=sy>.3&&l>11,low=jp||tuck;if(gap<=0)IC.fly=0;else if(cv<-G*(low?2.2:1.1))IC.fly=1;if(gap>0&&gap<.4&&!P.air&&!IC.fly){P.y=y;gap=0;FOR(i,3)v[i]-=vnn*n[i];vnn=0;}
+  int tuck=(sy>.3||in.k)&&l>11,low=jp||tuck;if(gap<=0)IC.fly=0;else if(cv<-G*(low?2.2:1.1))IC.fly=1;if(gap>0&&gap<.4&&!P.air&&!IC.fly){P.y=y;gap=0;FOR(i,3)v[i]-=vnn*n[i];vnn=0;}
   P.ttg=gap>0?(vnn+sqrt(vnn*vnn+2*G*gap))/G:0;P.gap=gap;
   if(gap<=0){snow=1;F l0=spd();P.y=y;P.gap=0;if(vnn<0)FOR(i,3)v[i]-=vnn*n[i];
     if(P.air>.12&&!P.fall){F air=P.air;int z=trickLand(-vnn);if(!z)hurt(P.grab>=0?"Let go before you land":"Bad landing");else{F u=spd()+.01,b=mn(3,CB.base>P.airB?(CB.base-P.airB)/250:0);push((z==1?.8:1-(vnn<-8&&!low?(-8-vnn)*.012:0))*(1+(z>2?.8+b*.5:0)/u));chips(10,0,2);P.shk=mn(.22,-vnn*.014);sv_-=mn(3,-vnn*.2);CB.hold=HOLD;IC.gt=0;}P.spin=P.flip=P.sv=P.fv=0;P.a=atan2(v[0],v[2]);if(z)ev(E_LAND,air,z>2,z==1,-vnn);if(P.grab>=0)grabOff();}P.air=0;P.off=0;}
@@ -44,7 +44,7 @@ static void iceMove(F dt){F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp
     if(go){dv=4.6*fabs(sin(IC.ph))*mx(0,1-l/18.7)+6.4*IC.rm*mx(0,1-l/25);}if(c)dv+=2.6*mx(0,1-l/23);if(low&&cv>0)dv+=mn(3,cv*.12);if(bst>0||SC.on)dv+=2.6;
     // right behind somebody the air is thin
     F dr=1;if(rLen)FOR(i,NRV){F d=rv[i].q-rGo();if(d>1.4&&d<9&&fabs(rv[i].x-P.x)<1.1)dr=.7;}icEz(&IC.dr,dr,5*dt);
-    dv-=.12+l*l*(tuck?.0062:.0076)*IC.dr*(1-.05*UP_[0])+IC.sk*4.5+(br?12:0)+(sc?mn(1.6,l*.14):0);l=mx(0,l+dv*dt);v[0]=l*sin(psi);v[2]=l*cos(psi);v[1]=-(n[0]*v[0]+n[2]*v[2])/n[1];
+    dv-=.12+l*l*(tuck?.0062-.0009*P.dk:.0076)*IC.dr*(1-.05*UP_[0])+IC.sk*4.5+(br?12:0)+(sc?mn(1.6,l*.14):0);l=mx(0,l+dv*dt);v[0]=l*sin(psi);v[2]=l*cos(psi);v[1]=-(n[0]*v[0]+n[2]*v[2])/n[1];
     F ta=psi+(br?(psi+IC.e<0?-1.2:1.2):clamp(IC.e*.12+sgn(IC.e)*IC.sk*.45,-.6,.6));icEz(&P.a,ta,12*dt);icEz(&IC.ln,clamp(atan2(al,G*.8),-1.02,1.02),10*dt);
     #define EASE(a,b) icEz(&a,(b),9*dt)
     EASE(IC.w,go&&!c?mn(1,.45+.55*IC.rm+.5*(l<12)):0);EASE(IC.crs,c?1:0);EASE(IC.tu,low?1:0);EASE(IC.br,br?1:0);
@@ -58,9 +58,9 @@ static void iceMove(F dt){F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp
 // what the ear hears of the skates: the lean of a bend, and each push
 static void iceAfter(F dt){P.lean=P.air||P.g.r?0:clamp(IC.ln+IC.w*.5*sin(IC.ph),-1,1);}
 // low and close behind, over his shoulder into the bend; it tips with him
-static void iceView(F dt,F sx){F*v=P.v,l=hyp(v[0],v[2]),e=1-exp(-6*dt),k=irow(IK,P.s),A=l>2?atan2(v[0],v[2]):0;icEz(&camA,clamp(A*.8,-.8,.8)+k*2.5,5*dt);P.up=lerp(P.up,clamp(P.y-P.gy,0,5),e);F D=(tall?4.7:3.5)+l*.035+P.up*.35,s=P.s-cos(camA)*D,w=ihw(irow(IK,s))-.5,x=clamp(P.x-sin(camA)*D,-w,w),g=iG(x,s)-SL*s;
-  cam[0]=lerp(cam[0],x,1-exp(-16*dt));cam[2]=s;F y=P.y+(tall?2.3:1.5)+.3*(g-P.y)+P.up*.1;cam[1]=lerp(cam[1]+v[1]*dt,y,1-exp(-9*dt));cam[1]=mx(cam[1],g+1.25);
-  P.look=lerp(P.look,(iG(0,P.s+11)-SL*(P.s+11)-P.y+SL*7)*.55+(tall?-.1:.55)-P.up*.2,e);P.roll=lerp(P.roll,P.air||P.g.r?0:-IC.ln*.17,e);P.fov=lerp(P.fov,(SC.on?.06:0)+clamp((l-13)*.018,0,.24),e);P.shk*=exp(-9*dt);}
+static void iceView(F dt,F sx){F*v=P.v,l=hyp(v[0],v[2]),e=1-exp(-6*dt),k=irow(IK,P.s),A=l>2?atan2(v[0],v[2]):0;icEz(&camA,clamp(A*.8,-.8,.8)+k*2.5,5*dt);P.up=lerp(P.up,clamp(P.y-P.gy,0,5),e);F D=(tall?5.2:4.6)+l*.045+P.up*.35,s=P.s-cos(camA)*D,w=ihw(irow(IK,s))-.5,x=clamp(P.x-sin(camA)*D,-w,w),g=iG(x,s)-SL*s;
+  cam[0]=lerp(cam[0],x,1-exp(-16*dt));cam[2]=s;F y=P.y+(tall?2.6:2.0)+.3*(g-P.y)+P.up*.1;cam[1]=lerp(cam[1]+v[1]*dt,y,1-exp(-9*dt));cam[1]=mx(cam[1],g+1.25);
+  P.look=lerp(P.look,(iG(0,P.s+11)-SL*(P.s+11)-P.y+SL*7)*.55+(tall?-.1:.55)-P.up*.2,e);P.roll=lerp(P.roll,P.air||P.g.r?0:-IC.ln*.17,e);P.fov=lerp(P.fov,(SC.on?.06:0)+(tall?.10:.16)+clamp((l-11)*.02,0,.28),e);P.shk*=exp(-9*dt);}
 // ---- the others: they skate the short way round (wide, in to the middle of the bend, wide again), brake for the hairpins, and use their shoulders
 static SM F turnAt(F s){return clamp(irow(IK,s)/.05,-1,1);}
 // SPD_: how much faster than the race's speed each of them is
@@ -92,7 +92,7 @@ static void icePose(const void*q,F now){const Player*p=q;int me=p==&P;F l=hyp(p-
   if(p->air>.12){FOR(e,2){F s=e?1:-1;FT_[e][0]=-.12*s*(p->grab<0);FT_[e][1]=.10;FT_[e][2]=s*.08;}return;}
   if(me){w=IC.w*ss(0,.25,IC.gt);c=IC.crs;tu=IC.tu;br=IC.br;sk=IC.sk;ln=IC.ln;ph=IC.ph;}else{ln=p->lean;c=ss(.45,.7,fabs(ln));tu=ss(19,21.5,l)*(1-c);w=1-mx(c,tu);ph=md(p->s*.42,TAU);}
   if(p->press){F s=p->press>0;if(s){T_[HY]=.36;T_[TB]=1.0;T_[HX]=-.22;T_[BP]=0;FT_[1][0]=.62;FT_[1][1]=.22;FT_[0][0]=-.1;}else{T_[BP]=0;T_[HY]=.62;T_[TB]=.1;T_[AX]=0;T_[AY]=1.2;T_[AZ]=-.75;T_[BXX]=0;T_[BY]=1.2;T_[BZ]=.75;FOR(e,2){FT_[e][2]=e?.34:-.34;FT_[e][3]=e?1.3:-1.3;}}return;}
-  F S=sin(ph),d=ln<0?-1:1;pose(1,GO_);pose(tu,TK_);T_[LEAN]=ln+w*S*.13;
+  F S=sin(ph),d=ln<0?-1:1;pose(1,GO_);pose(tu,TK_);if(p->dk>.05){T_[HY]-=.05*p->dk;T_[TB]+=.12*p->dk;}T_[LEAN]=ln+w*S*.13;
   // a push: one leg goes out to the side until it is straight while the hips sit over the other; the arms swing against it
   T_[HZ]-=w*S*.15;T_[HY]-=w*.05*fabs(S);T_[TY]=w*S*.30;T_[TR]=-w*S*.10;T_[AX]-=w*S*.42;T_[BXX]+=w*S*.42;T_[AY]+=w*S*-.05;T_[AZ]+=w*mx(0,-S)*.2;T_[BZ]-=w*mx(0,S)*.2;
   FOR(e,2){F s=e?1:-1,u=md(ph/TAU+(e?0:.5),1),x=legs(u),r=u>.45&&u<.95?sin((u-.45)*TAU):0;F*f=FT_[e];f[0]=w*(-.34*x-.10*r);f[1]=w*.17*r;f[2]=w*s*(.62*x-.05);f[3]=w*s*.75*x;}

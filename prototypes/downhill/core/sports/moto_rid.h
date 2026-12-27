@@ -6,7 +6,7 @@ static void mPose(const void*m,F now){const Player*p=m;int me=p==&P,air=p->air>.
   rLow=me?1:p->s-P.s<28?3:0;
   FOR(i,2)mSus[i]=me?clamp(M.c[i]-MSAG,-.12,.26):air?-.08:.02;mStr=me?clamp(M.yr*.10-r*.1,-.3,.3):0;if(!run||p->fall)w=0;
   if(!air&&!p->press&&!p->fall&&run){F st=ss(2,8,l)*(1-w);// on the pegs, elbows up; sat down and forward in a bend
-    T_[HX]=lerp(.02,-.24,st)-.12*mx(0,up)*st-.10*mx(0,-up);T_[HY]=lerp(1.07,1.17,st)-.20*p->ch;T_[TB]=lerp(.42,.86,st)+.16*mx(0,up)+.12*p->ch;T_[HZ]=-r*.12;T_[TR]=r*.55;T_[HY]-=clamp((mSus[0]+mSus[1])*.5,-.05,.16)*.8;}
+    T_[HX]=lerp(.02,-.24,st)-.12*mx(0,up)*st-.10*mx(0,-up);T_[HY]=lerp(1.07,1.17,st)-.20*mx(p->ch,p->dk*1.9);T_[TB]=lerp(.42,.86,st)+.16*mx(0,up)+.12*mx(p->ch,p->dk*1.9);T_[HZ]=-r*.12;T_[TR]=r*.55;T_[HY]-=clamp((mSus[0]+mSus[1])*.5,-.05,.16)*.8;}
   if(air&&!gr&&!p->fall){T_[HX]=-.2+.10*clamp(p->flip,-.6,.6);T_[HY]=1.20;T_[TB]=.72;T_[HZ]=p->spin*.16;T_[TR]=-p->spin*.25;}
   T_[BR]=air&&!gr?p->spin*.62:0;
   FOR(e,2){F s=e?1:-1,q=r*s>0?w:0,to[]={.52*q,-.27*q,s*.36*q};FOR(i,3)mFt[e][i]=me?mFt[e][i]+(to[i]-mFt[e][i])*k:to[i];}}

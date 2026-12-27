@@ -25,7 +25,7 @@ static void snMove(F dt){F*v=P.v;needle(dt);F pn=pinch(P.s);
       P.air=0;P.off=0;SB_.wnd=0;}
     else{if(gap>.3||P.air){if(!P.air){P.fl=0;P.airB=CB.base;P.held=tk;pressOff();P.kept=0;}P.air+=dt;}P.off+=dt;}
     if(!reach(gap)){
-      if(gap<.35&&!P.fall){SB_.tu=sy>.3;F l=spd();int br=sy<-.4&&!P.press&&!tk&&!jp,tu=sy>.3&&!P.press;if(l<.1)l=.1;
+      if(gap<.35&&!P.fall){SB_.tu=sy>.3;int kn=in.k||sy>.3;F l=spd();int br=sy<-.4&&!P.press&&!tk&&!jp,tu=kn&&!P.press;if(l<.1)l=.1;
         // from edge to edge the board has to come up flat and go over: that takes a moment, longer in deep snow
         F E=P.press?P.bal*.5+sx*.2:sx*(tu?.55:1)*(1-.5*fabs(SB_.wd));SB_.eg+=clamp((E-SB_.eg)*11,-1,1)*(6.8-2.2*pw)*dt;F eg=SB_.eg,vd=atan2(v[0],v[2]);
         // the nose goes where the edge points it, the rider follows as fast as the edge can hold him; what is left between the two is the slide
@@ -62,7 +62,7 @@ static void snRivals(F dt){static int n;static F av[NRV];rivals_(dt);if(++n%8==0
 // the body. A board has a toe side and a heel side, and they look nothing alike: over the toes the hips go in and a hand reaches for the snow, over the heels he sits back with his arms out in front
 static void snPose(const void*p_,F now){const Player*p=p_;if(p->fall||p->g.r||!run)return;int me=p==&P||p->s==P.s;F l=hyp(p->v[0],p->v[2]),face=cos(p->sw?PI-p->spin:-p->spin)>=0?1:-1;
   static const F ST[]={-.06,.70,.02,.30,.04,.55,.40,.92,-.55,-.30,1.00,.50,0,0,0,0},TOE[]={.12,.55,.02,.42,.02,.35,.66,.42,-.34,-.05,1.12,.72,0,0,0,0},HEEL[]={-.34,.52,.03,.92,.06,.45,.50,.98,-.40,-.42,.62,.60,0,0,0,0},TK[]={-.16,.50,-.03,1.02,.16,.30,.46,.60,-.46,-.26,.66,.52,0,0,0,0},BRK[]={-.36,.58,.02,.75,.02,.10,.30,1.12,-.62,.10,1.10,.70,0,0,0,0};
-  if(!p->air&&!p->press){F c=p->lean*face,k=ss(.12,.85,fabs(c)),w=me?SB_.wd:0,ch=p->ch;if(ch<=0){pose(1,ST);T_[HY]+=.010*sin(t*9)-.05*ss(20,40,l);}if(p->sy>.3&&me)pose(1-k,TK);pose(k*(1-.5*ch),c>0?TOE:HEEL);T_[LEAN]=p->lean*mn(1,.25+l*.028)*.92;
+  if(!p->air&&!p->press){F c=p->lean*face,k=ss(.12,.85,fabs(c)),w=me?SB_.wd:0,ch=mx(p->ch,p->dk>.05?p->dk*.6:0);if(ch<=0){pose(1,ST);T_[HY]+=.010*sin(t*9)-.05*ss(20,40,l);}if((p->sy>.3||p->dk>.3)&&me)pose(1-k,TK);pose(k*(1-.5*ch),c>0?TOE:HEEL);T_[LEAN]=p->lean*mn(1,.25+l*.028)*.92;
     if(me){F d=SB_.pw,s=SB_.sk;if(p->sy<-.4&&ch<=0)pose(s,BRK);T_[TR]-=.16*d;T_[HZ]+=.09*d;T_[BP]+=.07*d;T_[LIFT]-=.02*d;T_[HY]-=.16*SB_.hit;T_[TB]+=.3*SB_.hit;
       // wound up: the shoulders and both arms go round against the spin to come
       if(fabs(w)>.05){F f=w*face;T_[TY]-=f*1.05;T_[AX]+=f*.05;T_[AZ]+=f*.55;T_[BZ]+=f*.30;T_[AY]+=.25*fabs(f);T_[BY]+=.25*fabs(f);T_[TB]-=.15*fabs(f);}}}

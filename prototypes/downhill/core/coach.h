@@ -15,13 +15,13 @@ static int need(void){Player*p=&P;F a=fabs(p->spin)+fabs(p->flip);if(!run)return
 static int act(int i){return i==0?A_SL:i==1||i==7?A_DN:i==3?A_RT:i==5?P.bal>0?A_LT:A_RT:i==6?P.ttg>.45?A_DN:A_UP:A_UP;}
 static void coach(F dT,F now){if((!run&&CO.cur<0)||(CO.tk=(CO.tk+1)%6)==0){if(run){if(fabs(P.sx)>.25&&CR->sport!=BLADES&&(CO.st+=.1)>.6)won_(0,2);if(touch&&runs<2){if(!jOn&&(CO.N[0]>1||t>2||CO.cur==1)){jOn=1;jP=.32;}if(!tOn&&((CO.N[2]>0&&t>9)||t>25)){tOn=1;tP=.32;}}}
     int i=need();if(i>=0&&!(CO.N[CWI[i]]<2&&CO.S[i]<10)&&(i||CR->sport!=SURF||pump_>2))i=-1;if(i<0&&!P.fall&&t-CO.up<.7)i=CO.cur;if(nSQ&&i!=5)i=-1;if(i!=CO.cur){CO.cur=i;CO.up=t;if(i>=0){CO.S[i]++;CO.shut=i;}}}
-  int i=CO.cur;CO.al=clamp(CO.al+(i>=0?dT:-dT)/.15,0,1);if(!run&&i==0)P.lean=sin(now*3.6)*.8;if(CO.al<=0)return;if(i<0)i=CO.shut;int a=act(i),V=CR->sport==SURF&&a==A_SL,g=i==0||(i>2&&i<6)?0:i<3?1:2;F x=vw/2,y=vh-(i==5&&vh<560?38:96),wob=sin(now*(CR->sport==BLADES?6.8:3.6));
+  int i=CO.cur;CO.al=clamp(CO.al+(i>=0?dT:-dT)/.15,0,1);if(!run&&i==0)P.lean=sin(now*3.6)*.8;if(CO.al<=0)return;if(i<0)i=CO.shut;int a=act(i),g=i==0||(i>2&&i<6)?0:i<3?1:2;F x=vw/2,y=vh-(i==5&&vh<560?38:96),wob=sin(now*(CR->sport==BLADES?6.8:3.6));
   if(touch){if(g){x=LAY[g*3-3];y=LAY[g*3-2];}else if(ST_.on){x=ST_.x;y=ST_.y-(i==5?0:118);}else{x=vw*(vw>vh?.15:.25);y=vh-(vw>vh?118:170);}}
-  oA=CO.al;F e=1-exp(-18*dT),tx=V?0:a==A_SL?wob*36:a==A_LT?-36:a==A_RT?36:a==A_UP?20:0,ty=V?wob*36:a==A_UP?34:0,ts=a==A_DN?.93+.07*cos(now*9):a==A_UP?1.18:1,tr=a==A_UP?-.14:0;if(a==A_SL)e=1;CO.hx+=(tx-CO.hx)*e;CO.hy+=(ty-CO.hy)*e;CO.hs+=(ts-CO.hs)*(a==A_DN?1:e);CO.hr+=(tr-CO.hr)*e;
-  if(touch){if(g){F s=1+mn(1.5,(i==1||i==2)&&CO.rd<9?CO.rd*1.1:0);sprC(S_CIRC,x,y,s,WH_);}else{sprC(S_RING,x,y,1,WH_);sprC(S_KNOB,x+CO.hx,V?y+CO.hy:y,1,WH_);}
-    if(V)FOR(e,2){at_T(x,y,1,e?PI/2:-PI/2);sprC(S_ARR,x+73,y,1,WH_);}else if(a==A_SL||a==A_LT){at_T(x,y,1,PI);sprC(S_ARR,x+73,y,1,WH_);}if(!V&&(a==A_SL||a==A_RT)){at_T(x,y,1,0);sprC(S_ARR,x+73,y,1,WH_);}if(a==A_UP){at_T(x,y,1,-PI/2);sprC(S_ARR,x+83,y,1,WH_);}
+  oA=CO.al;F e=1-exp(-18*dT),tx=a==A_SL?wob*36:a==A_LT?-36:a==A_RT?36:a==A_UP?20:0,ty=a==A_UP?34:0,ts=a==A_DN?.93+.07*cos(now*9):a==A_UP?1.18:1,tr=a==A_UP?-.14:0;if(a==A_SL)e=1;CO.hx+=(tx-CO.hx)*e;CO.hy+=(ty-CO.hy)*e;CO.hs+=(ts-CO.hs)*(a==A_DN?1:e);CO.hr+=(tr-CO.hr)*e;
+  if(touch){if(g){F s=1+mn(1.5,(i==1||i==2)&&CO.rd<9?CO.rd*1.1:0);sprC(S_CIRC,x,y,s,WH_);}else{sprC(S_RING,x,y,1,WH_);sprC(S_KNOB,x+CO.hx,y,1,WH_);}
+    if(a==A_SL||a==A_LT){at_T(x,y,1,PI);sprC(S_ARR,x+73,y,1,WH_);}if(a==A_SL||a==A_RT){at_T(x,y,1,0);sprC(S_ARR,x+73,y,1,WH_);}if(a==A_UP){at_T(x,y,1,-PI/2);sprC(S_ARR,x+83,y,1,WH_);}
     at_T(x,y,CO.hs?CO.hs:1,CO.hr);dX=CO.hx;dY=CO.hy;spr(S_HAND,x-20,y-14,80,104,WH_);noT();}
-  else{static const char*KN[]={"A","D","SPACE","J","W","S"};int k0=V?4:g==0?0:g==1?2:3,n=g==0?2:1;FOR(j,n){int on=a==A_DN?cos(now*9)>0:a==A_SL?(wob<0)==(j==0):a==A_LT?j==0:a==A_RT?j==1:0;F X=n==2?(j?x+36:x-36):x,Y=y+(on?6:0);int s=g==1?S_SPACE:S_KEY;if(!on)sprC(s,X,Y+6,1,CK_);sprC(s,X,Y,1,on?CY_:g==0?CW_:g==1?CO_:CY_);txt(KN[k0+j],X-2,Y,32,1,g==1&&!on?CW_:CK_,0);}}noT();}
+  else{static const char*KN[]={"A","D","SPACE","J"};int k0=g==0?0:g==1?2:3,n=g==0?2:1;FOR(j,n){int on=a==A_DN?cos(now*9)>0:a==A_SL?(wob<0)==(j==0):a==A_LT?j==0:a==A_RT?j==1:0;F X=n==2?(j?x+36:x-36):x,Y=y+(on?6:0);int s=g==1?S_SPACE:S_KEY;if(!on)sprC(s,X,Y+6,1,CK_);sprC(s,X,Y,1,on?CY_:g==0?CW_:g==1?CO_:CY_);txt(KN[k0+j],X-2,Y,32,1,g==1&&!on?CW_:CK_,0);}}noT();}
 // ---- the numbers of a run
 static void hudDraw(F dT){nH=0;noT();if(mode==1){F x=big?20:8+sL,y=big?18:8+sT,k=big?1.35:1;char b[64];
     // the red flash of a fall
@@ -43,7 +43,7 @@ static void hudDraw(F dT){nH=0;noT();if(mode==1){F x=big?20:8+sL,y=big?18:8+sT,k
       if(HD.cn>0){HD.cn-=dT;F q=1-HD.cn/.39;b[0]='0'+HD.n;b[1]=0;oA=q<.4?1:1-(q-.4)/.6;txt(HD.n?b:"Go",vw/2,cy+vh*.24,23*(q<.4?3.4-2*q:2.6),1,CY_,CK_);oA=1;}
       if(HD.cT>0){HD.cT-=dT;oA=clamp(HD.cT/.26,0,1);txt(HD.why,cx,cy+25,15,1,CW_,CK_);oA=1;}}
     // the race: place, how far to go, and who is that ahead
-    if(rLen){static const char*TH[]={"st","nd","rd","th","th","th"};int pl=(int)SC.place;F X=x+3*k,Y=(big?142:104)+sT+25*k,z=36*k;FOR(i,NRV)if(rTag[i][2]>4&&rTag[i][2]<75&&run){oA=clamp((75-rTag[i][2])/25,0,1)*.95;txt(rName[i],rTag[i][0],rTag[i][1],big?15:12,1,CW_,CK_);}oA=1;
+    if(rLen){static const char*TH[]={"st","nd","rd","th","th","th"};int pl=(int)SC.place;F X=x+3*k,Y=(big?142:104)+sT+25*k,z=36*k;FOR(i,NRV){int hid=0;FOR(j,NRV)hid|=j!=i&&rTag[j][2]>4&&rTag[j][2]<rTag[i][2]&&fabs(rTag[j][0]-rTag[i][0])<62&&fabs(rTag[j][1]-rTag[i][1])<13;if(!hid&&rTag[i][2]>4&&rTag[i][2]<75&&run){oA=clamp((75-rTag[i][2])/25,0,1)*.95;txt(rName[i],rTag[i][0],rTag[i][1],big?15:12,1,CW_,CK_);}}oA=1;
       num(b,pl);at_T(X+12*k,Y,1+rPop/.3*.35,0);F w=txt(b,X,Y,z,0,pl<4?CY_:CW_,CK_);txt(TH[pl-1],X+w+2,Y-7*k,16*k,0,pl<4?CY_:CW_,CK_);noT();txt("/6",X+w+22*k,Y+5*k,17*k,0,CW_,CK_);char*e=num(b,(int)SC.togo);cat(e," m to go");if(!rDone)txt(b,X,Y+31*k,14*k,0,CW_,CK_);if(rDone)txt("Finish",vw/2,vh*.3,big?64:44,1,CY_,CK_);}
     if(gate_&&!run){at_T(vw/2,vh*.82,1+.04*sin(DR.T*5),-.05);txt(touch?"Tap to ride":"Press a key to ride",vw/2,vh*.82,big?60:38,1,CY_,CK_);noT();}
     // goals: the list as the run starts, then one slip at a time

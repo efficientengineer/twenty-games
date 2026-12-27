@@ -23,9 +23,9 @@ if(m<.5){n=normalize(vec3(0.,1.,q.z*-1.+q0.x));n=vec3(-n.z*q.y,n.y,n.z*q.x);floa
  y=mod(w.y-20.+20.,1120.)-20.;if(abs(y)<1.6){vec2 z=floor(vec2(w.x,y)*1.25);c=mix(vec3(.05),vec3(.97),mod(z.x+z.y,2.));}
  c=mix(c,vec3(.95,.98,1.),clamp(sc*.42+smoothstep(.80,1.,abs(w.w))*.55,0.,1.));float dp=w.y-p1;if(dp<1.2&&dp>-150.){float T=texture(TT,vec2((w.x+80.)/161.25,w.y/160.)).r;c=mix(c,vec3(1.),smoothstep(.7,.95,T)*.7);}
  // the ice mirrors what stands beside it: boards, people, windows, sky
- vec3 R=reflect(v,normalize(n+vec3(ns(w.xy*vec2(2.,.7))-.5,0.,a-.5)*.05));vec3 Q=vec3(R.x*q.x+R.z*q.y,R.y,R.z*q.x-R.x*q.y);float t=(sign(Q.x)*(q0.y+.6)-w.x)/(abs(Q.x)<.02?.02*sign(Q.x):Q.x),y1=Q.y*t,s0=w.y-Q.z*t;vec3 e=mix(hzC,skyC*1.3,clamp(R.y*2.,0.,1.));
- if(y1<1.2)e=bdp(s0,y1,sign(Q.x),q.w,.2)*(skyC+pool(s0)+sunC*.4);else if(y1<11.){float b=smoothstep(3.,4.,y1);e=mix(e,mix(vec3(.16,.13,.14)*(skyC*2.+lamp),vec3(.2,.17,.17)*(skyC+sunC)*2.+lamp*vec3(1.5,.95,.4)*smoothstep(.52,.72,ns(vec2(s0*.6,y1*.3))),b),1.-smoothstep(8.,11.,y1));}
- float F=.10+.72*pow(1.-max(-v.y,0.),3.);em=e*F+sunC*.55*pow(max(dot(R,sun),0.),160.);c*=1.-F*.75;}
+ vec3 R=reflect(v,normalize(n+vec3(ns(w.xy*vec2(2.,.7))-.5,0.,a-.5)*.14));vec3 Q=vec3(R.x*q.x+R.z*q.y,R.y,R.z*q.x-R.x*q.y);float t=(sign(Q.x)*(q0.y+.6)-w.x)/(abs(Q.x)<.02?.02*sign(Q.x):Q.x),y1=Q.y*t,s0=w.y-Q.z*t;vec3 e=mix(hzC,skyC*1.3,clamp(R.y*2.,0.,1.));
+ if(y1<1.2)e=bdp(s0,y1,sign(Q.x),q.w,1.)*(skyC+pool(s0)+sunC*.4);else if(y1<11.){float b=smoothstep(3.,4.,y1);e=mix(e,mix(vec3(.16,.13,.14)*(skyC*2.+lamp),vec3(.2,.17,.17)*(skyC+sunC)*2.+lamp*vec3(1.5,.95,.4)*smoothstep(.52,.72,ns(vec2(s0*.6,y1*.3))),b),1.-smoothstep(8.,11.,y1));}
+ float F=.03+.24*pow(1.-max(-v.y,0.),4.);em=e*F+sunC*.18*pow(max(dot(R,sun),0.),60.);c*=1.-F*.75;}
 else if(m<1.5){float f=max(fw.y,fwidth(w.w));c=bdp(w.y,w.w,sd,q.w,f);n=vec3(-sd*q.x,.35,-sd*q.y);float sx=smoothstep(.8,.95,ns(vec2(w.y*.6,w.w*22.)))*(1.-smoothstep(10.,40.,l));c=mix(c,vec3(.75),sx*.4);c*=.72+.28*smoothstep(0.,.35,w.w);}
 else if(m<2.5)c=vec3(.88,.90,.94);
 else{float a=ns(w.xy*vec2(1.2,1.2));c=mix(vec3(.80,.85,.93),vec3(.62,.67,.76),a);if(m>3.5){c=mix(vec3(.30,.31,.36),vec3(.42,.40,.42),h2(floor(vec2(w.y*.7,w.w))));n=vec3(sd*q.x,.2,sd*q.y);}}
