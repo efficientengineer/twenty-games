@@ -9,8 +9,7 @@ static void cube(F x,F y,F z,F a,F b,F c,const F*k){static const F Q[8][3]={{-.5
 static void cone(F y,F h,F r,F r1,int n,const F*k){FOR(i,n){F a=i*TAU/n,b=(i+1)*TAU/n,A[]={cos(b)*r,y,sin(b)*r},D[]={cos(a)*r,y,sin(a)*r},E[]={cos(a)*r1,y+h,sin(a)*r1},Q[]={cos(b)*r1,y+h,sin(b)*r1};tri(A,D,E,k);if(r1>0)tri(A,E,Q,k);}}
 static void propMesh(void){sN=0;
   if(THM==T_SNOW){static const F T[4][6]={{0,1.4,.28,.32,.2,.12},{1,2.8,1.75,.10,.30,.24},{2.6,2.5,1.35,.13,.36,.28},{4.1,2.4,.9,.72,.82,.9}};FOR(z,4)cone(T[z][0],T[z][1],T[z][2],0,7,T[z]+3);}
-  // street trees and lamps in one: a round tree
-  else if(THM==T_CITY){static const F w[]={.30,.20,.14},g[]={.16,.42,.20},g2[]={.22,.52,.24};cone(-1,3.4,.22,.16,6,w);cone(2,1.5,.9,1.9,7,g);cone(3.5,1.5,1.9,1.5,7,g2);cone(5,.9,1.5,0,7,g2);}
+  else if(THM==T_CITY);
   // a buoy
   else if(THM==T_SEA){static const F o[]={1,.27,.07},w[]={1,.97,.9},l[]={1.6,1.3,.5};cone(-1,1.6,1.1,1.1,8,o);cone(.6,.5,1.1,.5,8,w);cone(1.1,2,.35,.12,6,o);cone(3.1,.5,.22,0,6,l);}
   // a cactus

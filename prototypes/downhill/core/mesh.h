@@ -33,7 +33,7 @@ static void meshes(void){gtex(0,W,R,0);gtex(1,W,R,1);gtex(2,TW,TRH,2);grid(&G1_,
   iN=0;FOR(i,HUDQ){int q[]={0,1,2,0,2,3};FOR(z,6)IX[iN++]=i*4+q[z];}gdata(B_HUD,0,HUDQ*80,1);vao(V_HUD);attr(B_HUD,0,4,20,0,0);attr(B_HUD,1,-4,20,16,0);gidx(IX,iN*2);}
 // the big ones: houses, sails, table mountains, stands with light masts, cabins
 static void bigs(void){int c=0;F gap=THM==T_CITY?13:THM==T_SNOW?170:THM==T_ICE?75:THM==T_DIRT?95:80,lo=THM==T_CITY?15:THM==T_SEA?24:THM==T_ICE?11:THM==T_DIRT?26:9;sN=0;
-  if(THM==T_CITY){static const F a[]={.52,.44,.42},b[]={.16,.19,.27},l[]={1.7,1.35,.75},r[]={.30,.28,.30};cube(0,12,0,13,40,13,a);FOR(i,8){F y=2+i*3.6;cube(0,y,0,13.2,1.5,11.6,b);cube(0,y,0,11.6,1.5,13.2,b);FOR(j,3)if((i*5+j*3)%4<2){cube(0,y,-4+j*4,13.4,1.3,2,l);cube(-4+j*4,y,0,2,1.3,13.4,l);}}cube(0,32.5,0,13.8,1,13.8,r);cube(2,34,1,4,3,4,r);}
+  if(THM==T_CITY)return;
   else if(THM==T_SEA){static const F h[]={.95,.95,.97},s1[]={1,.97,.9},s2[]={1,.27,.07},m[]={.3,.2,.14};cube(0,.4,0,2.6,1.6,8,h);cube(0,-.3,0,2.7,.5,8.2,s2);cube(0,6,0,.18,11,.18,m);F A[]={0,1.6,.3},D[]={0,1.6,5},E[]={0,11,.3},A2[]={0,1.6,-.3},D2[]={0,1.6,-4},E2[]={0,9,-.3};tri(A,D,E,s1);tri(A,E,D,s1);tri(A2,D2,E2,s2);tri(A2,E2,D2,s2);}
   else if(THM==T_DIRT){static const F k[3][3]={{.62,.30,.17},{.72,.38,.21},{.55,.26,.16}};cone(-4,12,13,10.5,9,k[0]);cone(8,5,10.5,10,9,k[1]);cone(13,9,9.6,8.4,9,k[2]);cone(22,.4,8.4,0,9,k[1]);}
   else if(THM==T_ICE){static const F k[]={.16,.18,.26},l[]={2.2,2.2,2},o[]={1,.27,.07};cube(0,8,0,.6,20,.6,k);cube(0,18.5,0,.8,2.6,5.4,k);FOR(i,2)FOR(j,4)FOR(e,2)cube(e?.5:-.5,17.9+i*1.2,-1.9+j*1.27,.12,.8,.9,l);cube(0,1.2,0,1.4,3,1.4,o);}
@@ -56,4 +56,4 @@ static void courseMesh(void){trow(0,0,W,0,R,B);for(int j0=0;j0<R;j0+=256){FOR(y,
   nBP=0;FOR(z,nRL){Rail*r=RL+z;FOR(i,r->n+1)if(i%2==0||i==r->n){F*p=RP[r->p0+i],*a=RP[r->p0+(i?i-1:0)],*b=RP[r->p0+(i<r->n?i+1:i)],g=bil(B,p[0],p[1]),e=RLR[r->kind];int lg=r->kind==LOG;F h=p[2]-(lg?e*1.6:e)-g+.3;if(lg&&h<.35)continue;bpc(p[0],p[1],g-.3+h/2,lg,lg?.3:.1,h,lg?.3:.1,atan2(b[0]-a[0],b[1]-a[1]),0,0);}}
   static const F LT_[][6]={{0,0,1.05,1.5,.4,0},{0,0,0,1.5,.4,0},{0,0,-1.05,1.5,.4,0},{0,-.55,.52,.4,1.3,0},{0,.55,-.52,.4,1.3,0},{1,-.55,0,.42,2.5,0},{1,.12,.55,.4,1.65,-.78},{1,.12,-.55,.4,1.65,.78},{2,-.4,0,.42,2.6,-.3},{2,.4,0,.42,2.6,.3},{2,0,-.35,.9,.36,0}};
   FOR(l,3){F y=bil(B,LT3[l].x,LT3[l].s)+LT3[l].h+1;LN[l][0]=nBP;FOR(i,NEL(LT_)){const F*q=LT_[i];if(q[0]==l)bpc(LT3[l].x,LT3[l].s,y,2,q[3],q[4],.42,q[5],q[1],q[2]);}bpc(LT3[l].x,LT3[l].s,y,3,.1,26,.1,0,0,14.5);LN[l][1]=nBP-LN[l][0];}
-  gsub(B_BP,0,BP_,nBP*16);gsub(B_BQ,0,BQ_,nBP*32);gsub(B_RA,0,rlA,rlN*16);gsub(B_RD,0,rlD,rlN*16);}
+  gsub(B_BP,0,BP_,nBP*16);gsub(B_BQ,0,BQ_,nBP*32);if(rlN){gsub(B_RA,0,rlA,rlN*16);gsub(B_RD,0,rlD,rlN*16);}}
