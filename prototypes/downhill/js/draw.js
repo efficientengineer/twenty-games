@@ -1,7 +1,9 @@
 // ---- one picture. The menu flies slowly down the mountain, the end screen swings round the rider, a run looks over the rider's shoulder
 const DR={x:0,y:0,on:0,fire:0,n:0,s:0,w:0,T:0,l:0},eye=[0,0,0],VM=new Float32Array(16),BM=new Float32Array(16),BT=new Float32Array(16),SM=new Float32Array(16);BM[15]=SM[15]=1;
 const mx=(a,b,k)=>a.map((q,i)=>lerp(q,b[i],k)),box=(m,c,q=0)=>{gl.uniformMatrix4fv(PB.u('M'),false,mulTo(BT,RD.R,m));gl.uniform4fv(PB.u('c'),c);gl.drawArrays(gl.TRIANGLES,PM.at[q],PM.at[q+1]-PM.at[q])};
-function draw(){gl.viewport(0,0,cv.width,cv.height);upload();const p=P,as=cv.width/cv.height,l=Math.hypot(p.v[0],p.v[1],p.v[2]),now=performance.now()/1000,dT=Math.min(.05,now-DR.T);DR.T=now;DR.w+=((run?ss(26,44,l):0)-DR.w)*(1-Math.exp(-3*dT));
+// every program is used once behind the menu, so none is built in the middle of a run
+let warmed=0;const warm=()=>{warmed=1;gl.enable(gl.BLEND);for(const [g,v,m] of [[PB,PM.v,gl.TRIANGLES],[PFL,TV,gl.TRIANGLE_STRIP],[PW,NONE,gl.TRIANGLES]]){gl.useProgram(g.p);gl.bindVertexArray(v);gl.drawArrays(m,0,3)}gl.disable(gl.BLEND);gl.useProgram(PB.p);gl.bindVertexArray(PM.v);gl.drawArrays(gl.TRIANGLES,0,3)};
+function draw(){if(!warmed)warm();gl.viewport(0,0,cv.width,cv.height);upload();const p=P,as=cv.width/cv.height,l=Math.hypot(p.v[0],p.v[1],p.v[2]),now=performance.now()/1000,dT=Math.min(.05,now-DR.T);DR.T=now;DR.w+=((run?ss(26,44,l):0)-DR.w)*(1-Math.exp(-3*dT));
   const menu=typeof UI==='object'?UI.mode:run?'run':'menu';let fv=(as<1?1.32:.98)+(p.spc?.05:0),at;
   if(menu==='menu'){fv=as<1?1.15:.9;const s=(now*7+40)%LOOP,x=mid(s)+5*Math.sin(now*.11);DR.fy??=0;const g=bil(H,x,s)+4.6;DR.fy=DR.fs>s||!DR.fy?g:lerp(DR.fy,g,1-Math.exp(-1.2*dT));DR.fs=s;eye[0]=x;eye[1]=Math.max(DR.fy,bil(H,x,s)+2)-SL*s;eye[2]=-s;at=[mid(s+45)+4*Math.sin(now*.17),eye[1]-SL*45-1,-(s+45)]}
   else if(menu==='end'){DR.e=(DR.e||0)+dT;const a=camA+.55*Math.sin(DR.e*.35),D=5.4;eye[0]=p.x-Math.sin(a)*D;eye[2]=-(p.s-Math.cos(a)*D);eye[1]=Math.max(p.y+2.2,bil(H,eye[0],-eye[2])+SL*eye[2]+1);const q=as>1?2.7:0;p.y=lerp(p.y,bil(H,p.x,p.s)-SL*p.s,1-Math.exp(-6*dT));at=[p.x+Math.cos(a)*q,p.y+(as<1?-1.7:.8),-p.s+Math.sin(a)*q]}
@@ -20,7 +22,7 @@ function draw(){gl.viewport(0,0,cv.width,cv.height);upload();const p=P,as=cv.wid
     // the board lies on the snow, or level in the air: eased from one to the other
     const a=p.air>.12?1:0;DR.on+=(a-DR.on)*(1-Math.exp(-9*dT));const o=DR.on,V=p.v,vv=V[0]*V[0]+V[2]*V[2]+.01,m=p.grind?nrm([-V[0]*V[1],vv,V[2]*V[1]]):[p.n[0],p.n[1],-p.n[2]],n=nrm([m[0]*(1-o),lerp(m[1],1,o),lerp(m[2],-.1,o)]),fw=[Math.sin(p.a),0,-Math.cos(p.a)],k=dot(fw,n),F=nrm([fw[0]-k*n[0],fw[1]-k*n[1],fw[2]-k*n[2]]),Rr=crs(F,n);
     for(let i=0;i<3;i++){BM[i]=Rr[i];BM[4+i]=n[i];BM[8+i]=-F[i]}BM[12]=px;BM[13]=p.y-eye[1]+.02;BM[14]=pz;
-    gl.bindVertexArray(PM.v);if(!(p.inv>0&&p.inv<1.4&&!p.fall&&run&&t*12%2<.6))riderDraw(BM,box,p,t);
+    gl.bindVertexArray(PM.v);if(!(p.bl&&p.inv>0&&p.inv<1.4&&!p.fall&&run&&t*12%2<.6))riderDraw(BM,box,p,t);
     // where the head and the board are on the glass, for the balance meter and the pop-ups
     const w=-(z[0]*px+z[1]*(p.y-eye[1])+z[2]*pz);if(w>.5){DR.x=(x[0]*px+x[1]*(p.y-eye[1])+x[2]*pz)*f/as/w*.5+.5;DR.y=.5-(y[0]*px+y[1]*(p.y-eye[1])+y[2]*pz)*f/w*.5}
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);
@@ -28,7 +30,7 @@ function draw(){gl.viewport(0,0,cv.width,cv.height);upload();const p=P,as=cv.wid
     // the burning track: a ribbon of the last places the board has been
     const sp=typeof SC==='object'&&SC.on&&run?1:0;DR.fire+=(sp-DR.fire)*(1-Math.exp(-(sp?6:2.5)*dT));
     if(DR.fire>.02&&run){if(!DR.n||Math.abs(p.s-DR.s)>60&&Math.abs(p.s-DR.s)<LOOP/2){for(let i=0;i<TN*2;i++)tp.set([p.x,p.y+.06,-p.s,0],i*4);DR.n=1;DR.s=p.s}if(p.s<DR.s-LOOP/2){for(let i=0;i<TN*2;i++){tp[i*4+2]+=LOOP;tp[i*4+1]+=SL*LOOP}DR.s-=LOOP}
-      if(Math.hypot(p.s-DR.s,p.x-tp[8]*.5-tp[12]*.5)>.4){tp.copyWithin(8,0,TN*8-8);DR.s=p.s}const rx=Math.cos(h)*Math.abs(Math.cos(h-p.a))||.3,rz=Math.sin(h)*.5;tp[0]=p.x-rx*.26;tp[1]=p.y+.07;tp[2]=-p.s-rz*.3;tp[4]=p.x+rx*.26;tp[5]=p.y+.07;tp[6]=-p.s+rz*.3;for(let i=0;i<TN;i++)tp[i*8+3]=tp[i*8+7]=clamp(1-(p.s+tp[i*8+2])/8.5,0,1);
+      if(Math.hypot(p.s-DR.s,p.x-tp[8]*.5-tp[12]*.5)>.4){tp.copyWithin(8,0,TN*8-8);DR.s=p.s}const rx=Math.cos(p.a)*Math.max(.3,Math.abs(Math.cos(h-p.a))),rz=Math.sin(p.a)*.5;tp[0]=p.x-rx*.26;tp[1]=p.y+.07;tp[2]=-p.s-rz*.3;tp[4]=p.x+rx*.26;tp[5]=p.y+.07;tp[6]=-p.s+rz*.3;for(let i=0;i<TN;i++)tp[i*8+3]=tp[i*8+7]=clamp(1-(p.s+tp[i*8+2])/8.5,0,1);
       use(PFL);gl.uniform1f(PFL.u('tm'),now%100);gl.uniform1f(PFL.u('u'),DR.fire);gl.bindVertexArray(TV);gl.bindBuffer(gl.ARRAY_BUFFER,TBUF);gl.bufferSubData(gl.ARRAY_BUFFER,0,tp);gl.drawArrays(gl.TRIANGLE_STRIP,0,TN*2)}else DR.n=0;
     gl.depthMask(true);gl.disable(gl.BLEND)}
   gl.disable(gl.CULL_FACE);use(PK);const h=1/f;gl.uniform3f(PK.u('fx'),x[0]*h*as,x[1]*h*as,x[2]*h*as);gl.uniform3f(PK.u('fy'),y[0]*h,y[1]*h,y[2]*h);gl.uniform3f(PK.u('fz'),-z[0],-z[1],-z[2]);gl.uniform3fv(PK.u('zen'),zen);gl.uniform3fv(PK.u('sd'),sd);gl.uniform3fv(PK.u('dc'),dc);gl.bindVertexArray(QUAD);gl.drawArrays(gl.TRIANGLES,0,3);

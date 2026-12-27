@@ -11,7 +11,7 @@ const comboOut=()=>{comboT=.1;emit('combo',{base:Math.round(CB.base),mult:CB.mul
 const comboClear=()=>{CB.live=CB.base=CB.mult=CB.hold=CB.pT=CB.gT=CB.gD=0;CB.names=[]};
 const fuel=x=>{SC.special=clamp(SC.special+x*(SC.on?.35:1),0,1);if(SC.special>=1&&!SC.on){SC.on=1;const v=P.v,l=Math.hypot(...v)||1;for(let i=0;i<3;i++)v[i]*=1+6/l;emit('special',{on:1})}};
 // repeats of a trick in one run are worth less; the multiplier always grows. Gives back the factor, for points that go on growing
-function addTrick(name,pts,mult=1,sp=0){if(P.fall)return 0;const k=ST[name]|0,f=STALE[Math.min(k,4)];ST[name]=k+1;pts=Math.round(pts*f);CB.live=1;CB.base+=pts;CB.mult+=mult;CB.names.push(name);CB.hold=Math.max(CB.hold,HOLD);SC.count++;fuel(.035+pts/7000);emit('trick',{name,pts,mult:CB.mult,special:sp});comboOut();return f}
+function addTrick(name,pts,mult=1,sp=0){if(P.fall)return 0;const k=ST[name]|0,f=STALE[Math.min(k,4)];ST[name]=k+1;pts=Math.round(pts*f);CB.live=1;CB.base+=pts;CB.mult+=CB.mult&&CB.names.filter(q=>q===name).length>2?0:mult;CB.names.push(name);CB.hold=Math.max(CB.hold,HOLD);SC.count++;fuel(.035+pts/7000);emit('trick',{name,pts,mult:CB.mult,special:sp});comboOut();return f}
 const grow=x=>{CB.base+=x;fuel(x/9000)};
 function bankCombo(){if(!CB.live)return;const base=Math.round(CB.base),pts=base*CB.mult,d={pts,base,mult:CB.mult,names:CB.names};SC.score+=pts;SC.top=Math.max(SC.top,pts);comboClear();emit('bank',d);if(SC.score>=SC.goals[0].n)goal(0);if(SC.score>=SC.goals[1].n)goal(1);if(pts>=SC.goals[5].n)goal(5)}
 function bustCombo(){SC.special=0;if(SC.on){SC.on=0;emit('special',{on:0})}if(!CB.live)return;const pts=Math.round(CB.base)*CB.mult;comboClear();emit('bust',{pts})}
@@ -22,7 +22,7 @@ const tip=(dt,x,k)=>{const p=P,w=.5*Math.sin(t*1.9+p.ph)+.4*Math.sin(t*3.7+p.ph*
 const nudge=v=>{P.ph=Math.random()*6;P.bal=clamp(v,-.3,.3)+(Math.random()<.5?-1:1)*(.06+Math.random()*.08);P.balV=0};
 const sw=()=>P.sw?'Switch ':'';
 const pressOn=y=>{P.press=y>.4?-1:1;P.pT=0;P.pF=0;nudge(P.lean*.15);CB.hold-=.1;CB.pT+=.6;emit('press',{on:1})};
-const pressOff=()=>{if(!P.press)return;if(P.pF){CB.hold=HOLD;P.kept=1}P.press=0;P.bal=0;emit('press',{on:0})};
+const pressOff=()=>{if(!P.press)return;if(P.pF){if(!P.kept)CB.hold=HOLD;P.kept=1}P.press=0;P.bal=0;emit('press',{on:0})};
 // what the air was worth so far: called on landing and when a rail catches the rider
 function airTricks(){const p=P,S=Math.floor((Math.abs(p.spin)+.6)/Math.PI),F=Math.floor((Math.abs(p.flip)+.75)/TAU),on=SC.on,a=p.air;
   if(p.grab>=0||p.spc)grabOff();
@@ -54,7 +54,7 @@ function trickStep(dt,inp){const p=P,{x,y,t:tk}=inp,hit=tk&&!p.tp;p.tp=tk;p.tb=h
     // pressed just above the snow it is meant for the landing, not for a grab
     else if(hit&&p.air>.1&&p.ttg>.3||tk&&p.held&&p.ttg>.7){p.grab=pick(x,y);p.grabT=0;p.tb=p.held=0}}
   else if(p.gap<.3&&!p.air){p.rail0=null;
-    if(p.press){p.pT+=dt;CB.pT+=dt;if(!p.pF){if(p.pT>.22)p.pF=addTrick(sw()+(p.press>0?'Tail press':'Nose press'),50)}else grow(dt*(60+35*p.pT)*p.pF);
+    if(p.press){p.pT+=dt;CB.pT+=dt;if(!p.pF){if(p.pT>.22)p.pF=addTrick(sw()+(p.press>0?'Tail press':'Nose press'),50,p.kept?0:1)||.1}else grow(dt*(60+35*p.pT)*p.pF);
       if(!tk)pressOff();else if(tip(dt,x,2.2+1.2*p.pT+.3*CB.pT)){hurt('Tipped over');return}}
     else if(tk&&(hit||p.tb>0||p.held)){pressOn(y);p.held=0}
     if(!p.press&&CB.live&&(CB.hold-=dt)<=0)bankCombo()}

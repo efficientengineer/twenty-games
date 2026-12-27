@@ -2,9 +2,9 @@
 const G=21,K={},ip={x:0,y:0,j:0,t:0};let P={},run=0,t=0,cam=[0,0,0],camA=0,fps=[],SND=null;
 const gh=(x,s)=>bil(P.inv>0?B:H,x,s)-SL*s,spd=()=>Math.hypot(P.v[0],P.v[1],P.v[2]),push=k=>{const v=P.v;v[0]*=k;v[1]*=k;v[2]*=k};
 const over=w=>{const o=w-(SC.on?40:34);return o>0?o*1.1:0};
-function reset(){hz.length=0;H.set(B);HM.fill(0);T2.fill(0);normals(0,W-1,0,R-1);dirty.push([0,W-1,0,R-1]);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*2,R*2,gl.RED,gl.UNSIGNED_BYTE,T2);lineReset();railReset();
+function reset(){hz.length=0;H.set(B);HM.fill(0);T2.fill(0);normals(0,W-1,0,R-1);dirty.push([0,W-1,0,R-1]);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W*TQ,R*TQ,gl.RED,gl.UNSIGNED_BYTE,T2);lineReset();railReset();
   P={x:mid(20),s:20,y:0,v:[0,0,16],a:0,air:0,spin:0,flip:0,ch:0,inv:2,fall:0,d:0,lap:0,e:0,red:0,sw:0,lean:0,n:[0,1,0],gap:0,gy:0,ttg:0,off:9,jb:0,jt:0,cv:0,ox:0,oy:0,sy:0,stuck:0,smash:0,shk:0,up:0,look:0,roll:0,fov:0};P.y=P.gy=gh(P.x,P.s);t=0;cam=[P.x,P.y+5,P.s-7];camA=0;fps=[];trickReset();hzStart()}
-function hurt(why){const p=P;if(p.fall||!run)return;if(p.grind)grindOff();if(p.press)pressOff();grabOff();bustCombo();p.inv=1.9;p.fall=.9;p.red=.5;p.spin=p.flip=p.sv=p.fv=p.ch=p.jb=0;p.rail0=null;const l=spd();push(Math.max(11,l*.5)/(l||1));p.v[1]=Math.max(p.v[1],3);for(let i=0;i<40;i++)puff(p.x,p.y+.5,p.s,(Math.random()-.5)*9,Math.random()*7,p.v[2]*.6+(Math.random()-.5)*9);p.shk=.5;emit('fall',{why})}
+function hurt(why){const p=P;if(p.fall||!run)return;if(p.grind)grindOff();if(p.press)pressOff();grabOff();bustCombo();p.inv=1.9;p.bl=1;p.fall=.9;p.red=.22;p.spin=p.flip=p.sv=p.fv=p.ch=p.jb=0;p.rail0=null;const l=spd();push(Math.max(11,l*.5)/(l||1));p.v[1]=Math.max(p.v[1],3);for(let i=0;i<40;i++)puff(p.x,p.y+.5,p.s,(Math.random()-.5)*9,Math.random()*7,p.v[2]*.6+(Math.random()-.5)*9);p.shk=.5;emit('fall',{why})}
 // off the snow or a rail: n is the way up
 function hop(n){const p=P,v=p.v,u=5+p.ch*4.4+(SC.on?.8:0);for(let i=0;i<3;i++)v[i]+=n[i]*u;emit('jump',{pow:p.ch});p.ch0=p.ch;p.held=p.tp;pressOff();p.kept=0;p.ch=0;p.jb=0;p.y+=.05;p.air=.01;p.off=9;p.airB=CB.base;
   // a direction held while the jump winds up is wound up too: it turns at once
@@ -39,7 +39,7 @@ function step(dt){t+=dt;const p=P,v=p.v;p.inv-=dt;if(p.inv<=0&&p.inv>-dt*2&&bil(
       if(p.inv<=0)for(const q of trees)if(Math.abs(q[0]-p.x)<.75*q[2]&&Math.abs(wr(q[1]-p.s))<.8*q[2]&&p.y-(q[3]-SL*(p.s+wr(q[1]-p.s)))<5*q[2]){hurt('Tree');break}
       if(gap<.35&&!p.fall){const l=spd();
         if(p.press)p.a+=(p.bal*1.5+sx*.35)/(1+l*.012)*dt;else p.a+=sx*2.6/(1+l*.021)*dt;p.a=clamp(p.a,-1.3,1.3);if(!sx||p.press)p.a*=Math.exp(-.4*dt);
-        let f=[Math.sin(p.a),0,Math.cos(p.a)];const k=dot(f,n);f=nrm(f.map((q,i)=>q-k*n[i]));const g=dot(v,f),r0=v[0]-g*f[0],r1=v[1]-g*f[1],r2=v[2]-g*f[2],rl=Math.hypot(r0,r1,r2),c=1-Math.exp(-6*dt),keep=g+rl*c*.65*Math.sign(g||1);v[0]=f[0]*keep+r0*(1-c);v[1]=f[1]*keep+r1*(1-c);v[2]=f[2]*keep+r2*(1-c);
+        let f=[Math.sin(p.a),0,Math.cos(p.a)];const k=dot(f,n)/n[1];f=nrm([f[0],-k,f[2]]);const g=dot(v,f),r0=v[0]-g*f[0],r1=v[1]-g*f[1],r2=v[2]-g*f[2],rl=Math.hypot(r0,r1,r2),c=1-Math.exp(-6*dt),keep=g+rl*c*.65*Math.sign(g||1);v[0]=f[0]*keep+r0*(1-c);v[1]=f[1]*keep+r1*(1-c);v[2]=f[2]*keep+r2*(1-c);
         // from one edge to the other: the turn gives its pressure back as speed
         if(sx*p.cv<-.05){if(Math.abs(p.cv)>.25&&l<38)push(1+2.4*Math.abs(p.cv)/l);p.cv=0}p.cv=clamp(p.cv+sx*dt*1.4,-1,1);if(!sx)p.cv*=1-dt;
         const w=spd()||1,br=sy<-.4&&!p.press&&!tk&&!jp,dr=.2+w*w*(sy>.3&&!p.press?.0048:.0061)*(SC.on?.75:1)+over(w)+(br?10:0);push(Math.max(0,1-dr*dt/w));if(w<21&&!br)v[2]+=(w<8?11:6)*dt;
@@ -58,9 +58,9 @@ function step(dt){t+=dt;const p=P,v=p.v;p.inv-=dt;if(p.inv<=0&&p.inv>-dt*2&&bil(
   trickStep(dt,{x:sx,y:sy,j:jp,t:tk});
   p.lean+=(clamp(p.press?p.bal*.8:sx,-1,1)-p.lean)*(1-Math.exp(-7*dt));p.d+=v[2]*dt;p.e+=Math.max(0,v[2])*dt;
   if(p.e>3){p.e-=3;lineAdd(p.x,p.s,p.y,p.fall||p.grind?1:0,p.d)}
-  if(snow&&!p.grind){const X=(p.x+HW)/C*2+.5,Y=p.s/C*2+.5,i=clamp(Math.floor(X)-1,0,W*2-4),j=Math.floor(Y)-1,F=T2;for(let b=0;b<4;b++)for(let a=0;a<4;a++){const k=md(j+b,R*2)*W*2+i+a;F[k]=Math.max(F[k],255*clamp(1.35-Math.hypot(i+a-X,(j+b-Y)*.8),0,1))}if((p.tn=(p.tn||0)+1)%2)sub(2,W*2,Uint8Array,gl.RED,gl.UNSIGNED_BYTE,1,F,i,i+3,j-1,j+3,R*2)}
+  if(snow&&!p.grind){const X=(p.x+HW)/C*TQ+.5,Y=p.s/C*TQ+.5,i=clamp(Math.floor(X)-1,0,W*TQ-4),j=Math.floor(Y)-1,F=T2;for(let b=0;b<4;b++)for(let a=0;a<4;a++){const k=md(j+b,R*TQ)*W*TQ+i+a;F[k]=Math.max(F[k],255*clamp(1.5-Math.hypot(i+a-X,(j+b-Y)*.6),0,1))}if((p.tn=(p.tn||0)+1)%2)sub(2,W*TQ,Uint8Array,gl.RED,gl.UNSIGNED_BYTE,1,F,i,i+3,j-3,j+3,R*TQ)}
   // the ice comes up while you ride at it, five seconds away
-  for(const h of hz){const d=wr(h.s-p.s);if(h.g<1&&(h.up||d>0&&d<165)){h.up=1;h.u=Math.min(1,(h.u||0)+dt*1.1);h.g=h.u>=1?1:1-(1-h.u)**3*Math.cos(h.u*5);stamp(h)}if(d<0&&h.d>0&&d>-5)icePast(h,h.x-p.x);h.d=d}
+  for(const h of hz){const d=wr(h.s-p.s);if(h.g<1&&(h.up||d>0&&d<165)){h.up=1;h.u=Math.min(1,(h.u||0)+dt*1.1);h.g=h.u>=1?1:1-(1-h.u)**3*Math.cos(h.u*5);if(h.g===1||(t*120+.5&1))stamp(h)}if(d<0&&h.d>0&&d>-5)icePast(h,h.x-p.x);h.d=d}
   railStep(dt);
   for(let i=0;i<PN;i++)if(pp[i*4+3]>0){pp[i*4+3]-=dt*1.5;pv[i*3+1]-=9*dt;for(let a=0;a<3;a++)pp[i*4+a]+=pv[i*3+a]*dt}
   view(dt,sx);
@@ -68,6 +68,6 @@ function step(dt){t+=dt;const p=P,v=p.v;p.inv-=dt;if(p.inv<=0&&p.inv>-dt*2&&bil(
   if(p.s>LOOP){p.s-=LOOP;p.y+=SL*LOOP;p.gy+=SL*LOOP;cam[2]-=LOOP;cam[1]+=SL*LOOP;p.lap++;for(let i=0;i<PN;i++){pp[i*4+2]+=LOOP;pp[i*4+1]+=SL*LOOP}emit('round',{lap:p.lap})}
   p.red=Math.max(0,p.red-dt);if(run&&SC.left<=0&&!CB.live&&(p.fall||!p.air&&!p.grind))endRun()}
 // the camera pulls back and looks down when the snow is far below
-function view(dt,sx){const p=P,v=p.v,l=Math.hypot(v[0],v[2]),A=l>3?Math.atan2(v[0],v[2]):0,h=clamp(p.y-p.gy-1,0,14),e=1-Math.exp(-4*dt),q=1-Math.exp(-7*dt);camA+=(A*.75-camA)*(1-Math.exp(-3.2*dt));p.up=lerp(p.up,h,e);const D=6.2+l*.05+p.up*.42,x=p.x-Math.sin(camA)*D,s=p.s-Math.cos(camA)*D,y=p.y+2.7+p.up*.22+SL*(p.s-s);
+function view(dt,sx){const p=P,v=p.v,l=Math.hypot(v[0],v[2]),A=l>3?Math.atan2(v[0],v[2]):0,h=clamp(p.y-p.gy-1,0,14),e=1-Math.exp(-4*dt),q=1-Math.exp(-7*dt);camA+=(A*.75-camA)*(1-Math.exp(-3.2*dt));p.up=lerp(p.up,h,e);const tall=innerWidth<innerHeight,D=(tall?7.4:6.2)+l*.05+p.up*.42,x=p.x-Math.sin(camA)*D,s=p.s-Math.cos(camA)*D,y=p.y+(tall?4.2:2.7)+p.up*.22+SL*(p.s-s);
   cam[0]=lerp(cam[0],x,1-Math.exp(-14*dt));cam[2]=s;cam[1]=lerp(cam[1]+v[1]*dt,y,q);cam[1]=Math.max(cam[1],bil(H,cam[0],s)-SL*s+1.3);
-  p.look=-p.up*.42;p.roll=lerp(p.roll,p.air||p.grind?0:-p.lean*.055,e);p.fov=lerp(p.fov,(SC.on?.09:0)+Math.max(0,l-26)*.004,e);p.shk*=Math.exp(-9*dt)}
+  p.look=-p.up*.42-(tall?1.6:0);p.roll=lerp(p.roll,p.air||p.grind?0:-p.lean*.055,e);p.fov=lerp(p.fov,(SC.on?.09:0)+Math.max(0,l-26)*.004,e);p.shk*=Math.exp(-9*dt)}

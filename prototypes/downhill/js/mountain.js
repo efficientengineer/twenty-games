@@ -1,7 +1,7 @@
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},TAU=Math.PI*2,TOUCH=matchMedia('(pointer:coarse)').matches||/touch/.test(location.search);
 // ---- the mountain: one heightmap, W points across and R points down, that joins up with itself. s: metres downhill, x: metres to the side. The steady slope SL is not in the map
 const C=1.25,W=129,R=1200,LOOP=R*C,HW=(W-1)/2*C,SL=.32,md=(a,n)=>((a%n)+n)%n,wr=d=>d-LOOP*Math.round(d/LOOP);
-const B=new Float32Array(W*R),H=new Float32Array(W*R),RM=new Float32Array(W*R),HM=new Float32Array(W*R),N=new Float32Array(W*R*4),T2=new Uint8Array(W*2*R*2);
+const B=new Float32Array(W*R),H=new Float32Array(W*R),RM=new Float32Array(W*R),HM=new Float32Array(W*R),N=new Float32Array(W*R*4),TQ=4,T2=new Uint8Array(W*TQ*R*TQ);
 let sd=11;const rnd=()=>{sd=sd*16807%2147483647;return sd/2147483647};const perm=Array.from({length:4096},rnd);
 const vn=(x,s,l,k)=>{const n=Math.round(LOOP/l);x=x/l+50;s=md(s,LOOP)/LOOP*n;const a=Math.floor(x),b=Math.floor(s),f=x-a,g=s-b,p=(i,j)=>perm[(i*73+(j%n)*911+k*157)%4096],u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(p(a,b),p(a+1,b),u),lerp(p(a,b+1),p(a+1,b+1),u),v)*2-1};
 const mid=s=>12*Math.sin(TAU*2*s/LOOP)+4*Math.sin(TAU*5*s/LOOP+1),half=s=>45+7*Math.sin(TAU*3*s/LOOP);
