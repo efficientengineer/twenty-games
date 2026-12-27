@@ -2786,14 +2786,16 @@ const map=window.map=buildMap();
 const LAP=90,NW=SIZE*.25,NIGHT={x:0,x0:SIZE/2};
 // the sky as seen from x: how high the sun stands there, e, and which way it is. Haze uses the same colours, so land fades into the sky behind it
 const SKYF=`const float WS=${SIZE}.;float sunE(float x,float n){return -cos((x-n)/WS*6.28318);}
-vec3 skyC(vec3 q,float x,float n){float e=sunE(x,n),v=max(q.y,0.),sd=sin((x-n)/WS*6.28318),a=clamp(dot(normalize(q.xz+1e-5),normalize(vec2(sd,.25)))*.5+.5,0.,1.),t=exp(-e*e/.07);
+// the sky is a layer over the world: each part of it has the hour of the land below
+float over(vec3 q,float x){return x+q.x*100./(max(q.y,0.)+.2);}
+vec3 skyC(vec3 q,float x,float n){x=over(q,x);float e=sunE(x,n),v=max(q.y,0.),sd=sin((x-n)/WS*6.28318),a=clamp(dot(normalize(q.xz+1e-5),normalize(vec2(sd,.25)))*.5+.5,0.,1.),t=exp(-e*e/.07);
 vec3 z=mix(vec3(.012,.018,.05),mix(vec3(.13,.2,.42),vec3(.27,.54,.85),smoothstep(-.05,.55,e)),smoothstep(-.5,.12,e)),h=mix(vec3(.03,.042,.09),mix(vec3(.52,.5,.58),vec3(.68,.83,.92),smoothstep(0.,.45,e)),smoothstep(-.45,.12,e));
 vec3 c=mix(h,z,1.-exp(-v*3.6));c=mix(c,vec3(.98,.5,.2),t*a*a*a*exp(-v*5.)*.9);c=mix(c,vec3(.8,.42,.5),t*a*a*exp(-v*2.2)*.3);
 float b=1.-a;c=mix(c,vec3(.62,.4,.52),t*b*exp(-(v-.24)*(v-.24)/.012)*.35);return mix(c,vec3(.1,.13,.25),t*b*exp(-v*9.)*.6);}
 `;
-{const C=THREE.ShaderChunk;C.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vNr,vNl;uniform float fogNear;\n#endif';C.fog_vertex='#ifdef USE_FOG\nvNr=(mvPosition.xyz-viewMatrix[3].xyz)*mat3(viewMatrix)-cameraPosition;{float e=-cos((cameraPosition.x+vNr.x-fogNear)/'+SIZE+'.*6.28318);float w=-cos((cameraPosition.x-fogNear)/'+SIZE+'.*6.28318);vNl=mix(mix(vec3(.085,.115,.23),vec3(.34,.4,.52),smoothstep(-.1,.6,w)),vec3(1.),smoothstep(-.4,.3,e))*mix(vec3(1.),vec3(1.22,.9,.66),exp(-(e-.1)*(e-.1)/.05)*.8);}\n#endif';
+{const C=THREE.ShaderChunk;C.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vNr,vNl;uniform float fogNear;\n#endif';C.fog_vertex='#ifdef USE_FOG\nvNr=(mvPosition.xyz-viewMatrix[3].xyz)*mat3(viewMatrix)-cameraPosition;{float e=-cos((cameraPosition.x+vNr.x-fogNear)/'+SIZE+'.*6.28318);vNl=mix(vec3(.085,.115,.23),vec3(1.),smoothstep(-.4,.3,e))*mix(vec3(1.),vec3(1.22,.9,.66),exp(-(e-.1)*(e-.1)/.05)*.8);}\n#endif';
 C.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;varying vec3 vNr,vNl;uniform float fogNear,fogFar;\n'+SKYF+'#endif';
-C.fog_fragment='#ifdef USE_FOG\n{gl_FragColor.rgb*=vNl;float l=length(vNr);if(l>170.)gl_FragColor.rgb=mix(gl_FragColor.rgb,skyC(vec3(vNr.x,0.,vNr.z),cameraPosition.x,fogNear),smoothstep(170.,640.,l));}\n#endif'}
+C.fog_fragment='#ifdef USE_FOG\n{gl_FragColor.rgb*=vNl;float l=length(vNr);if(l>170.)gl_FragColor.rgb=mix(gl_FragColor.rgb,skyC(vec3(vNr.x,0.,vNr.z)/length(vNr.xz),cameraPosition.x,fogNear),smoothstep(170.,640.,l));}\n#endif'}
 // things drawn many times at once jump to the copy nearest the camera inside the shader
 for(const [k,n] of [['project_vertex','mvPosition'],['worldpos_vertex','worldPosition']]){const a=THREE.ShaderChunk[k],b=a.replace(new RegExp(n+'\\s*=\\s*instanceMatrix\\s*\\*\\s*'+n+'\\s*;'),m=>m+n+'.xz-='+SIZE+'.*floor((instanceMatrix[3].xz-cameraPosition.xz)/'+SIZE+'.+.5);');if(a===b)throw new Error('shader '+k);THREE.ShaderChunk[k]=b}
 // past rifle range the ground curves away like a small planet. Only the picture bends, so inside 190 m shots land where you aim
@@ -2804,8 +2806,8 @@ renderer.debug.checkShaderErrors=LOW; // asking after every shader makes the pag
 renderer.setPixelRatio(LOW?1:Math.min(devicePixelRatio,TOUCH?1:1.25));renderer.shadowMap.enabled=!LOW;renderer.shadowMap.type=TOUCH?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene(),sky=new Color(0xa9d3ea);scene.background=sky;scene.fog=new THREE.Fog(sky,0,NW);
 const DOME=new THREE.Mesh(new THREE.SphereGeometry(700,32,16),new THREE.ShaderMaterial({side:1,depthWrite:false,uniforms:{x:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=(projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.)).xyww;}',fragmentShader:'varying vec3 d;uniform float x;\n'+SKYF+`void main(){vec3 q=normalize(d);float X=cameraPosition.x,e=sunE(X,x);vec3 c=skyC(q,X,x),s=normalize(vec3(sin((X-x)/WS*6.28318),e,.25));float k=dot(q,s),lo=smoothstep(.0,.4,e);
-c+=mix(vec3(.9,.4,.12),vec3(.5,.46,.36),lo)*(pow(max(k,0.),180.)*.5+pow(max(k,0.),12.)*.16)*smoothstep(-.15,.1,e);c=mix(c,mix(vec3(1.,.72,.38),vec3(1.,.98,.9),lo),smoothstep(.9988,.9992,k));
-float m=1.-smoothstep(-.45,-.08,e);if(m>0.){vec3 g=q*90.,f=fract(g)-.5;float h=fract(sin(dot(floor(g),vec3(12.9,78.2,37.7)))*43758.5);c+=step(.985,h)*smoothstep(.22,.05,length(f))*m*smoothstep(.02,.3,q.y)*fract(h*913.)*1.1;float o=dot(q,-s);c=mix(c,vec3(.86,.9,.96),smoothstep(.9991,.9994,o)*m);c+=vec3(.1,.13,.2)*pow(max(o,0.),60.)*m;}
+c=mix(c,vec3(1.,.56,.27),exp(-e*e/.07)*pow(max(k,0.),5.)*exp(-max(q.y,0.)*3.)*.8);c+=mix(vec3(.9,.4,.12),vec3(.5,.46,.36),lo)*(pow(max(k,0.),180.)*.5+pow(max(k,0.),12.)*.16)*smoothstep(-.15,.1,e);c=mix(c,mix(vec3(1.,.72,.38),vec3(1.,.98,.9),lo),smoothstep(.9988,.9992,k));
+float m=1.-smoothstep(-.5,-.15,sunE(over(q,X),x));if(m>0.){vec3 g=q*90.,f=fract(g)-.5;float h=fract(sin(dot(floor(g),vec3(12.9,78.2,37.7)))*43758.5);c+=step(.985,h)*smoothstep(.22,.05,length(f))*m*smoothstep(.02,.3,q.y)*fract(h*913.)*1.1;float o=dot(q,-s);c=mix(c,vec3(.86,.9,.96),smoothstep(.9991,.9994,o)*m);c+=vec3(.1,.13,.2)*pow(max(o,0.),60.)*m;}
 gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5)/255.,1.);}`}));DOME.frustumCulled=false;DOME.renderOrder=99;scene.add(DOME);
 // light and shadows come from where the sun stands for you. Below the edge it climbs again as the moon, so nothing jumps
 const sunAt=t=>{const a=wr(t.x-NIGHT.x)/SIZE*2*Math.PI,y=-Math.cos(a),d=new THREE.Vector3(Math.sin(a),Math.abs(y)+.2,.3).normalize().multiplyScalar(116);sun.position.set(t.x+d.x,t.y+d.y,t.z+d.z);sun.color.setRGB(1,.62+.26*Math.min(1,Math.abs(y)*2.2),.3+.38*Math.min(1,Math.abs(y)*2.2))};
