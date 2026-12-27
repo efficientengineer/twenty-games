@@ -6,7 +6,7 @@ let clean=0;function reset(){hz.length=0;if(!clean){H.set(B);HM.fill(0);T2.fill(
   P={x:mid(20),s:20,y:0,v:[0,0,16],a:0,air:0,spin:0,flip:0,ch:0,inv:2,fall:0,d:0,lap:0,e:0,red:0,sw:0,lean:0,n:[0,1,0],gap:0,gy:0,ttg:0,off:9,jb:0,jt:0,cv:0,ox:0,oy:0,sy:0,stuck:0,smash:0,shk:0,up:0,look:0,roll:0,fov:0};P.y=P.gy=gh(P.x,P.s);t=0;cam=[P.x,P.y+5,P.s-7];camA=0;fps=[];trickReset();lineBack();for(let s=2;s<20;s+=3)thAdd(P.x,s,gh(P.x,s));hzStart()}
 function hurt(why){const p=P;if(p.fall||!run)return;if(p.grind)grindOff();if(p.press)pressOff();grabOff();bustCombo();p.inv=1.9;p.bl=1;p.fall=.9;p.red=.22;p.spin=p.flip=p.sv=p.fv=p.ch=p.jb=0;p.rail0=null;const l=spd();push(Math.max(11,l*.5)/(l||1));p.v[1]=Math.max(p.v[1],3);for(let i=0;i<40;i++)puff(p.x,p.y+.5,p.s,(Math.random()-.5)*9,Math.random()*7,p.v[2]*.6+(Math.random()-.5)*9);p.shk=.5;emit('fall',{why})}
 // off the snow or a rail: n is the way up
-function hop(n){const p=P,v=p.v,u=5+p.ch*4.4+(SC.on?.8:0);for(let i=0;i<3;i++)v[i]+=n[i]*u;emit('jump',{pow:p.ch});p.ch0=p.ch;p.held=p.tp;pressOff();p.kept=0;p.ch=0;p.jb=0;p.y+=.05;p.air=.01;p.off=9;p.airB=CB.base;
+function hop(n,r){const p=P,v=p.v,u=5+p.ch*4.4+(SC.on?.8:0);p.fl=!r&&bil(RM,p.x,p.s)<.1;for(let i=0;i<3;i++)v[i]+=n[i]*u;emit('jump',{pow:p.ch});p.ch0=p.ch;p.held=p.tp;pressOff();p.kept=0;p.ch=0;p.jb=0;p.y+=.05;p.air=.01;p.off=9;p.airB=CB.base;
   // a direction held while the jump winds up is wound up too: it turns at once
   if(Math.abs(p.sx)>.25)p.sv=p.sx*(2.5+p.ch0*3.5);if(Math.abs(p.sy)>.35&&p.ch0>.3)p.fv=p.sy*6}
 function step(dt){t+=dt;const p=P,v=p.v;p.inv-=dt;if(p.inv<=0&&p.inv>-dt*2&&bil(HM,p.x,p.s)>.15)p.inv=dt*3;p.fall=Math.max(0,p.fall-dt);
@@ -17,7 +17,7 @@ function step(dt){t+=dt;const p=P,v=p.v;p.inv-=dt;if(p.inv<=0&&p.inv>-dt*2&&bil(
     if(g.u>=r.len){const vy=(q.dy-SL*q.ds)*g.v;v[0]=q.dx*g.v+sx*2;v[2]=q.ds*g.v;v[1]=vy+4.4;grindOff();p.y+=.05;p.air=.01;p.off=9;p.airB=CB.base;p.held=tk}
     else{const e=railAt(r,g.u),k=Math.exp(-16*dt);p.ox*=k;p.oy*=k;p.x=e.x+p.ox;p.s+=wr(e.s-p.s);p.y=e.y-SL*p.s+p.oy;v[0]=e.dx*g.v;v[2]=e.ds*g.v;v[1]=(e.dy-SL*e.ds)*g.v;p.a=Math.atan2(e.dx,e.ds);p.n=[0,1,0];p.gy=gh(p.x,p.s);p.gap=p.y-p.gy;p.air=0;p.off=0;
       if(Math.random()<.35)puff(p.x,p.y,p.s,(Math.random()-.5)*4,1+Math.random()*2,v[2]*.7);
-      if(rel){grindOff();v[0]+=sx*6;v[1]=Math.max(v[1],-4);hop([0,1,0])}}}
+      if(rel){grindOff();v[0]+=sx*6;v[1]=Math.max(v[1],-4);hop([0,1,0],1)}}}
   else{
     if(p.air){const w=Math.hypot(v[0],v[2]),k=1-(.0016*w*w+over(w)*.8)*dt/(w||1);v[0]*=k;v[2]*=k}
     v[1]-=G*dt;p.x+=v[0]*dt;p.y+=v[1]*dt;p.s+=v[2]*dt;if(Math.abs(p.x)>HW-3){p.x=clamp(p.x,3-HW,HW-3);v[0]*=-.3;p.a*=-.3}
@@ -31,7 +31,7 @@ function step(dt){t+=dt;const p=P,v=p.v;p.inv-=dt;if(p.inv<=0&&p.inv>-dt*2&&bil(
           push(q===1?.72:Math.min(1.3,(l+(l0-l)*(l<34?.35:.1)+(q>2&&l<40?1.5+big*.7:0))/l));for(let i=0;i<12;i++)puff(p.x,p.y+.1,p.s,(Math.random()-.5)*6,Math.random()*3,v[2]*.7);p.shk=Math.min(.35,-vn*.018);CB.hold=HOLD;if(air>.5)p.smash=.28}
         p.spin=p.flip=p.sv=p.fv=0;p.a=Math.atan2(v[0],v[2]);if(q)emit('land',{air,clean:q>2,sketchy:q===1,vn:-vn});p.grab>=0&&grabOff()}
       p.air=0;p.off=0}
-    else{if(gap>.3||p.air){if(!p.air){p.airB=CB.base;p.held=tk;pressOff();p.kept=0}p.air+=dt}p.off+=dt}
+    else{if(gap>.3||p.air){if(!p.air){p.fl=0;p.airB=CB.base;p.held=tk;pressOff();p.kept=0}p.air+=dt}p.off+=dt}
     if(!p.fall&&p.railT<=0&&(p.air>.1||gap<.35)){const w=tk?2.7:1.7,q=railNear(p.x,p.s,p.y+SL*p.s,w,tk?1.9:1.3);if(q){const al=v[0]*q.dx+v[2]*q.ds,dy=p.y+SL*p.s-q.y,up=v[1]-(q.dy-SL*q.ds)*al;if(al>6&&al>Math.hypot(v[0],v[2])*.55&&up<(gap<.35?9:2)&&q.i+q.f<q.r.pts.length-1.5&&dy>-1.5){const m=Math.hypot(v[0],v[2]);if(grindOn(q,sx,sy)){p.grind.v=Math.max(20,m*.98);p.ox=p.x-q.x;p.oy=p.y+SL*p.s-q.y;p.gap=0}}}}
     if(!p.grind){
       // a landing smashes through whatever ice is right there

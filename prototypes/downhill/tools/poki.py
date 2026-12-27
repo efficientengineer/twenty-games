@@ -3,6 +3,7 @@ import re,os,shutil,subprocess,sys
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));O=sys.argv[1] if len(sys.argv)>1 else R+'/dist';shutil.rmtree(O,ignore_errors=True);os.makedirs(O)
 h=open(R+'/index.html').read();T=r'<script src="(js/[^"]+)"></script>\n?';F=re.findall(T,h);j='\n'.join(open(R+'/'+f).read() for f in F)
 j=re.sub(r"\nObject\.assign\(window,\{STEP.*?\}\);",'\n',j,flags=re.S);j=re.sub(r"if\(window\.claude\)\(async.*?\}\)\(\)\}\);","});",j)
+n=len(j);j=re.sub(r"\n  const f=\[\.\.\.fps\].*?window\.RIDE=D;","\n",j,flags=re.S);assert len(j)<n;j=re.sub(r"if\(gap>90&&lag\.length<40\)lag\.push\(\{.*?\}\)","",j)
 open(O+'/a.js','w').write(j);subprocess.run(['npx','--yes','terser@5',O+'/a.js','-c','-m','-o',O+'/game.js'],check=True);os.remove(O+'/a.js')
 h=re.sub(T,'',h);h=re.sub(r'<meta name="claude:[^>]*>\n?','',h);h=h.replace('<head>','<head><script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>',1);i=h.rfind('</body>');h=(h[:i]+'<script src="game.js"></script>'+h[i:]) if i>0 else h+'<script src="game.js"></script>'
 open(O+'/index.html','w').write(h);shutil.copytree(R+'/music',O+'/music');shutil.make_archive(O,'zip',O)

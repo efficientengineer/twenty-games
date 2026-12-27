@@ -10,7 +10,7 @@ const NEW=!GT.n&&!SC.best,fmt=n=>n.toLocaleString('en'),GOALS=[['t','Land a spin
  TXT={s:n=>'Score '+fmt(n),c:n=>'Land a combo of '+fmt(n),m:n=>n<20?'Grind a rail':'Grind '+n+' m in one combo',o:n=>'Grind your old line'+(n>1?' '+n+' times':''),d:n=>'Grind '+n+' m of your old line in a combo',l:n=>n>1?'Collect S, K and A':'Collect a letter',g:n=>n>1?'Find '+n+' gaps':'Clear a gap',k:n=>'Land clean '+n+' times',f:n=>'Ride '+fmt(n)+' m without a fall',h:n=>'Jump over the ice '+n+' times',n:n=>'Land '+n+' tricks in one combo'},
  VAL={s:()=>SC.score,c:()=>SC.top,m:()=>SC.gd,o:()=>SC.own,d:()=>SC.od,l:()=>SC.letters,g:()=>GT.gaps.length,k:()=>SC.cl,f:()=>SC.far,h:()=>SC.hop,n:()=>SC.tc,t:()=>0};
 // past the end of the list score and combo go on in turn, each 1.4 times the last
-const goalAt=i=>{const L=GOALS.length;let g=GOALS[i];if(!g){const k=i-L,n=(k%2?1e5:4e5)*1.4**((k>>1)+1),r=10**(Math.floor(Math.log10(n))-1);g=[k%2?'c':'s',Math.round(n/r)*r]}const [k,n,re]=g;return re?{k,text:n,n:1,re}:{k,text:TXT[k](n),n}},
+const EK='scmnfd',goalOwn=()=>{const h=GT.h;let i=GT.o=(GT.o|0)+1;while(GT.q.some((q,j)=>j&&goalAt(q).k===EK[i%6]))i=++GT.o;const l=h[EK[i%6]],n=Math.max(8,1.05*l.reduce((x,y)=>x+y,0)/l.length),r=10**Math.max(0,Math.floor(Math.log10(n))-1);(GT.e??={})[1200+i]=Math.ceil(n/r)*r;return 1200+i},goalAt=i=>{const L=GOALS.length;let g=i>=1200?[EK[i%6],GT.e[i]]:GOALS[i];if(!g){const k=i-L,n=(k%2?1e5:4e5)*1.4**((k>>1)+1),r=10**(Math.floor(Math.log10(n))-1);g=[k%2?'c':'s',Math.round(n/r)*r]}const [k,n,re]=g;return re?{k,text:n,n:1,re}:{k,text:TXT[k](n),n}},
  // the next one that is not beaten yet; the ones put off come back after two others
  goalOld=g=>g.k==='s'&&g.n<=SC.best||g.k==='c'&&g.n<=GT.top||g.k==='g'&&g.n<=GT.gaps.length,
  goalNew=()=>{if(GT.b.length>2)return GT.b.shift();while(goalOld(goalAt(GT.k)))GT.k++;return GT.k++},
@@ -35,10 +35,10 @@ const sw=()=>P.sw?'Switch ':'';
 const pressOn=y=>{P.press=y>.4?-1:1;P.pT=0;P.pF=0;nudge(P.lean*.15);CB.hold-=.1;CB.pT+=.6;emit('press',{on:1})};
 const pressOff=()=>{if(!P.press)return;if(P.pF){if(!P.kept)CB.hold=HOLD;P.kept=1}P.press=0;P.bal=0;emit('press',{on:0})};
 // what the air was worth so far: called on landing and when a rail catches the rider
-function airTricks(){const p=P,S=Math.floor((Math.abs(p.spin)+.6)/Math.PI),F=Math.floor((Math.abs(p.flip)+.75)/TAU),on=SC.on,a=p.air;
+function airTricks(){const p=P,S=Math.floor((Math.abs(p.spin)+.6)/Math.PI),F=Math.floor((Math.abs(p.flip)+.75)/TAU),on=SC.on,a=p.air,z=p.fl?.5:1;
   if(p.grab>=0||p.spc)grabOff();
-  if(F)addTrick((F>1?(F>2?'Triple ':'Double '):'')+(on?(p.flip>0?'Misty flip':'Rodeo flip'):p.flip>0?'Front flip':'Backflip'),FLIP[Math.min(F,4)]*(on?2:1),F,on);
-  if(S)addTrick(sw()+(p.spin>0?'Frontside ':'Backside ')+S*180,SPIN[Math.min(S,7)]*(on&&S>2?1.5:1),1,on&&S>2?1:0);
+  if(F)addTrick((F>1?(F>2?'Triple ':'Double '):'')+(on?(p.flip>0?'Misty flip':'Rodeo flip'):p.flip>0?'Front flip':'Backflip'),FLIP[Math.min(F,4)]*(on?2:1)*z,F,on);
+  if(S)addTrick(sw()+(p.spin>0?'Frontside ':'Backside ')+S*180,SPIN[Math.min(S,7)]*(on&&S>2?1.5:1)*z,1,on&&S>2?1:0);
   if(a>1.7&&(S||F||CB.live))addTrick('Big air',Math.round(a*100));if(!GT.b1&&!CB.live&&a>.4&&p.d>90)addTrick('First air',500);p.spin%=Math.PI;if(S%2){p.sw^=1}}
 // 0 crash, 1 sketchy, 2 fine, 3 clean
 function trickLand(vn){const p=P,S=p.spin/Math.PI,F=p.flip/TAU,a=Math.abs(S-Math.round(S))*Math.PI,b=Math.abs(F-Math.round(F))*TAU,g=p.grab>=0?p.grabT:0;
@@ -79,7 +79,7 @@ function icePast(h,dx){const p=P,w=[2.9,6.6,5,4.4][h.k],d=Math.abs(dx);if(p.fall
 let END=null;
 // the dropped combo of the end screen goes to the bank after all: for a video
 const bankDrop=()=>{SC.score+=SC.drop;SC.top=Math.max(SC.top,SC.drop);SC.drop=0;return endSum(END.old)};
-function endSum(old=SC.best){const more=END&&END.old===old&&!run,nb=SC.score>old;if(SC.score>SC.best){SC.best=SC.score;sto('dh-score',SC.score)}GT.top=Math.max(GT.top,SC.top);goalLook();
-  SC.goals.forEach((g,i)=>{if(g.done){if(!g.out){g.out=1;GT.q[i]=goalNew();GT.a[i]=0}}else if(!more&&++GT.a[i]>2){const q=GT.q[i];GT.q[i]=goalNew();GT.b.push(q);GT.a[i]=0}});GT.q.forEach((q,i)=>{if(goalOld(goalAt(q)))GT.q[i]=goalNew()});const next=GT.q.map((q,i)=>{const g=goalAt(q);const v=g.re?0:VAL[g.k]()/g.n;g.p=v<1?v:0;g.fresh=!GT.a[i];g.i=q;return g});
+function endSum(old=SC.best){const more=END&&END.old===old&&!run,nb=SC.score>old;if(SC.score>SC.best){SC.best=SC.score;sto('dh-score',SC.score)}GT.top=Math.max(GT.top,SC.top);if(!more){GT.runs=(GT.runs|0)+1;const h=GT.h??={};for(const k of EK)h[k]=[...(h[k]||[]),VAL[k]()].slice(-3)}goalLook();
+  SC.goals.forEach((g,i)=>{if(g.done){if(!g.out){g.out=1;GT.q[i]=!i&&GT.runs>4?goalOwn():goalNew();GT.a[i]=0}}else if(!more&&++GT.a[i]>(GT.q[i]>=1200?0:2)){const q=GT.q[i];GT.q[i]=!i&&GT.runs>4?goalOwn():goalNew();if(q<1200)GT.b.push(q);GT.a[i]=0}});GT.q.forEach((q,i)=>{if(q<1200&&goalOld(goalAt(q)))GT.q[i]=goalNew()});const next=GT.q.map((q,i)=>{const g=goalAt(q);const v=g.re?0:VAL[g.k]()/g.n;g.p=v<1?v:0;g.fresh=!GT.a[i];g.i=q;return g});
   if(!more)lineSave();sto('dh-goals',GT);return END={score:SC.score,best:SC.best,old,nb,next,drop:SC.drop,top:SC.top,count:SC.count,letters:SC.letters,goals:SC.goals,done:SC.lines,lap:P.lap+1,km:P.d/1000}}
 function endRun(){END=null;const d=endSum();run=0;emit('end',d)}

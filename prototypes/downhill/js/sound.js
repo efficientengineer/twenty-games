@@ -37,7 +37,7 @@ const [audio,thud,SFX]=(()=>{
     let d=Math.atan2(v[0],v[2])-P.a;d=Math.abs(sin(d));const e=Math.min(1,Math.abs(P.lean||0)*.55+d*1.8+(P.press?.25:0));
     set(X.cf.frequency,650+l*26+e*1500);set(X.cg.gain,air||rail||P.fall>0?0:q*(.05+e*.2),air?.012:.05);
     if(gr){if(P.grind===null||P.grind===0)grind(0);else{set(gr.s.playbackRate,(.82+q*.4)*key());set(gr.g.gain,(gr.k==='log'?.32:.18)*(.55+q*.6))}}};
-  const audio=()=>{if(SND){if(c.state!=='running')c.resume();return}try{c=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});
+  const audio=()=>{if(SND){if(c.state!=='running'&&!SITE.busy)c.resume();return}try{c=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});
       const lim=c.createDynamicsCompressor(),post=G(.84,c.destination);lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.14;lim.connect(post);
       const m=c.sampleRate*2,b=c.createBuffer(1,m,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;
       const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(.64,lim),mus=G(.74,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();

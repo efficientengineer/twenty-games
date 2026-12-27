@@ -12,12 +12,13 @@ const coach=(()=>{const N=sto('dh-coach')||[0,0,0,0,0,0,0],S=[0,0,0,0,0,0,0,0],W
   if(CB.live&&SC.best>15e4)return 7;rd=ramp();return rd<.35?p.ch?2:-1:rd<2.3?1:t<9?0:-1};
  // what the hand does: sl from side to side, dn pressed, up lifted, lt and rt pushed that way
  const act=i=>i===0?'sl':i===1||i===7?'dn':i===3?'rt':i===5?P.bal>0?'lt':'rt':i===6?P.ttg>.45?'dn':'up':'up';
- const put=(i,c)=>{const g=i===0||i>2&&i<6?0:i<3?1:2;let x=innerWidth/2,y=innerHeight-96;if(TOUCH){spots();const s=$('st'),b=g===1?bj:bt;if(g){if(b)[x,y]=b}else if(s.style.display==='block'){x=parseFloat(s.style.left);y=parseFloat(s.style.top)-118}else{x=innerWidth*(innerWidth>innerHeight?.15:.25);y=innerHeight-(innerWidth>innerHeight?118:170)}}
+ const put=(i,c)=>{const g=i===0||i>2&&i<6?0:i<3?1:2;let x=innerWidth/2,y=innerHeight-(i===5&&innerHeight<560?38:96);if(TOUCH){spots();const s=$('st'),b=g===1?bj:bt;if(g){if(b)[x,y]=b}else if(s.style.display==='block'){x=parseFloat(s.style.left);y=parseFloat(s.style.top)-(i===5?0:118)}else{x=innerWidth*(innerWidth>innerHeight?.15:.25);y=innerHeight-(innerWidth>innerHeight?118:170)}}
    else if(kb.g!==g){kb.g=g;kb.textContent='';for(const k of KEY[g]){const b=document.createElement('kbd');b.textContent=k;b.className=['','o','y'][g];kb.append(b)}}e.className=(TOUCH?'':'keys ')+'g'+g+' '+c;e.style.transform='translate('+(x|0)+'px,'+(y|0)+'px)'};
  // the buttons come one by one in the very first run: Jump once you have steered, Trick after the first spin
- const show=(k,on)=>{const b=$(k);if(on&&b.style.display!=='flex'){b.style.display='flex';b.animate([{transform:'scale(0)'},{transform:'scale(1.15)',offset:.7},{transform:'none'}],{duration:320});spots()}};
+ const show=(k,on)=>{const b=$(k);if(on&&b.style.display!=='flex'){b.style.display='flex';b.animate([{transform:'scale(0)'},{transform:'scale(1.15)',offset:.7},{transform:'none'}],{duration:320});spots();cls=''}};
+ addEventListener('resize',()=>setTimeout(()=>cls='',120));
  // every frame: the slow part six times less often. While you wait at the top the rider leans with the hand
- return{f:()=>{if(!run&&cur<0||(tk=(tk+1)%6)===0){if(run){if(q(P.sx)>.25&&(st+=.1)>.6)won(0,2);if(TOUCH&&runs<2){show('jump',N[0]>1||t>2);show('trick',N[2]>0&&t>9||t>25)}}let i=need();if(i>=0&&!open(i))i=-1;if(i<0&&t-up<.7&&!P.fall)i=cur;if(UI.pp&&i!==5)i=-1;const c=i<0?'':act(i);
+ return{f:()=>{if(!run&&cur<0||(tk=(tk+1)%6)===0){if(run){if(q(P.sx)>.25&&(st+=.1)>.6)won(0,2);if(TOUCH&&runs<2){show('jump',N[0]>1||t>2||cur===1);show('trick',N[2]>0&&t>9||t>25)}}let i=need();if(i>=0&&!open(i))i=-1;if(i<0&&t-up<.7&&!P.fall)i=cur;if(UI.pp&&i!==5)i=-1;const c=i<0?'':act(i);
    if(i!==cur){cur=i;up=t;if(i>=0)S[i]++;e.style.opacity=+(i>=0)}if(i>=0&&c+i!==cls){cls=c+i;put(i,c)}}
    if(cur===0){const x=Math.sin(performance.now()*.0036);for(const m of sl)m.style.transform='translateX('+x*36+'px)';kb.className=x<0?'l':'r';if(!run)P.lean=x*.8}else if(sl.on)for(const m of sl)m.style.transform='';sl.on=cur===0;
    if(cur===1||cur===2){rd=ramp();rg.style.transform='scale('+(1+Math.min(1.5,rd<9?rd*1.1:0)).toFixed(3)+')'}},cur:()=>cur,N,S}})();
