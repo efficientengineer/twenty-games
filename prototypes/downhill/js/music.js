@@ -68,7 +68,7 @@ const MUS=(()=>{
     get now(){const c=live.length&&cur();return c?{style:c.st,section:c.name,t:now()-c.T,pos,layers:lay,decoded:new Set([...live,nxt,ready].filter(Boolean).map(o=>o.b)).size,len:c.len,lead}:null}};
   api.hear=h=>{h('combo',e=>{combo=e&&e.live?e.mult||0:0});h('bank',()=>combo=0);h('bust',()=>combo=0);h('special',e=>{spec=e&&e.on?1:0});h('end',()=>{const c=live[live.length-1],left=c&&fam(c.name)==='last'?c.T+c.len-now():9;clearTimeout(wait);wait=setTimeout(()=>api.menu(),left<4?Math.max(0,left)*1000+900:0)})};
   // the first section comes down while the menu is up; a tap beside Play already starts the menu's band
-  addEventListener('load',()=>{if(on)man().then(m=>{if(!m)return;const r=songs(true)[0];if(r){for(const n of M[r].order.slice(0,2)){const F=M[r].sec[n];for(const k of ST)if(F[k])get(F[k].f)}}})});
+  if(on)man().then(m=>{if(!m)return;const r=songs(true)[0];if(r){for(const n of M[r].order.slice(0,2)){const F=M[r].sec[n];for(const k of ST)if(F[k])get(F[k].f)}}})
   addEventListener('click',e=>{if(!want&&!(e.target&&e.target.id==='go')&&!(typeof run!=='undefined'&&run))api.menu()});
   return api})();
 if(typeof on==='function')MUS.hear(on);

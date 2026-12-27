@@ -1,8 +1,9 @@
 // ---- sound effects, all in A major; music and effects meet in one limiter. SND.c is the audio context, SND.mus and SND.fx the two volumes
+let SND=null;
 const [audio,thud,SFX]=(()=>{
   const B={},A=440,TAU2=Math.PI*2,sin=Math.sin,exp=Math.exp,PEN=[0,2,4,7,9],nt=i=>2**((PEN[(i%5+5)%5]+12*Math.floor(i/5))/12);let c,X,n=0,lastT=0,gr=null,wet=null;
   const G=(v,d)=>{const g=c.createGain();g.gain.value=v;if(d)g.connect(d);return g};
-  // short recordings made once, while the page waits for the first tap: 1.5 ms of work at a time, so that no picture comes late
+  // short recordings made once, while the page waits for the first tap: 1.5 ms of work at a time, so that no picture comes late; 4 ms when the tap was quicker
   const mk=(k,len,fn,loop)=>{const r=24000,m=len*r|0;let b,d,i=0,pk=.001;return()=>{if(!b){b=new AudioBuffer({length:m,sampleRate:r});d=b.getChannelData(0)}for(const e=Math.min(m,i+64);i<e;i++){d[i]=fn(i/r);pk=Math.max(pk,Math.abs(d[i]))}if(i<m)return;for(i=0;i<m;i++)d[i]*=.9/pk*(loop?1:Math.min(1,(m-i)/200));B[k]=b;return 1}};
   const lpn=k=>{let y=0;return()=>y+=(Math.random()*2-1-y)*k};
   const jobs=()=>{const a=lpn(.12),b=lpn(.35),e=lpn(.7),h=lpn(.5);let pa=0;const R=1/24000,hz=(f,o)=>sin(TAU2*f*o);
@@ -12,12 +13,12 @@ const [audio,thud,SFX]=(()=>{
       mk('pan',.7,t=>(hz(A,t)*exp(-t*6)+.55*hz(A*2.003,t)*exp(-t*9)+.3*hz(A*3.01,t)*exp(-t*15)+.12*hz(A*5.4,t)*exp(-t*40))*(1-exp(-t*600))),
       mk('bell',.9,t=>(hz(A*2,t)*exp(-t*5)+.4*hz(A*4,t)*exp(-t*8)+.22*hz(A*5.98,t)*exp(-t*13))*(1-exp(-t*900))),
       mk('clank',.4,t=>(hz(880,t)*.6+hz(1391,t)+hz(2217,t)*.8+hz(3407,t)*.6+hz(5113,t)*.4)*exp(-t*17)+e()*.8*exp(-t*70)),
+      mk('rail',1,t=>{let y=0;for(const [f,g] of rail)y+=hz(f,t)*g*(.6+.4*hz(f%23+5|0,t));return y*.55+e()*1.1*(.7+.3*hz(31,t))},1),
       mk('crash',.6,t=>b()*(exp(-t*7)+.5*exp(-(((t-.19)/.03)**2)))+a()*exp(-t*9)),
       // horns: A C# E A, bright at the front
       mk('stab',.75,t=>{let y=0;const v=Math.min(1,t*70)*exp(-t*3.6),br=.35+3*exp(-t*7);for(const f of [220,277.2,329.6,440])for(let k=1;k<9;k++)y+=hz(f*k*(1+.0008*k*(f>300?1:-1)),t)/k*exp(-k/(br*4));return y*v}),
       mk('rise',.55,t=>{const u=t/.55;return(h()*.7+.4*hz(440+440*u,t))*u*u}),
       mk('wood',.09,t=>(hz(880,t)+.5*hz(2210,t))*exp(-t*75)),
-      mk('rail',1,t=>{let y=0;for(const [f,g] of rail)y+=hz(f,t)*g*(.6+.4*hz(f%23+5|0,t));return y*.55+e()*1.1*(.7+.3*hz(31,t))},1),
       mk('ice',1,t=>{let y=0;for(const [f,g] of ice)y+=hz(f,t)*g*Math.max(0,hz(f%17+6|0,t))**3;return y+b()*1.2*(.6+.4*hz(43,t))},1),
       mk('log',1,t=>a()*2.2*(.65+.35*hz(17,t))+.3*(hz(110,t)+.6*hz(165,t))*Math.max(0,hz(11,t))**2,1)]};
   const key=()=>typeof MUS==='object'?MUS.tune:1;
@@ -41,10 +42,10 @@ const [audio,thud,SFX]=(()=>{
       const lim=c.createDynamicsCompressor(),post=G(.84,c.destination);lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.14;lim.connect(post);
       const m=c.sampleRate*2,b=c.createBuffer(1,m,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;
       const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(MUS.on?.64:0,lim),mus=G(.74,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
-      SND={c,b,out:lim,fx,mus,f:{frequency:{value:0}},g:{gain:{value:0}}};c.resume();
+      SND={c,b,out:lim,fx,mus,f:{frequency:{value:0}},g:{gain:{value:0}}};c.resume();try{go()}catch{}
       setTimeout(seats,3000);setInterval(step,50);
       document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():SITE.busy||window.HOLD||c.resume());for(const k of ['pointerdown','pointerup','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden&&!SITE.busy&&!window.HOLD)c.resume()},{passive:true})}catch{SND=null}};
-  try{const J=jobs(),go=()=>{const e=performance.now()+1.5;while(J.length&&performance.now()<e)if(J[0]())J.shift();if(J.length)setTimeout(go,8)};setTimeout(go,60)}catch{}
+  let J=[],gt=0;const go=()=>{clearTimeout(gt);const e=performance.now()+(SND?4:1.5);while(J.length&&performance.now()<e)if(J[0]())J.shift();if(J.length)gt=setTimeout(go,8)};try{J=jobs();gt=setTimeout(go,60)}catch{}
   // the crowd: real recordings, one reaction at a time, never the same one twice running
   const CR={aww:[1,2,3],boo:[1,2,3]},raw={},said={};let hush=0;
   const seats=()=>{for(const k in CR)for(const i of CR[k]){const f='crowd-'+k+'-'+i;raw[f]=fetch('music/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}for(const f in raw)raw[f].then(a=>a&&c.decodeAudioData(a)).then(b=>{if(b)B[f]=b}).catch(()=>{})};
