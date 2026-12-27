@@ -198,10 +198,10 @@ def build(force=False):
     def save(name,rs):
         rs=[r for r in rs if r]
         for k in {r['k'] for r in rs}:
-            g=[r['p']-r['n'] for r in rs if r['k']==k and r['p'] is not None and abs(r['p']-r['n'])<.8]
+            g=[r['p']-r['n'] for r in rs if r['k']==k and r['p'] is not None and abs(r['p']-r['n'])<.9]
             d=float(np.median(g)) if g else 0.
             for r in rs:
-                if r['k']==k and (r['p'] is None or abs(r['p']-r['n']-d)>(.12 if k=='stac' and name in('jazz','black') else .4)):r['p']=r['n']+d
+                if r['k']==k and (r['p'] is None or abs(r['p']-r['n']-d)>(.12 if k=='stac' and name in('jazz','black') else .4 if k=='stac' else .9)):r['p']=r['n']+d
         off=np.cumsum([0]+[len(r['x']) for r in rs])
         np.save(CACHE+name+'.wav.npy',np.concatenate([r['x'] for r in rs]).astype(np.float32))
         np.savez(CACHE+name+'.npz',off=off,**{k:np.array([r[k] for r in rs]) for k in 'n p k l pre f'.split()})

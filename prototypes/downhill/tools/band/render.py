@@ -277,7 +277,8 @@ def drums(P,n,rng,style):
             k=pre+int(cut*SR)
             if k<len(x):x=x[:k+int(cf*SR)].copy();w=min(len(x),int(cf*SR));x[-w:]*=np.linspace(1,0,w)[:,None]**1.5
         add(O[bus],x,t*SR-pre,VG(v,r)*db(g))
-    J=lambda t,s=.0016:max(0,t+rng.normal(0,s));V=lambda v:float(np.clip(v+rng.normal(0,.025),.05,1))
+    wk=np.cumsum(rng.normal(0,.0009,40));wk-=wk.mean();lay={'snare':-.0015 if ska else .004,'cym':-.001 if ska else .0015}       # one drummer: the whole kit drifts together, ska snare leans forward, reggae sits back
+    J=lambda t,s=.0016,b='kick':max(0,t+rng.normal(0,s)+lay.get(b,0)+np.clip(np.interp(t,np.arange(40)*.7,wk),-.003,.003));V=lambda v:float(np.clip(v+rng.normal(0,.025),.05,1))
     def flam(f,t,v,a):
         if a=='flam' and t>.03:f(t-.026,v*.5)
         f(t,v)
@@ -285,14 +286,14 @@ def drums(P,n,rng,style):
         put('kick','kick' if ska else 'kickb',J(t),V(v),0,0 if ska else -1.5,r=16)
     for t,d,m,v,a in P['snare']:
         nm=('snarer' if v>.86 or a=='acc' else 'snare') if ska else 'snareb' if style=='dub' else 'snare'
-        flam(lambda t,v:put('snare',nm,J(t),V(v),0,1.2 if style=='reggae' else 0,r=26),t,v,a)
-    for t,d,m,v,a in P['rim']:put('snare','rim',J(t),V(v),-1.5,-1 if style=='dub' else 0,r=18)
+        flam(lambda t,v:put('snare',nm,J(t,b='snare'),V(v),0,1.2 if style=='reggae' else 0,r=26),t,v,a)
+    for t,d,m,v,a in P['rim']:put('snare','rim',J(t,b='snare'),V(v),-1.5,-1 if style=='dub' else 0,r=18)
     hats=sorted([(x,'c') for x in P['hatc']]+[(x,'o') for x in P['hato']],key=lambda x:x[0][0])
     for i,((t,d,m,v,a),k) in enumerate(hats):
         nx=hats[i+1][0][0] if i+1<len(hats) else t+(9 if k=='o' else 9)
-        if k=='o':put('cym','hato' if (not ska or v<.8) else 'hatl' if rng.random()<.35 else 'hato',J(t),V(v),-9,cut=max(.05,nx-t),r=18)
-        else:put('cym','hatt' if (v<.62 or not ska) else 'hatc',J(t),V(v),-11,cut=max(.05,nx-t) if nx-t<.6 else None,r=20)
-    for t,d,m,v,a in P['ride']:put('cym','rideb' if a=='acc' or v>.93 else 'ride',J(t),V(v),-10,r=18)
+        if k=='o':put('cym','hato' if (not ska or v<.8) else 'hatl' if rng.random()<.35 else 'hato',J(t,b='cym'),V(v),-9,cut=max(.05,nx-t),r=18)
+        else:put('cym','hatt' if (v<.62 or not ska) else 'hatc',J(t,b='cym'),V(v),-11,cut=max(.05,nx-t) if nx-t<.6 else None,r=20)
+    for t,d,m,v,a in P['ride']:put('cym','rideb' if a=='acc' or v>.93 else 'ride',J(t,b='cym'),V(v),-10,r=18)
     for t,d,m,v,a in P['crash']:put('crash','crash',J(t),V(v),-4,cut=max(d,.12) if a=='choke' else None,cf=.09,r=18)
     for t,d,m,v,a in P['tom']:
         nm,tn=('tomm',0) if m is None else ('tomh',min(3,(m-50)*.7)) if m>=48 else ('tomm',(m-46)*.7) if m>=45 else ('toml',(m-43)*.7+1)
@@ -337,12 +338,12 @@ def sect(J):
     if P['piano']:D['piano']=eq(keys('piano',P['piano'],n,R('piano')),('hp',200,0,.7),('pk',2500,3,.8))
     for h in HORN:
         if P[h]:
-            x=wind(h,P[h],n,R(h),R(h+'d').normal(0,3))
-            if h=='trumpet':x=x+.4*wind(h,P[h],n,R(h+'2'),7,.009)        # a second player, close behind
+            x=wind(h,P[h],n,R(h),R(h+'d').normal(0,3),.003 if h=='trombone' else .001)
+            if h=='trumpet':x=x+.4*wind(h,P[h],n,R(h+'2'),7,.01)        # a second player, close behind
             x=eq(x,('hp',{'trumpet':190,'tenor':120,'trombone':85}[h],0,.7),('pk',{'trumpet':900,'tenor':800,'trombone':650}[h],-2,.7),('pk',2600,2.5,.8),('hs',3500,{'trumpet':4,'tenor':6,'trombone':7}[h],.7))
             D[h]=shave(x,10)
     if P['melodica']:
-        x=wind('melodica',P['melodica'],n,R('mel'))
+        x=wind('melodica',P['melodica'],n,R('mel'),0,.005)
         D['melodica']=eq(x,('hp',280,0,.7),('pk',1300,4,.9),('pk',3500,-3,.8),('lp',5200,0,.7))
     # what gets thrown into the echo: last chop of every second bar, backbeats before a new phrase, ends of horn phrases
     if not ska:
@@ -431,7 +432,8 @@ def lim(J):
     tmp,i,G,C=J;d=np.load(f'{tmp}/m{i}.npz');pk=np.load(f'{tmp}/p{i}.npz');o={};gr={}
     for k in d.files:o[k],gr[k],_=limit(d[k]*G,CEIL[k]*C,pk[k]*G)
     # the few places where all stems peak together: a dip of a few ms, written into each file, so it is the same whether or not the others play
-    s=sum(o.values());s,gr['sum'],g=limit(s,db(-1.7),tpeak(s),rel=.03);o={k:v*g for k,v in o.items()};np.savez(f'{tmp}/f{i}.npz',**o);return i,blocks(s),float(tpeak(s).max()),gr
+    s=sum(o.values());m=tpeak(s);w=m[-int(TAIL*SR)-2000:].copy();m[:len(w)]+=w          # the ring-out of a repeat lands on the start
+    s,gr['sum'],g=limit(s,db(-1.7 if 'drive' in d.files or len(d.files)<3 else -2.7),m,rel=.03);o={k:v*g for k,v in o.items()};np.savez(f'{tmp}/f{i}.npz',**o);return i,blocks(s),float(tpeak(s).max()),gr
 
 def main():
     a=argparse.ArgumentParser();a.add_argument('score');a.add_argument('out');a.add_argument('--wav',action='store_true');a.add_argument('--kbps',type=float,default=1,help='size factor, 1 = about 50 kbit/s per stem on average')

@@ -31,7 +31,7 @@ const MUS=(()=>{
   const cut=(v,at)=>{for(const {s,e} of v.src)try{e.gain.cancelScheduledValues(at);e.gain.setTargetAtTime(0,at,.012);s.stop(at+.1)}catch{}};
   const cur=(x=now())=>{for(let i=live.length-1;i>=0;i--)if(live[i].T<=x)return live[i];return live[0]};
   const layers=x=>{const c=cur(x+.14);if(!c)return;const h=spec?1:Math.max(q.heat,Math.min(1,combo/8)),f=fam(c.name),big=/chorus|solo|intro/.test(f),B=/B$/.test(c.name),
-      g={rhythm:1,skank:.85+.15*h,horns:big||!/verse/.test(f)?1:Math.max(B?.85:.55,Math.min(1,.4+h*1.4)),drive:Math.max(big?.55:0,Math.min(1,Math.max(0,(h-.25)*2))),dub:.65+.35*h};
+      g={rhythm:1,skank:1+.1*h,horns:big||!/verse/.test(f)?1+.1*h:Math.max(B?1:.75,Math.min(1.1,.5+h*1.4)),drive:Math.max(big?.55:0,Math.min(1,Math.max(0,(h-.25)*2))),dub:.65+.35*h};
     const k=seen===c.T?.35:.03;seen=c.T;for(const s of ST)if(Math.abs(g[s]-lay[s])>.015){lay[s]=g[s];to(N.bus[s].gain,g[s],k)}};
   const tick=()=>{if(!live.length||C.state!=='running')return;const x=now(),c=live[live.length-1],end=c.T+L,rem=end-x;layers(x);
     while(live.length>1&&x>live[0].T+L+1.7)live.shift();
