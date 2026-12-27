@@ -17,7 +17,7 @@ function draw(){if(!warmed)warm();gl.viewport(0,0,cv.width,cv.height);upload();c
   use(PT);gl.uniform1i(PT.u('HT'),0);gl.uniform1i(PT.u('NT'),1);gl.uniform1i(PT.u('TT'),2);const r0=Math.floor(S0/C/2)*2;gl.uniform1i(PT.u('row0'),r0);ground(G1,r0,VM,eye);ground(G2,r0,VM,eye);
   const px=p.x-eye[0],pz=-p.s-eye[2],gy=bil(H,p.x,p.s)-SL*p.s,al=clamp(p.y-gy,0,30);
   use(PO);gl.uniform1f(PO.u('D'),menu==='menu'?0:-(z[0]*px+z[1]*(p.y-eye[1])+z[2]*pz));for(const q of [TR,FL,LF])nearby(q,S0);
-  railDraw(use);
+  railDraw(use);hoopDraw(use);
   if(menu!=='menu'){use(PB);
     // the board lies on the snow, or level in the air: eased from one to the other
     const a=p.air>.12?1:0;DR.on+=(a-DR.on)*(1-Math.exp(-9*dT));const o=DR.on,V=p.v,vv=V[0]*V[0]+V[2]*V[2]+.01,m=p.grind?nrm([-V[0]*V[1],vv,V[2]*V[1]]):[p.n[0],p.n[1],-p.n[2]],n=nrm([m[0]*(1-o),lerp(m[1],1,o),lerp(m[2],-.1,o)]),fw=[Math.sin(p.a),0,-Math.cos(p.a)],k=dot(fw,n),F=nrm([fw[0]-k*n[0],fw[1]-k*n[1],fw[2]-k*n[2]]),Rr=crs(F,n);

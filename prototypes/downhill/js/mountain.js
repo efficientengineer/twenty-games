@@ -1,7 +1,7 @@
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},TAU=Math.PI*2;let TOUCH=matchMedia('(pointer:coarse)').matches||/touch/.test(location.search);
 // ---- the mountain: one heightmap, W points across and R points down, that joins up with itself. s: metres downhill, x: metres to the side. The steady slope SL is not in the map
 const C=1.25,W=129,R=1200,LOOP=R*C,HW=(W-1)/2*C,SL=.32,md=(a,n)=>((a%n)+n)%n,wr=d=>d-LOOP*Math.round(d/LOOP);
-const B=new Float32Array(W*R),H=new Float32Array(W*R),RM=new Float32Array(W*R),HM=new Float32Array(W*R),N=new Float32Array(W*R*4),TQ=3,T2=new Uint8Array(W*TQ*R*TQ);
+const B=new Float32Array(W*R),H=B,RM=new Float32Array(W*R),N=new Float32Array(W*R*4),TQ=3,T2=new Uint8Array(W*TQ*R*TQ);
 let sd=11;const rnd=()=>{sd=sd*16807%2147483647;return sd/2147483647};const perm=Array.from({length:4096},rnd);
 const vn=(x,s,l,k)=>{const n=Math.round(LOOP/l);x=x/l+50;s=md(s,LOOP)/LOOP*n;const a=Math.floor(x),b=Math.floor(s),f=x-a,g=s-b,p=(i,j)=>perm[(i*73+(j%n)*911+k*157)%4096],u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(p(a,b),p(a+1,b),u),lerp(p(a,b+1),p(a+1,b+1),u),v)*2-1};
 const mid=s=>12*Math.sin(TAU*2*s/LOOP)+4*Math.sin(TAU*5*s/LOOP+1),half=s=>45+7*Math.sin(TAU*3*s/LOOP);
@@ -46,28 +46,14 @@ const bil=(A,x,s)=>{const f=clamp((x+HW)/C,0,W-1.001),g=md(s,LOOP)/C,i=f|0,j=(g|
 for(let i=0;i<2600&&trees.length<520;i++){const s=rnd()*LOOP,x=(rnd()-.5)*2*(HW-1),d=Math.abs(x-mid(s))-half(s);if(d>1&&vn(x,s,30,4)>-.35)trees.push([x,s,.8+rnd()*.8])}
 // normals come from the finished heights, so they blend wherever stamps meet
 const dirty=[];
-function normals(i0,i1,j0,j1){for(let j=j0;j<=j1;j++){const m=md(j,R),a=m*W,u=md(j-1,R)*W,d=md(j+1,R)*W;for(let i=i0;i<=i1;i++){const l=Math.max(i-1,0),r=Math.min(i+1,W-1),k=(a+i)*4;N[k]=(H[a+r]-H[a+l])/((r-l)*C);N[k+1]=(H[d+i]-H[u+i])/(2*C);N[k+2]=HM[a+i];N[k+3]=RM[a+i]}}}
-// ---- what rises from your old track. g: how far it is out of the snow, 0 to 1
-const KIND=[[4,4],[8.5,5.6],[6.6,2.4],[5.6,5.6]],hz=[];
-// the crack has a raised purple rim to see it by, and the rim hurts too
-const shape=(h,u,v)=>{const k=h.k;if(k===1){const e=1-ss(5.5,8,Math.abs(u)),z=Math.abs(v+Math.sin(u*.9+h.x)*.6),q=1-ss(1.6,2.8,z),r=ss(2.2,3.4,z)*(1-ss(3.5,5,z));return[e*(1.6*r-7*q),e*(1-ss(3.7,4.8,z))]}if(k===2){const e=(1-ss(4.4,6.2,Math.abs(u)))*(1-ss(.4,2,Math.abs(v)));return[2.3*e,e]}
-  let t=0;for(const [a,b,c,d] of k?[[-2.6,1.2,2.4,3.4],[2.4,.6,2.2,2.8],[0,-2.4,2.4,4]]:[[0,0,3.7,6]]){const q=((u-a)**2+(v-b)**2)/c/c;if(q<1)t=Math.max(t,d*(1-q)**1.6)}return[t,ss(.25,1.1,t)]};
-function stamp(h){const [rx,rs]=KIND[h.k],i0=Math.max(0,Math.ceil((h.x-rx+HW)/C)),i1=Math.min(W-1,Math.floor((h.x+rx+HW)/C)),j0=Math.ceil((h.s-rs)/C),j1=Math.floor((h.s+rs)/C),near=hz.filter(o=>o.g>0&&Math.abs(o.x-h.x)<18&&Math.abs(wr(o.s-h.s))<12);
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=md(j,R)*W+i;let up=0,dn=0,m=0;for(const o of near){const u=i*C-HW-o.x,v=wr(j*C-o.s);if(Math.abs(u)>KIND[o.k][0]||Math.abs(v)>KIND[o.k][1])continue;const [a,b]=shape(o,u,v);up=Math.max(up,a*o.g);dn=Math.min(dn,a*o.g);m=Math.max(m,b*Math.min(1,o.g*1.5))}H[k]=B[k]+up+dn;HM[k]=m}
-  const a=Math.max(0,i0-1),b=Math.min(W-1,i1+1);normals(a,b,j0-1,j1+1);dirty.push([a,b,j0-1,j1+1])}
+function normals(i0,i1,j0,j1){for(let j=j0;j<=j1;j++){const m=md(j,R),a=m*W,u=md(j-1,R)*W,d=md(j+1,R)*W;for(let i=i0;i<=i1;i++){const l=Math.max(i-1,0),r=Math.min(i+1,W-1),k=(a+i)*4;N[k]=(H[a+r]-H[a+l])/((r-l)*C);N[k+1]=(H[d+i]-H[u+i])/(2*C);N[k+3]=RM[a+i]}}}
 const inKeep=(x,s,r,rail)=>keep.some(q=>!(rail&&q[4])&&Math.abs(x-q[0])<q[3]+r&&md(s-q[1],LOOP)<q[2]-q[1]);
-// for a beginner none behind a ramp either
-const hzAdd=(x,s,k)=>{s=md(s,LOOP);if(Math.abs(x-mid(s))>half(s)-5||hz.length>160||inKeep(x,s,KIND[k][0])||railBy(x,s,KIND[k][0]*.7+1.5,12)||icy()<.5&&ramps.some(r=>{const d=wr(s-r.s);return d>0&&d<50&&Math.abs(x-r.x-r.sh*d)<r.w+7}))return;hz.push({x,s,k,g:0,up:0});return 1};
-// 0 to 1: how much ice a player gets. Every piece passed close by counts up, a fall over one takes four away: at first, and all through the first run, it is rare, small and beside your line, in the end every 62 m, of all kinds and right on it
-const icy=()=>GT.runs?Math.min(1,(GT.i|0)/12):0;
-// the few that are there from the start
-const hzStart=()=>{for(let i=0,n=0;i<200&&n<8*icy();i++){const s=170+(n+Math.random())*160;if(hzAdd(mid(s)+(Math.random()-.5)*70,s,n%4))n++}};
-// ---- your own line comes back: ice rails along the exact way you rode, ice in some of the gaps between them, others free. ride.js calls this about every 3 m
-const LT=new Float32Array(1000).fill(NaN),LB=new Float32Array(1000).fill(NaN);let ln=[],lnG=0,lnN=0,lnH=0,lnD=0;
-const lineReset=()=>{ln=[];lnG=0;lnN=0;lnH=90;lnD=0};
+// ---- your own line comes back: ice rails along the exact way you rode. ride.js calls this about every 3 m
+const LT=new Float32Array(1000).fill(NaN),LB=new Float32Array(1000).fill(NaN);let ln=[],lnG=0,lnN=0,lnD=0;
+const lineReset=()=>{ln=[];lnG=0;lnN=0;lnD=0};
 // a stretch of line is over: long enough, it becomes a rail and a hole follows
-const lineEnd=()=>{const n=ln.length;let L=0;for(let i=1;i<n;i++)L+=Math.hypot(ln[i][0]-ln[i-1][0],ln[i][1]-ln[i-1][1]);if(L>=23&&railAdd(ln.map(q=>[q[0],q[1],bil(B,q[0],q[1])+.7]),'ice')){lnG=++lnN%4?26:36;lnH=Math.max(lnH,lnD+(lnN%4?14:48))}ln=[]};
+const lineEnd=()=>{const n=ln.length;let L=0;for(let i=1;i<n;i++)L+=Math.hypot(ln[i][0]-ln[i-1][0],ln[i][1]-ln[i-1][1]);if(L>=23&&railAdd(ln.map(q=>[q[0],q[1],bil(B,q[0],q[1])+.7]),'ice')){lnG=++lnN%4?26:36}ln=[]};
 // air: true when this piece of the line is no good (falling, on a rail, far off the snow)
-const lineAdd=(x,s,y,air,d)=>{const e=ln[ln.length-1];lnG-=clamp(d-lnD,0,9);lnD=d;if(!ln.length&&d>=lnH&&!air){const q=icy();if(hzAdd(x+(1-q)*(Math.random()<.5?-4.6:4.6),s,Math.random()*(1+3*q)|0)){lnH=d+240-178*q;lnG=Math.max(lnG,13);return}}
-  if(lnG>0)return;if(air||y+SL*s-bil(B,x,s)>1.3||Math.abs(x-mid(s))>half(s)-2||inKeep(x,s,1,1)||railBy(x,s,3,7)||hz.some(h=>Math.abs(wr(h.s-s))<11&&Math.abs(h.x-x)<KIND[h.k][0]+1)){if(e)lineEnd();return}
+const lineAdd=(x,s,y,air,d)=>{const e=ln[ln.length-1];lnG-=clamp(d-lnD,0,9);lnD=d;
+  if(lnG>0)return;if(air||y+SL*s-bil(B,x,s)>1.3||Math.abs(x-mid(s))>half(s)-2||inKeep(x,s,1,1)||railBy(x,s,3,7)){if(e)lineEnd();return}
   ln.push([x,e?e[1]+wr(s-e[1]):md(s,LOOP),y,d]);if(d-ln[0][3]>25+(lnN*7)%20)lineEnd()};
