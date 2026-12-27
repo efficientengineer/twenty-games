@@ -59,7 +59,7 @@ def limit(x,c,m,look=.0015,rel=.05):
     n=int(look*SR)*2+1
     g=np.minimum(1,c/np.maximum(m,1e-9));g=minimum_filter1d(g,n)
     r=np.exp(-1/rel/SR);g=_rel(g,r);g=uniform_filter1d(g,int(look*SR)|1)
-    return (x*g[:,None]).astype(np.float32),float(20*np.log10(g.min()))
+    return (x*g[:,None]).astype(np.float32),float(20*np.log10(g.min())),g[:,None].astype(np.float32)
 @njit(cache=True)
 def _rel(g,r):
     s=1.;o=g.copy()
@@ -426,11 +426,12 @@ def mixs(J):
         S['dub']=o*(1 if dub else 1.25)
     S={k:v for k,v in S.items() if np.abs(v).max()>1e-4}
     np.savez(f'{tmp}/m{i}.npz',**S);np.savez(f'{tmp}/p{i}.npz',**{k:tpeak(v) for k,v in S.items()});return blocks(sum(S.values()))
-CEIL=dict(rhythm=.75,skank=.34,horns=.5,drive=.36,dub=.36)
+CEIL=dict(rhythm=.62,skank=.3,horns=.42,drive=.32,dub=.32)
 def lim(J):
     tmp,i,G,C=J;d=np.load(f'{tmp}/m{i}.npz');pk=np.load(f'{tmp}/p{i}.npz');o={};gr={}
-    for k in d.files:o[k],gr[k]=limit(d[k]*G,CEIL[k]*C,pk[k]*G)
-    s=sum(o.values());np.savez(f'{tmp}/f{i}.npz',**o);return i,blocks(s),float(tpeak(s).max()),gr
+    for k in d.files:o[k],gr[k],_=limit(d[k]*G,CEIL[k]*C,pk[k]*G)
+    # the few places where all stems peak together: a dip of a few ms, written into each file, so it is the same whether or not the others play
+    s=sum(o.values());s,gr['sum'],g=limit(s,db(-1.7),tpeak(s),rel=.03);o={k:v*g for k,v in o.items()};np.savez(f'{tmp}/f{i}.npz',**o);return i,blocks(s),float(tpeak(s).max()),gr
 
 def main():
     a=argparse.ArgumentParser();a.add_argument('score');a.add_argument('out');a.add_argument('--wav',action='store_true');a.add_argument('--kbps',type=float,default=1,help='size factor, 1 = about 50 kbit/s per stem on average')
@@ -456,14 +457,12 @@ def main():
             for k in('d_crash','d_perc'):
                 if k in g:g[k]=d*db(1)
         U=list(ex.map(mixs,[(st,i,tmp,g,M[i]['sec'],S['bpm']) for i in range(N)]))
-        # one gain for the style, then the ceilings of the single stems come down until the sum fits. No stem ever reacts to another.
         LU=lambda b:(lambda b:-.691+10*np.log10(b[b>b.mean()*.1].mean()))((lambda b:b[b>1e-7])(np.concatenate(b)))
-        G,C=db(-14-LU(U)),1.
-        for it in range(16):
-            R=list(ex.map(lim,[(tmp,i,G,C) for i in range(N)]));l=LU([r[1] for r in R]);p=20*np.log10(max(r[2] for r in R))
-            if abs(l+14)<.15 and p<-1.5:break
-            if abs(l+14)>=.15:G*=db(-14-l)
-            elif p>=-1.5:C*=db(-np.clip((p+1.7)*.7,.3,2))
+        G=db(-14-LU(U))
+        for it in range(6):
+            R=list(ex.map(lim,[(tmp,i,G,1) for i in range(N)]));l=LU([r[1] for r in R]);p=20*np.log10(max(r[2] for r in R))
+            if abs(l+14)<.1:break
+            G*=db(-14-l)
         man=json.load(open(a.out+'/manifest.json')) if os.path.exists(a.out+'/manifest.json') else {'styles':{}}
         man.update(rate=SR,len=M[0]['sec']);man['styles'][st]=mm={};jobs=[];size=0;gr={}
         for i in range(N):
