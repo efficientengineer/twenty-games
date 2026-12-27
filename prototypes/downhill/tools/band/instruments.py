@@ -19,6 +19,11 @@ REPOS={
  'bgg':('sfzinstruments/karoryfer.black-and-green-guitars',['/LICENSE','/Samples']),
  'growly':('sfzinstruments/karoryfer.growlybass',['/*']),
  'pasta':('sfzinstruments/karoryfer.pastabass',['/*']),
+ 'weresax':('sfzinstruments/karoryfer.weresax',['/LICENSE','/Samples']),
+ 'mtg':('sfzinstruments/MTG.SoloSax',['/LICENSE','/README.md','/MTG Solo Saxophones/Samples/ten_f*']),
+ 'naked':('sfzinstruments/WilkinsonAudio.NakedDrums',['/LICENSE','/README.md','/Wilkinson Audio/Naked Drums/Data/','/Wilkinson Audio/Naked Drums/Samples/*','!*FarRooms*','!*MidSide*','!*MS_*','!*China*','!*TopTwo*']),
+ 'bear':('sfzinstruments/karoryfer.bear-sax',['/LICENSE','/readme.txt','/Samples/']),
+ 'orks':('sfzinstruments/karoryfer.272-merry-orks',['/LICENSE','/readme.txt','/samples/misc/']),
  'unruly':('sfzinstruments/karoryfer.unruly-drums',['/LICENSE','/Samples']),
  'rusty':('sfzinstruments/karoryfer.big-rusty-drums',['/LICENSE','/Samples/tom_14/center','/Samples/tom_15/center','/Samples/tom_18/center']),
 }
@@ -65,6 +70,8 @@ def onset(x,kind):
 
 NM={'c':0,'d':2,'e':4,'f':5,'g':7,'a':9,'b':11}
 def named(f):
+    m=re.search(r'ten_f_(\d+)',f)
+    if m:return 43+int(m[1])                    # MTG numbers its chromatic scale
     m=re.search(r'(?<![A-Za-z])([A-Ga-g])([#b]?)(-?\d)(?!\d)',re.sub('_',' ',os.path.basename(f)))
     return NM[m[1].lower()]+{'#':1,'b':-1,'':0}[m[2]]+12*(int(m[3])+1)
 LAY={'pp':1,'p':1,'mp':2,'mf':2,'f':3,'ff':4}
@@ -83,14 +90,19 @@ PITCHED={
  'trumpet':{'sus':(V+'Trumpet/sus/*',12,6),'vib':(V+'Trumpet/susvib/*',12,6),'stac':(V+'Trumpet/stac/*',12,1.6),'mute':(V+'Trumpet/harmonM-sus/*',12,5)},
  'trombone':{'sus':(V+'Tenor Trombone/sus/*',12,6),'stac':(V+'Tenor Trombone/stac/*',12,1.6)},
  'tenor':{'sus':(T+'Non-Vibrato/*',12,6),'stac':(T+'Staccato/*',12,1)},
+ 'bone':{'sus':(V+'OldTrombone/Sustain/*_v[45]_*',12,5),'stac':(V+'OldTrombone/Short/*_v[23]_*',12,1.2),'fall':(V+'OldTrombone/Fall/*',12,1.1)},
+ 'ten2':{'sus':('mtg/MTG Solo Saxophones/Samples/ten_f*',0,4.5)},
+ 'alto':{'sus':('weresax/Samples/alto/*_f_*dnm*',12,5)},
+ 'bari':{'sus':('bear/Samples/[a-g]*_looped_f.wav',12,4),'stac':('bear/Samples/[a-g]*_vl[34]_*',12,.7)},
  'melodica':{'sus':(H+'Normal/*',12,5.5),'vib':(H+'Vib/*',12,6)},
  'jazz':{'sus':('growly/sustain/*',-12,4),'stac':('growly/staccato/*',-12,.5),'rel':('growly/release/*',-12,.4)},
+ 'pick':{'sus':('pasta/samples/linguine/*',-12,2)},
  'flat':{'sus':('pasta/samples/fetuccine/*',-12,5),'stac':('pasta/samples/tagliatelle/*',-12,1.5)},
  'green':{'sus':('bgg/Samples/green/ord/*',-12,5),'stac':('bgg/Samples/green/stac/*',-12,1),'rel':('bgg/Samples/green/rel/*',-12,.5)},
  'black':{'sus':('bgg/Samples/black/ord/*',-12,5),'stac':('bgg/Samples/black/stac/*',-12,1),'rel':('bgg/Samples/black/rel/*',-12,.5)},
  'piano':{'sus':('VCSL/Chordophones/Zithers/Upright Piano, Knight/Sustains/*.wav',12,3)},
 }
-WIND={'trumpet','trombone','tenor','melodica','organ'}
+WIND={'bone','bari','ten2','alto','trumpet','trombone','tenor','melodica','organ'}
 def one(a):
     f,kind,oc,mx,ins=a
     try:x=load(f)
@@ -101,7 +113,8 @@ def one(a):
     wind=ins in WIND;o=onset(x,'wind' if wind else 'hit')
     pre=min(o,int((.018 if wind else .0012)*SR));x=x[o-pre:o-pre+int(mx*SR)].copy()
     p=None
-    if kind!='rel':p=pitch(x,SR,n,.09 if wind else .05,.5 if kind=='stac' else 1.6 if wind or ins=='piano' else .6)
+    if kind!='rel':p=pitch(x,SR,n,.03,.16) if kind=='fall' else pitch(x,SR,n,.03 if wind and kind=='stac' else .09 if wind else .05,.14 if wind and kind=='stac' else .5 if kind=='stac' else 1.6 if wind or ins=='piano' else .6)
+    if ins=='bone' and kind=='stac' and (p is None or abs(p-n)>.15):return None         # a cracked note
     l=np.sort(env(x[:int(.7*SR)],.03))[-int((.04 if kind=='stac' else .15)*SR)] if wind else rms(x[pre:pre+int(.25*SR)])
     if l<1e-6:return None
     k=min(pre,int(.006*SR)) if wind else min(pre,30)
@@ -184,6 +197,51 @@ def drum(name):
                 q=rms(sosfilt(KW,m[pre:pre+int(.06*SR)].mean(1)) if 'kick' not in name else m[pre:pre+int(.09*SR)].mean(1))
                 out.append(dict(n=0,p=None,k='hit',l=v,pre=pre,x=m/q*.1,f='%s vl%d rr%d'%(name,v,r)))
     return out
+def shouts():
+    """voices for the gang: the loudest point of the vowel is what lands on the beat"""
+    out=[]
+    for i,w in enumerate(('hey','oi','go','oh','one','two','three','four')):
+        for f in sorted(glob.glob(ROOT+'orks/samples/misc/'+('numbers_%s.wav'%w if i>3 else w+'_rr*.wav'))):
+            x=load(f).mean(1);e=env(x,.02);a=int(np.argmax(e>e.max()*.02));k=int(np.argmax(e>e.max()*.71));a=max(0,min(a,k-20));x=x[a:a+int(.9*SR)];x[:200]*=np.linspace(0,1,200)
+            out.append(dict(n=i,p=None,k=w,l=1,pre=k-a,x=(x/rms(x[k-a:k-a+int(.15*SR)])*.1)[:,None],f=f))
+    return out
+# Naked Drums: a rock kit. name: [(group file, gain, pan or None for stereo)], key or keys, seconds
+NK={'nkick':([('kick_in',1,0),('kick_sub',.7,0),('kick_oh',.35,None),('kick_cr',.35,None)],'KICK',.7),
+ 'nsn1':([('snare_top1',1,0),('snare_bot',.6,0),('snare_oh',.7,None),('snare_cr',.5,None)],'SNR1',.8),
+ 'nsn2':([('snare_top1',1,0),('snare_bot',.6,0),('snare_oh',.7,None),('snare_cr',.5,None)],'SNR2',.8),
+ 'nrim':([('snare_top1',1,0),('snare_oh',.8,None),('snare_cr',.4,None)],'SIDE',.6),
+ **{'nh'+a:([('hats_di',.8,.35),('hats_oh',1,None)],'HH_'+k,t) for a,k,t in(('t','TGH',.5),('c','CLS',.6),('h','HLF',1.6),('o','OPN',2.4),('p','PDL',.5))},
+ 'nride':([('ride_di',.6,-.35),('ride_oh',1,None)],'RD_BOW',2.2),'nbell':([('ride_di',.6,-.35),('ride_oh',1,None)],'RD_BEL',2.2),
+ 'ncr1':([('crash1_oh',1,None),('crash1_cr',.4,None)],'CRS1_EDG',3.2),'ncr2':([('crash2_oh',1,None),('crash2_cr',.4,None)],'CRS2_EDG',3.2),
+ **{'ntom%d'%i:([('tom%d_di'%i,1,p),('tom%d_oh'%i,.7,None),('tom%d_cr'%i,.4,None)],'TOM%d'%i,1.3) for i,p in((1,-.45),(2,-.2),(3,.05),(4,.3),(5,.5))}}
+def naked(name):
+    mc,key,sec=NK[name];D=ROOT+'naked/Wilkinson Audio/Naked Drums/';num='one two three four five six seven eight nine ten'.split();out=[];T=[]
+    for g,gain,pan in mc:
+        t=open(D+'Data/group/'+g+'.txt').read();best=None
+        for k,c,r in re.findall(r'key=\$KEY_(\S+)[^<]*?#include "\.\./Data/file/(\w+)\.txt"\s*#include "\.\./Data/region/(\w+)\.txt"',t):
+            n=int(re.sub(r'\D','',r) or 1)
+            if k==key and (best is None or n>best[1]):best=(c,n)
+        d=dict(re.findall(r'#define \$(\w+) (\S+)',open(D+'Data/file/'+best[0]+'.txt').read()));T.append((d,best[1],gain,pan))
+    sg=None
+    for v in range(1,T[0][1]+1):
+        for r in range(10):
+            L=[]
+            for d,n,gain,pan in T:
+                c=d.get('CODE_%02d'%(r*n+v));f=D+'Samples/%s_%s_%s_%s-%s.flac'%(d['MIC'],d['ART'],d['VEL%d'%v],num[r],c)
+                if not c or not os.path.exists(f):break
+                x=load(f)[:int((sec+.3)*SR)]
+                L.append((x if x.shape[1]==2 else np.repeat(x,2,1))*gain if pan is None else x.mean(1)[:,None]*gain*np.array([np.cos((pan+1)*np.pi/4),np.sin((pan+1)*np.pi/4)],np.float32)*1.41)
+            if len(L)<len(T):continue
+            if sg is None:                       # microphones that pull against the first one get turned round
+                b=butter(2,[60,500],'bp',fs=SR,output='sos');sg=[1];m=L[0][:9000].mean(1)
+                for x in L[1:]:
+                    x=x[:9000].mean(1);w=min(len(x),len(m));p,q=[rms(sosfilt(b,m[:w]+g_*x[:w])) for g_ in(1,-1)];sg.append(1 if p>=q else -1);m=m[:w]+sg[-1]*x[:w]
+            o=onset(L[0].mean(1),'hit');m=np.zeros((max(len(x) for x in L),2),np.float32)
+            for x,g_ in zip(L,sg):m[:len(x)]+=g_*x
+            m,pre=fin(m,o,sec);q=rms(m[pre:pre+int(.09*SR)].mean(1) if name=='nkick' else sosfilt(KW,m[pre:pre+int(.06*SR)].mean(1)))
+            if name[:2]=='nh' or name in('nride','nbell'):c=.5*np.abs(m).max();m=c*np.tanh(m/c)
+            out.append(dict(n=0,p=None,k='hit',l=v,pre=pre,x=m/q*.1,f='%s vl%d rr%d'%(name,v,r+1)))
+    return out
 def perc(name):
     pat,s=PERC[name];out=[]
     for f in sorted(glob.glob(ROOT+pat)):
@@ -212,8 +270,11 @@ def build(force=False):
             if todo(name):save(name,ex.map(one,[(f,k,oc,mx,name) for k,(g,oc,mx) in ks.items() for f in sorted(glob.glob(ROOT+g))],chunksize=8))
         ds=[n for n in DRUMS if todo(n)]
         for n,r in zip(ds,ex.map(drum,ds)):save(n,r)
+        ds=[n for n in NK if todo(n)]
+        for n,r in zip(ds,ex.map(naked,ds)):save(n,r)
     for n in PERC:
         if todo(n):save(n,perc(n))
+    if todo('shouts'):save('shouts',shouts())
     if todo('organ'):save('organ',organ())
 
 # ---------- playing
@@ -241,12 +302,18 @@ class Bank:
         s.last={}
         s.lays={k:np.unique(s.l[s.k==k]) for k in np.unique(s.k)}
     def pick(s,kind,n,vel,rng):
-        """nearest sampled note, layer by velocity, another take than last time"""
+        """a sampled note near n, layer by velocity, not one of the last takes. Winds also borrow the neighbouring note's recording, so that repeats differ"""
         i=np.where(s.k==kind)[0]
-        if n is not None:d=np.abs(s.n[i]-n);i=i[d==d.min()]
-        L=np.unique(s.l[i]);w=L[min(len(L)-1,int(np.clip(vel,0,.999)*len(L)))];i=i[s.l[i]==w]
-        q=(kind,int(s.n[i[0]]),int(w));c=[j for j in i if j!=s.last.get(q)] or list(i)
-        j=int(c[rng.integers(len(c))]);s.last[q]=j;return j
+        if n is not None:
+            d=np.abs(s.n[i]-n);w=s.name in WIND and s.name!='organ';c=i[d<=d.min()+(1.6 if w and d.min()<2 else 0)]
+            if w:c=[j for z in np.unique(s.n[c]) for q in [c[s.n[c]==z]] for L in [np.unique(s.l[q])] for j in q[s.l[q]==L[min(len(L)-1,int(np.clip(vel,0,.999)*len(L)))]]]
+            i=np.array(c)
+        if n is None or not w:
+            L=np.unique(s.l[i]);a=min(len(L)-1,int(np.clip(vel,0,.999)*len(L)))
+            if n is None and len(L)>2 and rng.random()<.35:a=max(0,a-1)
+            i=i[s.l[i]==L[a]]
+        h=s.last.setdefault(kind,[]);c=[j for j in i if j not in h[-min(len(i)-1,5):]] if len(i)>1 else list(i)
+        j=int(c[rng.integers(len(c))]);h.append(j);return j
     def raw(s,j):return s.x[s.off[j]:s.off[j+1]]
 _b={}
 def bank(n):
@@ -279,10 +346,10 @@ def hit(name,vel,rng,tune=0):
 def tune():
     """pitch of rendered notes against equal temperament, and onset against the beat"""
     rng=np.random.default_rng(1)
-    R={'trumpet':(58,84),'trombone':(41,67),'tenor':(46,80),'melodica':(55,88),'jazz':(28,55),'flat':(28,55),'green':(45,80),'black':(40,64),'piano':(40,84),'organ':(45,84)}
+    R={'trumpet':(58,84),'trombone':(41,67),'tenor':(46,80),'bone':(45,69),'ten2':(46,74),'alto':(50,78),'bari':(38,62),'pick':(28,55),'melodica':(55,88),'jazz':(28,55),'flat':(28,55),'green':(45,80),'black':(40,64),'piano':(40,84),'organ':(45,84)}
     for n,(a,z) in R.items():
         for kind in bank(n).lays:
-            if kind=='rel':continue
+            if kind in('rel','fall'):continue
             c=[]
             for m in range(a,z+1,2):
                 x,_=tone(bank(n),kind,m,.75,int(1.2*SR),rng)

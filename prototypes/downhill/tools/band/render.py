@@ -12,14 +12,15 @@ import instruments as I
 from instruments import SR,bank,tone,hit
 
 TAIL=1.5
-KBPS=dict(rhythm=72,horns=52,drive=44,skank=40,dub=36)
+KBPS={'ska':dict(rhythm=80,horns=48,lead=32,drive=60,skank=32),'x':dict(rhythm=80,horns=52,lead=48,drive=44,skank=40,dub=36)}
+GOAL={'ska':-9.5,'reggae':-11.5,'dub':-11.5}        # LUFS of all stems together
 HORN=('trumpet','tenor','trombone')
-PARTS='kick snare rim hatc hato ride crash tom perc bass gclean gdist organ piano trumpet tenor trombone melodica'.split()
+PARTS='kick snare rim hatc hato ride crash tom perc bass gclean gdist glead organ piano trumpet tenor trombone melodica gang'.split()
 db=lambda x:10**(x/20)
 # loudness of each part while it plays, relative to each other (LUFS); pan -1..1
-LEV={'ska':dict(drums=-17.5,over=-24,bass=-18.5,gclean=-19.5,gdist=-19,organ=-28,piano=-28,trumpet=-21,tenor=-22.5,trombone=-22,melodica=-22),
- 'reggae':dict(drums=-19,over=-27,bass=-16.5,gclean=-22.5,gdist=-20,organ=-24.5,piano=-28,trumpet=-23.5,tenor=-24,trombone=-23.5,melodica=-22),
- 'dub':dict(drums=-18,over=-27,bass=-15.5,gclean=-23.5,gdist=-20,organ=-26,piano=-30,trumpet=-25,tenor=-25,trombone=-24.5,melodica=-21)}
+LEV={'ska':dict(drums=-15.5,over=-24,bass=-17.5,gclean=-19.5,gdist=-12.5,glead=-14,organ=-27,piano=-27,trumpet=-20.5,tenor=-22,trombone=-22,melodica=-22,gang=-19),
+ 'reggae':dict(drums=-19,over=-27,bass=-16.5,gclean=-22.5,gdist=-20,glead=-21,organ=-24.5,piano=-28,trumpet=-23.5,tenor=-24,trombone=-23.5,melodica=-22),
+ 'dub':dict(drums=-18,over=-27,bass=-15.5,gclean=-23.5,gdist=-20,glead=-22,organ=-26,piano=-30,trumpet=-25,tenor=-25,trombone=-24.5,melodica=-21)}
 PAN=dict(gclean=-.38,organ=.35,piano=.2,trumpet=.12,tenor=-.42,trombone=.45,melodica=.0)
 
 # ---------------------------------------------------------------- tools
@@ -139,6 +140,7 @@ def cab(kind):
     """speaker and close microphone as a short minimum-phase filter from its known response"""
     P={'twin':[(40,-22),(80,-6),(120,0),(200,1),(400,-2.5),(800,-2),(1500,0),(2500,3.5),(3500,5),(4500,3),(5500,-3),(7000,-11),(10000,-24),(16000,-45)],
        'four':[(40,-26),(75,-7),(110,2.5),(160,2),(300,-1.5),(480,-4),(800,-2.5),(1300,0),(2000,2.5),(2900,4.5),(3800,3),(4700,-2),(5800,-10),(8000,-24),(12000,-44)],
+       'wall':[(40,-10.7),(100,3.3),(125,8.3),(160,4.3),(200,-2.7),(250,-4.8),(315,-9.2),(400,-10.2),(500,-7.7),(630,-7.6),(800,-5.8),(1000,-3.4),(1250,-3.1),(1600,-0.7),(2000,3.5),(2500,8.1),(3150,11.4),(4000,11.1),(5000,10.7),(6300,3.0),(8000,-8.5),(12000,-22.5)],'mid':[(40,-16.3),(100,-2.3),(125,2.4),(160,1.7),(200,-1.7),(250,-2.8),(315,-7.7),(400,-8.6),(500,-6.4),(630,-6.9),(800,-5.3),(1000,-2.2),(1250,-1.2),(1600,1.0),(2000,3.8),(2500,7.0),(3150,10.0),(4000,10.3),(5000,9.7),(6300,3.8),(8000,-4.7),(12000,-18.7)],'chop':[(40,-14.0),(100,0.0),(125,0.0),(160,0.0),(200,5.5),(250,4.5),(315,-4.7),(400,-4.5),(500,-4.2),(630,-5.9),(800,-7.3),(1000,-7.5),(1250,-6.9),(1600,-4.8),(2000,0.7),(2500,3.9),(3150,7.5),(4000,9.1),(5000,6.7),(6300,0.8),(8000,-3.7),(12000,-17.7)],
        'bass':[(25,-12),(45,-1),(80,2),(150,1),(350,-2),(700,-1),(1200,1),(2200,2),(3200,-3),(4500,-12),(8000,-30),(14000,-50)]}[kind]
     N=4096;f=np.fft.rfftfreq(N,1/SR);m=np.interp(np.log(np.maximum(f,20)),np.log([a for a,_ in P]),[b for _,b in P])
     m=m+1.1*np.sin(np.log(np.maximum(f,20))*17)+.8*np.sin(np.log(np.maximum(f,20))*31+1)    # small cone ripples
@@ -148,13 +150,18 @@ def spk(x,k):return oaconvolve(x,cab(k))[:len(x)].astype(np.float32)
 def clean_amp(x):
     x=eq(x,('hp',110,0,.7),('pk',450,-3,.8),('hs',2200,3,.7))
     u=resample_poly(x,4,1);u=np.tanh(u*1.5+.12)-np.tanh(.12)
-    return spk(resample_poly(u,1,4)[:len(x)].astype(np.float32),'twin')
-def dirt_amp(x):
-    x=eq(x,('hp',115,0,.7),('pk',800,4,.6),('hs',3000,3,.7))
-    u=resample_poly(x,8,1).astype(np.float32);s=butter(1,9000,fs=SR*8,output='sos');h=butter(1,60,'hp',fs=SR*8,output='sos')
-    u=np.tanh(u*16+.25);u=sosfilt(h,sosfilt(s,u));u=np.tanh(u*3.2-.15);u=sosfilt(h,u)
+    return spk(resample_poly(u,1,4)[:len(x)].astype(np.float32),'chop')
+def dirt_amp(x,hot=True):
+    """hot: tight and scooped, for the outer wall. Not hot: less gain, more middle, fills the hole inside"""
+    x=eq(x,('hp',95 if hot else 140,0,.7),('pk',850,1 if hot else 4,.6),('hs',3000,4 if hot else 2,.7))
+    u=resample_poly(x,8,1).astype(np.float32);s=butter(1,10000,fs=SR*8,output='sos');h=butter(1,60,'hp',fs=SR*8,output='sos')
+    u=np.tanh(u*(18 if hot else 7)+.25);u=sosfilt(h,sosfilt(s,u));u=np.tanh(u*(3.2 if hot else 2)-.15);u=sosfilt(h,u)
     y=resample_poly(u,1,8)[:len(x)].astype(np.float32)
-    return spk(eq(y,('ls',120,2,.7),('pk',550,-2.5,.8),('pk',1700,1.5,.8)),'four')
+    return spk(y,'wall' if hot else 'mid')
+def lead_amp(x):
+    x=eq(x,('hp',180,0,.7),('pk',900,5,.6),('lp',5000,0,.7))
+    u=resample_poly(x,8,1).astype(np.float32);u=np.tanh(u*11+.2);u=sosfilt(butter(1,80,'hp',fs=SR*8,output='sos'),u);u=np.tanh(u*1.8)
+    return eq(spk(resample_poly(u,1,8)[:len(x)].astype(np.float32),'four'),('pk',1100,3,.7),('pk',2600,2,.9),('lp',7500,0,.7))
 def leslie(x,sl,rng):
     """rotary speaker: horn above 800 Hz, drum below, two microphones"""
     x=sat(x,2.2);n=len(x);t=np.arange(n)/SR;s=butter(2,800,fs=SR,output='sos');lo=sosfilt(s,x).astype(np.float32);hi=(x-lo).astype(np.float32);o=[]
@@ -172,12 +179,24 @@ def add(o,x,at,g=1.):
         x[:k]*=(np.linspace(0,1,k) if x.ndim==1 else np.linspace(0,1,k)[:,None])
     n=min(len(x),len(o)-a)
     if n>0:o[a:a+n]+=x[:n]*g
+LANE=[('trumpet',(('trumpet',1,0,0),('trumpet',.75,8,.007))),('tenor',(('tenor',.8,-4,.002),('ten2',.8,5,.006),('alto',.55,-7,.009))),('trombone',(('bone',1,-3,.002),('trombone',.5,6,.008),('bari',.75,-5,.004)))]
+def steep(x,k):
+    """what a brass tube does when blown hard: the loud part of the wave runs ahead, so loud notes turn bright by themselves"""
+    u=resample_poly(x,4,1);p=np.sort(np.abs(u)[::16])[int(len(u)//16*.985)]+1e-9;t=np.arange(len(u),dtype=np.float64);return resample_poly(np.interp(t+k*np.clip(u/p,-1.6,1.6),t,u),1,4)[:len(x)].astype(np.float32)
+def horn(h,notes,n,R):
+    """one written part played by several people at once, then made to bite"""
+    o=np.zeros(n,np.float32)
+    for k,(b,g,det,late) in enumerate(dict(LANE)[h]):o+=g*steep(wind(b,[(t,d,m-12 if m-12>=36 else m,v,a) for t,d,m,v,a in notes] if b=='bari' else notes,n,R(h+str(k)),det,late,True),7 if b=='trumpet' else 11 if b in('bone','trombone') else 9)
+    o=eq(o,('hp',{'trumpet':220,'tenor':170,'trombone':120}[h],0,.7),('pk',700,-1.5,.7),('hs',2200,{'trumpet':0,'tenor':6,'trombone':3}[h],.6));c=db(4-18)*loudref(o)
+    u=resample_poly(o,4,1)/c;u=np.tanh(u*1.4+.18)-np.tanh(.18);o=(resample_poly(u,1,4)[:n]*c).astype(np.float32)
+    return eq(o,('hp',150,0,.7),('pk',2900,2.5,.7),('lp',11000,0,.7))
 def cosout(x,a,n):
     """fade x to nothing from sample a over n samples"""
     a=max(0,min(a,len(x)));n=max(1,min(n,len(x)-a)) if len(x)>a else 1
     x[a:a+n]*=(.5+.5*np.cos(np.linspace(0,np.pi,n)))[:len(x)-a];x[a+n:]=0;return x
-def wind(name,notes,n,rng,det=0.,late=0.):
-    o=np.zeros(n,np.float32);b=bank(name);pe=-9;pm=None;slow=name=='trombone';lo,hi=b.n.min()-2,b.n.max()+3
+def wind(name,notes,n,rng,det=0.,late=0.,hot=False):
+    """hot: the section plays loud whatever the score's velocity, hard tongue, short tails"""
+    o=np.zeros(n,np.float32);b=bank(name);pe=-9;pm=None;slow=name in('trombone','bone');lo,hi=b.n.min()-2,b.n.max()+3
     for q,(t,d,m,v,a) in enumerate(notes):
         while m<lo:m+=12
         while m>hi:m-=12
@@ -196,21 +215,26 @@ def wind(name,notes,n,rng,det=0.,late=0.):
             bd+=(.13 if name=='tenor' else .09 if name!='melodica' else .035)*np.clip((tt-.25)/.35,0,1)*np.sin(2*np.pi*(5.1+rng.normal(0,.25))*tt+rng.uniform(0,6))
         if a=='shake':bd+=np.clip((tt-.08)/.06,0,1)*(.9+.9*np.sin(2*np.pi*6.6*tt-1.5))
         if a=='fall':
-            h=max(.1,L*.42);y=np.clip((tt-h)/(L+ex-h),0,1);drop=8.5*y**1.7
-            bd-=drop if slow else .55*drop+.45*np.round(drop)
+            h=min(.27,L*.6);y=np.clip((tt-h)/(L+ex-h),0,1);drop=rng.uniform(2.2,4.2)*y**1.3      # like the recorded ones: hold, then sink a little while it fades
+            bd-=drop
+        if a=='fall' and 'fall' in b.lays and L<1:              # a recorded one
+            j=b.n[b.k=='fall'];
+            if np.abs(j-m).min()<=4:
+                y,p2=tone(b,'fall',m,v,int(.75*SR),rng);y=cosout(y,int(.45*SR),int(.25*SR));add(o,y,t*SR-p2,max(v,.15)**1.25);pe=t+L;pm=m;continue
         if a=='doit':h=max(.1,L*.6);bd+=6*np.clip((tt-h)/(L+ex-h),0,1)**1.6
         kind='mute' if a=='mute' and 'mute' in b.lays else 'stac' if short and 'stac' in b.lays else 'vib' if L>.8 and 'vib' in b.lays and rng.random()<.6 else 'sus'
-        vv=v*.75 if a=='swell' else v
+        vv=v*.75 if a=='swell' else .62+.38*v if hot else v
+        if hot and kind=='sus' and 'vib' in b.lays:kind='vib'            # its loud layer is the bright one
         x,pre=tone(b,kind,m,vv,N,rng,bd,skip=int(.07*SR) if leg and kind!='stac' else 0,hold=kind!='stac')
         if not leg and kind in('sus','vib') and v>.45 and a not in('swell','scoop') and 'stac' in b.lays:
-            y,p2=tone(b,'stac',m,v,int(.14*SR),rng,bd);w=np.clip((np.arange(len(y))-.05*SR)/(.05*SR),0,1)   # tongued attack, then the held tone
+            y,p2=tone(b,'stac',m,vv,int(.14*SR),rng,bd);w=np.clip((np.arange(len(y))-.05*SR)/(.05*SR),0,1)   # tongued attack, then the held tone
             x=x*np.interp(np.arange(N),[0,pre+.03*SR,pre+.09*SR],[0,.1,1]);y=y*np.cos(w*np.pi/2)**1.0;s=pre-p2;add(x,y,s)
         if leg:k=int(.014*SR);x[:k]*=np.linspace(0,1,k)
-        end=pre+int((L+ex)*SR);f=.045 if short else .07
-        if a=='fall':x*=np.interp(np.arange(N),[0,pre+L*.5*SR,end],[1,1,.12])
+        end=pre+int((L+ex)*SR);f=(.03 if short else .045) if hot else .045 if short else .07
+        if a=='fall':x*=np.interp(np.arange(N),[0,pre+h*SR,end],[1,1,.12])
         if nx-(t+L)<.03 and not short:f=.03;end=pre+int((nx-t+.004)*SR) if a!='fall' else end
         if a=='swell':x*=np.interp(np.arange(N)-pre,[0,L*.92*SR],[.28,1.25])
-        elif a=='acc':x*=1+.35*np.exp(-np.maximum(np.arange(N)-pre,0)/(.09*SR))
+        elif a=='acc' or hot:x*=1+(.6 if hot else .35)*np.exp(-np.maximum(np.arange(N)-pre,0)/(.09*SR))
         elif L>.5:x*=np.interp(np.arange(N)-pre,[0,.12*SR,.4*SR,L*SR],[1.1,1,.88,.92])
         add(o,cosout(x,end-int(f*.5*SR),int(f*SR)),t*SR-pre,max(v,.15)**1.25*(.55 if a in('ghost','grace') else 1))
         pe=t+L;pm=m
@@ -219,7 +243,7 @@ def bass(name,notes,n,rng):
     o=np.zeros(n,np.float32);b=bank(name);pm=None;pe=-9
     for q,(t,d,m,v,a) in enumerate(notes):
         while m<24:m+=12
-        t=max(0,t+rng.normal(0,.0018));nx=notes[q+1][0] if q+1<len(notes) else 99
+        t=max(0,t+rng.normal(0,.0009));nx=notes[q+1][0] if q+1<len(notes) else 99
         mute=a in('mute','ghost');L=min(max(d,.06),nx-t);L=max(L,.05)
         if mute:L=min(L,.09)
         N=int((L+.12)*SR);tt=np.arange(N)/SR;bd=None
@@ -240,23 +264,53 @@ def chords(notes):
         if g and x[0]-g[-1][0][0]<.03:g[-1].append(x)
         else:g.append([x])
     return g
-def gtr(name,notes,n,rng,dist=False,late=0.):
+def gang(notes,n,rng):
+    """a dozen people shouting: every take of the word, also turned down into bigger voices, spread in time and place"""
+    o=np.zeros((n,2),np.float32);b=bank('shouts')
+    for t,d,m,v,a in notes:
+        J=np.where(b.k==(a or 'hey'))[0];L=float(np.clip(d,.16,.34 if a in('','hey','oh','oi','go') else .3))
+        for q in range(12):
+            j=int(J[q%len(J)]);st_=(-5,-3,-7,-4,0,-6,-2,-8,-4.5,-5.5,-3.5,-6.5)[q]+rng.normal(0,.25);r=2**(st_/12);x=np.asarray(b.raw(j))[:,0].astype(np.float32);x=np.interp(np.arange(0,len(x)-2,r),np.arange(len(x)),x).astype(np.float32)
+            p=int(b.pre[j]/r);cut=max(0,p-int(.09*SR));x=x[cut:];p-=cut;x[:300]*=np.linspace(0,1,min(300,len(x)))[:len(x[:300])];x=cosout(x,p+int((L-.06)*SR),int(.07*SR))
+            add(o,pan(x*(.6 if q%4==0 else 1),(-1,.9,-.6,.7,0,-.8,1,-.35,.4,.15,-.15,.55)[q]),(t+rng.uniform(-.012,.014))*SR-p,v)
+    c=db(-6)*max(np.abs(o).max(),1e-6);o=np.tanh(o/c*1.2)*c
+    return eq((o+eq(verb(o,'room'),('hp',300,0,.7))*.35).astype(np.float32),('hp',220,0,.7),('pk',1600,3,.7),('hs',4000,3,.7))
+def gtr(name,notes,n,rng,dist=False,late=0.,n_long=False):
     o=np.zeros(n,np.float32);b=bank(name);G=chords(notes)
     for q,c in enumerate(G):
-        t=max(0,min(x[0] for x in c)+rng.normal(0,.0022)+late);a=c[0][4];d=max(x[1] for x in c);nx=G[q+1][0][0] if q+1<len(G) else 99
+        t=max(0,min(x[0] for x in c)+rng.normal(0,.0032 if dist else .0025)+late);a=c[0][4];d=max(x[1] for x in c);nx=G[q+1][0][0] if q+1<len(G) else 99
         up=a=='up' or (a in('','stac','mute') and not dist);c=sorted(c,key=lambda x:-x[2] if up else x[2]);v=max(x[3] for x in c)
         gap=(.0055 if a=='up' else .008 if a!='ring' else .013)*(1.25-.5*v)*(1 if not dist else .35);L=min(max(d,.045),nx-t-.004);pm=a in('pm','mute') and dist;scr=a=='mute' and not dist
         for i,(_,_,m,vel,_) in enumerate(c):
             ti=t+i*gap*(1+rng.normal(0,.15));N=int((L+.3)*SR);bd=np.full(N,rng.normal(0,.012))
             if dist or v>.6:bd+=.10*np.exp(-np.arange(N)/(.03*SR))*v          # a hard hit starts a little sharp
             x,pre=tone(b,'stac' if scr else 'sus',m,min(.97,vel*(.8 if pm else 1.12)),N,rng,bd)
-            k=np.arange(N)-pre-L*SR+i*gap*SR;e=np.where(k>0,np.exp(-k/((.009 if dist else .02)*SR)),1)
-            if pm:e=e*np.exp(-np.maximum(np.arange(N)-pre,0)/(.085*SR));x=eq(x,('lp',1900,0,.7))*1.5
+            k=np.arange(N)-pre-min(L,L if dist or a=='ring' or n_long else .05+.2*(L-.05))*SR+i*gap*SR;e=np.where(k>0,np.exp(-k/((.009 if dist else .02)*SR)),1)
+            if pm:e=e*np.exp(-np.maximum(np.arange(N)-pre,0)/(.085*SR));x=eq(x,('lp',2600,0,.7),('ls',160,4,.7))*1.7
             if scr:e=np.exp(-np.maximum(np.arange(N)-pre,0)/(.011*SR));x=eq(x,('hp',500,0,.7))
             x=(x*e).astype(np.float32);x[-400:]*=np.linspace(1,0,400)
             add(o,x,ti*SR-pre,.25+.75*vel)
             if not scr and 'rel' in b.lays and i<2:
                 y,_=tone(b,'rel',m,.5,int(.2*SR),rng);add(o,cosout(y,int(.1*SR),int(.1*SR)),(t+L)*SR,.05 if dist else .1)
+    return o
+def leadg(name,notes,n,rng,late=0.):
+    """the singer: single notes (or octave pairs) that hold, slide, bend and shake"""
+    o=np.zeros(n,np.float32);b=bank(name);pm=None;pe=-9;G=chords(notes)
+    for q,c in enumerate(G):
+        nx=G[q+1][0][0] if q+1<len(G) else 99;t0=max(0,c[0][0]+rng.normal(0,.0025)+late);top=max(x[2] for x in c)
+        for i,(_,d,m,v,a) in enumerate(c):
+            L=max(.06,min(d,nx-t0-.002));leg=pm is not None and t0-pe<.03 and a not in('stac','slide','bend') and len(c)==1 and abs(pm-m)<5
+            N=int((L+(.22 if a=='fall' else .06))*SR);tt=np.arange(N)/SR;bd=np.full(N,rng.normal(0,.015))
+            if a=='slide':bd-=2*np.clip(1-tt/.075,0,1)
+            elif a=='bend':bd-=2*(1-np.clip(tt/.09,0,1)**1.5*(1.0))
+            elif leg:bd+=(pm-m)*np.exp(-tt/.005)
+            if a=='vib' or L>.45:bd+=(.32 if a=='vib' else .16)*np.clip((tt-.22)/.25,0,1)*np.sin(2*np.pi*5.6*tt+rng.uniform(0,1))
+            if a=='fall':bd-=9*np.clip((tt-L*.6)/(L*.4+.2),0,1)**1.5
+            x,pre=tone(b,'sus',m,.72 if leg else .95,N,rng,bd,skip=int(.02*SR) if leg else 0)
+            if leg:x[:150]*=np.linspace(0,1,150)
+            x*=np.minimum(5,np.exp(np.maximum(tt-.1,0)*1.5))                   # the amp feeds the string: it does not die away
+            end=pre+int((L+(.18 if a=='fall' else 0))*SR);add(o,cosout(x,end-int(.012*SR),int(.02*SR)),t0*SR-pre,(.5+.5*v)*(.75 if len(c)>1 else 1))
+        pm=top if len(c)==1 else None;pe=t0+L
     return o
 def keys(name,notes,n,rng):
     o=np.zeros(n,np.float32);b=bank(name);org=name=='organ'
@@ -277,26 +331,26 @@ def drums(P,n,rng,style):
             k=pre+int(cut*SR)
             if k<len(x):x=x[:k+int(cf*SR)].copy();w=min(len(x),int(cf*SR));x[-w:]*=np.linspace(1,0,w)[:,None]**1.5
         add(O[bus],x,t*SR-pre,VG(v,r)*db(g))
-    wk=np.cumsum(rng.normal(0,.0009,40));wk-=wk.mean();lay={'snare':-.0015 if ska else .004,'cym':-.001 if ska else .0015}       # one drummer: the whole kit drifts together, ska snare leans forward, reggae sits back
-    J=lambda t,s=.0016,b='kick':max(0,t+rng.normal(0,s)+lay.get(b,0)+np.clip(np.interp(t,np.arange(40)*.7,wk),-.003,.003));V=lambda v:float(np.clip(v+rng.normal(0,.025),.05,1))
+    lay={'snare':0. if ska else .004,'cym':-.001}
+    J=lambda t,s=.0022,b='kick':max(0,t+rng.normal(0,s)+lay.get(b,0));V=lambda v:float(np.clip(v+rng.normal(0,.035),.05,1))
     def flam(f,t,v,a):
         if a=='flam' and t>.03:f(t-.026,v*.5)
         f(t,v)
     for t,d,m,v,a in P['kick']:
-        put('kick','kick' if ska else 'kickb',J(t),V(v),0,0 if ska else -1.5,r=16)
+        put('kick','nkick',J(t),V(v),0,0 if ska else -2,r=12)
     for t,d,m,v,a in P['snare']:
-        nm=('snarer' if v>.86 or a=='acc' else 'snare') if ska else 'snareb' if style=='dub' else 'snare'
-        flam(lambda t,v:put('snare',nm,J(t,b='snare'),V(v),0,1.2 if style=='reggae' else 0,r=26),t,v,a)
+        nm='nsn1' if ska else 'nsn2' if style=='dub' else 'snare'
+        flam(lambda t,v:put('snare',nm,J(t,b='snare'),V(v),0,1.2 if style=='reggae' else -1 if style=='dub' else 0,r=24 if v<.6 else 16),t,v,a)
     for t,d,m,v,a in P['rim']:put('snare','rim',J(t,b='snare'),V(v),-1.5,-1 if style=='dub' else 0,r=18)
     hats=sorted([(x,'c') for x in P['hatc']]+[(x,'o') for x in P['hato']],key=lambda x:x[0][0])
     for i,((t,d,m,v,a),k) in enumerate(hats):
         nx=hats[i+1][0][0] if i+1<len(hats) else t+(9 if k=='o' else 9)
-        if k=='o':put('cym','hato' if (not ska or v<.8) else 'hatl' if rng.random()<.35 else 'hato',J(t,b='cym'),V(v),-9,cut=max(.05,nx-t),r=18)
-        else:put('cym','hatt' if (v<.62 or not ska) else 'hatc',J(t,b='cym'),V(v),-11,cut=max(.05,nx-t) if nx-t<.6 else None,r=20)
-    for t,d,m,v,a in P['ride']:put('cym','rideb' if a=='acc' or v>.93 else 'ride',J(t,b='cym'),V(v),-10,r=18)
-    for t,d,m,v,a in P['crash']:put('crash','crash',J(t),V(v),-4,cut=max(d,.12) if a=='choke' else None,cf=.09,r=18)
+        if k=='o':put('cym','nhh' if (not ska or v<.8) else 'nho',J(t,b='cym'),V(v),-9,cut=max(.05,nx-t),r=18)
+        else:put('cym','nht' if (v<.62 or not ska) else 'nhc',J(t,b='cym'),V(v),-11,cut=max(.05,nx-t) if nx-t<.6 else None,r=20)
+    for t,d,m,v,a in P['ride']:put('cym','nbell' if a=='acc' or v>.93 else 'nride',J(t,b='cym'),V(v),-10,r=18)
+    for i,(t,d,m,v,a) in enumerate(P['crash']):put('crash','ncr2' if v<.8 or i%5==3 else 'ncr1',J(t),V(v),-5 if v>.8 else -9,cut=max(d,.12) if a=='choke' else None,cf=.09,r=18)
     for t,d,m,v,a in P['tom']:
-        nm,tn=('tomm',0) if m is None else ('tomh',min(3,(m-50)*.7)) if m>=48 else ('tomm',(m-46)*.7) if m>=45 else ('toml',(m-43)*.7+1)
+        k=5 if m is None else int(np.clip(round(5-(m-41)/2.6),1,5));nm='ntom%d'%k;tn=0
         flam(lambda t,v:put('tom',nm,J(t),V(v),-1,tn,r=18),t,v,a)
     MP={54:('tamb',-9,0),56:('cowbell',-9,0),53:('cowm',-9,0),65:('timb',-2,4),66:('timb',-2,0),70:('shak',-13,0),69:('cabasa',-13,0),75:('claves',-9,0),76:('wood',-9,1),77:('wood',-9,-3),39:('clap',-7,0),
         60:('bonh',-6,0),61:('bonl',-6,0),62:('conm',-6,0),63:('conh',-6,0),64:('conl',-6,0)}
@@ -313,6 +367,12 @@ def sect(J):
     S,i,tmp=J;sp=60/S['bpm'];st=S['style'];ska=st=='ska'
     b0=sum(s['bars']*4 for s in S['sections'][:i]);B=S['sections'][i]['bars']*4;sec=round(B*sp*SR);n=sec+int(TAIL*SR)+2000
     P={k:sorted([((e[0]-b0)*sp,e[1]*sp,e[2],e[3],e[4] or '') for e in S['parts'].get(k,[]) if b0-1e-6<=e[0]<b0+B-1e-6],key=lambda x:(x[0],x[2] or 0)) for k in PARTS}
+    rw=np.random.default_rng([S['seed'],i,77]);grid=np.arange(0,B*sp+4,.45)
+    def drift(sd):                     # everybody wanders a little on his own, bass and drums together
+        w=np.convolve(rw.normal(0,1,len(grid)+4),np.ones(5)/5**.5,'valid')*sd;return lambda t:float(np.interp(t,grid,w))
+    push=-.004 if ska and 'chorus' in S['sections'][i]['name'] else 0.
+    kit=drift(.0035);ds={**{k:(lambda t:kit(t)+push) for k in(*PARTS[:9],'bass')},**{k:drift(.003) for k in PARTS[10:-1]}}
+    for k,f in ds.items():P[k]=[(max(0,e[0]+f(e[0])+(.006 if k in HORN and e[1]>.35 else 0)) if e[0]>.001 else e[0],*e[1:]) for e in P[k]]
     R=lambda s:np.random.default_rng([S['seed'],i,zlib.crc32(s.encode())]);D={}
     if any(P[k] for k in PARTS[:9]):
         for k,x in drums(P,n,R('drums'),st).items():
@@ -321,27 +381,36 @@ def sect(J):
         x=bass('jazz' if ska else 'flat',P['bass'],n,R('bass'))
         x=comp(x/loudref(x),sec,-20,4.5,.012,.14)
         if ska:
-            hi=spk(resample_poly(np.tanh(resample_poly(eq(x,('hp',500,0,.7)),4,1)*7),1,4)[:n].astype(np.float32),'bass')
-            x=eq(x,('hp',36,0,.7),('ls',125,9,.7),('pk',320,-3,.9),('hs',1300,-4,.7),('lp',5500,0,.7))+hi*.05
-        else:x=sat(eq(x,('hp',30,0,.7),('ls',85,3 if st=='reggae' else 4,.8),('pk',240,-1.5,.8),('pk',700,3,.8),('lp',2600,0,.7)),1.6)
+            pk=bass('pick',P['bass'],n,R('bass'));pk=pk/loudref(pk)                 # the same line with a pick on another bass, only its top
+            y=eq(x+.8*pk,('hp',420,0,.7),('pk',1200,4,.8));hi=eq(spk(resample_poly(np.tanh(resample_poly(y,4,1)*9),1,4)[:n].astype(np.float32),'bass'),('hp',500,0,.7),('pk',1300,3,.7))
+            x=eq(x,('hp',36,0,.7),('ls',115,11,.7),('pk',320,-3,.9),('hs',1300,-3,.7))+hi*.13
+        else:x=sat(eq(x,('hp',30,0,.7),('ls',85,3 if st=='reggae' else 4,.8),('pk',240,-1.5,.8),('pk',700,3,.8),('lp',3200,0,.7)),1.6);w=eq(x,('hp',350,0,.7));x=x+eq((np.tanh(w*14)/9).astype(np.float32),('hp',450,0,.7),('lp',2400,0,.7))      # a little edge so small speakers show the line
         D['bass']=shave(x,9)
     if P['gclean']:
-        x=clean_amp(gtr('green',P['gclean'],n,R('gclean')))
-        D['gclean']=shave(eq(x,('hp',170 if ska else 230,0,.7),('pk',900,2,.8)),10)
+        x=clean_amp(gtr('green',P['gclean'],n,R('gclean'),n_long=not ska))
+        D['gclean']=shave(eq(x,('hp',170 if ska else 230,0,.7),*([] if ska else [('pk',900,4,.7),('hs',2500,-3,.7)])),8 if ska else 10)
     if P['gdist']:
-        l=dirt_amp(gtr('green',P['gdist'],n,R('gl'),True));r=dirt_amp(gtr('black',P['gdist'],n,R('gr'),True,.004))
-        l,r=[eq(z,('hp',95,0,.7),('pk',300,-2,1),('lp',9000,0,.6)) for z in(l,r)];r=r*I.rms(l)/max(I.rms(r),1e-9)
-        D['gdist']=np.stack([l+.12*r,r+.12*l],1)
+        W=np.zeros((n,2),np.float32)
+        for k,(b,hot,p,l,gg) in enumerate((('green',1,-1,0.,1.),('black',1,1,.003,1.),('black',0,-.75,.005,.6),('green',0,.75,.002,.6)) if ska else (('green',1,-1,0.,1.),('black',1,1,.004,1.))):
+            x=dirt_amp(gtr(b,P['gdist'],n,R('g%d'%k),True,l),hot);W+=pan(x*gg/max(loudref(x),1e-9),p)
+        D['gdist']=shave(eq(W,('hp',95,0,.7),('lp',10500,0,.6)),7)
     if P['organ']:
         x=keys('organ',P['organ'],n,R('organ'))
         D['organ']=eq(leslie(eq(x,('hp',230,0,.7),('ls',300,-3,.7),('hs',900,4,.7)),(6.4,5.6) if ska else (.85,.7),R('les')),('pk',1500,3,.7),('lp',6500,0,.7))
     if P['piano']:D['piano']=eq(keys('piano',P['piano'],n,R('piano')),('hp',200,0,.7),('pk',2500,3,.8))
-    for h in HORN:
+    for h in HORN if ska else():
+        if P[h]:D[h]=shave(horn(h,P[h],n,R),8)
+    for h in() if ska else HORN:
         if P[h]:
             x=wind(h,P[h],n,R(h),R(h+'d').normal(0,3),.003 if h=='trombone' else .001)
             if h=='trumpet':x=x+.4*wind(h,P[h],n,R(h+'2'),7,.01)        # a second player, close behind
             x=eq(x,('hp',{'trumpet':190,'tenor':120,'trombone':85}[h],0,.7),('pk',{'trumpet':900,'tenor':800,'trombone':650}[h],-2,.7),('pk',2600,2.5,.8),('hs',3500,{'trumpet':4,'tenor':6,'trombone':7}[h],.7))
             D[h]=shave(x,10)
+    if P['glead']:
+        x=[lead_amp(leadg(b,P['glead'],n,R('ld'+b),l)) for b,l in(('green',0.),('black',.008))]
+        x[1]*=I.rms(x[0])/max(I.rms(x[1]),1e-9);two=.8 if 'chorus' in S['sections'][i]['name'] else .3        # doubled in choruses
+        D['glead']=np.stack([x[0]+two*x[1]*.35,x[0]*(1-.65*two)+two*x[1]],1).astype(np.float32)
+    if P['gang']:D['gang']=gang(P['gang'],n,R('gang'))
     if P['melodica']:
         x=wind('melodica',P['melodica'],n,R('mel'),0,.005)
         D['melodica']=eq(x,('hp',280,0,.7),('pk',1300,4,.9),('pk',3500,-3,.8),('lp',5200,0,.7))
@@ -372,23 +441,24 @@ def mixs(J):
     r=Z();dr=Z();gd=Z();ov=Z()
     k=D.get('d_kick');s=D.get('d_snare')
     if k is not None:
-        k=eq(k,('hp',32,0,.7),('ls',75,4.5 if ska else 5,.8),('pk',330,-6,.8),('pk',3300,5 if ska else -1,.9),*([] if ska else [('lp',5000,0,.7)]));dr+=k*1.0
+        k=eq(k,('hp',36,0,.7),('ls',80,6 if ska else 5,.8),('pk',330,-7 if ska else -6,.8),('pk',3600,5 if ska else -2,.8),*([] if ska else [('lp',5000,0,.7)]));dr+=k*1.0
     if s is not None:
-        s=eq(s,('hp',110,0,.7),('pk',210,2,1),('pk',600,-3,1),('hs',5000,3 if ska else 1.5,.7));dr+=s*.95
+        s=eq(s,('hp',120,0,.7),('pk',205,3 if ska else 2,1),('pk',600,-3,1),*([('pk',3400,2.5,.8)] if ska else []),('hs',6000,3 if ska else 1.5,.7))*(1.25 if ska else 1);dr+=s*.95
     if 'd_tom' in D:dr+=eq(D['d_tom'],('hp',55,0,.7),('pk',400,-5,.8),('pk',3500,3,.8))
     if 'd_cym' in D:dr+=eq(D['d_cym'],('hp',350,0,.7),('hs',8000,2 if ska else -1,.7))*(1 if ska else .9)
-    if 'd_crash' in D:ov+=eq(D['d_crash'],('hp',250,0,.7))
+    if 'd_crash' in D:w_=eq(D['d_crash'],('hp',280,0,.7),('pk',900,-3,.8),('hs',6000,3 if ska else 0,.7));ov+=comp(w_,sec,-30,4,.002,.15,up=7) if ska else w_      # ridden on quarters it is a wash, not a row of peaks
     if 'd_perc' in D:ov+=eq(D['d_perc'],('hp',180,0,.7))
-    if not ska:dr+=ov
+    dr+=ov*(1 if not ska else .8)
     if dr.any():
         nk=dr-(k*.75 if k is not None else 0)
-        rm=eq(verb(nk,'room'),('hp',180,0,.7),('lp',9000,0,.7))*(.20 if ska else .13)
+        rm=eq(verb(nk,'room'),('hp',180,0,.7),('lp',10000,0,.7))*(.24 if ska else .13)
         if s is not None:rm+=eq(verb(s,'plate' if ska else 'spring'),('hp',300,0,.7))*(.07 if ska else .10 if st=='reggae' else .14)
         dr=dr+rm
-        dr=comp(dr,sec,-17,3,.012,.11,up=2);dr=dr+.35*comp(eq(dr,('hp',50,0,.7)),sec,-34,8,.002,.16,up=12)       # punch, then the squashed copy under it
+        dr=comp(dr,sec,-17,3,.012,.11,up=2);dr=dr+(.55 if ska else .35)*comp(eq(dr,('hp',50,0,.7)),sec,-34,8,.002,.16,up=12)       # punch, then the squashed copy under it
         u=resample_poly(dr,4,1,axis=0)/.5;r+=(resample_poly(np.where(np.abs(u)<.4,u,np.sign(u)*(.4+.6*np.tanh((np.abs(u)-.4)/.6))),1,4,axis=0)[:n]*.5).astype(np.float32)
     if 'bass' in D:
         x=D['bass'];r+=np.stack([x,x],1)
+    if 'gang' in D:r+=D['gang']
     S['rhythm']=r
     # skank
     q=Z();dry=0
@@ -400,21 +470,31 @@ def mixs(J):
     if 'organ' in D:
         x=D['organ'];w=.6;m=x.mean(1);x=pan(m,PAN['organ'])+(x-m[:,None])*w;q+=x+eq(verb(x,'room'),('hp',300,0,.7))*.12
     if 'piano' in D:x=comp(D['piano'],sec,-26,3,.004,.1,up=3);q+=pan(x,PAN['piano'])+verb(x,'room')*.16
+    under=None
+    if 'glead' in D:               # band makes room where the voice sits, only while it plays
+        e=uniform_filter1d(np.abs(D['glead']).max(1),int(.05*SR));under=uniform_filter1d((e>db(-32)).astype(np.float64),int(.12*SR))[:,None]
+        dip=lambda x:(x-under*(x-eq(x,('pk',2000,-3.5,.55)))).astype(np.float32);q=dip(q)
     S['skank']=q
     # horns
     h=Z();w=Z()
     for p in HORN:
         if p in D:x=sat(comp(D[p],sec,-20,2.5,.012,.12,up=1.5),1.6);y=pan(x,PAN[p]*(1 if ska else .8));h+=y;w+=y
     if h.any():
-        h=comp(h,sec,-16,2,.015,.15,up=1)
-        h+=eq(verb(w,'plate'),('hp',350,0,.7),('lp',8500,0,.7))*(.15 if ska else .2 if st=='reggae' else .28)+eq(verb(w,'room'),('hp',250,0,.7))*.14
+        h0=loudref(h)
+        h=comp(h,sec,-20 if ska else -16,3 if ska else 2,.012,.13,up=2.5 if ska else 1)
+        if ska:
+            b=eq(h,('hp',1000,0,.7),('lp',5000,0,.7));c=db(-18)*3;gr=resample_poly(np.tanh(resample_poly(b,4,1,axis=0)*10/c),1,4,axis=0)[:n]*c;h=(h+gr*.16).astype(np.float32)
+            e=uniform_filter1d(np.abs(h).max(1),int(.02*SR));a=np.clip(e/(np.sort(e)[int(.9*n)]+1e-9),0,1)[:,None];h=h+(eq(h,('hs',3500,5,.7))-h)*a**2;h=h*h0/max(loudref(h),1e-9)      # louder brass is brighter brass
+        h+=eq(verb(w,'plate'),('hp',350,0,.7),('lp',8500,0,.7))*(.10 if ska else .2 if st=='reggae' else .28)+eq(verb(w,'room'),('hp',250,0,.7))*.14
+    if 'glead' in D:
+        x=comp(D['glead'],sec,-22,3.5,.006,.12,up=3);x=x*loudref(D['glead'])/max(loudref(x),1e-9);S['lead']=x+eq(verb(x,'plate'),('hp',400,0,.7),('lp',6000,0,.7))*.09+eq(tape(x,.75*sp if not ska else .115,.12,400,3200),('hp',400,0,.7))*.12
     if 'melodica' in D:
         x=comp(D['melodica'],sec,-20,2.5,.01,.12,up=1.5);h+=pan(x,0)+eq(verb(x,'spring'),('hp',300,0,.7))*.2+eq(verb(x,'plate'),('hp',300,0,.7))*.12
     S['horns']=h
     if ska:
         x=Z()
         if 'gdist' in D:x+=comp(D['gdist'],sec,-16,2,.02,.12,up=1)+eq(verb(D['gdist'],'room'),('hp',250,0,.7))*.1
-        x+=ov+eq(verb(ov,'room'),('hp',250,0,.7))*.15;S['drive']=x
+        S['drive']=x if under is None else dip(x)
     else:
         e=Z();o=Z();dub=st=='dub'
         for k,a in dict(s_gclean=1.5,s_snare=.95,s_trumpet=.9,s_tenor=.9,s_trombone=.9,s_melodica=.8).items():
@@ -426,19 +506,32 @@ def mixs(J):
         if 'gdist' in D:o+=D['gdist']
         S['dub']=o*(1 if dub else 1.25)
     S={k:v for k,v in S.items() if np.abs(v).max()>1e-4}
+    if ska:S={k:eq(v,('ls',85,1.5,.7),('pk',900,-2.5,.6),('hs',6500,3,.7)) for k,v in S.items()}        # the same tilt on every file: weight and air, less honk
+    # the singer's fader: whoever has the tune sits about level with everyone else together
+    act=lambda k:(lambda a:(a>max(a.max()*.05,1e-5)).mean())(blocks(D['glead'] if k=='lead' else S[k])) if k in S else 0
+    w=None if not ska else 'lead' if act('lead')>max(.25,.75*act('horns')) else 'horns' if act('horns')>.5 else None
+    if w and len(S)>1:
+        a=blocks(S[w]);r_=blocks(sum(v for k,v in S.items() if k!=w));on=a>a.max()*.05
+        S[w]=(S[w]*db(np.clip((-1. if w=='lead' else -1.5)-10*np.log10(a[on].mean()/max(r_[on].mean(),1e-9)),-5,5))).astype(np.float32)
+    for k in MONO.get(st,()):
+        if k in S:S[k]=np.repeat(S[k].mean(1,keepdims=True),2,1)*1.12
     np.savez(f'{tmp}/m{i}.npz',**S);np.savez(f'{tmp}/p{i}.npz',**{k:tpeak(v) for k,v in S.items()});return blocks(sum(S.values()))
-CEIL=dict(rhythm=.62,skank=.3,horns=.42,drive=.32,dub=.32)
+CEIL=dict(rhythm=.64,skank=.3,horns=.36,lead=.36,drive=.36,dub=.32)
+MONO={'ska':('lead','skank')}          # a phone holds these decoded: 8 MB per long stereo stem
+def clip(x,c):
+    """soft clip, straight up to two thirds of c, done at four times the rate"""
+    u=resample_poly(x,4,1,axis=0)/c;a=np.abs(u);return (resample_poly(np.where(a<.66,u,np.sign(u)*(.66+.34*np.tanh((a-.66)/.34))),1,4,axis=0)[:len(x)]*c).astype(np.float32)
 def lim(J):
     tmp,i,G,C=J;d=np.load(f'{tmp}/m{i}.npz');pk=np.load(f'{tmp}/p{i}.npz');o={};gr={}
-    for k in d.files:o[k],gr[k],_=limit(d[k]*G,CEIL[k]*C,pk[k]*G)
+    for k in d.files:y=clip(d[k]*G,CEIL[k]*C) if float(pk[k].max())*G>CEIL[k]*.66 else d[k]*G;o[k],gr[k],_=limit(y,CEIL[k]*C,tpeak(y))
     # the few places where all stems peak together: a dip of a few ms, written into each file, so it is the same whether or not the others play
     s=sum(o.values());m=tpeak(s);w=m[-int(TAIL*SR)-2000:].copy();m[:len(w)]+=w          # the ring-out of a repeat lands on the start
-    s,gr['sum'],g=limit(s,db(-1.7 if 'drive' in d.files or len(d.files)<3 else -2.7),m,rel=.03);o={k:v*g for k,v in o.items()};np.savez(f'{tmp}/f{i}.npz',**o);return i,blocks(s),float(tpeak(s).max()),gr
+    s,gr['sum'],g=limit(s,db(-1.7 if 'drive' in d.files or len(d.files)<3 else -2.7),m,rel=.045);o={k:v*g for k,v in o.items()};np.savez(f'{tmp}/f{i}.npz',**o);return i,blocks(s),float(tpeak(s).max()),gr
 
 def main():
     a=argparse.ArgumentParser();a.add_argument('score');a.add_argument('out');a.add_argument('--wav',action='store_true');a.add_argument('--kbps',type=float,default=1,help='size factor, 1 = about 50 kbit/s per stem on average')
     a.add_argument('--procs',type=int,default=3);a=a.parse_args();t0=time.time()
-    S=json.load(open(a.score));st=S['style'];os.makedirs(a.out,exist_ok=True);L=LEV[st];N=len(S['sections']);sp=60/S['bpm']
+    S=json.load(open(a.score));st=S['style'];song=S.get('name') or os.path.splitext(os.path.basename(a.score))[0];os.makedirs(a.out,exist_ok=True);L=LEV[st];N=len(S['sections']);sp=60/S['bpm']
     with tempfile.TemporaryDirectory() as tmp,ProcessPoolExecutor(a.procs) as ex:
         M=dict(ex.map(sect,[(S,i,tmp) for i in range(N)]))
         def loud(k):
@@ -451,36 +544,33 @@ def main():
                 g[k]=db(L[k]-loud(k))
                 if 's_'+k in g:g['s_'+k]=g[k]
         # drums keep their own balance from the bank; the whole kit gets one gain
-        ks=[k for k in g if k.startswith('d_') and not (st=='ska' and over(k))];bl=[sum(m['L'].get(k,0) for k in ks if k in m['L']) for m in M.values() if any(k in m['L'] for k in ks)]
+        ks=[k for k in g if k.startswith('d_')];bl=[sum(m['L'].get(k,0) for k in ks if k in m['L']) for m in M.values() if any(k in m['L'] for k in ks)]
         b=np.concatenate(bl);b=b[b>1e-7];d=db(L['drums']+.691-10*np.log10(b[b>b.mean()*.1].mean()))
         for k in g:
             if k.startswith('d_') or k=='s_snare':g[k]=d
-        if st=='ska':
-            for k in('d_crash','d_perc'):
-                if k in g:g[k]=d*db(1)
         U=list(ex.map(mixs,[(st,i,tmp,g,M[i]['sec'],S['bpm']) for i in range(N)]))
         LU=lambda b:(lambda b:-.691+10*np.log10(b[b>b.mean()*.1].mean()))((lambda b:b[b>1e-7])(np.concatenate(b)))
-        G=db(-14-LU(U))
-        for it in range(6):
+        go=GOAL[st];G=db(go-LU(U))
+        for it in range(8):
             R=list(ex.map(lim,[(tmp,i,G,1) for i in range(N)]));l=LU([r[1] for r in R]);p=20*np.log10(max(r[2] for r in R))
-            if abs(l+14)<.1:break
-            G*=db(-14-l)
+            if abs(l-go)<.1:break
+            G*=db((go-l)*1.3)
         man=json.load(open(a.out+'/manifest.json')) if os.path.exists(a.out+'/manifest.json') else {'styles':{}}
-        man.update(rate=SR,len=M[0]['sec']);man['styles'][st]=mm={};jobs=[];size=0;gr={}
+        man.pop('len',0);man['rate']=SR;man['styles'][song]=mm={k:S[k] for k in('bpm','order') if k in S};jobs=[];size=0;gr={}
         for i in range(N):
-            d=np.load(f'{tmp}/f{i}.npz');nm=S['sections'][i]['name'];mm[nm]={};sec=M[i]['sec'];mix=0
+            d=np.load(f'{tmp}/f{i}.npz');nm=S['sections'][i]['name'];sec=M[i]['sec'];mm[nm]={'len':sec,**{k:v for k,v in S['sections'][i].items() if k=='key'}};mix=0
             for k in d.files:
                 x=d[k][:sec+int(TAIL*SR)].copy();e=int(.6*SR);x[-e:]*=(.5+.5*np.cos(np.linspace(0,np.pi,e)))[:,None]
                 x[:32]*=np.linspace(0,1,32)[:,None]
                 q=np.nonzero(np.abs(x).max(1)>2e-4)[0];z=min(len(x),max(sec//8,q[-1]+2000 if len(q) else 0));x=x[:z];x[-300:]*=np.linspace(1,0,300)[:,None]
-                f=f'{st}-{nm}-{k}';w=f'{tmp}/{f}.wav';sf.write(w,x,SR,subtype='FLOAT');mm[nm][k]={'f':f+'.mp3','n':len(x)}
+                f=f'{song}-{nm}-{k}';w=f'{tmp}/{f}.wav';x=x[:,0] if k in MONO.get(st,()) else x;sf.write(w,x,SR,subtype='FLOAT');mm[nm][k]={'f':f+'.mp3','n':len(x)}
                 if a.wav:sf.write(f'{a.out}/{f}.wav',x,SR,subtype='PCM_24')
-                jobs.append(subprocess.Popen(['ffmpeg','-v','error','-y','-i',w,'-c:a','libmp3lame','-abr','1','-b:a',f'{KBPS[k]*a.kbps:.0f}k','-joint_stereo','1','-compression_level','0',f'{a.out}/{f}.mp3']))
+                jobs.append(subprocess.Popen(['ffmpeg','-v','error','-y','-i',w,'-c:a','libmp3lame','-abr','1','-b:a',f'{KBPS.get(st,KBPS["x"])[k]*a.kbps:.0f}k','-joint_stereo','1','-compression_level','0',f'{a.out}/{f}.mp3']))
                 if len(jobs)>=a.procs:jobs.pop(0).wait()
         for j in jobs:j.wait()
         for r in R:
             for k,v in r[3].items():gr[k]=min(gr.get(k,0),v)
-        size=sum(os.path.getsize(f"{a.out}/{x['f']}") for s in mm.values() for x in s.values())
+        size=sum(os.path.getsize(f"{a.out}/{x['f']}") for s in mm.values() if isinstance(s,dict) for x in s.values() if isinstance(x,dict))
         json.dump(man,open(a.out+'/manifest.json','w'),separators=(',',':'))
     print(f'{st}: {N} sections, {l:.1f} LUFS, true peak {p:.1f} dB, limiter at most',{k:round(v,1) for k,v in gr.items()},f'{size/1e6:.2f} MB, {time.time()-t0:.0f} s')
 if __name__=='__main__':main()

@@ -4,24 +4,27 @@
 --midi writes a General MIDI file, --wav plays it with fluidsynth and FluidR3_GM, only for a quick listen or measurement.
 """
 import json, os, struct, subprocess, sys
-from compose import tones, chord, name, NN, RANGE, Harm, phrases
-PITCHED='bass gclean gdist organ piano trumpet tenor trombone melodica'.split()
-LIM={**RANGE,'bass':(28,55),'gclean':(52,80),'gdist':(40,66),'organ':(40,80),'piano':(36,84),'melodica':(53,89)}
-POLY={'bass':1,'trumpet':1,'tenor':1,'trombone':1,'melodica':2,'gclean':4,'gdist':3,'organ':6,'piano':6}
+from music import tones, chord, name, NN, RANGE, Harm
+PITCHED='bass gclean gdist glead organ piano trumpet tenor trombone melodica'.split()
+LIM={**RANGE,'glead':(50,88),'bass':(28,60),'gclean':(52,80),'gdist':(38,68),'organ':(40,80),'piano':(36,84),'melodica':(53,89)}
+POLY={'glead':2,'bass':1,'trumpet':1,'tenor':1,'trombone':1,'melodica':2,'gclean':4,'gdist':3,'organ':6,'piano':6}
 def arg(k,d=None): return sys.argv[sys.argv.index(k)+1] if k in sys.argv else d
 def score(fn):
-    s=json.load(open(fn)); slot=.5 if s['style']=='ska' else .25; L=64*slot; sec=s['sections']; bad=0
-    print(f"{s['style']} seed {s['seed']} {s['bpm']} bpm key {s['key']}  {len(sec)} sections of {L*60/s['bpm']:.4f} s")
+    s=json.load(open(fn)); slot=.5 if s['style']=='ska' else .25; sec=s['sections']; bad=0
+    st=[0]
+    for q in sec: st.append(st[-1]+q['bars']*4)
+    at=lambda b:max(i for i in range(len(sec)) if st[i]<=b+1e-6)
+    print(f"{s['style']} seed {s['seed']} {s['bpm']} bpm key {s['key']}  {len(sec)} sections, order {sum({q['name']:q['bars'] for q in sec}[n]*240/s['bpm'] for n in s.get('order',[])):.1f} s")
     for q in sec:
-        assert q['bars']*4==L and len(q['chords'])==q['bars'],q
-    H=[Harm(q['chords']) for q in sec]
+        assert len(q['chords'])==q['bars'],q
+    H=[Harm([c.replace(' ','/') for c in q['chords']],round(4/slot)) for q in sec]
     print(f"{'part':9}{'notes':>6}{'per bar':>8}{'range':>10}{'vel':>12}{'in chord':>9}  problems")
     for k,ns in s['parts'].items():
         pr=[]; vs=[n[3] for n in ns]; fit=w=0
         for b,d,p,v,a in ns:
-            if b<0 or b+d>len(sec)*L+.001 or int(b//L)!=int((b+d-.001)//L): pr.append(f'crosses a section {b}')
+            if b<0 or b+d>st[-1]+.001 or at(b)!=at(b+d-.001): pr.append(f'crosses a section {b}')
             if k in PITCHED:
-                i=(b%L)/slot; c=H[int(b//L)].of(round(i),max(1,round(d/slot))); w+=d; fit+=d*(p%12 in tones(c))
+                i=(b-st[at(b)])/slot; c=H[at(b)].of(round(i),max(1,round(d/slot))); w+=d; fit+=d*(p%12 in tones(c))
                 if not LIM[k][0]<=p<=LIM[k][1]: pr.append(f'{name(p)} out of range at {b}')
         if k in PITCHED:
             for n in ns:
@@ -39,7 +42,7 @@ def score(fn):
             for t in {n[0] for n in ns}:
                 pass
         r=[n[2] for n in ns if n[2] is not None]; bad+=len(pr)
-        print(f"{k:9}{len(ns):6}{len(ns)/len(sec)/L*4:8.1f}{(name(min(r))+'-'+name(max(r)) if r else ''):>10}{min(vs):6.2f}-{max(vs):.2f}{(f'{100*fit/w:7.0f} %' if w else ''):>9}  {len(pr)} {pr[:3] if pr else ''}")
+        print(f"{k:9}{len(ns):6}{len(ns)/st[-1]*4:8.1f}{(name(min(r))+'-'+name(max(r)) if r else ''):>10}{min(vs):6.2f}-{max(vs):.2f}{(f'{100*fit/w:7.0f} %' if w else ''):>9}  {len(pr)} {pr[:3] if pr else ''}")
     # half steps and minor ninths between parts, sounding together for more than a third of a slot and not a grace note
     al=sorted((n[0],n[0]+n[1],n[2],k) for k in PITCHED for n in s['parts'].get(k,[]) if n[4] not in('grace','mute')); cl={}
     par=0
@@ -50,59 +53,60 @@ def score(fn):
                 continue
             o=min(a[1],b[1])-b[0]
             if o>slot*.75 and a[3]!=b[3] and abs(a[2]-b[2])%12 in(1,11) and abs(a[2]-b[2]) in(1,13,25):
-                q=sec[int(b[0]//L)]['name']; cl.setdefault((q,)+tuple(sorted((a[3],b[3]))),[]).append((round(b[0]%L,2),name(a[2]),name(b[2]),round(o,2)))
+                q=sec[at(b[0])]['name']; cl.setdefault((q,)+tuple(sorted((a[3],b[3]))),[]).append((round(b[0]-st[at(b[0])],2),name(a[2]),name(b[2]),round(o,2)))
     n=sum(map(len,cl.values())); print(f'half step or minor ninth clashes between parts: {n}')
     for k,v in sorted(cl.items(),key=lambda x:-len(x[1]))[:12]: print('  ',*k,len(v),v[:3])
     T,B=[{round(x[0]*2)/2:x[2] for x in s['parts'].get(k,[])} for k in('trumpet','bass')]
     c=sorted(set(T)&set(B)); par=sum((T[a]-B[a])%12==(T[b]-B[b])%12 and (T[a]-B[a])%12 in(0,7) and T[a]!=T[b] for a,b in zip(c,c[1:]) if b-a<=2)
     print(f'parallel fifths or octaves of lead and bass: {par} of {len(c)}')
-    for i,q in enumerate(sec): print(f"  {q['name']:10}",' '.join(f"{k}:{sum(i*L<=n[0]<(i+1)*L for n in v)}" for k,v in s['parts'].items() if any(i*L<=n[0]<(i+1)*L for n in v)))
+    for i,q in enumerate(sec): print(f"  {q['name']:10}",' '.join(f"{k}:{sum(st[i]<=n[0]<st[i+1] for n in v)}" for k,v in s['parts'].items() if any(st[i]<=n[0]<st[i+1] for n in v)))
     for k,v in s.get('hooks',{}).items(): print(f'{k:18}{v}')
-    if arg('--png'): roll(s,arg('--png'),arg('--sec'),slot,L)
+    if arg('--png'): roll(s,arg('--png'),arg('--sec'),slot,st)
     if arg('--midi') or arg('--wav'):
-        m=arg('--midi') or arg('--wav')+'.mid'; midi(s,m,arg('--sec'),L)
+        m=arg('--midi') or arg('--wav')+'.mid'; midi(s,m,arg('--sec'),st)
         if arg('--wav'):
             subprocess.run(['fluidsynth','-ni','-q','-g','.6','-F',arg('--wav'),'-r','44100',arg('--sf','/usr/share/sounds/sf2/FluidR3_GM.sf2'),m],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     return bad
-COL={'bass':'#7a4fbf','gclean':'#b9c4cc','gdist':'#d9a3a3','organ':'#d8d2a8','piano':'#c7dcc0','trumpet':'#e03c1f','tenor':'#1f77c9','trombone':'#1a9a56','melodica':'#d1279b'}
-DR=['kick','tom','snare','rim','hatc','hato','ride','crash','perc']
-def roll(s,fn,only,slot,L):
+COL={'glead':'#111111','bass':'#7a4fbf','gclean':'#b9c4cc','gdist':'#d9a3a3','organ':'#d8d2a8','piano':'#c7dcc0','trumpet':'#e03c1f','tenor':'#1f77c9','trombone':'#1a9a56','melodica':'#d1279b'}
+DR=['gang','kick','tom','snare','rim','hatc','hato','ride','crash','perc']
+def roll(s,fn,only,slot,st):
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     ids=[i for i,q in enumerate(s['sections']) if not only or q['name'] in only.split(',')]
     f,ax=plt.subplots(2*len(ids),1,figsize=(17,7.2*len(ids)),gridspec_kw={'height_ratios':[4,1]*len(ids)},squeeze=False); ax=ax[:,0]
     for j,i in enumerate(ids):
-        a,d=ax[2*j],ax[2*j+1]; q=s['sections'][i]
-        for k in ['organ','piano','gclean','gdist','bass','trombone','tenor','melodica','trumpet']:
-            z=[n for n in s['parts'].get(k,[]) if i*L<=n[0]<(i+1)*L]
-            a.barh([n[2] for n in z],[n[1] for n in z],left=[n[0]-i*L for n in z],height=.8,color=COL[k],alpha=1 if k in RANGE or k in('bass','melodica') else .7,label=k)
+        a,d=ax[2*j],ax[2*j+1]; q=s['sections'][i]; L=q['bars']*4; o=st[i]
+        for k in ['organ','piano','gclean','gdist','bass','trombone','tenor','melodica','trumpet','glead']:
+            z=[n for n in s['parts'].get(k,[]) if o<=n[0]<o+L]
+            a.barh([n[2] for n in z],[n[1] for n in z],left=[n[0]-o for n in z],height=.8,color=COL[k],alpha=1 if k in RANGE or k in('bass','melodica') else .7,label=k)
         a.set_xlim(0,L); a.set_ylim(27,90); a.set_yticks([33,40,45,52,57,64,69,76,81]); a.set_yticklabels([name(p) for p in (33,40,45,52,57,64,69,76,81)]); a.grid(axis='y',color='#eee')
         w=L/len(q['chords'])
         for b,c in enumerate(q['chords']): a.axvline(b*w,color='#777',lw=.8); a.text(b*w+.1,88,c,fontsize=10,va='top')
         a.set_title(f"{s['style']} {s['seed']} {q['name']}",loc='left'); a.legend(ncol=9,fontsize=8,loc='lower right')
         for y,k in enumerate(DR):
-            z=[n for n in s['parts'].get(k,[]) if i*L<=n[0]<(i+1)*L]; d.scatter([n[0]-i*L for n in z],[y]*len(z),s=[n[3]**2*60 for n in z],c='#333',marker='|' if k!='perc' else 'x')
+            z=[n for n in s['parts'].get(k,[]) if o<=n[0]<o+L]; d.scatter([n[0]-o for n in z],[y]*len(z),s=[n[3]**2*60 for n in z],c='#333',marker='|' if k!='perc' else 'x')
         d.set_yticks(range(len(DR))); d.set_yticklabels(DR,fontsize=8); d.set_xlim(0,L)
         for b in range(len(q['chords'])): d.axvline(b*w,color='#ccc',lw=.8)
     plt.tight_layout(); plt.savefig(fn,dpi=70); print(fn)
-PROG={'bass':33,'gclean':27,'gdist':30,'organ':16,'piano':0,'trumpet':56,'tenor':66,'trombone':57,'melodica':22}
+PROG={'glead':29,'bass':33,'gclean':27,'gdist':30,'organ':16,'piano':0,'trumpet':56,'tenor':66,'trombone':57,'melodica':22}
 DRUM={'kick':36,'snare':38,'rim':37,'hatc':42,'hato':46,'ride':51,'crash':49}
-VOL={'bass':112,'gclean':74,'gdist':58,'organ':60,'piano':62,'trumpet':100,'tenor':92,'trombone':96,'melodica':100}
-def midi(s,fn,only,L):
+VOL={'glead':112,'bass':112,'gclean':74,'gdist':58,'organ':60,'piano':62,'trumpet':100,'tenor':92,'trombone':96,'melodica':100}
+def midi(s,fn,only,st):
     def vl(n):
         o=[n&127]
         while n>127: n>>=7; o.append(n&127|128)
         return bytes(o[::-1])
-    ids=[i for i,q in enumerate(s['sections']) if not only or q['name'] in only.split(',')]; at={i:j*L for j,i in enumerate(ids)}
+    ids=[i for i,q in enumerate(s['sections']) if not only or q['name'] in only.split(',')]; names=[q['name'] for q in s['sections']]; seq=[names.index(n) for n in s.get('order',names) if not only or n in only.split(',')]; at={}; u=0
+    for i in seq: at.setdefault(i,[]).append(u); u+=s['sections'][i]['bars']*4
     tr=[b'\0\xff\x51\x03'+struct.pack('>I',round(6e7/s['bpm']))[1:]]
     for c,(k,ns) in enumerate((k,n) for k,n in s['parts'].items()):
         ch=9 if k not in PROG else [x for x in range(16) if x!=9][list(PROG).index(k)]; ev=[]
         if k in PROG: ev+=[(-1,bytes([0xC0|ch,PROG[k]])),(-1,bytes([0xB0|ch,7,VOL[k]]))]
         for b,d,p,v,a in ns:
-            i=int(b//L)
-            if i not in at: continue
-            n=DRUM.get(k,p); t=b-i*L+at[i]
+            i=max(j for j in range(len(names)) if st[j]<=b+1e-6)
+            if i not in at or k=='gang': continue
+            n=DRUM.get(k,p)
             if a=='mute': v*=.5
-            ev+=[(t,bytes([0x90|ch,n,max(1,int(v*127))])),(t+d*.98,bytes([0x80|ch,n,0]))]
+            for u in at[i]: t=b-st[i]+u; ev+=[(t,bytes([0x90|ch,n,max(1,int(v*127))])),(t+d*.98,bytes([0x80|ch,n,0]))]
         ev.sort(key=lambda e:e[0]); o=b''; last=0
         for t,e in ev: t=max(0,round(t*480)); o+=vl(t-last)+e; last=t
         tr.append(o)
