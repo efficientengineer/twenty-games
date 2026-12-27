@@ -2,7 +2,7 @@
 enum{SNOWB,SKATEB,SURF,MOTO,BLADES};enum{T_SNOW,T_CITY,T_SEA,T_DIRT,T_ICE};
 typedef struct{F turn,grip,pop,grav,top,drag,spin,flip,acc,pump,snap;int fwd;const char*grab[5],*rail[5],*press[2];}Sport;
 typedef struct{int sport,theme;F hw,hill,day0,day1,slope,lap;const char*s;}Course;
-struct Many_;
+struct Player_;typedef struct Player_ Player;
 typedef struct{Sport sp;
   void(*world)(void);     // makes B (heights) and RQ (paint), and all lists of the course; common: world() from the recipe
   void(*park)(void);      // rails, gaps, letters; common: park()
@@ -16,6 +16,8 @@ typedef struct{Sport sp;
   void(*ground)(int r0);  // draws the ground; common: the grid over B with the world's own ground shader
   void(*draw)(void);      // more things into the scene, before the riders
   void(*pose)(const void*p,F now); // last word on the pose T_, before it is eased
+  void(*light)(F*zen,F*dc); // last word on the light LI, the top of the sky, the colour of the sun's disc
+  void(*riv)(int i,Player*z);   // what else the picture of a rival needs
   F(*ht)(F x,F s);        // the height of the ground where the map is too coarse for it; flat courses only
   void(*airt)(F dt,F x,F y,int tk,int hit); // Trick in the air; common: grabs
 }Game;

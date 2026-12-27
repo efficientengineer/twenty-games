@@ -31,8 +31,8 @@ EX(input)void input(F x,F y,int j,int k){in.x=x;in.y=y;in.j=j;in.t=k;}EX(stick)v
 EX(drain)int drain(void){int n=nEv;nEv=0;return n;}
 // waiting at the top of the very first run
 EX(gate)void gate(F dt){mode=1;gate_=1;P.v[2]=0;P.v[0]=P.v[1]=0;(GM->view?GM->view:view)(dt,0);}
-static F SN[9];static void share(void){FOR(i,3)SN[i]=P.v[i];SN[3]=P.a;SN[4]=P.air;SN[5]=P.lean;SN[6]=P.press;SN[7]=P.fall;SN[8]=P.g.r!=0;SC.live=CB.live;SC.lap=P.lap;SC.d=P.d;SC.speed=spd();SC.air=P.air;SC.mult=CB.mult;SC.t=t;SC.ch=P.ch;SC.gaps=0;}
+static F SN[11];static void share(void){FOR(i,3)SN[i]=P.v[i];SN[3]=P.a;SN[4]=P.air;SN[5]=P.lean;SN[6]=P.press;SN[7]=P.fall;SN[8]=P.g.r!=0;SC.live=CB.live;SC.lap=P.lap;SC.d=P.d;SC.speed=spd();SC.air=P.air;SC.mult=CB.mult;SC.t=t;SC.ch=P.ch;SC.gaps=0;}
 EX(ride)void ride(F dt){if(SC.slo>0){SC.slo-=dt;dt*=SC.slo<.15?.7:.4;}F k=rnd0(dt*120);acc+=k&&fabs(dt-k/120)<.0025?k/120:dt;while(acc>1/120.-1e-4){step(1/120.);acc-=1/120.;if(!run)break;}share();}
 EX(draw)void drawIt(F now){draw(now);}
-static F SN[9];EX(snd)F*snd(void){return SN;}EX(first)void isFirst(void){first_=1;}
-EX(test)F*test(void){static F o[16];o[0]=P.x;o[1]=P.s;o[2]=P.v[2];o[3]=nH;F k=chasm(P.s);o[4]=k<0?0:P.y+SL*P.s-prof(lipOf(P.s));return o;}
+static F SN[11];EX(snd)F*snd(void){return SN;}EX(first)void isFirst(void){first_=1;}
+EX(test)F*test(void){static F o[16];o[0]=P.x;o[1]=P.s;o[2]=P.v[2];o[3]=nH;F k=chasm(P.s);o[4]=k<0?0:P.y+SL*P.s-prof(lipOf(P.s));if(CR->sport==MOTO)mTest(o);return o;}

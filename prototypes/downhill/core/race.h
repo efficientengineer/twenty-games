@@ -5,7 +5,7 @@ static Riv rv[NRV];static Skel rSk[NRV];static char rName[NRV][16];static int rL
 #define SW_(A,B) {__typeof__(A) z_=A;A=B;B=z_;}
 static void skel(Skel*k){FOR(i,NP)SW_(S_[i],k->S[i])SW_(sq,k->sq)SW_(sv_,k->sv)SW_(fist,k->fist)SW_(rlt,k->rlt)SW_(fm,k->fm)SW_(fseed,k->fs)SW_(look,k->look)SW_(rls,k->rls)SW_(rsp,k->rsp)SW_(rlf,k->rlf)SW_(rfp,k->rfp)SW_(grabI,k->gi)SW_(first,k->first)FOR(i,3){SW_(OR[i],k->c[0][i])SW_(DN[i],k->c[1][i])SW_(BD[i],k->c[2][i])}}
 static F rGo(void){return P.lap*LOOP+P.s-20;}
-static void raceReset(void){static const F X[]={-9,-4.5,4.5,9,13.5},BI[]={-1.7,-.9,-.1,.6,1.3};bst=rPop=rHold=0;rDone=0;SC.place=rLen?NRV+1:0;SC.rt=0;SC.togo=rLen;FOR(i,NRV){Riv*r=rv+i;*r=(Riv){.q=i%2*2-1,.x=mid(20)+X[i],.v=16,.bias=BI[i],.lane=X[i]/16,.lt=1.5+i*.6,.a=0};r->h=bil(B,r->x,20+r->q);Skel*k=rSk+i;memset(k,0,sizeof*k);k->gi=-1;k->first=1;k->look=1.5;k->fm=1;FOR(a,3)FOR(b,3)k->c[a][b]=LK[rLook[i]][a][b];}}
+static void raceReset(void){static const F X[]={-9,-4.5,4.5,9,13.5},BI[]={-1.7,-.9,-.1,.6,1.3};bst=rPop=rHold=0;rDone=0;SC.place=rLen?NRV+1:0;SC.rt=0;SC.togo=rLen;FOR(i,NRV){Riv*r=rv+i;*r=(Riv){.q=i%2*2-1,.x=mid(20)+X[i]*(THM==T_DIRT?.34:1),.v=16,.bias=BI[i],.lane=X[i]/16,.lt=1.5+i*.6,.a=0};r->h=bil(B,r->x,20+r->q);Skel*k=rSk+i;memset(k,0,sizeof*k);k->gi=-1;k->first=1;k->look=1.5;k->fm=1;FOR(a,3)FOR(b,3)k->c[a][b]=LK[rLook[i]][a][b];}}
 static void rivals_(F dt){F me=rGo();
   FOR(i,NRV){Riv*r=rv+i;F s=md(20+r->q,LOOP),d=r->q-me,vt=rSkill+r->bias+1.4*sin(t*.5+i*2.1)+clamp(-d*.045,-4,4),h0=half(s);r->fall=mx(0,r->fall-dt);if(r->fall)vt*=.6;
     if((r->lt-=dt)<0){r->lt=2.5+rnd()*4;r->lane=(rnd()*2-1)*.62;}

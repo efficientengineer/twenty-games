@@ -8,13 +8,9 @@ static void cube(F x,F y,F z,F a,F b,F c,const F*k){static const F Q[8][3]={{-.5
 // ---- what stands beside the run, by world. One mesh of small things and one of big ones; the shader gives each its own shade. A colour over 1 shines at night
 static void cone(F y,F h,F r,F r1,int n,const F*k){FOR(i,n){F a=i*TAU/n,b=(i+1)*TAU/n,A[]={cos(b)*r,y,sin(b)*r},D[]={cos(a)*r,y,sin(a)*r},E[]={cos(a)*r1,y+h,sin(a)*r1},Q[]={cos(b)*r1,y+h,sin(b)*r1};tri(A,D,E,k);if(r1>0)tri(A,E,Q,k);}}
 static void propMesh(void){sN=0;
-  if(THM==T_SNOW){static const F T[4][6]={{0,1.4,.28,.32,.2,.12},{1,2.8,1.75,.10,.30,.24},{2.6,2.5,1.35,.13,.36,.28},{4.1,2.4,.9,.72,.82,.9}};FOR(z,4)cone(T[z][0],T[z][1],T[z][2],0,7,T[z]+3);}
+  if(THM==T_SNOW){static const F T[]={.26,.18,.12},g[]={.07,.22,.17},g2[]={.10,.29,.22},w[]={.88,.93,1};cone(-1,2.2,.26,.2,6,T);FOR(z,4){F y=.8+z*1.3,r=1.8-z*.38,h=2.4-z*.12,A[3],D[3],T[]={0,y+h,0},Q[]={0,y+h*1.02,0};FOR(i,9){F a=(i+z*.5)*TAU/9,b=a+TAU/9;for(int q=0;q<2;q++){F e=q?.62+.14*(i%3):1,e2=q?.62+.14*((i+1)%9%3):1,f=q?h*(1.02-e)*.92+.03:i&1?-.22:.06,f2=q?h*(1.02-e2)*.92+.03:i<8&&!(i&1)?-.22:.06;A[0]=cos(b)*r*e2;A[1]=y+f2;A[2]=sin(b)*r*e2;D[0]=cos(a)*r*e;D[1]=y+f;D[2]=sin(a)*r*e;tri(A,D,q?Q:T,q?w:z&1?g2:g);}}}}
   else if(THM==T_CITY);
   // a buoy
   else if(THM==T_SEA){static const F o[]={1,.27,.07},w[]={1,.97,.9},l[]={1.6,1.3,.5};cone(-1,1.6,1.1,1.1,8,o);cone(.6,.5,1.1,.5,8,w);cone(1.1,2,.35,.12,6,o);cone(3.1,.5,.22,0,6,l);}
-  // a cactus
-  else if(THM==T_DIRT){static const F g[]={.25,.42,.20},h[]={.32,.50,.24};cone(-1,4.6,.42,.38,7,g);cone(3.6,.5,.38,0,7,h);cube(.75,1.7,0,1.2,.4,.4,g);cube(1.25,2.4,0,.42,1.8,.42,h);cube(-.7,2.2,0,1.1,.38,.38,g);cube(-1.15,2.8,0,.4,1.5,.4,h);}
-  // needles of ice
-  else{static const F a[]={.55,.78,.95},b[]={.75,.92,1};cone(-1,6,.9,0,5,a);cone(-1,3.8,.8,0,5,b);FOR(i,2){F s=i?1:-1;static F q[3][3];for(int z=0;z<5;z++){F u=z*TAU/5,v=(z+1)*TAU/5,A[]={s*1.1+cos(v)*.5,-1,sin(v)*.5},D[]={s*1.1+cos(u)*.5,-1,sin(u)*.5},E[]={s*1.7,i?2.6:1.9,0};tri(A,D,E,b);}}}}
-static void win(F y,F w,F d,const F*k){cube(0,y,0,w,1.5,d,k);}
-static f32 MI[720][4],ME_[60][2];
+  }
+static f32 MI[720][4],ME_[200][2];

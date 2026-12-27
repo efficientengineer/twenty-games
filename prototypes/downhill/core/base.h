@@ -26,6 +26,6 @@ void*memset(void*d,int c,unsigned long n){__builtin_memset(d,c,n);return d;}
 void*memcpy(void*d,const void*s,unsigned long n){__builtin_memcpy(d,s,n);return d;}
 void*memmove(void*d,const void*s,unsigned long n){__builtin_memmove(d,s,n);return d;}
 // the game's own dice; the page sets the seed
-static long long SEED=1;static F rnd(void){SEED=SEED*48271%2147483647;return SEED/2147483647.;}
+static long long SEED=1;static __attribute__((noinline)) F rnd(void){SEED=SEED*48271%2147483647;return SEED/2147483647.;}
 EX(seed)void seed(int s){SEED=s>0?s:1;}
 static void norm(F*v){F l=hyp3(v[0],v[1],v[2]);if(!l)l=1;FOR(i,3)v[i]/=l;}
