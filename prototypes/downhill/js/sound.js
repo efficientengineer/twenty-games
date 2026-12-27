@@ -37,8 +37,8 @@ const [audio,thud,SFX]=(()=>{
     set(X.wf.frequency,280+l*17+(air?250:0),.12);set(X.wg.gain,(.02+q*q*.2)*(air?1.35:1),.12);
     let d=Math.atan2(v[0],v[2])-P.a;d=Math.abs(sin(d));const e=Math.min(1,Math.abs(P.lean||0)*.55+d*1.8+(P.press?.25:0));
     const sp=C.sport(CO_),[f0,f1,g0]=[[650,26,.05],[950,34,.13],[330,14,.12],[240,10,.06],[2300,40,.05]][sp];set(X.cf.frequency,f0+l*f1+e*1500);set(X.cg.gain,air||rail||P.fall>0?0:q*(g0+e*.2),air?.012:.05);
-    // the engine: two tones that climb through the gears, louder and higher with the wheels off the ground
-    if(sp===3){if(!X.eg){X.eg=G(0,SND.fx);X.ef=c.createBiquadFilter();X.ef.type='lowpass';X.ef.connect(X.eg);X.eo=[['sawtooth',1],['square',.5]].map(([t,k])=>{const o=c.createOscillator();o.type=t;o.start();o.connect(G(.5,X.ef));o.k=k;return o})}const u=l/11,z=air?1.25:.62+.5*(u%1);for(const o of X.eo)set(o.frequency,(52+l*1.5)*z*o.k*2,air?.12:.05);set(X.ef.frequency,420+l*22+(air?700:0));set(X.eg.gain,P.fall>0?.03:.075,.08)}else if(X.eg)set(X.eg.gain,0,.05);
+    // the engine: two tones at the revs the ride gives, up through the gears and free in the air; the gas opens it
+    if(sp===3){if(!X.eg){X.eg=G(0,SND.fx);X.ef=c.createBiquadFilter();X.ef.type='lowpass';X.ef.connect(X.eg);X.eo=[['sawtooth',1],['square',.5]].map(([t,k])=>{const o=c.createOscillator();o.type=t;o.start();o.connect(G(.5,X.ef));o.k=k;return o})}const r=SN[9],y=SN[10];for(const o of X.eo)set(o.frequency,(24+72*r)*o.k*2,.035);set(X.ef.frequency,300+500*r+900*y*r,.04);set(X.eg.gain,P.fall>0?.03:.05+.045*y,.05)}else if(X.eg)set(X.eg.gain,0,.05);
     if(gr){if(P.grind===null||P.grind===0)grind(0);else{set(gr.s.playbackRate,(.82+q*.4)*key());set(gr.g.gain,(gr.k==='log'?.32:.18)*(.55+q*.6))}}};
   const audio=()=>{if(SND){if(c.state!=='running'&&!SITE.busy)c.resume();return}try{c=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});
       const lim=c.createDynamicsCompressor(),post=G(.84,c.destination);lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.14;lim.connect(post);

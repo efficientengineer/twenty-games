@@ -34,10 +34,11 @@ static F bRoll,bYaw;
 static void bx(F x,F y,F z,F a,F b,F c,const F*col,int me){memcpy(M_,Bm,sizeof M_);shift(M_,x,y,z);FOR(i,3){M_[i]*=a;M_[4+i]*=b;M_[8+i]*=c;}boxM(M_,col,me);}
 static void bar(F x,F y,F z,F a,F b,F c,F w,const F*col,int me){F p[3],q[3];ap(Bm,a,b,c,p);ap(Bm,x,y,z,q);bone(p,q,w,w,0,col,me,Bm[8],Bm[9],Bm[10]);}
 static void wheel(F x,F y,F z,F d,F w,const F*c){memcpy(M_,Bm,sizeof M_);shift(M_,x,y,z);turn(M_,0,PI/2);FOR(i,3){M_[i]*=d;M_[4+i]*=w;M_[8+i]*=d;}boxM(M_,c,4);}
+// the dirt bike is in sports/moto_rid.h; mFt: a foot off its peg
+static void mGear(void);static F mFt[2][3];
 // what he rides, in place of the snowboard
 static void gear(int sp){static const F TY_[]={.05,.05,.06,1},GY[]={.42,.44,.50,1},ST[]={.82,.86,.92,1};
-  if(sp==MOTO){FOR(i,2){F x=i?.72:-.66;wheel(x,.34,0,.68,.13,TY_);wheel(x,.34,0,.36,.15,GY);}bx(.10,.86,0,.52,.26,.24,BD,1);bx(.34,.72,0,.34,.34,.34,BD,1);bx(-.36,.93,0,.78,.10,.21,BK,1);bx(.04,.50,0,.40,.38,.26,GY,1);bx(.70,.78,0,.56,.04,.17,BD,0);bx(-.86,.95,0,.36,.05,.17,BD,0);bx(.53,1.02,0,.05,.24,.24,WH,0);
-    FOR(e,2){F z=e?.09:-.09;bar(.46,1.02,z,.72,.34,z,.055,ST,2);bar(-.05,.44,z,-.66,.34,z,.06,GY,2);}bar(.42,1.12,-.38,.42,1.12,.38,.035,BK,2);bar(.10,.36,.16,-.62,.62,.16,.08,ST,2);bx(-.05,.38,0,.07,.04,.52,GY,0);return;}
+  if(sp==MOTO){mGear();return;}
   if(sp==SURF){memcpy(M_,Bm,sizeof M_);FOR(i,3){M_[i]*=1.75;M_[4+i]*=1.5;M_[8+i]*=1.22;}F c[]={1,.97,.92,2.13};boxM(M_,c,3);bx(0,.034,-.1,.05,.012,1.6,BD,0);FOR(e,3)bx((e-1)*.13,-.10,.72+(e==1)*.10,.02,.16,.14,BD,0);return;}
   if(sp==SKATEB){memcpy(M_,Bm,sizeof M_);turn(M_,1,bYaw);turn(M_,2,bRoll);M4 k;memcpy(k,Bm,sizeof k);memcpy(Bm,M_,sizeof Bm);shift(M_,0,.05,0);FOR(i,3){M_[i]*=.78;M_[4+i]*=.9;M_[8+i]*=.60;}boxM(M_,BD,3);bx(0,.075,0,.20,.006,.80,BK,0);FOR(e,2){F z=e?.27:-.27;bx(0,.01,z,.20,.03,.05,ST,0);FOR(q,2){memcpy(M_,Bm,sizeof M_);shift(M_,q?.10:-.10,-.01,z);turn(M_,2,PI/2);FOR(i,3){M_[i]*=.075;M_[4+i]*=.05;M_[8+i]*=.075;}boxM(M_,WH,4);}}memcpy(Bm,k,sizeof Bm);return;}
   if(sp==SNOWB)boxM(Bm,BD,3);}
@@ -73,7 +74,7 @@ static void riderDraw(const F*BM,F now,const Player*me){Player p;if(run)p=*me;el
   FOR(i,3)nk[i]=hip[i]+up[i]*.50;F ty=S_[TY];sh[0]=-sin(ty);sh[1]=0;sh[2]=-cos(ty);F q=sh[0]*up[0]+sh[2]*up[2];FOR(i,3)sh[i]-=q*up[i];norm(sh);
   // legs
   F gw_=S_[GW],stp=!air&&!gr&&!p.fall?sin(t*(5+l*.06))*.24*(1-ss(24,44,l)*.7)*(1-mn(1,p.ch*3)):0;int g0=grabI<0?0:grabI;const F*LG=sp==SURF?SK:DN;
-  for(int e=-1;e<2;e+=2){F fz=sp==SKATEB?.21:.29,q[3]={0,.115,e*fz};if(bk){q[0]=-.05;q[1]=.44;q[2]=e*.2;const F*f=BT[g0].f[e>0];FOR(i,3)q[i]=lerp(q[i],f[i],gw_);}else if(fw_){q[0]=e*stp;q[1]=.115+mx(0,e*stp)*.3;q[2]=e*(.17+fabs(p.lean)*.05);if(air&&gi==4)q[0]=.45;}if(sp==SKATEB&&gi>=0)q[1]=.36;
+  for(int e=-1;e<2;e+=2){F fz=sp==SKATEB?.21:.29,q[3]={0,.115,e*fz};if(bk){q[0]=-.05;q[1]=.44;q[2]=e*.2;const F*f=BT[g0].f[e>0];FOR(i,3)q[i]=lerp(q[i]+mFt[e>0][i],f[i],gw_);}else if(fw_){q[0]=e*stp;q[1]=.115+mx(0,e*stp)*.3;q[2]=e*(.17+fabs(p.lean)*.05);if(air&&gi==4)q[0]=.45;}if(sp==SKATEB&&gi>=0)q[1]=.36;
     ap(Bm,q[0],q[1],q[2],f1);o1[0]=hip[0];o1[1]=hip[1]-.03;o1[2]=hip[2]+e*.10;joint(o1,f1,.40,.40,1,.12,e*(fw_?.16:.42));bone(o1,kn,.225,.225,.05,DN,2,1,0,0);bone(kn,f1,sp==SURF?.15:.185,sp==SURF?.15:.185,.02,LG,2,1,0,0);
     memcpy(M_,Bm,sizeof M_);FOR(i,3)M_[12+i]=f1[i];shift(M_,.03,-.03,0);if(!fw_)turn(M_,1,-e*.22);M4 ft;memcpy(ft,M_,sizeof ft);FOR(i,3){M_[i]*=.33;M_[4+i]*=.17;M_[8+i]*=.17;}boxM(M_,sp==SURF?SK:bk?BK:WH,1);if(sp==BLADES){static const F S0[]={.80,.88,.98,1};memcpy(M_,ft,sizeof M_);shift(M_,.02,-.12,0);FOR(i,3){M_[i]*=.40;M_[4+i]*=.09;M_[8+i]*=.035;}boxM(M_,S0,0);}}
   // body
@@ -81,6 +82,7 @@ static void riderDraw(const F*BM,F now,const Player*me){Player p;if(run)p=*me;el
   FOR(i,3){o1[i]=hip[i]+up[i]*.215;o2[i]=hip[i]+up[i]*.115;}bone(o1,o2,.325,.455,0,CK,1,fx,fy,fz);
   // arms
   F gw=S_[GW];int gg=grabI<0?0:grabI;for(int e=-1;e<2;e+=2){int fr=e<0,o=fr?AX:BXX;FOR(i,3)s1[i]=nk[i]-up[i]*.07+sh[i]*(fr?.215:-.215);h1[0]=S_[o];h1[1]=S_[o+1]+S_[LIFT]*.4+sqz*.7;h1[2]=S_[o+2];if(!bk&&gw>.01&&(fw_?gg==4||(gg==1||gg==2)==fr:GR[gg].f==fr)){if(fw_)ap(Bm,.12,.04,fr?-.2:.2,g);else ap(Bm,GR[gg].x*(sp==SURF?1.6:1),.02,GR[gg].z,g);FOR(i,3)h1[i]+=(g[i]-h1[i])*gw;}
+    if(bk){ap(Bm,h1[0],h1[1],h1[2],g);FOR(i,3)h1[i]=g[i];}
     joint(s1,h1,.285,.285,-.55,-.35,e*.75);bone(s1,kn,.165,.165,.06,OR,2,1,.1,0);bone(kn,h1,.150,.150,.03,sp==SURF?SK:CS,2,1,.1,0);FOR(i,3){o1[i]=h1[i]+(h1[i]-kn[i])*.28;o2[i]=h1[i]-(h1[i]-kn[i])*.12;}bone(o1,o2,.145,.125,.02,YE,1,1,.1,0);}
   // head: looks where the ride goes
   F Y=yaw+S_[RW]+(fw_?PI/2:0),want=atan2(cos(Y),sin(Y));if(air&&fabs(rsp)>.2&&!fw_)want=rsp>0?1.3:.2;if(!run)want=fw_?0:.5;want=clamp(want,-1.35,1.45);look+=(want-look)*(1-exp(-11*dt));fw[0]=cos(look);fw[1]=.03-tb*.10;fw[2]=-sin(look);hd[0]=up[0]*.45;hd[1]=.55+up[1]*.45;hd[2]=up[2]*.45;norm(hd);

@@ -41,7 +41,8 @@ static F at(F s,F o){return mid(s)+o;}
 static F PF[56][2],PM0[56];static int NPF;static void knot(F s,F y){if(NPF<56&&(!NPF||s>PF[NPF-1][0]+18)){PF[NPF][0]=s;PF[NPF++][1]=y+CR->hill*sin(TAU*2*s/LOOP);}}
 static F pfX(int i){return PF[imod(i,NPF)][0]+(i<0?-1:i/NPF)*LOOP;}static F pfY(int i){return PF[imod(i,NPF)][1];}static F pfD(int i){return(pfY(i+1)-pfY(i))/(pfX(i+1)-pfX(i));}
 static F prof(F s){s=md(s,LOOP);int i=NPF-1;while(pfX(i)>s)i--;F h=pfX(i+1)-pfX(i),t=(s-pfX(i))/h,q=t*t,c=q*t;return pfY(i)*(2*c-3*q+1)+pfY(i+1)*(3*q-2*c)+h*(PM0[i]*(c-2*q+t)+PM0[(i+1)%NPF]*(c-q));}
-static F bil(const f32*A,F x,F s){F f=clamp((x+HW)/C_,0,W-1.001),g=md(s,LOOP)/C_;int i=(int)f,j=((int)g)%R;F u=f-i,v=g-(int)g;int a=j*W+i,b=(j+1)%R*W+i;return(A[a]*(1-u)+A[a+1]*u)*(1-v)+(A[b]*(1-u)+A[b+1]*u)*v;}
+static F mBil(F x,F s);
+static F bil(const f32*A,F x,F s){if(THM==T_DIRT)return mBil(x,s);F f=clamp((x+HW)/C_,0,W-1.001),g=md(s,LOOP)/C_;int i=(int)f,j=((int)g)%R;F u=f-i,v=g-(int)g;int a=j*W+i,b=(j+1)%R*W+i;return(A[a]*(1-u)+A[a+1]*u)*(1-v)+(A[b]*(1-u)+A[b+1]*u)*v;}
 // ---- stamps: every feature is a small shape added to the map. PUT runs its body over the points near x,s: k the point, u and v metres from the middle
 #define PUT(X0,S0,RX,RS) {F x_=X0,s_=S0,rx_=RX,rs_=RS;int i0=(int)mx(0,ceil((x_-rx_+HW)/C_)),i1=(int)mn(W-1,floor((x_+rx_+HW)/C_)),j0=(int)ceil((s_-rs_)/C_),j1=(int)floor((s_+rs_)/C_);for(int j=j0;j<=j1;j++)for(int i=i0;i<=i1;i++){int k=imod(j,R)*W+i;F u=i*C_-HW-x_,v=j*C_-s_;
 #define END_ }}

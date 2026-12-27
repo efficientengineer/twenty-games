@@ -42,7 +42,7 @@ static void bigs(void){int c=0;F gap=THM==T_CITY?13:THM==T_SNOW?170:THM==T_ICE?7
   // in the order of s
   for(int i=1;i<c;i++){f32 v[4];memcpy(v,MI[i],16);int j=i;while(j&&MI[j-1][1]>v[1]){memcpy(MI[j],MI[j-1],16);j--;}memcpy(MI[j],v,16);}many(&BG_,V_BG,B_BG,B_BGI,-1,c);}
 // what a course brings with it: its heights and slopes, what stands on it, its rails
-static void courseMesh(void){trow(0,0,W,0,R,B);for(int j0=0;j0<R;j0+=256){FOR(y,256){int j=j0+y,a=j*W,u=imod(j-1,R)*W,d=imod(j+1,R)*W;FOR(i,W){int l=i?i-1:0,r=i<W-1?i+1:i,k=(y*W+i)*4;NX_[k]=hf((B[a+r]-B[a+l])/((r-l)*C_));NX_[k+1]=hf((B[d+i]-B[u+i])/(2*C_));NX_[k+2]=0;NX_[k+3]=hf(rq(a+i));}}trow(1,1,W,j0,256,NX_);}bounds();
+static void courseMesh(void){if(THM==T_DIRT)TR_.c=BG_.c=FL_.c=LF_.c=0;else{trow(0,0,W,0,R,B);for(int j0=0;j0<R;j0+=256){FOR(y,256){int j=j0+y,a=j*W,u=imod(j-1,R)*W,d=imod(j+1,R)*W;FOR(i,W){int l=i?i-1:0,r=i<W-1?i+1:i,k=(y*W+i)*4;NX_[k]=hf((B[a+r]-B[a+l])/((r-l)*C_));NX_[k+1]=hf((B[d+i]-B[u+i])/(2*C_));NX_[k+2]=0;NX_[k+3]=hf(rq(a+i));}}trow(1,1,W,j0,256,NX_);}bounds();
   propMesh();
   FOR(i,nTree){MI[i][0]=trees[i].x;MI[i][1]=trees[i].s;MI[i][2]=trees[i].y-.3;MI[i][3]=trees[i].k;}many(&TR_,V_TR,B_TR,B_TRI,-1,nTree);
   bigs();
@@ -51,7 +51,7 @@ static void courseMesh(void){trow(0,0,W,0,R,B);for(int j0=0;j0<R;j0+=256){FOR(y,
   for(F s=12;s<LOOP;s+=THM==T_SEA?60:30)for(int e=-1;e<2;e+=2){if(chasm(s)>=0)continue;F x=mid(s)+e*(half(s)-1);MI[c][0]=x;MI[c][1]=s;MI[c][2]=bil(B,x,s);MI[c++][3]=1;}many(&FL_,V_FL,B_FL,B_FLI,-1,c);
   // a chair lift
   if(THM!=T_SNOW)LF_.c=0;else{sN=0;F L=LOOP/27;cube(0,3,0,.55,18,.55,lb);cube(0,11.8,0,5.4,.45,.5,ko);for(F x=-2.5;x<3;x+=5){FOR(i,7)cube(x,11.6,-L*(i+.5)/7,.11,.11,L/7,lb);FOR(i,3){F z=-L*(i+(x>0?.3:.7))/3;cube(x,10.7,z,.09,1.8,.09,lb);cube(x,9.4,z,1.7,.16,.7,ly);cube(x,9.9,z+.35,1.7,.9,.12,ly);}}
-  FOR(i,27){F s=i*L+56,x=mid(s)+halfB(s)+7;MI[i][0]=x;MI[i][1]=s;MI[i][2]=bil(B,x,s);MI[i][3]=1;}FOR(i,27){int j=(i+1)%27;ME_[i][0]=(MI[j][0]-MI[i][0])/L;ME_[i][1]=(MI[j][2]-MI[i][2]-SL*L)/L;}many(&LF_,V_LF,B_LF,B_LFI,B_LFE,27);}
+  FOR(i,27){F s=i*L+56,x=mid(s)+halfB(s)+7;MI[i][0]=x;MI[i][1]=s;MI[i][2]=bil(B,x,s);MI[i][3]=1;}FOR(i,27){int j=(i+1)%27;ME_[i][0]=(MI[j][0]-MI[i][0])/L;ME_[i][1]=(MI[j][2]-MI[i][2]-SL*L)/L;}many(&LF_,V_LF,B_LF,B_LFI,B_LFE,27);}}
   // their posts, and the letters
   nBP=0;FOR(z,nRL){Rail*r=RL+z;FOR(i,r->n+1)if(i%2==0||i==r->n){F*p=RP[r->p0+i],*a=RP[r->p0+(i?i-1:0)],*b=RP[r->p0+(i<r->n?i+1:i)],g=bil(B,p[0],p[1]),e=RLR[r->kind];int lg=r->kind==LOG;F h=p[2]-(lg?e*1.6:e)-g+.3;if(lg&&h<.35)continue;bpc(p[0],p[1],g-.3+h/2,lg,lg?.3:.1,h,lg?.3:.1,atan2(b[0]-a[0],b[1]-a[1]),0,0);}}
   static const F LT_[][6]={{0,0,1.05,1.5,.4,0},{0,0,0,1.5,.4,0},{0,0,-1.05,1.5,.4,0},{0,-.55,.52,.4,1.3,0},{0,.55,-.52,.4,1.3,0},{1,-.55,0,.42,2.5,0},{1,.12,.55,.4,1.65,-.78},{1,.12,-.55,.4,1.65,.78},{2,-.4,0,.42,2.6,-.3},{2,.4,0,.42,2.6,.3},{2,0,-.35,.9,.36,0}};
