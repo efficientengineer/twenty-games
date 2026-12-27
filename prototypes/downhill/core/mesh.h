@@ -9,19 +9,19 @@ static void bounds(void){FOR(j,R/16)FOR(q,8){F a=1e9,b=-1e9;for(int y=0;y<=16;y+
 typedef struct{int v,bi,be,n,c;f32 S[720];}Many;static Many TR_,FL_,LF_,BG_;
 static void many(Many*q,int v,int b,int bi,int be,int c){q->c=0;if(!c)return;int k=0;FOR(i,c)if(MI[i][1]<430){FOR(e,4)MI[c+k][e]=MI[i][e];if(be>=0)FOR(e,2)ME_[c+k][e]=ME_[i][e];k++;}q->v=v;q->bi=bi;q->be=be;q->n=sN/9;q->c=c+k;FOR(i,c+k)q->S[i]=MI[i][1]+(i<c?0:LOOP);
   gdata(b,SC_,sN*4,0);gdata(bi,MI,(c+k)*16,0);if(be>=0)gdata(be,ME_,(c+k)*8,0);vao(v);FOR(i,3)attr(b,i,3,36,i*12,0);attr(bi,3,4,0,0,1);if(be>=0)attr(be,4,2,0,0,1);}
-static int PMat[7];static void pmEnd(int i){PMat[i]=sN/6;}static F pw(F v,F e){return sgn(v)*pow(fabs(v),e);}
+static int PMat[8];static void pmEnd(int i){PMat[i]=sN/6;}static F pw(F v,F e){return sgn(v)*pow(fabs(v),e);}
 static void lathe(int n,int rows,int kind){static const F L[6][4]={{-.55,.001,-1,.1},{-.52,.25,-.8,.6},{-.42,.37,-.1,1},{.40,.5,.05,1},{.51,.36,.75,.7},{.55,.001,1,.1}};static const u8 Z[6][2]={{0,0},{1,1},{1,0},{0,0},{0,1},{1,1}};
-  FOR(j,rows-1)FOR(i,n)FOR(z,6){F a=(F)(i+Z[z][0])/n*TAU,p[3],q[3],x=cos(a),y=sin(a);int J=j+Z[z][1];if(kind){const F*r=L[J];p[0]=x*r[1];p[1]=r[0];p[2]=y*r[1];q[0]=x*r[3];q[1]=r[2];q[2]=y*r[3];}else{F b=(J/8.-.5)*PI*.999,e=.55,c=cos(b),s=sin(b);p[0]=.5*pw(c,e)*pw(x,e);p[1]=.5*pw(s,e);p[2]=.5*pw(c,e)*pw(y,e);q[0]=pw(c,2-e)*pw(x,2-e);q[1]=pw(s,2-e);q[2]=pw(c,2-e)*pw(y,2-e);}nrm3(q);v3p(p[0],p[1],p[2]);v3p(q[0],q[1],q[2]);}}
+  FOR(j,rows-1)FOR(i,n)FOR(z,6){F a=(F)(i+Z[z][0])/n*TAU,p[3],q[3],x=cos(a),y=sin(a);int J=j+Z[z][1];if(kind){const F*r=L[J];p[0]=x*r[1];p[1]=r[0];p[2]=y*r[1];q[0]=x*r[3];q[1]=r[2];q[2]=y*r[3];}else{F b=(J/(rows-1.)-.5)*PI*.999,e=.55,c=cos(b),s=sin(b);p[0]=.5*pw(c,e)*pw(x,e);p[1]=.5*pw(s,e);p[2]=.5*pw(c,e)*pw(y,e);q[0]=pw(c,2-e)*pw(x,2-e);q[1]=pw(s,2-e);q[2]=pw(c,2-e)*pw(y,2-e);}nrm3(q);v3p(p[0],p[1],p[2]);v3p(q[0],q[1],q[2]);}}
 static f32 BP_[420][4],BQ_[420][8];static int nBP,LN[3][2];
 static void bpc(F x,F s,F y,F k,F w,F h,F d,F a,F ox,F oy){if(nBP>=420)return;f32*p=BP_[nBP],*q=BQ_[nBP++];p[0]=x;p[1]=s;p[2]=y;p[3]=k;q[0]=w;q[1]=h;q[2]=d;q[3]=a;q[4]=ox;q[5]=oy;q[6]=q[7]=0;}
 #define HUDQ 900
 static f32 hpA[16][4],hpS[16][4],tp_[44*8];static int hoopIx,tubeIx;
 static void meshes(void){gtex(0,W,R,0);gtex(1,W,R,1);gtex(2,TW,TRH,2);grid(&G1_,V_G1,B_G1,1,-14,96,1);grid(&G2_,V_G2,B_G2,2,96,336,0);
-  // what the rider is made of: 0 box, 1 rounded box, 2 limb, 3 snowboard in metres (nose at -z), 4 round slab, 5 the disc of the shadow
+  // what the rider is made of: 0 box, 1 rounded box, 2 limb, 3 snowboard in metres (nose at -z), 4 round slab, 5 the disc of the shadow, 6 the rounded box again with fewer corners
   sN=0;pmEnd(0);cube(0,0,0,1,1,1,0);pmEnd(1);lathe(16,9,0);pmEnd(2);lathe(9,6,1);pmEnd(3);{F S[17][3];FOR(i,17){F u=i/8.-1,q=fabs(u),e=mx(0,(q-.72)/.28);S[i][0]=u*.82;S[i][1]=.155*(1-.13*(1-q*q))*sqrt(mx(.02,1-e*e*.98));S[i][2]=.13*e*e;}F T=.02;FOR(i,16){F*p=S[i],*q=S[i+1],a[]={-p[1],p[2]+T,p[0]},b[]={p[1],p[2]+T,p[0]},c[]={q[1],q[2]+T,q[0]},d[]={-q[1],q[2]+T,q[0]},e[]={-p[1],p[2]-T,p[0]},f[]={p[1],p[2]-T,p[0]},g[]={q[1],q[2]-T,q[0]},h[]={-q[1],q[2]-T,q[0]};
       tri(a,d,c,0);tri(a,c,b,0);tri(e,f,g,0);tri(e,g,h,0);tri(b,c,g,0);tri(b,g,f,0);tri(a,e,h,0);tri(a,h,d,0);}}pmEnd(4);
   FOR(i,16){F a=i/16.*TAU,b=(i+1)/16.*TAU,p0=cos(a)*.5,p1=sin(a)*.5,q0=cos(b)*.5,q1=sin(b)*.5,A[]={p0,.5,p1},Z[]={q0,.5,q1},Y[]={q0,-.5,q1},D[]={p0,-.5,p1},t0[]={0,.5,0},b0[]={0,-.5,0};tri(t0,Z,A,0);tri(b0,D,Y,0);const F*v[]={A,Z,Y,A,Y,D};static const u8 w[]={0,1,1,0,1,0};FOR(k,6){v3p(v[k][0],v[k][1],v[k][2]);v3p(w[k]?q0*2:p0*2,0,w[k]?q1*2:p1*2);}}pmEnd(5);
-  FOR(i,20)FOR(z,3){F a=(z==1?i+1:i)/20.*TAU,x=z?cos(a):0,y=z?sin(a):0;v3p(x,0,y);v3p(x,0,y);}pmEnd(6);gdata(B_PM,SC_,sN*4,0);gdata(B_PI,0,sizeof PCa,1);vao(V_PM);attr(B_PM,0,3,24,0,0);attr(B_PM,1,3,24,12,0);FOR(i,5)attr(B_PI,2+i,4,80,i*16,1);
+  FOR(i,20)FOR(z,3){F a=(z==1?i+1:i)/20.*TAU,x=z?cos(a):0,y=z?sin(a):0;v3p(x,0,y);v3p(x,0,y);}pmEnd(6);lathe(8,6,0);pmEnd(7);gdata(B_PM,SC_,sN*4,0);gdata(B_PI,0,sizeof PCa,1);vao(V_PM);attr(B_PM,0,3,24,0,0);attr(B_PM,1,3,24,12,0);FOR(i,5)attr(B_PI,2+i,4,80,i*16,1);
   static const f32 Q[]={-1,-1,3,-1,-1,3};gdata(B_QUAD,Q,24,0);vao(V_QUAD);attr(B_QUAD,0,2,0,0,0);gdata(B_PUFF,0,sizeof pp,1);vao(V_PUFF);attr(B_PUFF,0,4,0,0,0);gdata(B_FIRE,0,sizeof tp_,1);vao(V_FIRE);attr(B_FIRE,0,4,0,0,0);
   // rails: one round bar with ends, bent into place by the shader
   sN=iN=0;FOR(cp,2)FOR(z,2)FOR(i,8){F a=(i+.5)/8*TAU;SC_[sN++]=cos(a);SC_[sN++]=sin(a);SC_[sN++]=z;SC_[sN++]=cp;}FOR(i,8){int n=8,j=(i+1)%n,q[]={i,n+i,j,j,n+i,n+j,2*n,2*n+i-1,2*n+i,3*n,3*n+i,3*n+i-1};FOR(z,i>1?12:6)IX[iN++]=q[z];}

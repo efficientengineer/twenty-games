@@ -51,13 +51,13 @@ static void mMove(F dt){F*v=P.v,k=mKap(P.s),m=mx(.3,1-k*P.x),sx=clamp(in.x,-1,1)
   if(M.pq>0){if(!n||P.fall||mLip()>.4){F q=M.pq;M.pq=0;if(!P.fall)mPop(q);}}
   else if(P.ch>0&&!P.fall){F q=clamp(1.2-mLip()/.26,0,1);if(rel){if(P.off<.13){F b=9;FOR(i,nMJ){F e=mWr(MJ[i].s-P.s);if(e>-.5)b=mn(b,e);}M.pop=q>.5;if(b<P.v[2]*.3&&P.off<=0){M.pq=q+.01;P.jp=0;}else mPop(q);}else P.ch=0;}else if(jp&&P.off>=.13&&P.off<.13+dt*1.5){mPop(q*.35);P.ch=0;}else if(jp&&P.air>.2)P.ch=0;}
   int press=P.press;if(press<0)press=P.press=1;F gas=0;
-  if(n&&!P.fall){F N=mn(M.N,G*2.2),mu=(1.32+.03*UP_[2])*(1-.3*M.slip),vt=mn(NITE?17:20.5,mVc(P.s+vf*.1)*.94);int br=sy<-.4&&!tk&&!press;
+  if(n&&!P.fall){F N=mn(M.N,G*2.2),mu=(1.32+.03*UP_[2])*(1-.3*M.slip),vt=mn(NITE?16.2:20.5,mVc(P.s+vf*.1)*.94);int br=sy<-.4&&!tk&&!press;
     // the stick turns it, the rut takes you round half of the bend by itself, and along a straight it runs true. Full gas without a hand on the bars runs wide
     F fd=k*v[2]/m,W_=mn(2.6,(15+UP_[2])/mx(4,l))*(br?1.25:1),fr=sy>.35&&sx*k<.2*fabs(k)?.45:1,yr=fd*.8*fr+(press?sx*.25:sx)*W_;if(fabs(sx)<.1)yr-=P.a*1.1;else if(P.a*sx>.75)yr*=.2;{F o=fabs(P.x)-4.2;if(o>0&&P.a*P.x>-.25*fabs(P.x))yr-=sgn(P.x)*mn(2.4,o*1.2)*fr;}
     F be=l>3?atan2(vl,mx(1,vf)):0;yr+=be*(fabs(be)>.4?6:1.6);M.yr=yr;P.a=clamp(P.a+yr*dt,-1.35,1.35);
     F ay=-clamp(vl*13,-mu*N,mu*N);v[0]+=ay*ca*dt;v[2]-=ay*sa*dt;
     // the engine. Left alone it takes each bend at a speed the flat ground holds; stick up is all of it, and then you need the bank
-    gas=sy>.35?1:clamp((vt-vf)*.45,0,.92);if(press)gas=mx(gas,.5);F pw=((NITE?78:112)+2.6*UP_[0]+(SC.on?14:0)+(bst>0?16:0)),wt=gas*mn(11,pw/mx(vf,2)),gr=mu*N*.8;M.slip+=(clamp((wt-gr)*.35+(gas>.9&&fabs(fd)>.4?.35:0),0,1)-M.slip)*(1-exp(-8*dt));
+    gas=sy>.35?1:clamp((vt-vf)*.45,0,.92);if(press)gas=mx(gas,.5);F pw=((NITE?64:112)+2.6*UP_[0]+(SC.on?14:0)+(bst>0?16:0)),wt=gas*mn(11,pw/mx(vf,2)),gr=mu*N*.8;M.slip+=(clamp((wt-gr)*.35+(gas>.9&&fabs(fd)>.4?.35:0),0,1)-M.slip)*(1-exp(-8*dt));
     F ax=mn(wt,gr)-(.35+.0046*vf*vf*(1-.03*UP_[0]));if(br)ax=-mn(11,mu*N)*mn(1,vf*.5);else if(gas<.02&&vf>vt+.7)ax-=mn(8,(vf-vt)*3);v[2]+=ax*ca*dt;v[0]+=ax*sa*dt;v[1]+=ax*gs*dt*.5;M.om+=(ax*.12+(atan2(gs,1)-M.th)*9)*dt;
     M.om*=exp(-(press?7:5)*dt);if(press)M.om+=((gs+.5+P.bal*.22-M.th)*70-M.om*8)*dt;
     

@@ -2,6 +2,8 @@
 static F mSus[2],mStr;
 static void mBody(const Player*p,const F*q,F rq,F*BM){F r=p==&P?M.roll:p->lean,h=p->a+rq,R0[]={cos(h),0,sin(h)},c=cos(r),s=sin(r);FOR(i,3){F up=i==1;BM[i]=R0[i]*c-up*s;BM[4+i]=up*c+R0[i]*s;BM[12+i]=q[i]+(i==1?.02:0);}BM[8]=-sin(h);BM[9]=0;BM[10]=cos(h);BM[3]=BM[7]=BM[11]=0;BM[15]=1;}
 static void mPose(const void*m,F now){const Player*p=m;int me=p==&P,air=p->air>.08,gr=p->grab>=0;F r=me?M.roll:p->lean,l=hyp(p->v[0],p->v[2]),k=1-exp(-.2),w=air?0:ss(.40,.68,fabs(r)),up=me&&run?p->sy:0;T_[LEAN]=0;
+  // the others are drawn with fewer corners, far off as plain boxes (list 3 is the snowboard's, free here)
+  rLow=me?1:p->s-P.s<28?3:0;
   FOR(i,2)mSus[i]=me?clamp(M.c[i]-MSAG,-.12,.26):air?-.08:.02;mStr=me?clamp(M.yr*.10-r*.1,-.3,.3):0;if(!run||p->fall)w=0;
   if(!air&&!p->press&&!p->fall&&run){F st=ss(2,8,l)*(1-w);// on the pegs, elbows up; sat down and forward in a bend
     T_[HX]=lerp(.02,-.24,st)-.12*mx(0,up)*st-.10*mx(0,-up);T_[HY]=lerp(1.07,1.17,st)-.20*p->ch;T_[TB]=lerp(.42,.86,st)+.16*mx(0,up)+.12*p->ch;T_[HZ]=-r*.12;T_[TR]=r*.55;T_[HY]-=clamp((mSus[0]+mSus[1])*.5,-.05,.16)*.8;}
