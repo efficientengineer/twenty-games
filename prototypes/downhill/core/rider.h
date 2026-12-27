@@ -30,7 +30,7 @@ static const F BK0[]={-.24,1.06,0,.72,0,0,.42,1.12,-.34,.42,1.12,.34,0,0,0,0},BK
  SK0[]={-.08,.74,0,.62,0,0,.30,.72,-.42,.05,.72,.42,0,0,0,0},SKT[]={-.16,.60,0,1.12,0,0,.42,.52,-.24,-.42,.98,.30,0,0,0,0},SKC[]={-.18,.48,0,.95,0,0,.40,.36,-.36,.40,.36,.36,0,0,0,0},SKA_[]={-.04,.74,0,.35,0,0,.12,1.25,-.62,.12,1.25,.62,.22,0,0,0};
 static const struct{F p[16];F f[2][3];}BT[]={{{-.22,1.18,.10,.40,0,0,.42,1.12,-.34,.42,1.12,.34,0,.05,0,-.35},{{.25,1.22,.62},{-.05,.42,.2}}},{{-.30,1.25,-.12,.60,0,0,.42,1.12,-.34,.42,1.12,.34,0,.05,0,.35},{{-.05,.42,-.2},{-1.0,1.25,-.62}}},{{-.62,1.72,0,1.42,0,0,.42,1.14,-.34,.42,1.14,.34,0,.10,0,0},{{-1.42,1.80,-.16},{-1.42,1.80,.16}}},
  {{.10,1.72,0,-.12,0,0,.05,2.75,-.42,.05,2.75,.42,0,.35,0,0},{{.40,1.05,-.26},{.40,1.05,.26}}},{{-.34,1.20,0,.12,0,0,.42,1.14,-.40,.42,1.14,.40,0,.12,0,0},{{.42,1.42,-.05},{.42,1.42,.05}}}};
-static F bRoll,bYaw;
+static F bRoll,bYaw;static int bFlip;
 // ice skates: each foot goes its own way: ahead, up, out, toes out. Set by the pose hook
 static F FT_[2][4];
 static void bx(F x,F y,F z,F a,F b,F c,const F*col,int me){memcpy(M_,Bm,sizeof M_);shift(M_,x,y,z);FOR(i,3){M_[i]*=a;M_[4+i]*=b;M_[8+i]*=c;}boxM(M_,col,me);}
@@ -51,7 +51,7 @@ static void riderDraw(const F*BM,F now,const Player*me){Player p;if(run)p=*me;el
   int st=gr?p.g.style:0,sp=CR->sport,fw_=SP->fwd,bk=sp==MOTO;F yaw=-p.spin+(p.sw?PI:0),face=cos(yaw)>=0?1:-1,fall=p.fall;memset(T_,0,sizeof T_);pose(1,P0);
   if(!fw_){  if(!air&&!gr){pose(ss(24,40,l)*.75,TUCK);F c=p.lean*face,a=fabs(c);T_[HX]-=c*.10;T_[TB]-=c*.22;T_[HY]-=a*.12;T_[TY]+=c*.25;T_[AY]+=a*.16;T_[BY]+=a*.24;T_[BXX]-=c*.2;T_[LEAN]=p.lean*.5;T_[HY]+=.012*sin(t*9)*mn(1,l/20);if(p.ch)pose(ss(0,.5,p.ch)*.98,CH);}
   if(air){pose(1,AIR);T_[AY]+=.10*sin(t*7);T_[BY]+=.10*sin(t*7+2);T_[LEAN]=p.lean*.12;F a=rsp;if(a>.08)pose(ss(.08,.6,a),SPL);if(a<-.08)pose(ss(.08,.6,-a),SPR);F b=fabs(rfp);if(b>.08)pose(ss(.08,.6,b),FLIP_);}
-  if(gi>=0){grabI=gi;if(sp==SKATEB){T_[LIFT]=.34;T_[HY]=.82;T_[TB]=.35;}else{pose(1,GR[gi].p);T_[GW]=1;}T_[BR]*=1+.12*(.5+.5*sin(t*5));}
+  if(gi>=0){grabI=gi;pose(1,GR[gi].p);T_[GW]=1;T_[BR]*=1+.12*(.5+.5*sin(t*5));}
   if(gr){pose(1,GRIND);if(st==1||st==4){T_[RW]=face*-1.35;T_[TY]=.1+.55*face;T_[AX]=.06;T_[BXX]=0;T_[AZ]=-.8;T_[BZ]=.8;if(st==4){T_[BP]=.26*face;T_[HY]-=.06;}}else if(st==2)T_[BP]=-.30*face;else if(st==3)T_[BP]=.30*face;T_[HZ]+=T_[BP]*.5;}
   if(pr&&!air&&!gr){pose(1,PRESS);F e=pr*face;T_[BP]=.42*e;T_[HZ]=.24*e;T_[TR]=-.16*e;T_[LIFT]=0;}
   if(gr||pr){F b=bal,k=gr?face:1;T_[LEAN]=gr?b*.8:b*.2;if(!gr)T_[BP]*=1+b*.5*pr;T_[AY]+=b*.42*k+.10*sin(t*13)*fabs(b);T_[BY]-=b*.42*k-.10*cos(t*13)*fabs(b);T_[HX]+=b*.1;}
@@ -75,7 +75,7 @@ static void riderDraw(const F*BM,F now,const Player*me){Player p;if(run)p=*me;el
   FOR(i,3)nk[i]=hip[i]+up[i]*.50;F ty=S_[TY];sh[0]=-sin(ty);sh[1]=0;sh[2]=-cos(ty);F q=sh[0]*up[0]+sh[2]*up[2];FOR(i,3)sh[i]-=q*up[i];norm(sh);
   // legs
   F gw_=S_[GW],stp=!air&&!gr&&!p.fall?sin(t*(5+l*.06))*.24*(1-ss(24,44,l)*.7)*(1-mn(1,p.ch*3)):0;int g0=grabI<0?0:grabI;const F*LG=sp==SURF?SK:DN;
-  for(int e=-1;e<2;e+=2){F fz=sp==SKATEB?.21:.29,q[3]={0,.115,e*fz};if(bk){q[0]=-.05;q[1]=.44;q[2]=e*.2;const F*f=BT[g0].f[e>0];FOR(i,3)q[i]=lerp(q[i]+mFt[e>0][i],f[i],gw_);}else if(fw_){q[0]=e*stp;q[1]=.115+mx(0,e*stp)*.3;q[2]=e*(.17+fabs(p.lean)*.05);if(air&&gi==4)q[0]=.45;}if(sp==BLADES){FOR(i,3)q[i]+=FT_[e>0][i];q[0]-=e*stp;}if(sp==SKATEB&&gi>=0)q[1]=.36;
+  for(int e=-1;e<2;e+=2){F fz=sp==SKATEB?.21:.29,q[3]={0,.115,e*fz};if(bk){q[0]=-.05;q[1]=.44;q[2]=e*.2;const F*f=BT[g0].f[e>0];FOR(i,3)q[i]=lerp(q[i]+mFt[e>0][i],f[i],gw_);}else if(fw_){q[0]=e*stp;q[1]=.115+mx(0,e*stp)*.3;q[2]=e*(.17+fabs(p.lean)*.05);if(air&&gi==4)q[0]=.45;}if(sp==BLADES){FOR(i,3)q[i]+=FT_[e>0][i];q[0]-=e*stp;}if(sp==SKATEB&&bFlip)q[1]=.36;
     if(S_[FZ]>.01){q[0]=e*.1*S_[FZ];q[2]=lerp(q[2],.98,S_[FZ]);}
     ap(Bm,q[0],q[1],q[2],f1);if(ftW[e>0]>0)FOR(i,3)f1[i]=lerp(f1[i],ftP[e>0][i],ftW[e>0]);o1[0]=hip[0];o1[1]=hip[1]-.03;o1[2]=hip[2]+e*.10;joint(o1,f1,.40,.40,1,.12,e*(fw_?.16:.42));{F tk=sp==BLADES?.29:.225;bone(o1,kn,tk,tk,.05,DN,2,1,0,0);}bone(kn,f1,sp==SURF?.15:.185,sp==SURF?.15:.185,.02,LG,2,1,0,0);
     // hockey: a stocking of the shirt's colour with a white ring

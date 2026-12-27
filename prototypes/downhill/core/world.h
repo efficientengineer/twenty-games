@@ -51,7 +51,7 @@ static struct{int i0,i1,j0,j1;}PB;static __attribute__((noinline))void put4(F x,
 // the paint of a ramp: the numbers go on below 0 outside it, so that its edge comes out straight between the coarse points. 255: nothing painted yet
 static void paint(int k,F v){int q=(int)rnd0((clamp(v,-.6,1)+.6)*150);RQ[k]=RQ[k]==255||q>RQ[k]?q:RQ[k];}
 typedef struct{F x,s,l,w,h,sh;}Ramp;typedef struct{F x,s,k,y;}Tree;typedef struct{F x,a,b,w;int k,edge;}Wall;
-static Ramp ramps[32];static int nRamp;static Tree trees[520];static int nTree;static Wall walls[56];static int nWall;
+static Ramp ramps[64];static int nRamp;static Tree trees[520];static int nTree;static Wall walls[56];static int nWall;
 // o: metres to the side of the middle. s: the lip, always on a grid row so that it stays sharp; sh: the ramp leans to that side as it goes, which points you there
 static F autoSh(F s){return(mid(s+20)-mid(s-20))/40;}
 static void kicker(F s,F o,F l,F h,F w,F sh,F far){int sn=THM==T_SNOW;s=rnd0(s/C_)*C_;F x=at(s,o);ramps[nRamp++]=(Ramp){x,s,l,w,h,sh};
