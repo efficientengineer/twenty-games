@@ -2,7 +2,7 @@
 const MUS=(()=>{
   const DIR='music/',ST=['rhythm','skank','horns','drive','dub','lead'],enc={},q={heat:0,air:0};
   // want: '' silent, 'run' a ska song, 'menu' reggae and dub. seq: the sections of this song, pos: the last one started
-  let M=null,ml=null,want='',gen=0,C=null,N=null,lead=0,live=[],nxt=null,ready=null,busy=0,tm=0,song='',seq=[],pos=0,runs=-1,menus=-1,t0=0,spec=0,combo=0,up=0,lay={},on=true,seen=-1;
+  let M=null,ml=null,want='',gen=0,C=null,N=null,lead=0,live=[],nxt=null,ready=null,busy=0,tm=0,song='',seq=[],pos=0,runs=-1,menus=-1,t0=0,spec=0,combo=0,up=0,wait=0,lay={},on=true,seen=-1;
   try{on=localStorage.getItem('dh-music')!=='0'}catch{}
   const now=()=>C.currentTime,to=(p,v,k=.05,at=0)=>{p.cancelScheduledValues(at||now());p.setTargetAtTime(v,at||now(),k)},snap=x=>Math.round(x*C.sampleRate)/C.sampleRate;
   const get=f=>enc[f]||(enc[f]=fetch(DIR+f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).then(b=>{if(!b)delete enc[f];return b}));
@@ -34,6 +34,8 @@ const MUS=(()=>{
   const tick=()=>{if(!live.length||C.state!=='running')return;const x=now(),c=live[live.length-1],end=c.T+c.len,rem=end-x;layers(x);
     while(live.length>1&&x>live[0].T+live[0].len+1.7)live.shift();
     if(rem>7)return;const i=after(pos);if(!nxt)nxt=seq[i]===c.name?{...c,ok:1}:load(song,seq[i]);
+    // the song is over and so is the run: let the last chord ring, unless a combo is still going
+    if(c.fin||rem<=.9&&want==='run'&&i<=pos&&!combo&&SC.left<4&&(c.fin=1))return;
     if(rem>.9||nxt.ok<1&&rem>.4)return;const o=nxt.ok>0?nxt:c;if(o!==nxt)nxt.drop=1;pos=i;nxt=null;
     // a tab that slept past the line: join the grid where it is now
     if(x+.03>end){let T=end;while(x>T+o.len-1)T+=o.len;live.push(play(o,T,x+.03-T))}else live.push(play(o,snap(end)))};
@@ -57,13 +59,13 @@ const MUS=(()=>{
   const calm=()=>{combo=spec=0;q.heat=q.air=0};
   const step=()=>{if(!live.length)return .0872;const b=M[cur().st].beat;return b>.5?b/8:b/4};
   const api={get on(){return on},get playing(){return live.length>0},set,
-    start(){want='run';runs++;calm();audio();t0=SND?SND.c.currentTime:0;begin()},menu(){if(want==='menu')return;want='menu';menus++;calm();begin()},stop(){want='';halt(.18)},
+    start(){clearTimeout(wait);want='run';runs++;calm();audio();t0=SND?SND.c.currentTime:0;begin()},menu(){if(want==='menu')return;want='menu';menus++;calm();begin()},stop(){want='';halt(.18)},
     toggle(){on=!on;try{localStorage.setItem('dh-music',on?'1':'0')}catch{}if(on){if(want)begin()}else halt(.05);return on},
     // length of a sixteenth, the time of the next one, and the key as a pitch ratio from A, so effects fit the band
     get step(){return step()},grid(){const x=SND?SND.c.currentTime:0;if(!live.length||C.state!=='running')return x;const c=cur(),b=step();return c.T+Math.ceil((x+.004-c.T)/b)*b},
     get tune(){if(!live.length)return 1;const c=cur();return 2**((M[c.st].sec[c.name].key||0)/12)},
     get now(){const c=live.length&&cur();return c?{style:c.st,section:c.name,t:now()-c.T,pos,layers:lay,decoded:new Set([...live,nxt,ready].filter(Boolean).map(o=>o.b)).size,len:c.len,lead}:null}};
-  api.hear=h=>{h('combo',e=>{combo=e&&e.live?e.mult||0:0});h('bank',()=>combo=0);h('bust',()=>combo=0);h('special',e=>{spec=e&&e.on?1:0});h('end',()=>api.menu())};
+  api.hear=h=>{h('combo',e=>{combo=e&&e.live?e.mult||0:0});h('bank',()=>combo=0);h('bust',()=>combo=0);h('special',e=>{spec=e&&e.on?1:0});h('end',()=>{const c=live[live.length-1],left=c&&fam(c.name)==='last'?c.T+c.len-now():9;clearTimeout(wait);wait=setTimeout(()=>api.menu(),left<4?Math.max(0,left)*1000+900:0)})};
   // the first section comes down while the menu is up; a tap beside Play already starts the menu's band
   addEventListener('load',()=>{if(on)man().then(m=>{if(!m)return;const r=songs(true)[0];if(r){const F=M[r].sec[M[r].order[0]];for(const k of ST)if(F[k])get(F[k].f)}})});
   addEventListener('click',e=>{if(!want&&!(e.target&&e.target.id==='go')&&!(typeof run!=='undefined'&&run))api.menu()});

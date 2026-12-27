@@ -6,24 +6,27 @@ import numpy as np,soundfile as sf
 from numba import njit
 from functools import lru_cache
 from scipy.signal import sosfilt,oaconvolve,butter,resample_poly
-from scipy.ndimage import minimum_filter1d,uniform_filter1d
+from scipy.ndimage import minimum_filter1d
 from concurrent.futures import ProcessPoolExecutor
 import instruments as I
 from instruments import SR,bank,tone,hit
 
 TAIL=1.5
-KBPS={'ska':dict(rhythm=80,horns=48,lead=32,drive=60,skank=32),'x':dict(rhythm=80,horns=52,lead=48,drive=44,skank=40,dub=36)}
-GOAL={'ska':-9.5,'reggae':-11.5,'dub':-11.5}        # LUFS of all stems together
+KBPS={'ska':dict(rhythm=66,horns=40,lead=26,drive=44,skank=20),'x':dict(rhythm=56,horns=36,lead=36,drive=36,skank=30,dub=26)}
+GOAL={'ska':-10.7,'reggae':-11.5,'dub':-11.5}        # LUFS of all stems together
 HORN=('trumpet','tenor','trombone')
 PARTS='kick snare rim hatc hato ride crash tom perc bass gclean gdist glead organ piano trumpet tenor trombone melodica gang'.split()
 db=lambda x:10**(x/20)
 # loudness of each part while it plays, relative to each other (LUFS); pan -1..1
-LEV={'ska':dict(drums=-15.5,over=-24,bass=-17.5,gclean=-19.5,gdist=-12.5,glead=-14,organ=-27,piano=-27,trumpet=-20.5,tenor=-22,trombone=-22,melodica=-22,gang=-19),
+LEV={'ska':dict(drums=-14.3,over=-24,bass=-17.5,gclean=-19.5,gdist=-12.5,glead=-14,organ=-27,piano=-27,trumpet=-20.5,tenor=-22,trombone=-22,melodica=-22,gang=-19),
  'reggae':dict(drums=-19,over=-27,bass=-16.5,gclean=-22.5,gdist=-20,glead=-21,organ=-24.5,piano=-28,trumpet=-23.5,tenor=-24,trombone=-23.5,melodica=-22),
  'dub':dict(drums=-18,over=-27,bass=-15.5,gclean=-23.5,gdist=-20,glead=-22,organ=-26,piano=-30,trumpet=-25,tenor=-25,trombone=-24.5,melodica=-21)}
 PAN=dict(gclean=-.38,organ=.35,piano=.2,trumpet=.12,tenor=-.42,trombone=.45,melodica=.0)
 
 # ---------------------------------------------------------------- tools
+def uniform_filter1d(x,w):
+    """running mean by a running sum (scipy's crawls on almost silent tails)"""
+    c=np.cumsum(np.concatenate([np.zeros(1),np.pad(np.asarray(x,np.float64),(w//2,w-1-w//2),'edge')]));return np.maximum(0,(c[w:]-c[:-w])/w)
 def eq(x,*bands):
     """bands: (kind,Hz,dB,Q) with kind hp lp pk ls hs"""
     s=[]
@@ -51,7 +54,7 @@ def comp(x,sec,thr,ratio,at=.01,rl=.12,knee=6,up=0,mix=1):
     its last second runs first, so the state on beat one is the one a repeat would have"""
     m=np.abs(x).max(1) if x.ndim>1 else np.abs(x)
     p=np.sqrt(uniform_filter1d((m*m).astype(np.float64),int(.003*SR))+1e-12);k=20*np.log10(p)
-    pre=int(1.2*SR);kk=np.concatenate([k[sec-pre:sec],k])
+    pre=min(sec,int(1.2*SR));kk=np.concatenate([k[sec-pre:sec],k])
     g=_gain(kk,thr,ratio,np.exp(-1/at/SR),np.exp(-1/rl/SR),knee)[pre:]
     y=x*(10**((g+up)/20))[:,None] if x.ndim>1 else x*10**((g+up)/20)
     return ((1-mix)*x+mix*y).astype(np.float32)
@@ -82,6 +85,7 @@ def blocks(x):
     return np.convolve(c,np.ones(4),'valid')/(4*h)
 def loudref(x):
     """what to divide by so a held note sits near -18 dB"""
+    if x.ndim>1:x=np.sqrt((x*x).mean(1))
     p=np.sqrt(np.maximum(uniform_filter1d((x*x).astype(np.float64),int(.1*SR)),0));p=p[p>p.max()*.1];return float(np.median(p))/db(-18)
 def lufs(xs):
     """integrated loudness over a list of pieces"""
@@ -435,7 +439,7 @@ def sect(J):
 def over(k):return k in('d_crash','d_perc')
 def mixs(J):
     """second pass: levels, buses, space -> the stems before the final limiter"""
-    st,i,tmp,g,sec,bpm=J;D=dict(np.load(f'{tmp}/{i}.npz'));L=LEV[st];ska=st=='ska';n=len(next(iter(D.values())));sp=60/bpm
+    st,i,tmp,g,sec,bpm,S_=J;D=dict(np.load(f'{tmp}/{i}.npz'));L=LEV[st];ska=st=='ska';n=len(next(iter(D.values())));sp=60/bpm
     D={k:v*g[k] for k,v in D.items()};Z=lambda:np.zeros((n,2),np.float32);S={}
     # rhythm
     r=Z();dr=Z();gd=Z();ov=Z()
@@ -506,31 +510,48 @@ def mixs(J):
         if 'gdist' in D:o+=D['gdist']
         S['dub']=o*(1 if dub else 1.25)
     S={k:v for k,v in S.items() if np.abs(v).max()>1e-4}
-    if ska:S={k:eq(v,('ls',85,1.5,.7),('pk',900,-2.5,.6),('hs',6500,3,.7)) for k,v in S.items()}        # the same tilt on every file: weight and air, less honk
+    if ska:S={k:eq(v,('ls',160,3,.7),('pk',3200,-2 if k=='rhythm' else 0 if k=='skank' else -4,.6),('ls',85,1.5,.7),('pk',900,-1,.7),('pk',2000,-3.5,.6),('hs',6500,3.5,.7)) for k,v in S.items()}        # the same tilt on every file: weight and air, less honk
     # the singer's fader: whoever has the tune sits about level with everyone else together
+    nm=S_[i]['name']
+    if ska and 'drive' in S and 'rhythm' in S:                 # the wall stands as tall as the drums where it plays in full
+        a=blocks(S['drive']);r_=blocks(S['rhythm']);on=a>a.max()*.1;S['drive']=S['drive']*db(float(np.clip((.3 if 'chorus' in nm or nm in('last','intro') else -1)-10*np.log10(a[on].mean()/max(r_[on].mean(),1e-9)),-4,5)))
     act=lambda k:(lambda a:(a>max(a.max()*.05,1e-5)).mean())(blocks(D['glead'] if k=='lead' else S[k])) if k in S else 0
-    w=None if not ska else 'lead' if act('lead')>max(.25,.75*act('horns')) else 'horns' if act('horns')>.5 else None
+    w=None if not ska else 'lead' if act('lead')>max(.25,.75*act('horns')) else 'horns' if act('horns')>.3 else None
+    if w=='lead' and act('horns')>.3 and ('chorus' in nm or nm in('intro','last')) and len(S)>2:      # brass and guitar sing it together, brass in front
+        a=[blocks(S[k]) for k in('horns','lead')];r_=blocks(sum(v for k,v in S.items() if k not in('horns','lead')));on=(a[0]>a[0].max()*.05)&(a[1]>a[1].max()*.05)
+        if on.mean()>.15:
+            for k,x,t in zip(('horns','lead'),a,(-2.4,-4.4)):S[k]=(S[k]*db(float(np.clip(t-10*np.log10(x[on].mean()/max(r_[on].mean(),1e-9)),-6,7)))).astype(np.float32)
+            w=None
+    if nm=='solo' and 'lead' in S and act('horns')>.15:          # they take turns: each is level with the band while it plays
+        for k in('horns','lead'):
+            a=blocks(S[k]);r_=blocks(sum(v for q,v in S.items() if q not in('horns','lead')));on=a>a.max()*.08;S[k]=(S[k]*db(float(np.clip(-1.2-10*np.log10(a[on].mean()/max(r_[on].mean(),1e-9)),-4,7)))).astype(np.float32)
+        w=None
+    if ska and 'skank' in S:S['skank']=S['skank']*db(4 if 'verse' in nm else 6 if 'pre' in nm else 2 if nm in('solo','bridge') else 0)      # the chop makes it ska: out in front wherever the wall is not
     if w and len(S)>1:
         a=blocks(S[w]);r_=blocks(sum(v for k,v in S.items() if k!=w));on=a>a.max()*.05
-        S[w]=(S[w]*db(np.clip((-1. if w=='lead' else -1.5)-10*np.log10(a[on].mean()/max(r_[on].mean(),1e-9)),-5,5))).astype(np.float32)
+        S[w]=(S[w]*db(np.clip((-2.3 if 'drive' in S else -1.5)-10*np.log10(a[on].mean()/max(r_[on].mean(),1e-9)),-5,5))).astype(np.float32)
+    if ska and ('verse' in nm or nm in('bridge','count')):S={k:v*db(2 if nm=='count' else -1.5) for k,v in S.items()}
     for k in MONO.get(st,()):
         if k in S:S[k]=np.repeat(S[k].mean(1,keepdims=True),2,1)*1.12
     np.savez(f'{tmp}/m{i}.npz',**S);np.savez(f'{tmp}/p{i}.npz',**{k:tpeak(v) for k,v in S.items()});return blocks(sum(S.values()))
-CEIL=dict(rhythm=.64,skank=.3,horns=.36,lead=.36,drive=.36,dub=.32)
+CEIL=dict(rhythm=.64,skank=.36,horns=.36,lead=.36,drive=.36,dub=.32)
 MONO={'ska':('lead','skank')}          # a phone holds these decoded: 8 MB per long stereo stem
 def clip(x,c):
     """soft clip, straight up to two thirds of c, done at four times the rate"""
     u=resample_poly(x,4,1,axis=0)/c;a=np.abs(u);return (resample_poly(np.where(a<.66,u,np.sign(u)*(.66+.34*np.tanh((a-.66)/.34))),1,4,axis=0)[:len(x)]*c).astype(np.float32)
 def lim(J):
-    tmp,i,G,C=J;d=np.load(f'{tmp}/m{i}.npz');pk=np.load(f'{tmp}/p{i}.npz');o={};gr={}
+    tmp,i,G,C,before=J;d=np.load(f'{tmp}/m{i}.npz');pk=np.load(f'{tmp}/p{i}.npz');o={};gr={}
     for k in d.files:y=clip(d[k]*G,CEIL[k]*C) if float(pk[k].max())*G>CEIL[k]*.66 else d[k]*G;o[k],gr[k],_=limit(y,CEIL[k]*C,tpeak(y))
     # the few places where all stems peak together: a dip of a few ms, written into each file, so it is the same whether or not the others play
-    s=sum(o.values());m=tpeak(s);w=m[-int(TAIL*SR)-2000:].copy();m[:len(w)]+=w          # the ring-out of a repeat lands on the start
-    s,gr['sum'],g=limit(s,db(-1.7 if 'drive' in d.files or len(d.files)<3 else -2.7),m,rel=.045);o={k:v*g for k,v in o.items()};np.savez(f'{tmp}/f{i}.npz',**o);return i,blocks(s),float(tpeak(s).max()),gr
+    s=sum(o.values());m=tpeak(s);T=int(TAIL*SR)+2000;w=m[-T:].copy()
+    for q in before:                                        # what still rings from the section before lands on the start
+        e=np.load(f'{tmp}/m{q}.npz');w=np.maximum(w,tpeak(sum(np.clip(e[k][-T:]*G,-CEIL[k],CEIL[k]) for k in e.files))) if e.files else w
+    m[:T]+=w
+    s,gr['sum'],g=limit(s,db(-2.1 if 'drive' in d.files or len(d.files)<3 else -2.7),m,rel=.045);gr['over 3 dB, % of time']=-100*float((g<db(-3)).mean());o={k:v*g for k,v in o.items()};np.savez(f'{tmp}/f{i}.npz',**o);return i,blocks(s),float(tpeak(s).max()),gr
 
 def main():
     a=argparse.ArgumentParser();a.add_argument('score');a.add_argument('out');a.add_argument('--wav',action='store_true');a.add_argument('--kbps',type=float,default=1,help='size factor, 1 = about 50 kbit/s per stem on average')
-    a.add_argument('--procs',type=int,default=3);a=a.parse_args();t0=time.time()
+    a.add_argument('--split',action='store_true',help='ska: five files per section instead of two');a.add_argument('--procs',type=int,default=3);a=a.parse_args();t0=time.time()
     S=json.load(open(a.score));st=S['style'];song=S.get('name') or os.path.splitext(os.path.basename(a.score))[0];os.makedirs(a.out,exist_ok=True);L=LEV[st];N=len(S['sections']);sp=60/S['bpm']
     with tempfile.TemporaryDirectory() as tmp,ProcessPoolExecutor(a.procs) as ex:
         M=dict(ex.map(sect,[(S,i,tmp) for i in range(N)]))
@@ -548,24 +569,29 @@ def main():
         b=np.concatenate(bl);b=b[b>1e-7];d=db(L['drums']+.691-10*np.log10(b[b>b.mean()*.1].mean()))
         for k in g:
             if k.startswith('d_') or k=='s_snare':g[k]=d
-        U=list(ex.map(mixs,[(st,i,tmp,g,M[i]['sec'],S['bpm']) for i in range(N)]))
+        U=list(ex.map(mixs,[(st,i,tmp,g,M[i]['sec'],S['bpm'],S['sections']) for i in range(N)]))
         LU=lambda b:(lambda b:-.691+10*np.log10(b[b>b.mean()*.1].mean()))((lambda b:b[b>1e-7])(np.concatenate(b)))
+        nms=[s['name'] for s in S['sections']];od=[nms.index(x) for x in S.get('order',[])];bef=[sorted({a for a,b in zip(od,od[1:]) if b==i}) for i in range(N)]
         go=GOAL[st];G=db(go-LU(U))
         for it in range(8):
-            R=list(ex.map(lim,[(tmp,i,G,1) for i in range(N)]));l=LU([r[1] for r in R]);p=20*np.log10(max(r[2] for r in R))
+            R=list(ex.map(lim,[(tmp,i,G,1,bef[i]) for i in range(N)]));l=LU([r[1] for r in R]);p=20*np.log10(max(r[2] for r in R))
             if abs(l-go)<.1:break
             G*=db((go-l)*1.3)
+        two=st=='ska' and not a.split
         man=json.load(open(a.out+'/manifest.json')) if os.path.exists(a.out+'/manifest.json') else {'styles':{}}
         man.pop('len',0);man['rate']=SR;man['styles'][song]=mm={k:S[k] for k in('bpm','order') if k in S};jobs=[];size=0;gr={}
         for i in range(N):
             d=np.load(f'{tmp}/f{i}.npz');nm=S['sections'][i]['name'];sec=M[i]['sec'];mm[nm]={'len':sec,**{k:v for k,v in S['sections'][i].items() if k=='key'}};mix=0
-            for k in d.files:
-                x=d[k][:sec+int(TAIL*SR)].copy();e=int(.6*SR);x[-e:]*=(.5+.5*np.cos(np.linspace(0,np.pi,e)))[:,None]
+            X={k:d[k] for k in d.files}
+            if two:           # fewer files with more bits each: the band, and whoever has the tune
+                X={k:sum(X[j] for j in js if j in X) for k,js in(('rhythm',('rhythm','skank','drive')),('lead',('lead','horns'))) if any(j in X for j in js)}
+            for k in X:
+                x=X[k][:sec+int(TAIL*SR)].copy();e=int(.6*SR);x[-e:]*=(.5+.5*np.cos(np.linspace(0,np.pi,e)))[:,None]
                 x[:32]*=np.linspace(0,1,32)[:,None]
                 q=np.nonzero(np.abs(x).max(1)>2e-4)[0];z=min(len(x),max(sec//8,q[-1]+2000 if len(q) else 0));x=x[:z];x[-300:]*=np.linspace(1,0,300)[:,None]
-                f=f'{song}-{nm}-{k}';w=f'{tmp}/{f}.wav';x=x[:,0] if k in MONO.get(st,()) else x;sf.write(w,x,SR,subtype='FLOAT');mm[nm][k]={'f':f+'.mp3','n':len(x)}
+                f=f'{song}-{nm}-{k}';w=f'{tmp}/{f}.wav';x=x[:,0] if k in MONO.get(st,()) and not two else x;sf.write(w,x,SR,subtype='FLOAT');mm[nm][k]={'f':f+'.mp3','n':len(x)}
                 if a.wav:sf.write(f'{a.out}/{f}.wav',x,SR,subtype='PCM_24')
-                jobs.append(subprocess.Popen(['ffmpeg','-v','error','-y','-i',w,'-c:a','libmp3lame','-abr','1','-b:a',f'{KBPS.get(st,KBPS["x"])[k]*a.kbps:.0f}k','-joint_stereo','1','-compression_level','0',f'{a.out}/{f}.mp3']))
+                jobs.append(subprocess.Popen(['ffmpeg','-v','error','-y','-i',w,'-c:a','libmp3lame','-abr','1','-b:a',f'{(dict(rhythm=122,lead=72) if two else KBPS.get(st,KBPS["x"]))[k]*a.kbps:.0f}k','-joint_stereo','1','-compression_level','0',f'{a.out}/{f}.mp3']))
                 if len(jobs)>=a.procs:jobs.pop(0).wait()
         for j in jobs:j.wait()
         for r in R:
