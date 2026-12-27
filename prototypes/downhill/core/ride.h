@@ -40,10 +40,12 @@ static int reach(F gap){F*v=P.v,sx=P.sx,sy=P.sy;int tk=in.t;
     if(P.g.r)return 1;
       if(P.inv<=0)FOR(i,nTree){Tree*q=trees+i;F dx=fabs(q->x-P.x);if(dx>4)continue;F ds=fabs(wr(q->s-P.s));if(dx<.75*q->k&&ds<.8*q->k&&P.y-(q->y-SL*(P.s+wr(q->s-P.s)))<5*q->k){bump();break;}else if(P.tree!=i&&gap<.35&&dx<2.7&&ds<.4&&v[2]>22){P.tree=i;trick("Close shave",150,1,0);}}
   return 0;}
-// turning in the air has weight: it builds up, and with the stick let go it settles on the nearest way to land
-static void twist(F dt,F X,F Y,int g){
-  if(X)P.sv+=(X*SP->spin*(g?.9:1)*(1+.05*UP_[3])-P.sv)*(1-exp(-4*dt));else{F a=rnd0((P.spin+P.sv*.16)/SP->snap)*SP->snap;P.sv+=((a-P.spin)*70-P.sv*14)*dt;}
-  if(Y)P.fv+=(Y*SP->flip*(g?.87:1)*(1+.05*UP_[3])-P.fv)*(1-exp(-4*dt));else{F a=rnd0((P.flip+P.fv*.2)/TAU)*TAU;P.fv+=((a-P.flip)*50-P.fv*12)*dt;}P.spin+=P.sv*dt;P.flip+=P.fv*dt;}
+// ---- turning in the air, one for all sports: up and down flip, left and right spin, at once, also when the key was already held at the jump. A turn is only begun when it can be finished before the ground, and goes as
+// fast as that takes; what is left of the air is a lean into the key. Let go, and it closes at the nearest way to land. a, w: angle and speed; in: the key; q: one whole turn; R: the usual speed; T: time to the ground; lean: how far
+static int turn1(F*a,F*w,F in,F q,F Rt,F T,F lean,F dt){F s=sgn(in),p=*a*s,l=(floor(p/q+.04)+1)*q-p,to;Rt*=1+.05*UP_[3];
+  if(in&&l<Rt*1.75*T){*w+=(s*mx(Rt*mx(.75,fabs(in)),l/mx(T,.05))-*w)*(1-exp(-11*dt));*a+=*w*dt;return 1;}
+  to=rnd0((*a+(in?0:*w*.22))/q)*q+in*lean*ss(.10,.38,T);*w+=(clamp((to-*a)/clamp(T*.6,.05,.13),-15,15)-*w)*(1-exp(-22*dt));*a+=*w*dt;return 0;}
+static int airTurn(F dt,F x,F y){F T=P.ttg-.05;int g=P.grab>=0;x=fabs(x)<.25||g&&fabs(P.sv)<2?0:x;y=fabs(y)<.35||g&&fabs(P.fv)<2?0:y;turn1(&P.flip,&P.fv,y,TAU,8.4,T,.32,dt);return turn1(&P.spin,&P.sv,x,PI,7.6,T,.5,dt);}
 // one step of the common ride down a slope
 static void ride_(F dt){F*v=P.v;needle(dt);
   // a bend carries the rider to its outside, onto the wall there
@@ -70,8 +72,7 @@ static void ride_(F dt){F*v=P.v;needle(dt);
         if(rel||P.jb>0){if(P.jb>0)P.ch=mx(P.ch,P.jc);if(!P.press&&!P.kept)bankCombo();hop(n,0,tk);}}
       else if(!P.fall){
         if(rel){if(P.off<.12&&P.air<.13){v[1]=mx(v[1],-SL*v[2]);hop(n,0,tk);}else{P.jb=.16;P.jc=P.ch;P.ch=0;}}
-        if(P.air>.03){int g=P.grab>=0;F X=fabs(sx)<.25?0:sx,Y=fabs(sy)<.35||(!P.fv&&P.ttg<.7)||(g&&fabs(P.fv)<2)?0:sy;
-          twist(dt,X,Y,g);}
+        if(P.air>.03)airTurn(dt,sx,sy);
         v[0]+=sx*(P.grab<0&&P.air>.1?3.4:4)*dt;if(gap>.3){F w=pull(P.x,P.s);if(w&&sx*w>=0)v[0]+=w*dt;}}
       P.jb-=dt;}}
   onSnow=snow;}

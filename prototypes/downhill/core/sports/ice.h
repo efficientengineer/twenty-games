@@ -28,9 +28,9 @@ static void iceMove(F dt){F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp
   P.ttg=gap>0?(vnn+sqrt(vnn*vnn+2*G*gap))/G:0;P.gap=gap;
   if(gap<=0){snow=1;F l0=spd();P.y=y;P.gap=0;if(vnn<0)FOR(i,3)v[i]-=vnn*n[i];
     if(P.air>.12&&!P.fall){F air=P.air;int z=trickLand(-vnn);if(!z)hurt(P.grab>=0?"Let go before you land":"Bad landing");else{F u=spd()+.01,b=mn(3,CB.base>P.airB?(CB.base-P.airB)/250:0);push((z==1?.8:1-(vnn<-8&&!low?(-8-vnn)*.012:0))*(1+(z>2?.8+b*.5:0)/u));chips(10,0,2);P.shk=mn(.22,-vnn*.014);sv_-=mn(3,-vnn*.2);CB.hold=HOLD;IC.gt=0;}P.spin=P.flip=P.sv=P.fv=0;P.a=atan2(v[0],v[2]);if(z)ev(E_LAND,air,z>2,z==1,-vnn);if(P.grab>=0)grabOff();}P.air=0;P.off=0;}
-  else{if(gap>.3||P.air||IC.fly){if(!P.air){P.fl=0;P.airB=CB.base;P.held=tk;pressOff();P.kept=0;IC.hold=1;}P.air+=dt;}P.off+=dt;}
+  else{if(gap>.3||P.air||IC.fly){if(!P.air){P.fl=0;P.airB=CB.base;P.held=tk;pressOff();P.kept=0;}P.air+=dt;}P.off+=dt;}
   if(!P.fall&&P.railT<=0&&(P.air>.1||tk)){Hit q=railNear(P.x,P.s,P.y+SL*P.s,tk?2.4:.9,tk?1.7:.9);if(q.r&&l>7&&q.i+q.f<q.r->n-.7&&grindOn(q,sx,sy)){P.g.hv=1;P.g.v=mx(12,l);P.ox=P.x-q.x;P.oy=P.y+SL*P.s-q.y;P.gap=0;onSnow=0;return;}}
-  int sd_=sx>.4?1:sx<-.4?-1:0,on=gap<.35&&!IC.fly&&!P.fall,br=on&&sy<-.4&&!P.press&&!tk&&!jp&&IC.bt>.2;IC.bt=sy<-.4?IC.bt+dt:0;IC.tc+=dt;
+  int sd_=sx>.4?1:sx<-.4?-1:0,on=gap<.35&&!P.air&&!IC.fly&&!P.fall,br=on&&sy<-.4&&!P.press&&!tk&&!jp&&IC.bt>.2;IC.bt=sy<-.4?IC.bt+dt:0;IC.tc+=dt;
   if(on){l=hyp(v[0],v[2]);F psi=atan2(v[0],v[2]),Am=16.5+UP_[2]*.9+(br?3:tuck?-3.5:0),need=k*l*l;
     // swinging the stick from side to side sets the pace of the legs: a push lasts about half a second
     if(sd_&&sd_!=IC.sd){int ok=IC.sd&&IC.tc>.2&&IC.tc<.85;IC.rm=ok?mn(1,IC.rm+.3):IC.rm*.5;if(ok)IC.ph=sd_>0?PI:0;IC.sd=sd_;IC.tc=0;if(IC.rm>.85&&!beat_){beat_=1;won_(0,2);}}if(IC.tc>.85)IC.rm=mx(0,IC.rm-1.6*dt);
@@ -51,15 +51,12 @@ static void iceMove(F dt){F*v=P.v,sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp
     if(br||IC.sk>.25){if(rnd()<.8)chips(br?4:2,br?(P.a>0?3:-3):-sgn(IC.e)*3.5,3.4);}else if(go&&fabs(sin(IC.ph))>.93&&rnd()<.3+.7*IC.rm)chips(1+(IC.rm>.6),sin(IC.ph)>0?2:-2,1.2+IC.rm);
     if(rel||P.jb>0){if(P.jb>0)P.ch=mx(P.ch,P.jc);push(1+2.5*mx(0,1-l/18)/mx(4,l));if(!P.press&&!P.kept)bankCombo();hop(n,0,tk);}}
   else if(!P.fall){IC.rm=mx(0,IC.rm-.4*dt);IC.ln*=exp(-6*dt);if(rel){if(P.off<.12&&P.air<.13)hop(n,0,tk);else{P.jb=.16;P.jc=P.ch;P.ch=0;}}
-    if(P.air>.03){int g=P.grab>=0;// thrown off a lip he turns nothing until the stick has been let go once: it was held for the bend or the tuck
-      if(fabs(sx)<.25&&fabs(sy)<.35)IC.hold=0;if(IC.hold&&!g)sx=sy=0;F X=fabs(sx)<.25?0:sx,Y=fabs(sy)<.35||(!P.fv&&P.ttg<.55)||(g&&fabs(P.fv)<2)?0:sy;
-      if(X&&P.air>.12)icEz(&P.sv,X*SP->spin*(1+.05*UP_[3]),5*dt);else{F a=rnd0((P.spin+P.sv*.12)/PI)*PI;P.sv+=((a-P.spin)*90-P.sv*16)*dt;}
-      if(Y)icEz(&P.fv,Y*SP->flip*(1+.05*UP_[3]),4*dt);else{F a=rnd0((P.flip+P.fv*.2)/TAU)*TAU;P.fv+=((a-P.flip)*60-P.fv*13)*dt;}P.spin+=P.sv*dt;P.flip+=P.fv*dt;}
+    if(P.air>.03)airTurn(dt,sx,sy);
     // in the air he keeps to the track by himself
     v[0]+=(clamp(k*l*l,-9,9)-v[0]*.8+sx*2.5)*dt;}
   P.jb-=dt;onSnow=snow;}
 // what the ear hears of the skates: the lean of a bend, and each push
-static void iceAfter(F dt){if(!P.air)IC.hold=0;P.lean=P.air||P.g.r?0:clamp(IC.ln+IC.w*.5*sin(IC.ph),-1,1);}
+static void iceAfter(F dt){P.lean=P.air||P.g.r?0:clamp(IC.ln+IC.w*.5*sin(IC.ph),-1,1);}
 // low and close behind, over his shoulder into the bend; it tips with him
 static void iceView(F dt,F sx){F*v=P.v,l=hyp(v[0],v[2]),e=1-exp(-6*dt),k=irow(IK,P.s),A=l>2?atan2(v[0],v[2]):0;icEz(&camA,clamp(A*.8,-.8,.8)+k*2.5,5*dt);P.up=lerp(P.up,clamp(P.y-P.gy,0,5),e);F D=(tall?4.7:3.5)+l*.035+P.up*.35,s=P.s-cos(camA)*D,w=ihw(irow(IK,s))-.5,x=clamp(P.x-sin(camA)*D,-w,w),g=iG(x,s)-SL*s;
   cam[0]=lerp(cam[0],x,1-exp(-16*dt));cam[2]=s;F y=P.y+(tall?2.3:1.5)+.3*(g-P.y)+P.up*.1;cam[1]=lerp(cam[1]+v[1]*dt,y,1-exp(-9*dt));cam[1]=mx(cam[1],g+1.25);
