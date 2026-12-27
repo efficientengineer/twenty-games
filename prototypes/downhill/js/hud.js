@@ -1,0 +1,1 @@
+let hs='';const hud=()=>{const a=(P.d/1000).toFixed(2)+' km',b=Math.max(0,P.hp|0),c=hz.length,k=Math.round(Math.hypot(...P.v)*3.6);if(hs===(hs=a+b+c+(k>>1)))return;$('km').textContent=a;$('bar').firstChild.style.width=b+'%';$('inf').textContent=k+' km/h, '+(P.lap?'round '+(P.lap+1)+', ':'')+c+' in the ice'};
