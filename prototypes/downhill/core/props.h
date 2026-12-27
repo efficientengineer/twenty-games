@@ -18,4 +18,4 @@ static void propMesh(void){sN=0;
   // needles of ice
   else{static const F a[]={.55,.78,.95},b[]={.75,.92,1};cone(-1,6,.9,0,5,a);cone(-1,3.8,.8,0,5,b);FOR(i,2){F s=i?1:-1;static F q[3][3];for(int z=0;z<5;z++){F u=z*TAU/5,v=(z+1)*TAU/5,A[]={s*1.1+cos(v)*.5,-1,sin(v)*.5},D[]={s*1.1+cos(u)*.5,-1,sin(u)*.5},E[]={s*1.7,i?2.6:1.9,0};tri(A,D,E,b);}}}}
 static void win(F y,F w,F d,const F*k){cube(0,y,0,w,1.5,d,k);}
-static f32 MI[720][4],ME_[60][2];
+static f32 MI[720][4],ME_[200][2];

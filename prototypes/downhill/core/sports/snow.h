@@ -8,19 +8,12 @@ static void snHop(const F*n,int tk){F w=SB_.wd,c=P.ch,x=P.sx;SB_.tu=0;P.sx=0;hop
 static void snMove(F dt){F*v=P.v;needle(dt);F pn=pinch(P.s);
   // a bend throws the rider to its outside, a bit more than its bank holds him: he has to lean on the edge
   if(!P.g.r){F a=kap(P.s)*v[2]*dt*(P.air?.15:.36),x=v[0]-v[2]*a;v[2]+=v[0]*a;v[0]=x;P.a-=a;}
-  P.inv-=dt;P.fall=mx(0,P.fall-dt);F sx=clamp(in.x,-1,1),sy=clamp(in.y,-1,1);int jp=in.j,tk=in.t,rel=P.jp&&!jp;P.jp=jp;P.sy=sy;P.sx=sx;if(jp)P.ch=mn(1,P.ch+dt*2.4);int snow=0;static const F UP[3]={0,1,0};
+  int rel=hands_(dt),jp=in.j,tk=in.t,snow=0;F sx=P.sx,sy=P.sy;
   // wind up: Jump held and the stick to a side turns the shoulders back, letting go lets it all out
   SB_.wd+=((jp?sx:0)-SB_.wd)*(1-exp(-(jp?5:9)*dt));SB_.hit*=exp(-5*dt);
-  if(P.g.r){Rail*r=P.g.r;Hit q=railAt(r,P.g.u);if(!P.g.hv){P.g.v=mx(18,v[0]*q.dx+v[2]*q.ds);P.g.hv=1;}P.g.v=clamp(P.g.v+((SL*q.ds-q.dy)*G*.9-P.g.v*.03)*dt,17,SC.on?46:42);P.g.u+=P.g.v*dt;F gv=P.g.v;SB_.eg=SB_.sk=0;
-    if(P.g.u>=r->len){F vy=(q.dy-SL*q.ds)*gv;v[0]=q.dx*gv+sx*2;v[2]=q.ds*gv;v[1]=vy+4.4;grindOff();P.y+=.05;P.air=.01;P.off=9;P.airB=CB.base;P.held=tk;}
-    else{Hit e=railAt(r,P.g.u);F k=exp(-16*dt);P.ox*=k;P.oy*=k;P.x=e.x+P.ox;P.s+=wr(e.s-P.s);P.y=e.y-SL*P.s+P.oy;v[0]=e.dx*gv;v[2]=e.ds*gv;v[1]=(e.dy-SL*e.ds)*gv;P.a=atan2(e.dx,e.ds);FOR(i,3)P.n[i]=UP[i];P.gy=gh(P.x,P.s);P.gap=P.y-P.gy;P.air=0;P.off=0;if(rel){grindOff();v[0]+=sx*6;v[1]=mx(v[1],-4);hop(UP,1,tk);}}}
-  else{
-    if(P.air){F w=hyp(v[0],v[2]),k=1-(.0016*w*w+over(w)*.8)*dt/(w?w:1);v[0]*=k;v[2]*=k;}
-    v[1]-=G*dt;P.x+=v[0]*dt;P.y+=v[1]*dt;P.s+=v[2]*dt;if(fabs(P.x)>HW-3){P.x=clamp(P.x,3-HW,HW-3);v[0]*=-.3;P.a*=-.3;}
-    F e=.6,y=gh(P.x,P.s),n[3]={gh(P.x-e,P.s)-gh(P.x+e,P.s),2*e,gh(P.x,P.s-e)-gh(P.x,P.s+e)};norm(n);F gap=P.y-y,vnn=v[0]*n[0]+v[1]*n[1]+v[2]*n[2];FOR(i,3)P.n[i]=n[i];P.gy=y;
+  if(P.g.r){SB_.eg=SB_.sk=0;onRail(dt,rel);}
+  else{F n[3],gap=glide(dt,n),vnn=VN,y=P.gy;
     SB_.pw=pn>.3?0:ss(.3,4,-groom(P.x,P.s));F pw=SB_.pw;
-    if(gap>0&&gap<.4&&!P.air&&vnn<(P.press?5:3.4)){P.y=y;gap=0;FOR(i,3)v[i]-=vnn*n[i];vnn=0;}
-    F gv=chasm(P.s)<0?gap:P.y-gh(0,lipOf(P.s))-SL*wr(P.s-lipOf(P.s));P.ttg=gap>0?(vnn+sqrt(vnn*vnn+40*mx(0,gv)))/20:0;P.gap=gap;
     if(gap<=0){snow=1;F l0=spd();P.y=y;P.gap=0;if(vnn<0)FOR(i,3)v[i]-=vnn*n[i];
       if(P.air>.12&&!P.fall){F air=P.air;
         // deep snow takes in a board that comes down crooked
@@ -31,9 +24,7 @@ static void snMove(F dt){F*v=P.v;needle(dt);F pn=pinch(P.s);
         P.spin=P.flip=P.sv=P.fv=0;P.a=atan2(v[0],v[2]);if(q)ev(E_LAND,air,q>2,q==1,-vnn);if(P.grab>=0)grabOff();}
       P.air=0;P.off=0;SB_.wnd=0;}
     else{if(gap>.3||P.air){if(!P.air){P.fl=0;P.airB=CB.base;P.held=tk;pressOff();P.kept=0;}P.air+=dt;}P.off+=dt;}
-    if(!P.fall&&P.railT<=0&&(P.air>.1||gap<.35)){Hit q=railNear(P.x,P.s,P.y+SL*P.s,tk?2.7:1.7,tk?1.9:1.3);if(q.r){F al=v[0]*q.dx+v[2]*q.ds,dy=P.y+SL*P.s-q.y,up=v[1]-(q.dy-SL*q.ds)*al,m=hyp(v[0],v[2]);if(al>6&&al>m*.55&&up<(gap<.35?9:2)&&q.i+q.f<q.r->n-.5&&dy>-1.5)if(grindOn(q,sx,sy)){P.g.hv=1;P.g.v=mx(20,m*.98);P.ox=P.x-q.x;P.oy=P.y+SL*P.s-q.y;P.gap=0;}}}
-    if(!P.g.r){
-      if(P.inv<=0)FOR(i,nTree){Tree*q=trees+i;F dx=fabs(q->x-P.x);if(dx>4)continue;F ds=fabs(wr(q->s-P.s));if(dx<.65*q->k&&ds<.7*q->k&&P.y-(q->y-SL*(P.s+wr(q->s-P.s)))<5*q->k){bump();break;}else if(P.tree!=i&&gap<.35&&dx<2.9&&ds<.4&&v[2]>20){P.tree=i;trick("Close shave",150,1,0);}}
+    if(!reach(gap)){
       if(gap<.35&&!P.fall){SB_.tu=sy>.3;F l=spd();int br=sy<-.4&&!P.press&&!tk&&!jp,tu=sy>.3&&!P.press;if(l<.1)l=.1;
         // from edge to edge the board has to come up flat and go over: that takes a moment, longer in deep snow
         F E=P.press?P.bal*.5+sx*.2:sx*(tu?.55:1)*(1-.5*fabs(SB_.wd));SB_.eg+=clamp((E-SB_.eg)*11,-1,1)*(6.8-2.2*pw)*dt;F eg=SB_.eg,vd=atan2(v[0],v[2]);
@@ -60,8 +51,7 @@ static void snMove(F dt){F*v=P.v;needle(dt);F pn=pinch(P.s);
         if(sy<.3)SB_.tu=0;if(P.air>.03){int g=P.grab>=0;F X=fabs(sx)<.25?0:sx,Y=SB_.tu||fabs(sy)<.35||(!P.fv&&P.ttg<.7)||(g&&fabs(P.fv)<2)?0:sy;
           // a spin that was wound up runs on by itself, as many half turns as there is air for; the stick takes it over
           if(X)SB_.wnd=0;
-          if(X)P.sv+=(X*SP->spin*(g?.9:1)*(1+.05*UP_[3])-P.sv)*(1-exp(-4*dt));else if(SB_.wnd){F T=mx(.10,P.ttg-.10),a=rnd0((P.spin+P.sv*T)/PI)*PI;P.sv+=(clamp((a-P.spin)/T,-11,11)-P.sv)*(1-exp(-14*dt));}else{F a=rnd0((P.spin+P.sv*.16)/SP->snap)*SP->snap;P.sv+=((a-P.spin)*70-P.sv*14)*dt;}
-          if(Y)P.fv+=(Y*SP->flip*(g?.87:1)*(1+.05*UP_[3])-P.fv)*(1-exp(-4*dt));else{F a=rnd0((P.flip+P.fv*.2)/TAU)*TAU;P.fv+=((a-P.flip)*50-P.fv*12)*dt;}P.spin+=P.sv*dt;P.flip+=P.fv*dt;}
+          if(SB_.wnd&&!X){F T=mx(.10,P.ttg-.10),a=rnd0((P.spin+P.sv*T)/PI)*PI,w=P.sv+(clamp((a-P.spin)/T,-11,11)-P.sv)*(1-exp(-14*dt));twist(dt,0,Y,g);P.spin-=P.sv*dt;P.sv=w;P.spin+=w*dt;}else twist(dt,X,Y,g);}
         v[0]+=sx*(P.grab<0&&P.air>.1?3.4:4)*dt;if(gap>.3){F w=pull(P.x,P.s);if(w&&sx*w>=0)v[0]+=w*dt;}}
       P.jb-=dt;}}
   onSnow=snow;trW=1.15+1.0*SB_.sk+.9*SB_.pw;}
@@ -82,6 +72,6 @@ static void snPose(const void*p_,F now){const Player*p=p_;if(p->fall||p->g.r||!r
 // three mountains. The first: a resort on a fine day, a wide combed piste, jumps in a row, the park and the pipe. The second: a glacier high above the trees at the end of the day, steep, all cornices and gullies, two chasms. The third: the forest at dusk and by lantern light, deep snow
 static const Course C_SNOW[3]={
  {SNOWB,T_SNOW,31,3,1,.55,.32,LOOP,"S110 J150,1,4 T150,42 L130 J170,2,2 T140,-46 R170 J150,1,1 P200 T150,40 J160,2,6 C330 T150,-38 J150,1"},
- {SNOWB,T_SNOW,36,8,.30,-.12,.38,LOOP,"S90 X110,35 T150,-52 G230,62 K120,42 J190,3,6 T140,48 C330 L120,1 T140,-50 X110,45 G210,68 T150,55 K110,36 C330 T130,-40"},
+ {SNOWB,T_SNOW,27,8,.72,-.08,.38,LOOP,"S90 X110,35 T150,-52 G230,62 K120,42 J190,3,6 T140,48 C330 L120,1 T140,-50 X110,45 G210,68 T150,55 K110,36 C330 T130,-40"},
  {SNOWB,T_SNOW,31,6,.02,-.95,.33,LOOP,"S80 L120 T150,48 F190 J160,2,2 G220,56 T140,-52 R150,1 F190 K120,30 T150,50 J180,3,6 C330 T140,-45"}};
 static const Game GM_SNOW={.sp={2.6,6,5,21,36,.0058,9.2,8.6,0,2.0,PI,0,{"Indy","Melon","Nose grab","Tail grab","Method"},{"50-50","Boardslide","Nose slide","Tail slide","Blunt"},{"Tail press","Nose press"}},.world=snWorld,.park=snPark,.mesh=snMesh,.start=snStart,.move=snMove,.after=snAfter,.view=snView,.rivals=snRivals,.draw=snDraw,.pose=snPose};

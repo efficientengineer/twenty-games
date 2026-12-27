@@ -53,8 +53,8 @@ typedef struct{F x,s,l,w,h,sh;}Ramp;typedef struct{F x,s,k,y;}Tree;typedef struc
 static Ramp ramps[32];static int nRamp;static Tree trees[520];static int nTree;static Wall walls[56];static int nWall;
 // o: metres to the side of the middle. s: the lip, always on a grid row so that it stays sharp; sh: the ramp leans to that side as it goes, which points you there
 static F autoSh(F s){return(mid(s+20)-mid(s-20))/40;}
-static void kicker(F s,F o,F l,F h,F w,F sh,F far){s=rnd0(s/C_)*C_;F x=at(s,o);ramps[nRamp++]=(Ramp){x,s,l,w,h,sh};
-  PUT(x,s-l/2,w+4+fabs(sh)*l,l/2+.1)F t=(v+l/2)/l;if(t<0||t>1.001)continue;F q=fabs(u-sh*(v-l/2)),m=1-ss(w-1.4,w+2.2,q);B[k]+=h*t*t*(1.6-.6*t)*m;paint(k,mn((w+1.6-q)*.36,t*5));END_}
+static void kicker(F s,F o,F l,F h,F w,F sh,F far){int sn=THM==T_SNOW;s=rnd0(s/C_)*C_;F x=at(s,o);ramps[nRamp++]=(Ramp){x,s,l,w,h,sh};
+  PUT(x,s-l/2,w+4+fabs(sh)*l,l/2+.1)F t=(v+l/2)/l;if(t<0||t>1.001)continue;F q=fabs(u-sh*(v-l/2)),m=sn?1-ss(w-.8,w+1.7,q):1-ss(w-1.4,w+2.2,q);B[k]+=h*t*t*(1.6-.6*t)*m;if(!sn)paint(k,mn((w+1.6-q)*.36,t*5));else if(l!=9)paint(k,mn((w+1.4-q)*.5,t));END_}
 // half pipe, straight so that its lips lie on the grid: steep walls with a sharp lip, behind it a bank that leans back in and brings you home
 static void pipe(F s,F o,F l,F w,F d){F X=rnd0(at(s,o)/C_)*C_;w=rnd0(w/C_)*C_;walls[nWall++]=(Wall){X,s-l/2+14,s+l/2-14,w,0,0};
   PUT(0,s,HW,l/2)F e=ss(0,22,l/2-fabs(v)),q=fabs(u-X),t=q/w,b=q-w,L=mn(1.1,d*.3);if(b>7+d*2.6)continue;B[k]+=e*(t<1.001?d*(pow(t,2.8)*1.2-1):b<7?d*.2-L*ss(0,2.5,b)+mx(0,b-1.2)*.42:(d*.2-L+2.44)*(1-ss(0,d*2.6,b-7)));if(t>.86&&t<1.001)paint(k,mx(0,.8*e));END_}
@@ -78,9 +78,16 @@ static F lane(void){return CR->hw*.57;}
 #define LIP 60
 static int wide(const Sec*q){return CR->hw<28||q->b&4;}
 static void sections(void){const char*p=CR->s;nSec=0;F s=0;while(*p){while(*p==' ')p++;Sec*q=SC2+nSec++;q->k=*p++;q->l=pInt(&p);q->a=q->b=0;if(*p==','){p++;q->a=pInt(&p);}if(*p==','){p++;q->b=pInt(&p);}q->s=s;s+=q->l;}secSum=s;F f=LOOP/s;FOR(i,nSec){SC2[i].s*=f;SC2[i].l*=f;}}
-static void world(void){sd=11+crI*37;nRamp=nTree=nWall=nNDL=nBend=NPF=0;memset(RQ,255,sizeof RQ);sections();
-  FOR(i,nSec){Sec*q=SC2+i;F a=q->s,l=q->l,m=a+l/2;knot(a,0);if(q->k=='J'){F z=q->a+1;knot(a+LIP,1+z*.5);if(l>120)knot(a+LIP+48+z*8,-1-z*.6);}if(q->k=='T'){F*b=BENDS[nBend++];b[0]=a;b[1]=a+l;b[2]=q->a;}if(q->k=='P')knot(m,-1.5);if(q->k=='C'){NDL[nNDL++]=a+185;knot(a+150,1);knot(a+185,1.5);knot(a+255,-1);}}
-  FOR(i,R)HE[i+1]=HE[i]+kap((i+.5)*C_)*C_;FOR(i,4096)perm[i]=gen();FOR(i,NPF){F a=pfD(i-1),b=pfD(i);PM0[i]=a*b<=0?0:2*a*b/(a+b);}
+// what every course starts with: an empty map, its sections, bends, needles and the long shape of the slope
+static void lay(void){sd=11+crI*37;nRamp=nTree=nWall=nNDL=nBend=NPF=0;memset(RQ,255,sizeof RQ);sections();
+  FOR(i,nSec){Sec*q=SC2+i;F a=q->s,l=q->l,m=a+l/2;knot(a,0);if(q->k=='J'){F z=q->a+1;knot(a+LIP,1+z*.5);if(l>120)knot(a+LIP+48+z*8,-1-z*.6);}if(q->k=='T'){F*b=BENDS[nBend++];b[0]=a;b[1]=a+l;b[2]=q->a;}if(q->k=='P')knot(m,-1.5);if(THM==T_SNOW&&(q->k=='X'||q->k=='K')){knot(m-4,1.4);knot(m+38,-2);}if(q->k=='C'){NDL[nNDL++]=a+185;knot(a+150,1);knot(a+185,1.5);knot(a+255,-1);}}
+  FOR(i,R)HE[i+1]=HE[i]+kap((i+.5)*C_)*C_;FOR(i,4096)perm[i]=gen();FOR(i,NPF){F a=pfD(i-1),b=pfD(i);PM0[i]=a*b<=0?0:2*a*b/(a+b);}}
+static void cuts(void){
+  // the chasms go right across, with a lip at the front and a far side a little lower
+  FOR(z,nNDL){F l=rnd0(NDL[z]/C_)*C_;NDL[z]=l;PUT(0,l-9,HW,9.1)F t=(v+9)/18;if(t>1.001)continue;F e=1-ss(5,10,fabs(u));B[k]+=2.2*t*t*e;paint(k,mn((6.2-fabs(u))*.36,THM==T_SNOW?t:t*5));END_ PUT(0,l+CHL/2,HW,CHL/2-.7){F e=mn(v+CHL/2,CHL/2-v);B[k]=mn(B[k],prof(l))-(34+vn(u,l+v,14,6)*5)*(.8+.2*ss(0,12,e));}END_}}
+static void rows(void){FOR(i,nTree){trees[i].s=md(trees[i].s,LOOP);trees[i].y=bil(B,trees[i].x,trees[i].s);}
+  for(int i=1;i<nTree;i++){Tree q=trees[i];int j=i;while(j&&trees[j-1].s>q.s){trees[j]=trees[j-1];j--;}trees[j]=q;}}
+static void world(void){lay();
   // the ground between the features. Snow and sand rise at the sides, the town stands on the banks of a channel, a wave runs along both sides on the sea, the ice has walls
   FOR(j,R){F s=j*C_,z=prof(s),w=half(s),pn=pinch(s),kb=kap(s)*11;FOR(i,W){F x=i*C_-HW,d=fabs(x)-w,h=z-kb*clamp(x,-w-4,w+4);F n=vn(x,s,60,0)*1.5+vn(x,s,19,1)*.28,q=mx(0,d+10),rise=q<30?q*q*.022:19.8+(q-30)*1.3;
     if(THM==T_CITY){h+=n*.35;rise=mn(rise*1.3,9+q*.06);}else if(THM==T_SEA){h+=n;F big=x*sgn(sin(TAU*3*s/LOOP)+.2)>0?1:.62,e=(q-24)/13;rise=17*big*(q<24?exp(-e*e*1.6)-.0077:exp(-e*e*.8))+vn(x,s,13,2)*ss(6,26,q)*1.1;}
@@ -94,9 +101,7 @@ static void world(void){sd=11+crI*37;nRamp=nTree=nWall=nNDL=nBend=NPF=0;memset(R
     case'H':sides(a+4,e-4,4.4);if(z==1)bumps(m,0,l*.7,22);else if(z==3)spine(m,0,l*.7,9,4.2);else if(z==4)waves(m,l*.7,1.3,17);break;
     case'W':waves(m,l-6,z*.1,q->b);break;case'X':drop(a+l*.55,z*.1);break;case'M':bumps(m,0,l*.8,CR->hw*.6);break;}}
   if(THM==T_ICE)FOR(i,14){F a=i*LOOP/14,b=a+LOOP/14+14;if(pinch(a)<.02&&pinch(b)<.02&&pinch(a+LOOP/28)<.02)sides(a,b,3.6);}
-  // the chasms go right across, with a lip at the front and a far side a little lower
-  FOR(z,nNDL){F l=rnd0(NDL[z]/C_)*C_;NDL[z]=l;PUT(0,l-9,HW,9.1)F t=(v+9)/18;if(t>1.001)continue;F e=1-ss(5,10,fabs(u));B[k]+=2.2*t*t*e;paint(k,mn((6.2-fabs(u))*.36,t*5));END_ PUT(0,l+CHL/2,HW,CHL/2-.7){F e=mn(v+CHL/2,CHL/2-v);B[k]=mn(B[k],prof(l))-(34+vn(u,l+v,14,6)*5)*(.8+.2*ss(0,12,e));}END_}
+  cuts();
   int N=THM==T_SEA?90:THM==T_DIRT||THM==T_ICE?300:THM==T_CITY?150:520;F lo=THM==T_SEA?6:THM==T_ICE?12:THM==T_CITY?5:1;
   for(int i=0;i<4000&&nTree<N;i++){F s=gen()*LOOP,x=(gen()-.5)*2*(HW-1),d=fabs(x)-half(s);if(d>lo&&(THM==T_SEA||THM==T_CITY||vn(x,s,30,4)>-.35)&&pinch(s)<.05){F k=.8+gen()*.8;trees[nTree++]=(Tree){x,s,k,0};}}
-  FOR(i,nTree){trees[i].s=md(trees[i].s,LOOP);trees[i].y=bil(B,trees[i].x,trees[i].s);}
-  for(int i=1;i<nTree;i++){Tree q=trees[i];int j=i;while(j&&trees[j-1].s>q.s){trees[j]=trees[j-1];j--;}trees[j]=q;}FOR(k,W*R)if(RQ[k]==255)RQ[k]=90;}
+  rows();FOR(k,W*R)if(RQ[k]==255)RQ[k]=90;}
