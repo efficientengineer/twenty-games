@@ -1,5 +1,5 @@
 // ---- everything that changes
-enum{E_JUMP=1,E_LAND,E_TRICK,E_BANK,E_BUST,E_FALL,E_SPECIAL,E_GRIND,E_LETTER,E_GAP,E_CLOCK,E_ROUND,E_ICEUP,E_PRESS,E_HOOP,E_THREAD,E_TEAR,E_BUMP,E_END,E_COACH,E_START,E_SHOW,E_DONE};
+enum{E_JUMP=1,E_LAND,E_TRICK,E_BANK,E_BUST,E_FALL,E_SPECIAL,E_GRIND,E_LETTER,E_GAP,E_CLOCK,E_ROUND,E_NONE,E_PRESS,E_HOOP,E_THREAD,E_TEAR,E_BUMP,E_END,E_COACH,E_START,E_SHOW,E_DONE};
 typedef struct{int kind,col,n,i0,p0,name;F len,up,s0,s1,x0,x1,t;}Rail;
 typedef struct{F x,y,s,v[3],a,air,spin,flip,ch,inv,fall,d,lap,e,red,lean,n[3],gap,gy,ttg,off,jb,jc,cv,ox,oy,sx,sy,stuck,shk,up,look,roll,fov,sv,fv,ch0,airB,grabT,grabF,pT,pF,bal,balV,ph,tb,railT,nd;int sw,bl,fl,jp,held,tp,kept,grab,spc,press,why,tree;Rail*rail0;
   struct{Rail*r;F u,v,t,f;int hv,style,n;}g;}Player;
@@ -15,7 +15,6 @@ static char TXB_[64];
 static short bestN[MAXN],lastN[MAXN];static F best;static int gapNew[24];
 #define RUN 200.
 #define HOLD .45
-#define G 21.
 static F t,comboT,cam[3],camA,mt_;static int run,runs,tall,touch;static struct{F x,y;int j,t;}in;
 // what happened, for the page: sound, saves, goals
 static F EV[256][5];static int nEv;static void onEv(int k,F a,F b,F c,F d);

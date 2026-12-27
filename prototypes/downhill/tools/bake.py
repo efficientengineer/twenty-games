@@ -8,7 +8,7 @@ subprocess.run(['npx','--yes','terser@5',O+'/a.js','-c','passes=2','-m','-o',O+'
 h=re.sub(T,'',h);h,n=re.subn(r'<!-- the rest starts.*?-->\n|<script>BOOT\.then\(.*</script>\n?','',h);assert n==2
 P=''.join(f'<style>@media (orientation:{o}){{#ps{{background-image:url(data:image/webp;base64,{b64(rd("store/start-"+o+".webp","rb"))})}}}}</style>' for o in ['landscape','portrait'] if os.path.exists(R+'/store/start-'+o+'.webp'))
 # a tap that comes before the game is there counts. The code waits until the still has been painted
-E="<script>for(const k of ['pointerdown','keydown'])addEventListener(k,e=>{if(!e.target.closest?.('button'))window.EARLY=1},{once:true,capture:true})</script>"
+E="<script>try{if((JSON.parse(localStorage.getItem('dh-save'))||{}).race>0)ps.style.background='none'}catch{}for(const k of ['pointerdown','keydown'])addEventListener(k,e=>{if(!e.target.closest?.('button'))window.EARLY=1},{once:true,capture:true})</script>"
 h=h.replace('<canvas id="c"></canvas>','<canvas id="c"></canvas>'+P+'<div id="ps"></div>'+E,1);i=h.rindex('</body>')
 h=h[:i]+f"<script>window.MAN_={json.dumps(json.loads(rd('music/manifest.json')),separators=(',',':'))};window.CORE_='{b64(w)}';requestAnimationFrame(()=>setTimeout(()=>{{{s}}}))</script>"+h[i:]
 open(O+'/index.html','w').write(h);shutil.copytree(R+'/music',O+'/music',dirs_exist_ok=True)

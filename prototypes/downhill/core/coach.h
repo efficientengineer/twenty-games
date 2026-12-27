@@ -5,7 +5,7 @@ EX(learnt)void learnt(int i,int v){CO.N[i]=v;}
 static void won_(int i,int n){int v=(int)clamp(CO.N[i]+n,0,2);if(v!=CO.N[i]){CO.N[i]=v;ev(E_COACH,i,v,0,0);}}
 static int has(const char*s,const char*w){for(;*s;s++){const char*a=s,*b=w;while(*b&&*a==*b)a++,b++;if(!*b)return 1;}return 0;}
 static void coachEv(int k,F a,F b,F c,F d){if(k==E_JUMP)CO.pow=a;else if(k==E_LAND){if(CO.pow>.3&&a>.75)won_(1,1);CO.pow=0;}else if(k==E_GRIND){if(a)CO.gt=t;else if(t-CO.gt>.9)won_(4,1);}else if(k==E_FALL){if(has(NM[(int)a],"Slip")||has(NM[(int)a],"Tip"))won_(4,-1);}
-  else if(k==E_TRICK){const char*n=NM[(int)a];int dg=0;for(const char*p=n;*p;p++){dg=*p>='0'&&*p<='9'?dg+1:0;if(dg>2)break;}if(dg>2||has(n,"flip")){won_(2,1);won_(3,1);}else if(has(n,"press"))won_(6,1);else{int g=0;FOR(i,5)g|=same(n,GRAB[i])|same(n,GSPC[i]);if(g)won_(5,1);}}
+  else if(k==E_TRICK){const char*n=NM[(int)a];int dg=0;for(const char*p=n;*p;p++){dg=*p>='0'&&*p<='9'?dg+1:0;if(dg>2)break;}if(dg>2||has(n,"flip")){won_(2,1);won_(3,1);}else if(same(n,SP->press[0])||same(n,SP->press[1]))won_(6,1);else{int g=0;FOR(i,5)g|=same(n,GRAB[i])|same(n,GSPC[i]);if(g)won_(5,1);}}
   else if(k==E_START){memset(CO.S,0,sizeof CO.S);CO.up=-9;CO.cur=-1;}else if(k==E_END)CO.cur=-1;}
 // seconds to the edge of the ramp ahead, 9 when there is none
 static F rampT(void){F l=spd();if(l>.1)FOR(i,nRamp){Ramp*r=ramps+i;F d=wr(r->s-P.s);if(d>-1&&d<l*2.3&&fabs(P.x+tan(P.a)*d-r->x)<r->w+3)return d/l;}return 9;}
