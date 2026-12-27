@@ -1,7 +1,12 @@
 Music credits
-CC0 asks for nothing; thanks go to Versilian Studios (VSCO 2 CE, VCSL) and Karoryfer Samples. The MIT licence does ask for its notice:
+CC0 asks for nothing; thanks go to Versilian Studios (VSCO 2 CE, VCSL) and Karoryfer Samples. The CC-BY recordings and the MIT licence do ask for a notice:
+
+Naked Drums by Wilkinson Audio, SFZ version by kinwie (https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: microphones mixed, played in new music, filtered and compressed.
+MTG Solo Saxophones by Music Technology Group, Universitat Pompeu Fabra (https://freesound.org/people/MTG/packs/20247/), SFZ version by kinwie (https://github.com/sfzinstruments/MTG.SoloSax), licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: retuned, played in new music, filtered and compressed.
 
 Fluid (R3) soundfont. Copyright (c) 2000-2002, 2008 Frank Wen. Released under the MIT licence.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Lettering: Anton by The Anton Project Authors, SIL Open Font License 1.1.
+
+Crowd reactions (crowd-aww, crowd-boo): made from "boo 01.wav" (https://freesound.org/people/tim.kahn/sounds/336997/) and "awww 01.wav" (https://freesound.org/people/tim.kahn/sounds/336998/) by tim.kahn, licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: cut, layered, pitch shifted, room echo added.

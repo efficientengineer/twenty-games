@@ -5,7 +5,7 @@ const [audio,thud,SFX]=(()=>{
   // short recordings made once, a few milliseconds each, after the first tap
   const mk=(k,len,fn,loop)=>()=>{const r=24000,m=len*r|0,b=c.createBuffer(1,m,r),d=b.getChannelData(0);let pk=.001;for(let i=0;i<m;i++){d[i]=fn(i/r);pk=Math.max(pk,Math.abs(d[i]))}for(let i=0;i<m;i++)d[i]*=.9/pk*(loop?1:Math.min(1,(m-i)/200));B[k]=b};
   const lpn=k=>{let y=0;return()=>y+=(Math.random()*2-1-y)*k};
-  const jobs=()=>{const a=lpn(.12),b=lpn(.35),e=lpn(.7),h=lpn(.5);let pa=0,pz=0,ps=0,pw=0;const R=1/24000,hz=(f,o)=>sin(TAU2*f*o);
+  const jobs=()=>{const a=lpn(.12),b=lpn(.35),e=lpn(.7),h=lpn(.5);let pa=0;const R=1/24000,hz=(f,o)=>sin(TAU2*f*o);
     const rail=[[880,1],[1109,.6],[1760,.7],[2637,.55],[3520,.4],[4978,.3],[6271,.2]],ice=[[1760,.6],[2637,.8],[3951,.6],[5274,.5],[7040,.3]];
     return[mk('thump',.32,t=>{pa+=TAU2*(48+95*exp(-t*28))*R;return sin(pa)*exp(-t*13)+a()*1.6*exp(-t*24)}),
       mk('snow',.3,t=>b()*exp(-t*15)*(1-exp(-t*300))),
@@ -13,8 +13,6 @@ const [audio,thud,SFX]=(()=>{
       mk('bell',.9,t=>(hz(A*2,t)*exp(-t*5)+.4*hz(A*4,t)*exp(-t*8)+.22*hz(A*5.98,t)*exp(-t*13))*(1-exp(-t*900))),
       mk('clank',.4,t=>(hz(880,t)*.6+hz(1391,t)+hz(2217,t)*.8+hz(3407,t)*.6+hz(5113,t)*.4)*exp(-t*17)+e()*.8*exp(-t*70)),
       mk('crash',.6,t=>b()*(exp(-t*7)+.5*exp(-(((t-.19)/.03)**2)))+a()*exp(-t*9)),
-      // a needle pulled back over the record, then the note that falls
-      mk('bust',.85,t=>{const u=t/.22,f=t<.22?500+1500*Math.abs(sin(u*Math.PI*1.5)):0;ps+=TAU2*f*R;pw+=(t<.24?0:220*2**(-Math.max(0,t-.3)*2.4))*R;const s=pw%1*2-1;pz+=(s-pz)*.16*exp(-t*1.2);return(t<.22?(sin(ps)*.45+e()*.6)*sin(u*Math.PI)**.5*.6:0)+(t>.24?pz*1.5*Math.min(1,(t-.24)*60)*exp(-(t-.24)*3.2):0)}),
       // horns: A C# E A, bright at the front
       mk('stab',.75,t=>{let y=0;const v=Math.min(1,t*70)*exp(-t*3.6),br=.35+3*exp(-t*7);for(const f of [220,277.2,329.6,440])for(let k=1;k<9;k++)y+=hz(f*k*(1+.0008*k*(f>300?1:-1)),t)/k*exp(-k/(br*4));return y*v}),
       mk('rise',.55,t=>{const u=t/.55;return(h()*.7+.4*hz(440+440*u,t))*u*u}),
@@ -22,9 +20,10 @@ const [audio,thud,SFX]=(()=>{
       mk('rail',1,t=>{let y=0;for(const [f,g] of rail)y+=hz(f,t)*g*(.6+.4*hz(f%23+5|0,t));return y*.55+e()*1.1*(.7+.3*hz(31,t))},1),
       mk('ice',1,t=>{let y=0;for(const [f,g] of ice)y+=hz(f,t)*g*Math.max(0,hz(f%17+6|0,t))**3;return y+b()*1.2*(.6+.4*hz(43,t))},1),
       mk('log',1,t=>a()*2.2*(.65+.35*hz(17,t))+.3*(hz(110,t)+.6*hz(165,t))*Math.max(0,hz(11,t))**2,1)]};
+  const key=()=>typeof MUS==='object'?MUS.tune:1;
   // one voice; the quiet ones are left out when many sound at once
-  const hit=(k,v=.3,r=1,at=0,pan=0)=>{if(!SND||!B[k]||n>14||n>9&&v<.12||c.state!=='running')return;const s=c.createBufferSource(),g=G(v,SND.fx);s.buffer=B[k];s.playbackRate.value=r;s.connect(g);n++;s.onended=()=>{n--;g.disconnect()};s.start(Math.max(at,c.currentTime));return s};
-  const beat=d=>typeof MUS==='object'?MUS.grid(d):c.currentTime;
+  const hit=(k,v=.3,r=1,at=0,pan=0)=>{if(!SND||!B[k]||n>14||n>9&&v<.12||c.state!=='running')return;const s=c.createBufferSource(),g=G(v,SND.fx);s.buffer=B[k];s.playbackRate.value=/pan|bell|stab|rise/.test(k)?r*key():r;s.connect(g);n++;s.onended=()=>{n--;g.disconnect()};s.start(Math.max(at,c.currentTime));return s};
+  const beat=()=>typeof MUS==='object'?MUS.grid():c.currentTime,six=()=>typeof MUS==='object'?MUS.step:.087;
   const boom=v=>{if(!SND||c.currentTime-lastT<.09)return;lastT=c.currentTime;hit('thump',Math.min(.75,.15+v*1.3),.92+Math.random()*.16);hit('snow',Math.min(.5,.1+v),.8+Math.random()*.4)};
   const grind=(on,rail)=>{if(gr){const {s,g,f}=gr;g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.025);s.stop(c.currentTime+.2);s.onended=()=>{f.disconnect();g.disconnect()};gr=null;if(!on)hit('clank',.1,1.5)}
     if(!on||!SND)return;const R=typeof rail==='object'&&rail?rail:typeof RAILS==='object'&&RAILS[rail]||{},k=R.kind==='log'||R.kind==='ice'?R.kind:'rail';if(!B[k])return;
@@ -37,27 +36,32 @@ const [audio,thud,SFX]=(()=>{
     set(X.wf.frequency,280+l*17+(air?250:0),.12);set(X.wg.gain,(.02+q*q*.2)*(air?1.35:1),.12);
     let d=Math.atan2(v[0],v[2])-P.a;d=Math.abs(sin(d));const e=Math.min(1,Math.abs(P.lean||0)*.55+d*1.8+(P.press?.25:0));
     set(X.cf.frequency,650+l*26+e*1500);set(X.cg.gain,air||rail||P.fall>0?0:q*(.05+e*.2),air?.012:.05);
-    if(gr){if(P.grind===null||P.grind===0)grind(0);else{set(gr.s.playbackRate,.82+q*.4);set(gr.g.gain,(gr.k==='log'?.32:.18)*(.55+q*.6))}}};
+    if(gr){if(P.grind===null||P.grind===0)grind(0);else{set(gr.s.playbackRate,(.82+q*.4)*key());set(gr.g.gain,(gr.k==='log'?.32:.18)*(.55+q*.6))}}};
   const audio=()=>{if(SND){if(c.state!=='running')c.resume();return}try{c=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});
       const lim=c.createDynamicsCompressor(),post=G(.84,c.destination);lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.14;lim.connect(post);
       const m=c.sampleRate*2,b=c.createBuffer(1,m,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;
       const f=(q)=>{const o=c.createBiquadFilter();o.type='bandpass';o.Q.value=q;return o},s=c.createBufferSource(),fx=G(.64,lim),mus=G(.85,lim);s.buffer=b;s.loop=true;X={wf:f(.6),wg:G(0,fx),cf:f(.8),cg:G(0,fx)};s.connect(X.wf).connect(X.wg);s.connect(X.cf).connect(X.cg);s.start();
       SND={c,b,out:lim,fx,mus,f:{frequency:{value:0}},g:{gain:{value:0}}};c.resume();
-      const J=jobs(),go=()=>{const j=J.shift();if(j){j();setTimeout(go,12)}};go();setInterval(step,50);
+      const J=jobs(),go=()=>{const j=J.shift();if(j){j();setTimeout(go,12)}};go();seats();setInterval(step,50);
       document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():c.resume());for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{if(c.state!=='running'&&!document.hidden)c.resume()},{passive:true})}catch{SND=null}};
+  // the crowd: real recordings, one reaction at a time, never the same one twice running
+  const CR={aww:[1,2,3],boo:[1,2,3]},raw={},said={};let hush=0;for(const k in CR)for(const i of CR[k]){const f='crowd-'+k+'-'+i;raw[f]=fetch('music/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}
+  const seats=()=>{for(const f in raw)raw[f].then(a=>a&&c.decodeAudioData(a)).then(b=>{if(b)B[f]=b}).catch(()=>{})};
+  const crowd=k=>{if(!SND||c.currentTime<hush)return;const L=CR[k].filter(i=>B['crowd-'+k+'-'+i]&&i!==said[k]);if(!L.length)return;const i=said[k]=L[Math.random()*L.length|0],r=.96+Math.random()*.08,f='crowd-'+k+'-'+i;n=Math.min(n,8);if(hit(f,.8+Math.random()*.25,r,c.currentTime+.12))hush=c.currentTime+.12+B[f].duration/r};
   const F={thud:boom,grind,
     jump:p=>{hit('snow',.16+.2*p,1.5);hit('thump',.12+.25*p,1.9)},
     land:e=>{const v=Math.min(1,Math.abs(e.vn||4)/16+Math.min(.3,(e.air||0)*.12));boom(v*.45);if(e.clean){hit('bell',.2);hit('bell',.17,1.5,c.currentTime+.05)}},
     trick:m=>hit('pan',.13,nt(Math.min(12,m||1))),
-    bank:p=>{const k=Math.min(12,3+Math.floor(Math.log2(1+(p||0)/400)*1.3)),t=beat(128),d=.0872;for(let i=0;i<k;i++)hit('pan',.2+.012*i,nt(i+(k>8?0:2)),t+i*d);hit('bell',.24,1,t+k*d);hit('bell',.18,k>7?1.5:1.26,t+k*d);if(k>8)hit('stab',.3,1,t+k*d)},
-    bust:()=>hit('bust',.42),fall:()=>{lastT=0;boom(.5);hit('crash',.5)},
+    bank:p=>{const k=Math.min(12,3+Math.floor(Math.log2(1+(p||0)/400)*1.3)),t=beat(),d=six();for(let i=0;i<k;i++)hit('pan',.2+.012*i,nt(i+(k>8?0:2)),t+i*d);hit('bell',.24,1,t+k*d);hit('bell',.18,k>7?1.5:1.26,t+k*d);if(k>8)hit('stab',.3,1,t+k*d)},
+    // a big combo lost is booed, any other fall gets an aww
+    bust:p=>{if(p>5000)crowd('boo')},fall:()=>{lastT=0;boom(.5);hit('crash',.4);crowd('aww')},
     special:o=>{if(!o)return;hit('rise',.22);hit('stab',.45,1,c.currentTime+.5);hit('bell',.2,2,c.currentTime+.5)},
     letter:(k,all)=>{const r=[1,1.26,1.5][Math.max(0,'SKA'.indexOf(k))],t=c.currentTime;hit('bell',.3,r);hit('bell',.24,r*2,t+.087);if(all)for(let i=0;i<4;i++)hit('bell',.25,[1,1.26,1.5,2][i],t+.26+i*.087)},
-    gap:()=>{const t=c.currentTime;hit('bell',.2,1.26);hit('bell',.2,1.5,t+.087)},goal:()=>{const t=beat(128);[1,1.26,1.5].forEach((r,i)=>hit('pan',.28,r*2,t+i*.087));hit('stab',.32,1,t+.26)},
+    gap:()=>{const t=c.currentTime;hit('bell',.2,1.26);hit('bell',.2,1.5,t+.087)},goal:()=>{const t=beat(),d=six();[1,1.26,1.5].forEach((r,i)=>hit('pan',.28,r*2,t+i*d));hit('stab',.32,1,t+3*d)},
     clock:l=>{hit('wood',l<4?.5:.32,l<4?1.5:1);if(l===0)hit('stab',.35,.5)},count:l=>hit('wood',.45,l?1:2),round:()=>hit('stab',.28,1)};
   // names of the brief; `got` may be a list, a word or true for this one letter
   const G3=e=>{const g=e.got;return Array.isArray(g)?g.length>2:typeof g==='string'?g.length>2:typeof g==='number'?g>2:typeof LETTERS==='object'&&LETTERS.length>2&&LETTERS.every(q=>q.got)};
   F.hear=on=>{const h=(k,f)=>on(k,e=>{if(SND)try{f(e||{})}catch{}});
-    h('jump',e=>F.jump(e.pow||0));h('land',F.land);h('trick',e=>F.trick(typeof CB==='object'?CB.mult:e.mult));h('bank',e=>F.bank(e.pts));h('bust',F.bust);h('fall',F.fall);h('special',e=>F.special(e.on));h('grind',e=>grind(e.on,e.rail));h('letter',e=>F.letter(e.c,G3(e)));h('gap',F.gap);h('goal',F.goal);h('clock',e=>F.clock(e.left));h('round',F.round);h('press',e=>e.on&&hit('snow',.12,.8))};
+    h('jump',e=>F.jump(e.pow||0));h('land',F.land);h('trick',e=>F.trick(typeof CB==='object'?CB.mult:e.mult));h('bank',e=>F.bank(e.pts));h('bust',e=>F.bust(e.pts||0));h('fall',F.fall);h('special',e=>F.special(e.on));h('grind',e=>grind(e.on,e.rail));h('letter',e=>F.letter(e.c,G3(e)));h('gap',F.gap);h('goal',F.goal);h('clock',e=>F.clock(e.left));h('round',F.round);h('press',e=>e.on&&hit('snow',.12,.8))};
   return[audio,boom,F]})();
 if(typeof on==='function')SFX.hear(on);

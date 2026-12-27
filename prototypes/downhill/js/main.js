@@ -6,8 +6,8 @@ function frame(now){requestAnimationFrame(frame);if(window.HOLD)return;const gap
   if(run){const k=Math.round(dt*120);acc+=k&&Math.abs(dt-k/120)<.0025?k/120:dt;while(acc>1/120-1e-4){step(1/120);acc-=1/120;if(!run)break}hud();if((mt-=dt)<0){mt=.1;band()}
     if(fps.length>90&&fps.length%60===0){const m=fps.slice(-60).sort((a,b)=>a-b)[30];if((m>21||skips>8)&&PR>.8){if(++slow>1){slow=0;PR=Math.max(.75,PR*.85);size()}}else slow=0;skips=0}}
   if(inFlight()>2&&FQ[0].t>w-400)skips++;else{draw();FQ.push({s:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t:performance.now()});gl.flush()}sent=UPS-u;js=performance.now()-w}
-// ska by day, reggae when the sun is low, dub at night
-const mo={};function band(){if(typeof MUS==='undefined')return;const e=Math.cos(TAU*(P.s/LOOP-t/180));mo.style=e>.3?'ska':e>-.4?'reggae':'dub';mo.heat=Math.min(1,CB.mult/12+(SC.on?.4:0));mo.air=P.air;mo.fall=P.fall;MUS.set(mo)}
+// the band gets more to play as the combo grows
+const mo={};function band(){if(typeof MUS==='undefined')return;mo.heat=Math.min(1,CB.mult/12+(SC.on?.4:0));mo.air=P.air;MUS.set(mo)}
 on('end',()=>{for(const [k] of Q)Q.delete(k);thumbs();$('st').style.display='none';
   const f=[...fps].sort((a,b)=>a-b),n=f.length;if(n<120)return;const X=gl.getExtension('WEBGL_debug_renderer_info'),D={fps:Math.round(1000/(fps.reduce((a,b)=>a+b)/n)),mid:+f[n>>1].toFixed(1),over30:f.filter(q=>q>30).length,over60:f.filter(q=>q>60).length,over200:f.filter(q=>q>200).length,worst:Math.round(f[n-1]),n,px:cv.width+'x'+cv.height,gpu:gl.getParameter(X?X.UNMASKED_RENDERER_WEBGL:gl.RENDERER),ua:navigator.userAgent,km:+(P.d/1000).toFixed(2),hz:hz.length,score:SC.score,top:SC.top,rails:RAILS.length,pr:+PR.toFixed(2),gpuMs:+GW.toFixed(1),lag:[...lag]};window.RIDE=D;(async()=>{try{const db=await window.claude?.use('db');await db?.doc('rides/r'+Date.now()).set(D)}catch{}})()});
 // ---- keys and thumbs: left thumb is the stick, right thumb Jump and Trick; between the two buttons it holds both
